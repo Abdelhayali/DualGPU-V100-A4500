@@ -5387,7 +5387,7 @@
                    {
                        "id":  "inkling-2-mini-unbound",
                        "name":  "Inkling-2-Mini-Unbound v2 (nokeepai, uncensored) UD-Q4_K_XL + NVFP4 tail on the Maya engine (A4500 alone, vision)",
-                       "desc":  "nokeepai/Inkling-2-Mini-Unbound v2 (refusal direction removed + self-distillation fine-tune; their numbers: 77.9% / 82.5% useful answers to harmful requests (thinking off / on) vs 0.8% for the original, MMLU-300 76.0 vs 76.3, GSM8K-100 99 vs 97). Only attention differs from the original, so the experts, the Maya engine, the GGUF drafter, tokenizer (models\\inkling-2-mini-maya\\ik2) and vision projector are the inkling-2-mini-maya ones. No Maya-layout build of v3 exists yet (nokeep\u0027s v3 GGUFs are in the merged llama.cpp layout). Same bench, same A4500, Maya v1.1.75 262k-fast: Unbound 109-118 tok/s code / 76-79 prose against 108-123 / 79-81 for the original file (engine\u0027s counter, 600-token answers).",
+                       "desc":  "nokeepai/Inkling-2-Mini-Unbound v2 (refusal direction removed + self-distillation fine-tune; their numbers: 77.9% / 82.5% useful answers to harmful requests (thinking off / on) vs 0.8% for the original, MMLU-300 76.0 vs 76.3, GSM8K-100 99 vs 97). Only attention differs from the original, so the experts, the Maya engine, the GGUF drafter, tokenizer (models\\inkling-2-mini-maya\\ik2) and vision projector are the inkling-2-mini-maya ones. No Maya-layout build of v3 exists yet (nokeep\u0027s v3 GGUFs are in the merged llama.cpp layout). Engine: Maya v1.1.84 (kernel\build-maya5, kernel\\src-maya5, IK2_BATCH_PREFILL=1). Same bench, same A4500, 262k-fast (engine\u0027s counter, 600-token answers): Unbound on v1.1.84 112-129 tok/s code / 86 prose; on v1.1.75 109-118 / 76-79; the original file on v1.1.75 108-123 / 79-81.",
                        "files":  [
                                      {
                                          "name":  "Inkling-2-Mini-Unbound-v2-UD-Q4_K_XL.gguf",
@@ -5405,12 +5405,12 @@
                        "presets":  [
                                        {
                                            "id":  "262k-fast",
-                                           "name":  "262k-fast: DEFAULT: A4500 alone (Maya v1.1.75), 262k ctx, FP8 KV, every expert in VRAM (NVFP4 tail), GGUF drafter - 109-118 tok/s code, 76-79 prose",
+                                           "name":  "262k-fast: DEFAULT: A4500 alone (Maya v1.1.84), 262k ctx, FP8 KV, every expert in VRAM (NVFP4 tail), GGUF drafter - 112-129 tok/s code, 86 prose",
                                            "kernel":  "maya",
                                            "kernels":  [
                                                            "maya"
                                                        ],
-                                           "bench":  "109-118 code / 76-79 prose tok/s (original file on the same bench: 108-123 / 79-81)",
+                                           "bench":  "112-129 code / 86 prose tok/s (v1.1.75: 109-118 / 76-79; the original file on v1.1.75: 108-123 / 79-81)",
                                            "params":  [
                                                           [
                                                               "--preset",
@@ -5421,7 +5421,7 @@
                                        },
                                        {
                                            "id":  "128k-fast",
-                                           "name":  "128k-fast: A4500 alone (Maya v1.1.75), 128k ctx, FP8 KV, NVFP4 tail, GGUF drafter",
+                                           "name":  "128k-fast: A4500 alone (Maya v1.1.84), 128k ctx, FP8 KV, NVFP4 tail, GGUF drafter",
                                            "kernel":  "maya",
                                            "kernels":  [
                                                            "maya"
@@ -5437,7 +5437,7 @@
                                        },
                                        {
                                            "id":  "512k-fast",
-                                           "name":  "512k-fast: A4500 alone (Maya v1.1.75), 512k ctx, FP8 KV, NVFP4 tail, GGUF drafter; keep prompts under ~256k",
+                                           "name":  "512k-fast: A4500 alone (Maya v1.1.84), 512k ctx, FP8 KV, NVFP4 tail, GGUF drafter; keep prompts under ~256k",
                                            "kernel":  "maya",
                                            "kernels":  [
                                                            "maya"

@@ -1,6 +1,6 @@
 {
- "exe": "{root}/kernel/build-maya4/maya-ik2.exe",
- "src": "src-maya4",
+ "exe": "{root}/kernel/build-maya5/maya-ik2.exe",
+ "src": "src-maya5",
  "card": "A4500",
  "tokenizer": "{root}/models/inkling-2-mini-maya/ik2/tokenizer",
  "model_name": "inkling-2-mini",
@@ -18,12 +18,13 @@
  "env": {
   "IK2_KV": "fp8",
   "IK2_UNSUPPORTED": "1",
-  "IK2_WARM": "{root}/kernel/src-maya4/data/expert-profile-ik2mini.bin",
+  "IK2_WARM": "{root}/kernel/src-maya5/data/expert-profile-ik2mini.bin",
   "IK2_GATE_TILE": "64",
   "IK2_GATE_BF16": "1",
   "IK2_Q8_UNROLL": "1",
   "IK2_VISION_GIB": "0",
-  "IK2_DRAFT_CTX": "16384"
+  "IK2_DRAFT_CTX": "16384",
+  "IK2_BATCH_PREFILL": "1"
  },
  "vision": {
   "exe": "{root}/kernel/build-maya-vision/bin/maya-vision.exe",
@@ -32,5 +33,5 @@
   "gpu": false,
   "resident": true
  },
- "note": "Inkling-2-Mini-Unbound v2 (nokeepai, attention graft into unsloth UD-Q4_K_XL by kelsey1337), layers 20-23 experts in NVFP4 (tools/ik2_nvfp4_tail.py), Maya v1.1.75, RTX A4500 alone, 512k, FP8 KV, GGUF drafter"
+ "note": "Inkling-2-Mini-Unbound v2 (nokeepai, attention graft into unsloth UD-Q4_K_XL by kelsey1337), layers 20-23 experts in NVFP4 (tools/ik2_nvfp4_tail.py), Maya v1.1.84, RTX A4500 alone, 512k, FP8 KV, GGUF drafter"
 }

@@ -186,3 +186,10 @@ python -I tools\ik2_nvfp4_tail.py models\inkling-2-mini-maya\Inkling-2-Mini-UD-Q
 ```
 
 Result here: 15,591,332,256 bytes, sha256 `ee205a600be110910ae0b94d88a5b3671d2f2440dda36f5d282e7c82311db651` (the same input and script give the same file).
+
+## Engine: `build-maya5` (Maya v1.1.84 `maya-ik2`)
+
+`kernel/src-maya5` = https://github.com/mw00/project-maya tag `v1.1.84` (commit `de96dcb`), unchanged. Built like `build-maya4`
+(CUDA 12.9, sm 70;86, `-DSTRATA_IK2_WINDOWS=ON`, `-DMAYA_GGML_DIR=D:/DualGPU/kernel/build-maya3/_deps/strata_llamacpp-src`: the same
+pinned ggml `3cf0325`), the CUDA DLLs copied from `build-maya4`. Used by the `inkling-2-mini-unbound-*` templates with
+`IK2_BATCH_PREFILL=1`. Same A4500 bench, Unbound 262k-fast: 112-129 tok/s code / 86 prose vs 109-118 / 76-79 on v1.1.75.
