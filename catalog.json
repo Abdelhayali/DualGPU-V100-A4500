@@ -5385,6 +5385,75 @@
                                    ]
                    },
                    {
+                       "id":  "inkling-2-mini-unbound",
+                       "name":  "Inkling-2-Mini-Unbound v2 (nokeepai, uncensored) UD-Q4_K_XL + NVFP4 tail on the Maya engine (A4500 alone, vision)",
+                       "desc":  "nokeepai/Inkling-2-Mini-Unbound v2 (refusal direction removed + self-distillation fine-tune; their numbers: 77.9% / 82.5% useful answers to harmful requests (thinking off / on) vs 0.8% for the original, MMLU-300 76.0 vs 76.3, GSM8K-100 99 vs 97). Only attention differs from the original, so the experts, the Maya engine, the GGUF drafter, tokenizer (models\\inkling-2-mini-maya\\ik2) and vision projector are the inkling-2-mini-maya ones. No Maya-layout build of v3 exists yet (nokeep\u0027s v3 GGUFs are in the merged llama.cpp layout). Same bench, same A4500, Maya v1.1.75 262k-fast: Unbound 109-118 tok/s code / 76-79 prose against 108-123 / 79-81 for the original file (engine\u0027s counter, 600-token answers).",
+                       "files":  [
+                                     {
+                                         "name":  "Inkling-2-Mini-Unbound-v2-UD-Q4_K_XL.gguf",
+                                         "repo":  "kelsey1337/Inkling-2-Mini-Unbound-UD-Q4_K_XL-Maya-GGUF",
+                                         "size":  17629759552,
+                                         "sha256":  "3ffeb66505910bd99fb36a06ebf40058aafc503da5d160b3dcf49d3e83a117f2",
+                                         "url":  "https://huggingface.co/kelsey1337/Inkling-2-Mini-Unbound-UD-Q4_K_XL-Maya-GGUF/resolve/main/Inkling-2-Mini-Unbound-v2-UD-Q4_K_XL.gguf"
+                                     }
+                                 ],
+                       "model":  "Inkling-2-Mini-Unbound-v2-UD-Q4_K_XL.gguf",
+                       "mmproj":  "mmproj-BF16.gguf",
+                       "maya":  {
+                                    "template":  "inkling-2-mini-unbound"
+                                },
+                       "presets":  [
+                                       {
+                                           "id":  "262k-fast",
+                                           "name":  "262k-fast: DEFAULT: A4500 alone (Maya v1.1.75), 262k ctx, FP8 KV, every expert in VRAM (NVFP4 tail), GGUF drafter - 109-118 tok/s code, 76-79 prose",
+                                           "kernel":  "maya",
+                                           "kernels":  [
+                                                           "maya"
+                                                       ],
+                                           "bench":  "109-118 code / 76-79 prose tok/s (original file on the same bench: 108-123 / 79-81)",
+                                           "params":  [
+                                                          [
+                                                              "--preset",
+                                                              "262k-fast",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "128k-fast",
+                                           "name":  "128k-fast: A4500 alone (Maya v1.1.75), 128k ctx, FP8 KV, NVFP4 tail, GGUF drafter",
+                                           "kernel":  "maya",
+                                           "kernels":  [
+                                                           "maya"
+                                                       ],
+                                           "bench":  "not measured separately (the original: 169 code / 86 prose)",
+                                           "params":  [
+                                                          [
+                                                              "--preset",
+                                                              "128k-fast",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "512k-fast",
+                                           "name":  "512k-fast: A4500 alone (Maya v1.1.75), 512k ctx, FP8 KV, NVFP4 tail, GGUF drafter; keep prompts under ~256k",
+                                           "kernel":  "maya",
+                                           "kernels":  [
+                                                           "maya"
+                                                       ],
+                                           "bench":  "not measured separately (the original: 118-162 code / 92-97 prose)",
+                                           "params":  [
+                                                          [
+                                                              "--preset",
+                                                              "512k-fast",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       }
+                                   ]
+                   },
+                   {
                        "id":  "inkling-2-mini-uncensored",
                        "name":  "Inkling-2-Mini Uncensored AD-Q4_K (AtomicChat, looped MoE 26B, vision; A4500 only)",
                        "desc":  "AtomicChat\u0027s uncensored Inkling-2-Mini: a rank-1 LoRA (refusal direction removed per layer, all 24 layers + embedding) baked into their AD-Q4_K (their numbers: 0 refusals on the harmful test sets, MMLU 79.15 vs 80.65). Files in the merged llama.cpp layout (arch inkling2_loop, PR #32694), so it needs kernel bin-inklingm = llama.cpp master e50c254a (2026-11-21); it does not load on bin-inkling. Same runtime rules as inkling-2-mini: A4500 alone (split over both cards ~9 tok/s), compute buffer grows with context x ubatch, reasoning_effort minimal as the server default in the -min configs. ts = A4500,V100. The v100-* configs run AD-IQ3_S (13.3 GB) on the Tesla V100 alone (config gpu: V100, the A4500 stays free for a second server, e.g. start.bat \u003cmodel\u003e v100 8900). Q4_K split with most layers on the V100 (ts over the 48 looped layer slots, A4500 first): 2/46 and 3/45 run the V100 out of memory, 4/44 18.2 tok/s (A4500 4.9 GB, V100 15.6 GB), 5/43 14.9, 6/42 12.7, 8/40 9.8, 12/36 9.7: every split is about half the speed of one card or worse.",
