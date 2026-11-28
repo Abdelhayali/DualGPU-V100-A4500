@@ -13,14 +13,14 @@
       "note": "nokeepai Unbound v2 attention (120 tensors, all 24 layers) grafted into unsloth UD-Q4_K_XL (Maya layout); then tools/ik2_nvfp4_tail.py makes ...-nvfp4tail.gguf (15.6 GB) that the presets run"
     }
   ],
-  "notes": "nokeepai/Inkling-2-Mini-Unbound v2 (refusal direction removed + self-distillation fine-tune; their numbers: 77.9% / 82.5% useful answers to harmful requests (thinking off / on) vs 0.8% for the original, MMLU-300 76.0 vs 76.3, GSM8K-100 99 vs 97). Only attention differs from the original, so the experts, the Maya engine, the GGUF drafter, tokenizer (models\\inkling-2-mini-maya\\ik2) and vision projector are the inkling-2-mini-maya ones. No Maya-layout build of v3 exists yet (nokeep's v3 GGUFs are in the merged llama.cpp layout). Engine: Maya v1.1.84 (kernel\build-maya5, kernel\\src-maya5, IK2_BATCH_PREFILL=1). Same bench, same A4500, 262k-fast (engine's counter, 600-token answers): Unbound on v1.1.84 112-129 tok/s code / 86 prose; on v1.1.75 109-118 / 76-79; the original file on v1.1.75 108-123 / 79-81.",
+  "notes": "nokeepai/Inkling-2-Mini-Unbound v2 (refusal direction removed + self-distillation fine-tune; their numbers: 77.9% / 82.5% useful answers to harmful requests (thinking off / on) vs 0.8% for the original, MMLU-300 76.0 vs 76.3, GSM8K-100 99 vs 97). Only attention differs from the original, so the experts, the Maya engine, the GGUF drafter, tokenizer (models\\inkling-2-mini-maya\\ik2) and vision projector are the inkling-2-mini-maya ones. No Maya-layout build of v3 exists yet (nokeep's v3 GGUFs are in the merged llama.cpp layout). Engine: Maya v1.1.84 (kernel\build-maya5, kernel\\src-maya5, IK2_BATCH_PREFILL=1). Same bench, same A4500, 262k-fast (engine's counter, 600-token answers): Unbound on v1.1.84 112-129 tok/s code / 86 prose; on v1.1.75 109-118 / 76-79; the original file on v1.1.75 108-123 / 79-81. Hard suite on v1.1.84 (original in brackets, same preset and engine): effort low 85.4 (91.1), medium 86.3 (90.8), high 86.6 (81.8); medium / high with EVAL_EFFORT and the 5x budget.",
   "maya": {
     "template": "inkling-2-mini-unbound",
     "presets": [
       {
         "name": "262k-fast",
         "summary": "DEFAULT: A4500 alone (Maya v1.1.84), 262k ctx, FP8 KV, every expert in VRAM (NVFP4 tail), GGUF drafter - 112-129 tok/s code, 86 prose",
-        "bench": "112-129 code / 86 prose tok/s (v1.1.75: 109-118 / 76-79; the original file on v1.1.75: 108-123 / 79-81)"
+        "bench": "112-129 code / 86 prose tok/s (v1.1.75: 109-118 / 76-79; the original file on v1.1.75: 108-123 / 79-81); hard suite 85.4 (effort low, original 91.1), 86.6 at effort high (original 81.8)"
       },
       {
         "name": "128k-fast",

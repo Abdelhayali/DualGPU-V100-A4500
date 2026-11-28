@@ -32,6 +32,8 @@ def chat(port, messages, max_tokens=512, tools=None, timeout=900):
     # "eval_thinking": true in configs/<model>.json leaves thinking on, so the server splits the reasoning off
     if os.environ.get("EVAL_THINKING") == "1":
         body["chat_template_kwargs"] = {}
+    if os.environ.get("EVAL_EFFORT"):   # e.g. Maya's Inkling server: reasoning_effort low / medium / high per request
+        body["reasoning_effort"] = os.environ["EVAL_EFFORT"]
     if tools:
         body["tools"] = tools
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=json.dumps(body).encode(),
