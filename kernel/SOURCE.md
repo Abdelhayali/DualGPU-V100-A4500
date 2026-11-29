@@ -193,3 +193,14 @@ Result here: 15,591,332,256 bytes, sha256 `ee205a600be110910ae0b94d88a5b3671d2f2
 (CUDA 12.9, sm 70;86, `-DSTRATA_IK2_WINDOWS=ON`, `-DMAYA_GGML_DIR=D:/DualGPU/kernel/build-maya3/_deps/strata_llamacpp-src`: the same
 pinned ggml `3cf0325`), the CUDA DLLs copied from `build-maya4`. Used by the `inkling-2-mini-unbound-*` templates with
 `IK2_BATCH_PREFILL=1`. Same A4500 bench, Unbound 262k-fast: 112-129 tok/s code / 86 prose vs 109-118 / 76-79 on v1.1.75.
+
+## Variant: `bin-giga` (GigaChat4-37B-A4B, unmerged llama.cpp PR #32767)
+
+`kernel\src-giga` = upstream llama.cpp with PR #32767 ("GigaChat 4 support") checked out at commit `0541e50e2`
+(the revision Giga's own GGUF benchmarks use). Build 12430.
+
+```bat
+git clone https://github.com/ggml-org/llama.cpp.git kernel\src-giga && cd kernel\src-giga
+git fetch origin pull/32767/head:pr-32767 && git checkout pr-32767     (HEAD 0541e50e2)
+tools\build-kernel.bat D:\pxa\cuda-12.9 giga
+```

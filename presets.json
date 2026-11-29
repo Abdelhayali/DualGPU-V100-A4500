@@ -549,6 +549,26 @@
           "summary": "A4500 alone, 262k ctx, MTP 3 - 81.8 tok/s short, 40.5 tok/s (no MTP) with a 161k prompt"
         }
       ]
+    },
+    "gigachat4-37b-a4b": {
+      "default": "262k",
+      "presets": [
+        {
+          "name": "262k",
+          "config": "l75-262k",
+          "summary": "default: both cards (75/25), 262k ctx, Q8 KV, no drafter - 81.1 tok/s, 7k prompt 1429 t/s (text only)"
+        },
+        {
+          "name": "fast",
+          "config": "l80-32k",
+          "summary": "fastest: both cards (80/20), 32k ctx - 82.3 tok/s"
+        },
+        {
+          "name": "mtp",
+          "config": "mtp3-32k",
+          "summary": "built-in MTP-3 drafter - slower here: 68.1 tok/s"
+        }
+      ]
     }
   }
 }

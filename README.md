@@ -52,10 +52,11 @@ start.bat minicpm-v4.7-35b-a3b fast       :: a named preset
 | 22 | Ripple-65B Preview AD-IQ3_XXS (28.0 GB, dense), text only | `64k` | 64k | 13.9 | 75 | 100 | 83 | 100 | 100 | - | 100 | **79.8**\* |
 | 23 | Kintsugi-27B (Qwen3.8-27B at 2.47 bpw, 10.5 GB, EXL3 trellis, A4500 only, MTP), vision | `128k` | 128k | 89.6 | 88 | 95 | 42 | 88 | 83 | 88 | 50 | **76.1** |
 | 24 | Inkling-2-Mini SQ-15 on the **Strata 0.2.19 engine** (14.35 GB, A4500 only, reasoning effort low), text only here | `start-maya.bat strata` | 64k | 74.3 | 81 | 95 | 50 | 100 | 83 | - | 50 | **65.6**\* |
-| 25 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
-| 26 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
-| 27 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
-| 28 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
+| 25 | GigaChat4 37B-A4B Q4_K_M (23.3 GB, Giga MoE, llama.cpp PR #32767 build `kernel\bin-giga`, both cards 75/25), text only; 77.7 with reasoning on (board below) | `262k` | 262k | 78.1 | 63 | 90 | 42 | 100 | 83 | - | 50 | **61.1**\* |
+| 26 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
+| 27 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
+| 28 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
+| 29 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
 
 Qwen3.8-40B Ultimate Heretic (marked "thinking on") ran with reasoning on (`eval_thinking`, 5x token budget): with `enable_thinking=false` this model still reasons, into
 the answer, without closing `</think>`, which scored 80.7 (instruction following 8.3, coding 68.8). All other rows ran
@@ -103,7 +104,8 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 | 7 | Qwen3.6-35B-A3B UD-Q5_K_XL | 95.3 | 81 | 100 | 92 | 75 | 100 | 88 | 100 | **90.8** | 88.4 | +2.4 |
 | 8 | Ternary Bonsai 2.5 27B PTQ1_0 | 86.5 | 44 | 100 | 100 | 100 | 100 | 88 | 100 | **90.2** | 80.1 | +10.1 |
 | 9 | Inkling-2-Mini IQ4_NL | 36.2 | 56 | 100 | 83 | 62 | 83 | 100 | 100 | **83.6** | 92.0 | -8.4 |
-| 10 | Apex-35B-V1.0 Q4_K_M (text only) | 101.0 | 31 | 95 | 58 | 88 | 100 | 0 | 100 | **67.4** | 60.4 | +7.0 |
+| 10 | GigaChat4 37B-A4B Q4_K_M (text only, 5x budget) | 77.3 | 81 | 100 | 75 | 88 | 100 | 0 | 100 | **77.7** | 61.1 | +16.6 |
+| 11 | Apex-35B-V1.0 Q4_K_M (text only) | 101.0 | 31 | 95 | 58 | 88 | 100 | 0 | 100 | **67.4** | 60.4 | +7.0 |
 
 - Reasoning raises instruction following on every Qwen model (Qwen3.8-27B 58 -> 100, Qwen3.6 50 -> 92) and fixes
   Qwen3.8-27B's long-context misses (50 -> 100). It costs coding: Qwen3.8-27B drops 88 -> 50 and Inkling 81 -> 56, mostly

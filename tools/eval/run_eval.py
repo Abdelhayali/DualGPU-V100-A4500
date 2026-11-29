@@ -32,6 +32,8 @@ def chat(port, messages, max_tokens=512, tools=None, timeout=900):
     # "eval_thinking": true in configs/<model>.json leaves thinking on, so the server splits the reasoning off
     if os.environ.get("EVAL_THINKING") == "1":
         body["chat_template_kwargs"] = {}
+    if os.environ.get("EVAL_KWARGS"):   # extra chat_template_kwargs as JSON, e.g. GigaChat4: {"reasoning": false}
+        body["chat_template_kwargs"].update(json.loads(os.environ["EVAL_KWARGS"]))
     if os.environ.get("EVAL_EFFORT"):   # e.g. Maya's Inkling server: reasoning_effort low / medium / high per request
         body["reasoning_effort"] = os.environ["EVAL_EFFORT"]
     if tools:

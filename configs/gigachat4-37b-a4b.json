@@ -1,0 +1,111 @@
+{
+  "id": "gigachat4-37b-a4b",
+  "name": "GigaChat4 37B-A4B (Giga / ai-sage, MoE, text only) Q4_K_M + built-in MTP drafter",
+  "kernel": "giga",
+  "gguf": "GigaChat4-37B-A4B-Q4_K_M.gguf",
+  "files": [
+    {
+      "repo": "ai-sage/GigaChat4-37B-A4B-GGUF",
+      "path": "GigaChat4-37B-A4B-Q4_K_M/GigaChat4-37B-A4B-Q4_K_M.gguf",
+      "file": "GigaChat4-37B-A4B-Q4_K_M.gguf",
+      "gb": 23.25,
+      "sha256": "336fd6c4e50494aa24f38efb50bee76a08052e664b691df67bc068eecbf6c80a"
+    }
+  ],
+  "notes": "Needs the unmerged llama.cpp PR #32767 (GigaChat 4 support, commit 0541e50) = kernel\\bin-giga. Giga's own Q4_K_M (AtomicChat mirrors it in AtomicChat/GigaChat4-37B-A4B-GGUF with 17 extra imatrix quants); the MTP drafter is inside the GGUF (--spec-type draft-mtp). 23.25 GB does not fit the A4500 alone, so it is split over both cards. ts = A4500,V100. License: Giga noncommercial for individuals 1.0. Speed (tune.ps1, A4500 + V100 split, Q8 KV): no drafter 79.8 tok/s at the default split, 82.3 at ts 80,20 (32k), 81.1 at ts 75,25 with 262k; the built-in MTP drafter is slower on this two-card split (68-75 tok/s, 56-84% accepted). The KV cache is small: 262k costs no speed. Hard suite (262k): reasoning off 61.1 (coding 63, instr 42, longctx 50), reasoning on with the 5x budget 77.7 (coding 81, instr 75, agent 100, longctx 100). The template's switch is chat_template_kwargs {\"reasoning\": true/false} (default on in the template; llama-server's enable_thinking=false turns it off).",
+  "configs": [
+    {
+      "name": "auto-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "kv": "q8_0"
+    },
+    {
+      "name": "l70-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "70,30",
+      "kv": "q8_0"
+    },
+    {
+      "name": "l80-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "80,20",
+      "kv": "q8_0"
+    },
+    {
+      "name": "l75-128k",
+      "ctx": 131072,
+      "sm": "layer",
+      "ts": "75,25",
+      "kv": "q8_0"
+    },
+    {
+      "name": "l75-262k",
+      "ctx": 262144,
+      "sm": "layer",
+      "ts": "75,25",
+      "kv": "q8_0"
+    },
+    {
+      "name": "mtp1-l70-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "70,30",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 1
+    },
+    {
+      "name": "mtp3-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 3
+    },
+    {
+      "name": "mtp2-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "mtp3-l60-32k",
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "60,40",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 3
+    },
+    {
+      "name": "mtp3-128k",
+      "ctx": 131072,
+      "sm": "layer",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 3
+    }
+  ],
+  "sets": {
+    "speed": [
+      "auto-32k",
+      "mtp3-32k",
+      "mtp2-32k",
+      "mtp3-l60-32k"
+    ],
+    "ctx": [
+      "l75-128k",
+      "l75-262k"
+    ],
+    "split": [
+      "l70-32k",
+      "l80-32k",
+      "mtp1-l70-32k"
+    ]
+  }
+}
