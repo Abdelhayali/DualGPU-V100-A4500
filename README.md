@@ -160,6 +160,7 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 | | 262k | `configs/maya/inkling-2-mini-262k.json` (Maya v1.1.74, A4500, expert lending) | 262k | fp8 | 90 code, 90 prose (56-70 deep) | - |
 | | v100 | `configs/maya/inkling-2-mini-v100.json` (Maya v1.1.73, **V100 alone**) | 32k | fp8 | 52 code, 20-27 prose | - |
 | | strata | `configs/maya/inkling-2-mini-strata.json` (Strata 0.2.19 engine, SQ-15 pack, A4500, text only) | 64k | fp8 | 64.4 code, 44.2 prose | ~650 t/s |
+| | polystrata | `configs/maya/inkling-2-mini-polystrata.json` (PolyStrata v0.2.20-poly.7 engine, UD-Q4_K_XL GGUF, A4500, text only) | 64k | fp8 | 72-75 code, 69-71 prose | 1114 t/s (10.5k) |
 | kintsugi-27b | **128k** (default) | `a4500-mtp3-128k-q8` (A4500 only, MTP 3 + lookup) | 128k | q8_0 | **91.8** | 1450 t/s |
 | | fast | `a4500-dfl7-32k` (DFlash2 drafter) | 32k | f16 | 92.2 | 1395 t/s |
 | | 262k | `a4500-mtp3-262k-q4` | 262k | q4_0 | 91.0 | 1449 t/s |
@@ -320,6 +321,13 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   search 100, agent 83, long context 50; 76.6 over the 6 text categories. That run had reasoning off (the suite's default); Maya with reasoning off scores 74.2
   over the same 6, with reasoning on (its 89.6 / 90.2) 90.6. The V100 was
   not tested (it was busy with another server). `--bench` reads only `.strata` packs, not GGUF.
+- **PolyStrata v0.2.20-poly.7 for Inkling-2-Mini** (simplexai-labs/PolyStrata, its prebuilt Windows `strata-poly` 0.1.66,
+  CUDA 13, sm_75 / 80 / 86 / 89 / 120, in `kernel/polystrata-0220p7`; no V100). It reads unsloth's `UD-Q4_K_XL` GGUF
+  directly and speaks Maya's line protocol, so Maya's server runs it: preset `polystrata` (`start-maya.bat polystrata`),
+  A4500 alone, 64k, FP8 KV. All 3,072 experts in VRAM (14.7 GiB), load 125 s. **72-75 tok/s on code, 69-71 on prose**,
+  65-67 after a 10.5k-token prompt read at 1,114 tok/s (two runs each, 800 tokens). It has no drafter for Inkling (its
+  draft block and DSpark are not used: `draft_n` 0), so it is faster than Strata 0.2.19 (64 / 44) but slower than Maya
+  v1.1.84's `512k-fast` (118-162 code, 84-87 prose) on the same card. Not run on the hard suite.
 - **Inkling kernel `bin-inklings`** (realugbun's `inkling2-speed` fork of llama.cpp: upstream `e50c254a` + fused CUDA
   kernels for Inkling 2's small op chains): every Inkling preset runs on it. Against `bin-inklingm` with the same files and
   settings: A4500 base 36.3 -> 58.1 tok/s, uncensored 37.5 -> 54.6, V100 IQ3_S 33.0 -> 48.3, 128k 36.9 -> 52.8; 7k prompts
