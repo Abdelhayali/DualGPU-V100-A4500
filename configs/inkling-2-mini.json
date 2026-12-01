@@ -14,6 +14,18 @@
       "repo": "ggml-org/Inkling-2-Mini-GGUF",
       "file": "mmproj-Inkling-2-Mini-Q8_0.gguf",
       "gb": 0.35
+    },
+    {
+      "repo": "unsloth/Inkling-2-Mini-GGUF",
+      "file": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "gb": 13.63,
+      "sha256": "e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639"
+    },
+    {
+      "repo": "maternion/Inkling-2-Mini-DFlash2-GGUF",
+      "file": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf",
+      "gb": 0.54,
+      "sha256": "fb1401ea63549d7f669d2b7a676ef364b09b6866464478d9303e333631a7b168"
     }
   ],
   "sampling": [
@@ -159,6 +171,144 @@
         "{\"reasoning_effort\":\"minimal\"}"
       ],
       "kernel": "inklings"
+    },
+    {
+      "name": "v100-q3-32k-q8-ub128-min",
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 128,
+      "ub": 128,
+      "kv": "q8_0",
+      "kernel": "inklings",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-32k-ub256-min",
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "inklings",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-64k-q8-ub64-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 64,
+      "ub": 64,
+      "kv": "q8_0",
+      "kernel": "inklings",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-128k-q4-ub32-min",
+      "ctx": 131072,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 32,
+      "ub": 32,
+      "kv": "q4_0",
+      "mmgpu": false,
+      "kernel": "inklings",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-dfl2n7-32k-q8-min",
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 128,
+      "ub": 128,
+      "kv": "q8_0",
+      "kernel": "dfl2",
+      "spec": "dflash2",
+      "n": 7,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-dfl2n5-32k-q8-min",
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 128,
+      "ub": 128,
+      "kv": "q8_0",
+      "kernel": "dfl2",
+      "spec": "dflash2",
+      "n": 5,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-dfl2n3-32k-q8-min",
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 128,
+      "ub": 128,
+      "kv": "q8_0",
+      "kernel": "dfl2",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-dfl2n7-64k-q8-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 64,
+      "ub": 64,
+      "kv": "q8_0",
+      "kernel": "dfl2",
+      "spec": "dflash2",
+      "n": 7,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-q3-nodraft-32k-q8-min-master",
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+      "b": 128,
+      "ub": 128,
+      "kv": "q8_0",
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
     }
   ],
   "sets": {
@@ -184,6 +334,19 @@
     "fork2": [
       "a4500-32k-q8-high-s",
       "a4500-64k-q8-ub128-min-s"
+    ],
+    "v100q3": [
+      "v100-q3-32k-q8-ub128-min",
+      "v100-q3-32k-ub256-min",
+      "v100-q3-64k-q8-ub64-min",
+      "v100-q3-128k-q4-ub32-min"
+    ],
+    "v100q3dfl2": [
+      "v100-q3-dfl2n7-32k-q8-min",
+      "v100-q3-dfl2n5-32k-q8-min",
+      "v100-q3-dfl2n3-32k-q8-min",
+      "v100-q3-dfl2n7-64k-q8-min",
+      "v100-q3-nodraft-32k-q8-min-master"
     ]
   }
 }

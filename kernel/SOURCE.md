@@ -204,3 +204,14 @@ git clone https://github.com/ggml-org/llama.cpp.git kernel\src-giga && cd kernel
 git fetch origin pull/32767/head:pr-32767 && git checkout pr-32767     (HEAD 0541e50e2)
 tools\build-kernel.bat D:\pxa\cuda-12.9 giga
 ```
+
+## Variant: `bin-dfl2` (llama.cpp master with Inkling DFlash2)
+
+Upstream ggml-org/llama.cpp master at `ce94c097b` (2026-12-01), which includes PR #33073 "DFlash2: support
+Inkling-2-Mini DFlash2" (merged 2026-11-26 as 55d48281). Gives `--spec-type draft-dflash2`.
+
+```
+git clone https://github.com/ggml-org/llama.cpp kernel\src-dfl2
+cd kernel\src-dfl2 && git checkout ce94c097b
+tools\build-kernel.bat D:\pxa\cuda-12.9 dfl2
+```

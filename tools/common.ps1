@@ -64,7 +64,7 @@ function Get-SrvArgs($m, $c) {
     if ($c.cpumoe) { $a += @('--n-cpu-moe', "$($c.cpumoe)") }
     if ($c.spec) {
         # draft = a small model of the same family (m.draft), ngram = lookup in the context so far (no extra model)
-        $type = @{ mtp = 'draft-mtp'; dflash = 'draft-dflash'; dspark = 'draft-dspark'; draft = 'draft-simple'; ngram = 'ngram-simple' }[$c.spec]
+        $type = @{ mtp = 'draft-mtp'; dflash = 'draft-dflash'; dspark = 'draft-dspark'; dflash2 = 'draft-dflash2'; draft = 'draft-simple'; ngram = 'ngram-simple' }[$c.spec]
         $a += @('--spec-type', $type, '--spec-draft-n-max', "$($c.n)", '--spec-draft-p-min', '0')
         # MTP heads normally sit in the model file; m.mtp names a separate head file (Qwen3.8-Flash-Next)
         if ($c.spec -eq 'ngram') { }
