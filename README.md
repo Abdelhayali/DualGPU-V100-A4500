@@ -163,6 +163,8 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 | | polystrata | `configs/maya/inkling-2-mini-polystrata.json` (PolyStrata v0.2.20-poly.7 engine, UD-Q4_K_XL GGUF, A4500, text only) | 64k | fp8 | 72-75 code, 69-71 prose | 1114 t/s (10.5k) |
 | | strata-dflash2 | `configs/maya/inkling-2-mini-strata-dflash2.json` (Strata 0.2.23 engine 0.1.71, SQ-15 pack + DFlash 2 drafter, A4500, text only) | 64k | fp8 | 52-59 code, 42-47 prose (greedy: 88-116 / 63) | 1612 t/s (10.5k) |
 | | v100-dflash2 | `configs/maya/inkling-2-mini-v100-dflash2.json` (Strata 0.2.23 engine 0.1.71 CUDA 12, SQ-10 pack + DFlash 2, **V100 alone**, text only) | 64k | fp8 | 54-56 code, 43-45 prose (greedy: 97-116 / 72-82) | 1458 t/s (10.5k) |
+| | sq20-dflash2 | `configs/maya/inkling-2-mini-sq20-dflash2.json` (Strata 0.1.71, SQ-20 pack + DFlash 2, A4500 alone, experts past VRAM in RAM) | 64k | fp8 | 20-23 code, 19-28 prose (greedy: 32-39 / 25-36) | 619 t/s (10.5k) |
+| | sq20-2gpu-dflash2 | `configs/maya/inkling-2-mini-sq20-2gpu-dflash2.json` (Strata 0.1.71 CUDA 12, SQ-20, A4500 + V100 `--gpus 2`; the drafter does not run on two cards) | 64k | fp8 | 31 code, 31 prose | 1406 t/s (10.5k) |
 | kintsugi-27b | **128k** (default) | `a4500-mtp3-128k-q8` (A4500 only, MTP 3 + lookup) | 128k | q8_0 | **91.8** | 1450 t/s |
 | | fast | `a4500-dfl7-32k` (DFlash2 drafter) | 32k | f16 | 92.2 | 1395 t/s |
 | | 262k | `a4500-mtp3-262k-q4` | 262k | q4_0 | 91.0 | 1449 t/s |
@@ -344,6 +346,13 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   preset `v100-dflash2`, port 8900 next to Maya on the A4500): 54-56 code, 43-45 prose at the default sampling, greedy
   97-116 / 72-82, about the same as on the A4500 and well ahead of Maya's `v100` preset (52 code, 20-27 prose). This is
   the fastest Inkling on the V100 here. Raw numbers in `results/v100-dflash2-bench-*.txt`.
+  Hard suite (reasoning off, the suite's default, text only): **V100 SQ-10 + DFlash 2 61.0** (coding 69, reasoning 100,
+  instructions 25, search 100, agent 83, long context 50; 71.2 over the 6 text categories, 107 tok/s during the suite).
+  **SQ-20** (strata-engine's 19.35 GB pack, identical to the original in Strata's tests, SHA-256 checked): it does not fit
+  the A4500 alone (20-28 tok/s with experts in RAM, DFlash 2 still on); on both cards (`--gpus 2`, 10 + 12 GB) every expert
+  stays on the GPUs but the drafter is off: a flat 31 tok/s. Hard suite on two cards **66.3** (coding 94, reasoning 95,
+  instructions 42, search 100, agent 83, long context 50; 77.3 over the 6 text categories), the best Strata score here and
+  far below Maya `512k-fast` (91.1 with reasoning low, vision on, 118-162 tok/s on code).
 - **Inkling kernel `bin-inklings`** (realugbun's `inkling2-speed` fork of llama.cpp: upstream `e50c254a` + fused CUDA
   kernels for Inkling 2's small op chains): every Inkling preset runs on it. Against `bin-inklingm` with the same files and
   settings: A4500 base 36.3 -> 58.1 tok/s, uncensored 37.5 -> 54.6, V100 IQ3_S 33.0 -> 48.3, 128k 36.9 -> 52.8; 7k prompts
