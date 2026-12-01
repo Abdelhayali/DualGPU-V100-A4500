@@ -1,0 +1,19 @@
+{
+ "exe": "{root}/kernel/strata-inkling-0171-cu12/strata-inkling.exe",
+ "src": "src-maya4",
+ "tokenizer": "{root}/models/inkling-2-mini-maya/ik2/tokenizer",
+ "model_name": "inkling-2-mini",
+ "reasoning_effort": "low",
+ "card": "V100",
+ "args": [
+  "--native",
+  "{root}/models/inkling-2-mini-maya/Inkling-2-Mini-SQ-10.strata",
+  "--max-context",
+  "65536",
+  "--kv",
+  "fp8",
+  "--draft",
+  "auto"
+ ],
+ "note": "Strata 0.2.23 strata-inkling 0.1.71 (CUDA 12, sm_70): SQ-10 pack, Tesla V100 alone, 64k, FP8 KV, DFlash 2 drafter (dflash2.safetensors next to the pack), text only; the A4500 stays free"
+}

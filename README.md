@@ -162,6 +162,7 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 | | strata | `configs/maya/inkling-2-mini-strata.json` (Strata 0.2.19 engine, SQ-15 pack, A4500, text only) | 64k | fp8 | 64.4 code, 44.2 prose | ~650 t/s |
 | | polystrata | `configs/maya/inkling-2-mini-polystrata.json` (PolyStrata v0.2.20-poly.7 engine, UD-Q4_K_XL GGUF, A4500, text only) | 64k | fp8 | 72-75 code, 69-71 prose | 1114 t/s (10.5k) |
 | | strata-dflash2 | `configs/maya/inkling-2-mini-strata-dflash2.json` (Strata 0.2.23 engine 0.1.71, SQ-15 pack + DFlash 2 drafter, A4500, text only) | 64k | fp8 | 52-59 code, 42-47 prose (greedy: 88-116 / 63) | 1612 t/s (10.5k) |
+| | v100-dflash2 | `configs/maya/inkling-2-mini-v100-dflash2.json` (Strata 0.2.23 engine 0.1.71 CUDA 12, SQ-10 pack + DFlash 2, **V100 alone**, text only) | 64k | fp8 | 54-56 code, 43-45 prose (greedy: 97-116 / 72-82) | 1458 t/s (10.5k) |
 | kintsugi-27b | **128k** (default) | `a4500-mtp3-128k-q8` (A4500 only, MTP 3 + lookup) | 128k | q8_0 | **91.8** | 1450 t/s |
 | | fast | `a4500-dfl7-32k` (DFlash2 drafter) | 32k | f16 | 92.2 | 1395 t/s |
 | | 262k | `a4500-mtp3-262k-q4` | 262k | q4_0 | 91.0 | 1449 t/s |
@@ -339,6 +340,10 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   drafter) on the same prompts: 103-123 code, 75-81 prose at the default sampling, 104-105 / 81-85 greedy. So DFlash 2
   drafts well, but Strata's kernels are slow on the A4500 (sm_86; they target RTX 40 / 50) and Maya stays the fastest.
   A 10.5k-token prompt reads at 1,612 tok/s on Strata. Raw numbers in `results/strata-dflash2-bench-*.txt`.
+  **On the V100** (Strata's CUDA 12 build 0.1.71 has sm_70, `kernel/strata-inkling-0171-cu12`; SQ-10 pack, 13.7 GB used,
+  preset `v100-dflash2`, port 8900 next to Maya on the A4500): 54-56 code, 43-45 prose at the default sampling, greedy
+  97-116 / 72-82, about the same as on the A4500 and well ahead of Maya's `v100` preset (52 code, 20-27 prose). This is
+  the fastest Inkling on the V100 here. Raw numbers in `results/v100-dflash2-bench-*.txt`.
 - **Inkling kernel `bin-inklings`** (realugbun's `inkling2-speed` fork of llama.cpp: upstream `e50c254a` + fused CUDA
   kernels for Inkling 2's small op chains): every Inkling preset runs on it. Against `bin-inklingm` with the same files and
   settings: A4500 base 36.3 -> 58.1 tok/s, uncensored 37.5 -> 54.6, V100 IQ3_S 33.0 -> 48.3, 128k 36.9 -> 52.8; 7k prompts
