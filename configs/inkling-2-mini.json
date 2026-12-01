@@ -26,6 +26,24 @@
       "file": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf",
       "gb": 0.54,
       "sha256": "fb1401ea63549d7f669d2b7a676ef364b09b6866464478d9303e333631a7b168"
+    },
+    {
+      "repo": "oracomputing/Inkling-2-Mini-Ora-GGUF",
+      "file": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "gb": 8.45,
+      "sha256": "c301933ae1023faae1831c0fac38b0605a442d23cf98435de5505ab1b1e8bd3b"
+    },
+    {
+      "repo": "oracomputing/Inkling-2-Mini-Ora-GGUF",
+      "file": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "gb": 7.76,
+      "sha256": "f81ccaa973398ca861ddbd84b7cfe951730454f3dcdd7febd15b854f7cd35a51"
+    },
+    {
+      "repo": "oracomputing/Inkling-2-Mini-Ora-GGUF",
+      "file": "dspark-Inkling-2-Mini-Q8_0.gguf",
+      "gb": 0.4,
+      "sha256": "86d8b9cfa7a9b62e313b9063240b36b010926409c64f69c74c8d8840de52743f"
     }
   ],
   "sampling": [
@@ -309,6 +327,218 @@
         "--chat-template-kwargs",
         "{\"reasoning_effort\":\"minimal\"}"
       ]
+    },
+    {
+      "name": "v100-ora26-nodraft-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-ora26-dfl2n7-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 7,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "v100-ora26-dfl2n5-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 5,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "v100-ora26-dsparkn2-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dspark",
+      "n": 2,
+      "draft": "dspark-Inkling-2-Mini-Q8_0.gguf"
+    },
+    {
+      "name": "v100-ora24-nodraft-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "v100-ora24-dfl2n7-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 7,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "v100-ora24-dfl2n5-64k-min",
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 5,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-ora26-nodraft-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "a4500-ora26-dfl2n7-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 7,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-ora26-dfl2n5-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 5,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-ora26-dsparkn2-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.6bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dspark",
+      "n": 2,
+      "draft": "dspark-Inkling-2-Mini-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-ora24-nodraft-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ]
+    },
+    {
+      "name": "a4500-ora24-dfl2n7-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 7,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-ora24-dfl2n5-64k-min",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "Inkling-2-Mini-Ora-2.4bpw.gguf",
+      "b": 256,
+      "ub": 256,
+      "kernel": "dfl2",
+      "extra": [
+        "--chat-template-kwargs",
+        "{\"reasoning_effort\":\"minimal\"}"
+      ],
+      "spec": "dflash2",
+      "n": 5,
+      "draft": "Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf"
     }
   ],
   "sets": {
@@ -347,6 +577,24 @@
       "v100-q3-dfl2n3-32k-q8-min",
       "v100-q3-dfl2n7-64k-q8-min",
       "v100-q3-nodraft-32k-q8-min-master"
+    ],
+    "ora-v100": [
+      "v100-ora26-nodraft-64k-min",
+      "v100-ora26-dfl2n7-64k-min",
+      "v100-ora26-dfl2n5-64k-min",
+      "v100-ora26-dsparkn2-64k-min",
+      "v100-ora24-nodraft-64k-min",
+      "v100-ora24-dfl2n7-64k-min",
+      "v100-ora24-dfl2n5-64k-min"
+    ],
+    "ora-a4500": [
+      "a4500-ora26-nodraft-64k-min",
+      "a4500-ora26-dfl2n7-64k-min",
+      "a4500-ora26-dfl2n5-64k-min",
+      "a4500-ora26-dsparkn2-64k-min",
+      "a4500-ora24-nodraft-64k-min",
+      "a4500-ora24-dfl2n7-64k-min",
+      "a4500-ora24-dfl2n5-64k-min"
     ]
   }
 }
