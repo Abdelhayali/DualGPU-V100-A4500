@@ -161,6 +161,7 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 | | v100 | `configs/maya/inkling-2-mini-v100.json` (Maya v1.1.73, **V100 alone**) | 32k | fp8 | 52 code, 20-27 prose | - |
 | | strata | `configs/maya/inkling-2-mini-strata.json` (Strata 0.2.19 engine, SQ-15 pack, A4500, text only) | 64k | fp8 | 64.4 code, 44.2 prose | ~650 t/s |
 | | polystrata | `configs/maya/inkling-2-mini-polystrata.json` (PolyStrata v0.2.20-poly.7 engine, UD-Q4_K_XL GGUF, A4500, text only) | 64k | fp8 | 72-75 code, 69-71 prose | 1114 t/s (10.5k) |
+| | strata-dflash2 | `configs/maya/inkling-2-mini-strata-dflash2.json` (Strata 0.2.23 engine 0.1.71, SQ-15 pack + DFlash 2 drafter, A4500, text only) | 64k | fp8 | 52-59 code, 42-47 prose (greedy: 88-116 / 63) | 1612 t/s (10.5k) |
 | kintsugi-27b | **128k** (default) | `a4500-mtp3-128k-q8` (A4500 only, MTP 3 + lookup) | 128k | q8_0 | **91.8** | 1450 t/s |
 | | fast | `a4500-dfl7-32k` (DFlash2 drafter) | 32k | f16 | 92.2 | 1395 t/s |
 | | 262k | `a4500-mtp3-262k-q4` | 262k | q4_0 | 91.0 | 1449 t/s |
@@ -328,6 +329,16 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   65-67 after a 10.5k-token prompt read at 1,114 tok/s (two runs each, 800 tokens). It has no drafter for Inkling (its
   draft block and DSpark are not used: `draft_n` 0), so it is faster than Strata 0.2.19 (64 / 44) but slower than Maya
   v1.1.84's `512k-fast` (118-162 code, 84-87 prose) on the same card. Not run on the hard suite.
+- **DFlash 2 drafter for Inkling-2-Mini** (incoai/Inkling-2-Mini-DFlash2; its own runtime is SGLang with the BF16 model
+  on an H200). Maya has no DFlash 2 for Inkling, so it was run on Strata 0.2.23's `strata-inkling` 0.1.71 (CUDA 13, in
+  `kernel/strata-inkling-0171`) with strata-engine's 4/8-bit copy of the drafter (`Inkling-2-Mini-DFlash2-mix`, 552 MB,
+  SHA-256 checked, saved as `models/inkling-2-mini-maya/dflash2.safetensors`, which the engine picks up by itself):
+  preset `strata-dflash2`, SQ-15 pack, A4500 alone, 64k, FP8 KV. The same bench, same day, two runs each, 800 tokens:
+  at the model's default sampling (temperature 1.0) **52-59 tok/s on code, 42-47 on prose** (about half the drafted
+  tokens accepted); greedy 88-116 on code, 63 on prose (73-87% accepted on code). Maya v1.1.84 `512k-fast` (DSpark
+  drafter) on the same prompts: 103-123 code, 75-81 prose at the default sampling, 104-105 / 81-85 greedy. So DFlash 2
+  drafts well, but Strata's kernels are slow on the A4500 (sm_86; they target RTX 40 / 50) and Maya stays the fastest.
+  A 10.5k-token prompt reads at 1,612 tok/s on Strata. Raw numbers in `results/strata-dflash2-bench-*.txt`.
 - **Inkling kernel `bin-inklings`** (realugbun's `inkling2-speed` fork of llama.cpp: upstream `e50c254a` + fused CUDA
   kernels for Inkling 2's small op chains): every Inkling preset runs on it. Against `bin-inklingm` with the same files and
   settings: A4500 base 36.3 -> 58.1 tok/s, uncensored 37.5 -> 54.6, V100 IQ3_S 33.0 -> 48.3, 128k 36.9 -> 52.8; 7k prompts
