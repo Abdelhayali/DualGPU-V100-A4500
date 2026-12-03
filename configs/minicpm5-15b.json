@@ -1,0 +1,175 @@
+{
+  "id": "minicpm5-15b",
+  "name": "MiniCPM5-15B-A2.5B (openbmb, MoE 15B / 2.5B active, 160 experts, text only, hybrid thinking)",
+  "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+  "draft": "MiniCPM5-15B-A2.5B-DSpark.gguf",
+  "kernel": "dfl2",
+  "files": [
+    {
+      "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "file": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "gb": 9.12,
+      "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523"
+    },
+    {
+      "repo": "openbmb/MiniCPM5-15B-A2.5B-GGUF",
+      "file": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+      "gb": 15.97,
+      "sha256": "ae49af3be3980a40dd8761b9674e73b1324ff1e51afe25044ae3480eb2180f03"
+    },
+    {
+      "repo": "openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF",
+      "file": "MiniCPM5-15B-A2.5B-DSpark.gguf",
+      "gb": 0.86,
+      "sha256": "13841d58795d722acfe260b30f8ef2bcd7dfa83709309287d399bb7ecd46df9e",
+      "note": "DSpark drafter, spec=dspark"
+    }
+  ],
+  "sampling": [
+    "--temp",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--min-p",
+    "0"
+  ],
+  "notes": "Thinking on by default (openbmb sampling for thinking mode). llama.cpp master (kernel bin-dfl2). KV is small (2 KV heads x 28 layers: 28 KiB/token f16), so long context is cheap.",
+  "configs": [
+    {
+      "name": "v100-q4-nodraft-128k",
+      "ctx": 131072,
+      "gpu": "V100",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512
+    },
+    {
+      "name": "v100-q4-dsp7-128k",
+      "ctx": 131072,
+      "gpu": "V100",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "spec": "dspark",
+      "n": 7
+    },
+    {
+      "name": "v100-q4-dsp4-128k",
+      "ctx": 131072,
+      "gpu": "V100",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "spec": "dspark",
+      "n": 4
+    },
+    {
+      "name": "v100-q4-dsp2-128k",
+      "ctx": 131072,
+      "gpu": "V100",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "spec": "dspark",
+      "n": 2
+    },
+    {
+      "name": "a4500-q4-nodraft-128k",
+      "ctx": 131072,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512
+    },
+    {
+      "name": "a4500-q4-dsp7-128k",
+      "ctx": 131072,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "spec": "dspark",
+      "n": 7
+    },
+    {
+      "name": "a4500-q4-dsp4-128k",
+      "ctx": 131072,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "spec": "dspark",
+      "n": 4
+    },
+    {
+      "name": "a4500-q4-dsp2-128k",
+      "ctx": 131072,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "spec": "dspark",
+      "n": 2
+    },
+    {
+      "name": "v100-q4-dsp4-262k-q8",
+      "ctx": 262144,
+      "gpu": "V100",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "kv": "q8_0",
+      "spec": "dspark",
+      "n": 4
+    },
+    {
+      "name": "a4500-q4-dsp4-512k-q8",
+      "ctx": 524288,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "b": 512,
+      "ub": 512,
+      "kv": "q8_0",
+      "spec": "dspark",
+      "n": 4
+    },
+    {
+      "name": "a4500-q8-nodraft-64k-q8",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+      "b": 512,
+      "ub": 512,
+      "kv": "q8_0"
+    },
+    {
+      "name": "a4500-q8-dsp4-64k-q8",
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "MiniCPM5-15B-A2.5B-Q8_0.gguf",
+      "b": 512,
+      "ub": 512,
+      "kv": "q8_0",
+      "spec": "dspark",
+      "n": 4
+    }
+  ],
+  "sets": {
+    "v100": [
+      "v100-q4-nodraft-128k",
+      "v100-q4-dsp7-128k",
+      "v100-q4-dsp4-128k",
+      "v100-q4-dsp2-128k",
+      "v100-q4-dsp4-262k-q8"
+    ],
+    "a4500": [
+      "a4500-q4-nodraft-128k",
+      "a4500-q4-dsp7-128k",
+      "a4500-q4-dsp4-128k",
+      "a4500-q4-dsp2-128k",
+      "a4500-q4-dsp4-512k-q8",
+      "a4500-q8-nodraft-64k-q8",
+      "a4500-q8-dsp4-64k-q8"
+    ]
+  }
+}

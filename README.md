@@ -56,11 +56,13 @@ start.bat minicpm-v4.7-35b-a3b fast       :: a named preset
 | 26 | Ripple-65B Preview AD-IQ3_XXS (28.0 GB, dense), text only | `64k` | 64k | 13.9 | 75 | 100 | 83 | 100 | 100 | - | 100 | **79.8**\* |
 | 27 | Kintsugi-27B (Qwen3.8-27B at 2.47 bpw, 10.5 GB, EXL3 trellis, A4500 only, MTP), vision | `128k` | 128k | 89.6 | 88 | 95 | 42 | 88 | 83 | 88 | 50 | **76.1** |
 | 28 | Inkling-2-Mini SQ-15 on the **Strata 0.2.19 engine** (14.35 GB, A4500 only, reasoning effort low), text only here | `start-maya.bat strata` | 64k | 74.3 | 81 | 95 | 50 | 100 | 83 | - | 50 | **65.6**\* |
-| 29 | GigaChat4 37B-A4B Q4_K_M (23.3 GB, Giga MoE, llama.cpp PR #32767 build `kernel\bin-giga`, both cards 75/25), text only; 77.7 with reasoning on (board below) | `262k` | 262k | 78.1 | 63 | 90 | 42 | 100 | 83 | - | 50 | **61.1**\* |
-| 30 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
-| 31 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
-| 32 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
-| 33 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
+| 29 | MiniCPM5-15B-A2.5B Q8_0 (16.0 GB, openbmb, MoE 2.5B active, A4500 only) + DSpark drafter (4 ahead), llama.cpp master `kernelin-dfl2`, text only; 73.1 with reasoning on (board below), 74.8 over the 6 text categories | `a4500-q8-dsp4-64k-q8` | 64k | 127.6 | 81 | 80 | 50 | 88 | 100 | - | 50 | **64.1**\* |
+| 30 | GigaChat4 37B-A4B Q4_K_M (23.3 GB, Giga MoE, llama.cpp PR #32767 build `kernel\bin-giga`, both cards 75/25), text only; 77.7 with reasoning on (board below) | `262k` | 262k | 78.1 | 63 | 90 | 42 | 100 | 83 | - | 50 | **61.1**\* |
+| 31 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
+| 32 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
+| 33 | MiniCPM5-15B-A2.5B Q4_K_M (9.1 GB, openbmb, MoE 2.5B active, **V100 only**) + DSpark drafter (2 ahead), llama.cpp master `kernelin-dfl2`, text only; 69.5 with reasoning on (board below), 68.8 over the 6 text categories | `v100-q4-dsp2-128k` | 128k | 167.4 | 50 | 75 | 50 | 88 | 100 | - | 50 | **58.9**\* |
+| 34 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
+| 35 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
 
 Qwen3.8-40B Ultimate Heretic (marked "thinking on") ran with reasoning on (`eval_thinking`, 5x token budget): with `enable_thinking=false` this model still reasons, into
 the answer, without closing `</think>`, which scored 80.7 (instruction following 8.3, coding 68.8). All other rows ran
@@ -109,7 +111,9 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 | 8 | Ternary Bonsai 2.5 27B PTQ1_0 | 86.5 | 44 | 100 | 100 | 100 | 100 | 88 | 100 | **90.2** | 80.1 | +10.1 |
 | 9 | Inkling-2-Mini IQ4_NL | 36.2 | 56 | 100 | 83 | 62 | 83 | 100 | 100 | **83.6** | 92.0 | -8.4 |
 | 10 | GigaChat4 37B-A4B Q4_K_M (text only, 5x budget) | 77.3 | 81 | 100 | 75 | 88 | 100 | 0 | 100 | **77.7** | 61.1 | +16.6 |
-| 11 | Apex-35B-V1.0 Q4_K_M (text only) | 101.0 | 31 | 95 | 58 | 88 | 100 | 0 | 100 | **67.4** | 60.4 | +7.0 |
+| 11 | MiniCPM5-15B-A2.5B Q8_0 (text only, 5x budget) | 117.2 | 75 | 95 | 67 | 75 | 100 | 0 | 100 | **73.1** | 64.1 | +9.0 |
+| 12 | MiniCPM5-15B-A2.5B Q4_K_M (text only, 5x budget) | 145.0 | 38 | 95 | 92 | 62 | 100 | 0 | 100 | **69.5** | 58.9 | +10.6 |
+| 13 | Apex-35B-V1.0 Q4_K_M (text only) | 101.0 | 31 | 95 | 58 | 88 | 100 | 0 | 100 | **67.4** | 60.4 | +7.0 |
 
 - Reasoning raises instruction following on every Qwen model (Qwen3.8-27B 58 -> 100, Qwen3.6 50 -> 92) and fixes
   Qwen3.8-27B's long-context misses (50 -> 100). It costs coding: Qwen3.8-27B drops 88 -> 50 and Inkling 81 -> 56, mostly
@@ -357,6 +361,25 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   stays on the GPUs but the drafter is off: a flat 31 tok/s. Hard suite on two cards **66.3** (coding 94, reasoning 95,
   instructions 42, search 100, agent 83, long context 50; 77.3 over the 6 text categories), the best Strata score here and
   far below Maya `512k-fast` (91.1 with reasoning low, vision on, 118-162 tok/s on code).
+- **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
+  experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
+  [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp
+  master `kernelin-dfl2`, sampling temp 1.0 / top-p 0.95 / min-p 0 (openbmb). KV is tiny (2 KV heads: 28 KiB/token
+  f16), so 262k Q8 KV fits the V100. Speed (tune, mean of code / chat, sets `v100` / `a4500`):
+
+  | | no drafter | DSpark 7 ahead | DSpark 4 ahead | DSpark 2 ahead |
+  |---|---|---|---|---|
+  | V100, Q4_K_M, 128k | 149.1 | 140.0 | 157.0 | **159.7** (174.8 / 144.6) |
+  | A4500, Q4_K_M, 128k | 143.6 | 122.8 | **141.6** (165.3 / 117.8) | 135.5 |
+  | A4500, Q8_0, 64k Q8 KV | 113.6 | | **118.9** (132.6 / 105.1) | |
+
+  V100 Q4 at 262k Q8 KV: 155.7. A4500 Q4 at 512k Q8 KV fills the card (20.0 GB) and drops to 81.9. Hard suite (vision
+  counted 0): reasoning off Q4 58.9 / Q8 64.1 (68.8 / 74.8 over the 6 text categories); reasoning on (5x budget) Q4
+  69.5 / Q8 73.1 (81.1 / 85.3 text only). Tool calling is 100 in every run. With reasoning off it loses on instructions
+  (50) and long context (50), and its math answers often end in LaTeX `oxed{}` that the last-line grader rejects;
+  reasoning on fixes those (reasoning 95, long context 100) but long thinking costs code answers (Q4 coding 38: no
+  code in the reply). Q8 is clearly better at code than Q4 (81 vs 50 off). The fastest model here per token, not the
+  most accurate.
 - **Inkling-2-Mini Ora 2.4 / 2.6 bpw** ([oracomputing/Inkling-2-Mini-Ora-GGUF](https://huggingface.co/oracomputing/Inkling-2-Mini-Ora-GGUF),
   7.76 / 8.45 GB, SHA-256 checked), llama.cpp master `kernelin-dfl2`, 64k, f16 KV, b/ub 256, reasoning effort minimal,
   vision on (presets `v100-ora*` / `a4500-ora*`, sets `ora-v100` / `ora-a4500`). Speed (tune, code / chat):
