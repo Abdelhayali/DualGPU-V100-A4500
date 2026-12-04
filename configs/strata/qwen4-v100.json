@@ -1,5 +1,5 @@
 {
- "note": "Qwen4-35B-A3B UD-IQ3_XXS on Strata qwen4-opt (sm_70 experimental build), V100 alone, 262k int8 KV, MTP 4: 106-134 tok/s, 15k prefill 2,342 t/s; text only",
+ "note": "Qwen4-35B-A3B UD-IQ3_XXS on Strata qwen4-opt (sm_70 experimental build), V100 alone, 262k int8 KV, MTP 4: 106-134 tok/s, 15k prefill 2,342 t/s; images through strata-vision on the other card",
  "exe": "D:/DualGPU/kernel/build-strata-q4-v100/strata.exe",
  "args": [
   "--pack",
@@ -31,12 +31,21 @@
   "--expert-cache",
   "auto",
   "--conversation-cache-mib",
-  "1024"
+  "1024",
+  "--vision"
  ],
  "cwd": "D:/DualGPU/kernel/src-strata-q4/terminal",
  "tokenizer": "D:/DualGPU/models/qwen4-35b-a3b/strata/pack-IQ3_XXS/tokenizer",
  "model_name": "qwen4-35b-a3b",
  "log": "D:/DualGPU/results/logs/strata-qwen4.log",
  "gpu": 0,
- "cuda": 12
+ "cuda": 12,
+ "vision": {
+  "exe": "D:/DualGPU/kernel/build-strata-q4-v100/strata-vision.exe",
+  "mmproj": "D:/DualGPU/models/qwen4-35b-a3b/mmproj-F16.gguf",
+  "model": "D:/DualGPU/models/qwen4-35b-a3b/strata/Qwen4-35B-A3B-UD-IQ3_XXS-trunk40.gguf",
+  "gpu": true,
+  "cuda_device": 1,
+  "max_tokens": 1024
+ }
 }

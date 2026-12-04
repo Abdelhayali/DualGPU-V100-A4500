@@ -231,3 +231,5 @@ PR Niko1221/Strata#7779 changes only the BF16 MTP route's `mtp_rt.py`; with unsl
 `tools\build-strata-q4.bat` (sm_86, the A4500) and `tools\build-strata-q4.bat v100` (sm_70 with
 `-DSTRATA_EXPERIMENTAL_SM60=ON`). The engine has no GPU kernels for IQ2_XS / IQ2_S experts, so both cards use UD-IQ3_XXS.
 Files: `tools\prep-strata-qwen4.bat`. Start: `start-strata-qwen4.bat [a4500|v100] [port]` (configs `configs\strata\`).
+
+- `build-strata-q4\strata-vision.exe` and `build-strata-q4-v100\strata-vision.exe`: Strata's own picture reader from the same source (`terminal\tools\vision`, `-DSTRATA_VISION_CUDA=ON -DSTRATA_PORTABLE=ON`, CUDA 12.9, archs 70-real;86-real), built by `tools\build-strata-vision.bat`.

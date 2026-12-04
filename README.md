@@ -430,7 +430,11 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   - The engram table in RAM (`--ple-io ram`) and int8 KV.
   - A uniform expert profile filling the VRAM expert cache.
 
-  Start it with `start-strata-qwen4.bat [a4500|v100] [port]`. It is text only for now: `strata-vision` is not built.
+  Start it with `start-strata-qwen4.bat [a4500|v100] [port]`. Images work: Strata's own picture reader
+  (`strata-vision.exe`, built for sm_70 + sm_86 by `tools\build-strata-vision.bat`, the unsloth `mmproj-F16.gguf`) runs
+  on the **other** card (`"vision": {"cuda_device": N}`), so the engine keeps all of its VRAM for experts and decode
+  speed is unchanged (A4500 code 161-164 tok/s with images on). A picture takes about 1.3 s (4.3 s the first time,
+  while the reader warms up).
   Greedy bench (800 tokens, decode tok/s; prefill = a 15k-token prompt):
 
   | card, context | experts in VRAM | code | prose | prefill 15k |
@@ -447,12 +451,16 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   - IQ3_XXS experts read prompts on the FP16 path (32 of 40 layers). alesha-pro's IQ4_XS gets 3,006 t/s at 8k on a
     3090, but at 20.5 GB it does not fit our cards whole.
 
-  Hard suite, A4500, 262k:
-  - Reasoning off: 77.7. Text categories: coding 93.8, reasoning 100, ifeval 50, search 100, agent 100, long context
-    100, so **90.6 over the 6 text categories** (llama.cpp on the same card: 85.3 including vision).
-  - Reasoning on (5x budget): **82.7**. Text categories: coding 87.5, ifeval 91.7, the rest 100, so **96.5 over the
-    text categories**.
-  - Vision counts as 0 in both, because it is not set up. Speed during the suite: 158.5 / 159.0 tok/s.
+  Hard suite, 262k, images on:
+
+  | | coding | reasoning | ifeval | search | agent | vision | long ctx | overall |
+  |---|---|---|---|---|---|---|---|---|
+  | A4500, reasoning off | 93.8 | 100 | 50 | 100 | 100 | 75 | 100 | **88.4** |
+  | A4500, reasoning on (5x budget) | 87.5 | 100 | 91.7 | 100 | 100 | **100** | 100 | **97.0** |
+  | V100, reasoning off | 93.8 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **87.2** |
+
+  llama.cpp on the A4500 scored 85.3 with reasoning off. Speed during the suites: 158.5-159.0 tok/s (A4500), 128.2
+  (V100).
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp
