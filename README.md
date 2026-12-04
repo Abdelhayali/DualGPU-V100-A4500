@@ -29,27 +29,27 @@ start.bat minicpm-v4.7-35b-a3b fast       :: a named preset
 | # | model (quant, size) | preset | ctx | gen tok/s | coding | reasoning | instr | search | agent | vision | longctx | **overall** |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Inkling-2-Mini Uncensored AD-IQ3_S (13.3 GB, AtomicChat, looped MoE, **V100 only**, reasoning effort minimal), vision | `v100` | 32k | 32.2 | 81 | 100 | 100 | 100 | 83 | 100 | 100 | **94.9** |
-| 2 | Inkling-2-Mini UD-Q3_K_XL (13.6 GB, looped MoE, **V100 only**) + **DFlash 2 drafter** (maternion Q8_0 GGUF, 7 ahead), llama.cpp master `kernelin-dfl2`, reasoning effort minimal, vision | `v100-q3-dfl2n7-64k-q8-min` | 64k | 52.6 | 81 | 100 | 92 | 100 | 83 | 100 | 100 | **93.7** |
+| 2 | Inkling-2-Mini UD-Q3_K_XL (13.6 GB, looped MoE, **V100 only**) + **DFlash 2 drafter** (maternion Q8_0 GGUF, 7 ahead), llama.cpp master `kernel\bin-dfl2`, reasoning effort minimal, vision | `v100-q3-dfl2n7-64k-q8-min` | 64k | 52.6 | 81 | 100 | 92 | 100 | 83 | 100 | 100 | **93.7** |
 | 3 | Inkling-2-Mini Uncensored AD-Q4_K (16.5 GB, AtomicChat, looped MoE, A4500 only, reasoning effort minimal), vision | `32k` | 32k | 34.9 | 88 | 100 | 83 | 100 | 83 | 100 | 100 | **93.4** |
 | 4 | Qwen3.8-40B Ultimate Heretic (DavidAU) MTP-Q4_K_M (24.2 GB, dense, MTP), vision, **thinking on** (note below) | `64k` | 64k | 37.3 | 81 | 100 | 83 | 100 | 100 | 88 | 100 | **93.1** |
 | 5 | Inkling-2-Mini IQ4_NL (17.6 GB, looped MoE, A4500 only, reasoning effort minimal), vision | `32k` | 32k | 35.1 | 81 | 100 | 92 | 100 | 83 | 88 | 100 | **92.0** |
-| 6 | Inkling-2-Mini **Ora 2.6bpw** (8.45 GB, oracomputing, looped MoE, **V100 only**) + **DFlash 2 drafter** (7 ahead), llama.cpp master `kernelin-dfl2`, reasoning effort minimal, vision | `v100-ora26-dfl2n7-64k-min` | 64k | 80.5 | 81 | 100 | 75 | 100 | 83 | 100 | 100 | **91.4** |
+| 6 | Inkling-2-Mini **Ora 2.6bpw** (8.45 GB, oracomputing, looped MoE, **V100 only**) + **DFlash 2 drafter** (7 ahead), llama.cpp master `kernel\bin-dfl2`, reasoning effort minimal, vision | `v100-ora26-dfl2n7-64k-min` | 64k | 80.5 | 81 | 100 | 75 | 100 | 83 | 100 | 100 | **91.4** |
 | 7 | Inkling-2-Mini UD-Q4_K_XL, layers 20-23 experts in NVFP4 (15.6 GB, `tools/ik2_nvfp4_tail.py`), **Maya engine** v1.1.75 + drafter, A4500 only, reasoning effort low (note below), vision | `start-maya.bat` (`512k-fast`) | 512k | 128.5 | 75 | 100 | 92 | 100 | 83 | 88 | 100 | **91.1** |
 | 8 | Qwen3.8-27B UD-Q4_K_M (16.6 GB, dense, MTP), vision | `128k` | 128k | 58.8 | 94 | 100 | 42 | 100 | 100 | 100 | 100 | **90.8** |
 | 9 | Huihui Gemma-4-26B-A4B-it QAT abliterated Q4_K (16.8 GB, MoE), vision | `262k` | 262k | 86.5 | 88 | 100 | 83 | 88 | 100 | 75 | 100 | **90.5** |
 | 10 | OrcaCyber-Nano 1.0 27B Mix-15.7G (MTP), vision | `128k` | 128k | 61.6 | 94 | 100 | 50 | 100 | 100 | 88 | 100 | **90.2** |
 | 11 | Inkling-2-Mini abliterated Mix-16G (15.7 GB, orcarouter, looped MoE, A4500 only, reasoning effort minimal), vision | `32k` | 32k | 57.5 | 69 | 100 | 92 | 100 | 83 | 88 | 100 | **90.2** |
 | 12 | Inkling-2-Mini UD-Q3_K_XL (13.6 GB, looped MoE, **V100 only**, no drafter, `bin-inklings`), reasoning effort minimal, vision | `v100-q3-64k-q8-ub64-min` | 64k | 36.5 | 63 | 100 | 92 | 100 | 83 | 88 | 100 | **89.3** |
-| 13 | **Qwen4-35B-A3B** UD-Q4_K_XL (24.7 GB + 11.5 GB engram, MoE 3B active, both cards 55/45), llama.cpp master b12973 `kernelin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; **97.9 with reasoning on** (board below) | `both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC` | 512k | 59.3 | 81 | 95 | 58 | 88 | 100 | 100 | 100 | **88.9** |
+| 13 | **Qwen4-35B-A3B** UD-Q4_K_XL (24.7 GB + 11.5 GB engram, MoE 3B active, both cards 55/45), llama.cpp master b12973 `kernel\bin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; **97.9 with reasoning on** (board below) | `both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC` | 512k | 59.3 | 81 | 95 | 58 | 88 | 100 | 100 | 100 | **88.9** |
 | 14 | Qwen3.6-35B-A3B UD-Q5_K_XL (25.3 GB, MoE, MTP), vision | `128k` | 128k | 99.6 | 94 | 100 | 50 | 88 | 100 | 88 | 100 | **88.4** |
 | 15 | Surogate3.7-35B-A3B Q5_K_M (25.3 GB, MoE, MTP, converted here), vision | `128k` | 128k | 105.3 | 100 | 100 | 42 | 88 | 100 | 88 | 100 | **88.1** |
 | 16 | WeMM-Ecom-35B-A3B Q5_K_M (27.0 GB, MoE, Tencent e-commerce fine-tune of Qwen3.5-35B-A3B, no MTP), vision | `128k` | 128k | 86.2 | 81 | 100 | 42 | 100 | 100 | 88 | 100 | **87.2** |
-| 17 | Inkling-2-Mini **Ora 2.6bpw** (8.45 GB, oracomputing, looped MoE, A4500 only) + **DFlash 2 drafter** (5 ahead), llama.cpp master `kernelin-dfl2`, reasoning effort minimal, vision | `a4500-ora26-dfl2n5-64k-min` | 64k | 78.7 | 69 | 100 | 67 | 100 | 83 | 88 | 100 | **86.6** |
+| 17 | Inkling-2-Mini **Ora 2.6bpw** (8.45 GB, oracomputing, looped MoE, A4500 only) + **DFlash 2 drafter** (5 ahead), llama.cpp master `kernel\bin-dfl2`, reasoning effort minimal, vision | `a4500-ora26-dfl2n5-64k-min` | 64k | 78.7 | 69 | 100 | 67 | 100 | 83 | 88 | 100 | **86.6** |
 | 18 | MiniCPM-V 4.7 35B-A3B Q6_K (26.6 GB), vision | `128k` | 128k | 83.6 | 94 | 100 | 33 | 88 | 100 | 88 | 100 | **86.0** |
 | 19 | Inkling-2-Mini-**Unbound** v2 (nokeepai, uncensored; UD-Q4_K_XL graft with NVFP4 tail, 15.6 GB), **Maya engine** v1.1.84 + drafter, A4500 only, reasoning effort low (note below), vision | `start-maya.bat unbound-262k-fast` | 262k | 132.7 | 69 | 100 | 75 | 100 | 67 | 88 | 100 | **85.4** |
-| 20 | **Qwen4-35B-A3B** UD-IQ3_XXS (17.2 GB + engram, A4500 only), llama.cpp master b12973 `kernelin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; 95.2 with reasoning on | `a4500-iq3xxs-nodraft-512k-q4-ub64-mmC` | 512k | 61.7 | 81 | 95 | 58 | 75 | 100 | 88 | 100 | **85.3** |
+| 20 | **Qwen4-35B-A3B** UD-IQ3_XXS (17.2 GB + engram, A4500 only), llama.cpp master b12973 `kernel\bin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; 95.2 with reasoning on | `a4500-iq3xxs-nodraft-512k-q4-ub64-mmC` | 512k | 61.7 | 81 | 95 | 58 | 75 | 100 | 88 | 100 | **85.3** |
 | 21 | Qwen3.8-27B NariQ 3.0 bpw + **grafted MTP layer** (12.9 GB, nari-labs trellis, A4500, MTP head from `tools/mtp_graft.py`, [on Hugging Face](https://huggingface.co/abdelhayali91/Qwen3.8-27B-NariQ-MTP-GGUF)), vision on the V100 | `64k-mtp` | 64k | 56.9 | 75 | 95 | 50 | 88 | 100 | 88 | 100 | **85.0** |
-| 22 | **Qwen4-35B-A3B** UD-IQ2_XS (13.0 GB + engram, **V100 only**) + MTP 2, llama.cpp master b12973 `kernelin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; **98.2 with reasoning on** (board below) | `v100-iq2xs-mtp2-262k-q4-ub64-mmC` | 262k | 74.5 | 88 | 100 | 42 | 88 | 100 | 75 | 100 | **84.5** |
+| 22 | **Qwen4-35B-A3B** UD-IQ2_XS (13.0 GB + engram, **V100 only**) + MTP 2, llama.cpp master b12973 `kernel\bin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; **98.2 with reasoning on** (board below) | `v100-iq2xs-mtp2-262k-q4-ub64-mmC` | 262k | 74.5 | 88 | 100 | 42 | 88 | 100 | 75 | 100 | **84.5** |
 | 23 | Qwen3.8-27B UD-Q5_K_XL (20.9 GB, MTP), vision | `128k` | 128k | 51.3 | 88 | 95 | 58 | 100 | 100 | 88 | 50 | **82.6** |
 | 24 | Phai-A1-35B-1M i1-Q5_K_M (25.3 GB, MoE, MTP, coding / agent fine-tune of Qwen3.6-35B-A3B), vision | `128k` | 128k | 101.6 | 75 | 95 | 42 | 75 | 100 | 88 | 100 | **82.0** |
 | 25 | Qwen3.8-27B pi-adapted (harness-hub LoRA on UD-Q5_K_XL 21.0 GB + 0.3 GB, MTP), vision | `128k` | 128k | 43.8 | 81 | 100 | 50 | 100 | 100 | 88 | 50 | **81.2** |
@@ -59,11 +59,11 @@ start.bat minicpm-v4.7-35b-a3b fast       :: a named preset
 | 29 | Ripple-65B Preview AD-IQ3_XXS (28.0 GB, dense), text only | `64k` | 64k | 13.9 | 75 | 100 | 83 | 100 | 100 | - | 100 | **79.8**\* |
 | 30 | Kintsugi-27B (Qwen3.8-27B at 2.47 bpw, 10.5 GB, EXL3 trellis, A4500 only, MTP), vision | `128k` | 128k | 89.6 | 88 | 95 | 42 | 88 | 83 | 88 | 50 | **76.1** |
 | 31 | Inkling-2-Mini SQ-15 on the **Strata 0.2.19 engine** (14.35 GB, A4500 only, reasoning effort low), text only here | `start-maya.bat strata` | 64k | 74.3 | 81 | 95 | 50 | 100 | 83 | - | 50 | **65.6**\* |
-| 32 | MiniCPM5-15B-A2.5B Q8_0 (16.0 GB, openbmb, MoE 2.5B active, A4500 only) + DSpark drafter (4 ahead), llama.cpp master `kernelin-dfl2`, text only; 73.1 with reasoning on (board below), 74.8 over the 6 text categories | `a4500-q8-dsp4-64k-q8` | 64k | 127.6 | 81 | 80 | 50 | 88 | 100 | - | 50 | **64.1**\* |
+| 32 | MiniCPM5-15B-A2.5B Q8_0 (16.0 GB, openbmb, MoE 2.5B active, A4500 only) + DSpark drafter (4 ahead), llama.cpp master `kernel\bin-dfl2`, text only; 73.1 with reasoning on (board below), 74.8 over the 6 text categories | `a4500-q8-dsp4-64k-q8` | 64k | 127.6 | 81 | 80 | 50 | 88 | 100 | - | 50 | **64.1**\* |
 | 33 | GigaChat4 37B-A4B Q4_K_M (23.3 GB, Giga MoE, llama.cpp PR #32767 build `kernel\bin-giga`, both cards 75/25), text only; 77.7 with reasoning on (board below) | `262k` | 262k | 78.1 | 63 | 90 | 42 | 100 | 83 | - | 50 | **61.1**\* |
 | 34 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
 | 35 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
-| 36 | MiniCPM5-15B-A2.5B Q4_K_M (9.1 GB, openbmb, MoE 2.5B active, **V100 only**) + DSpark drafter (2 ahead), llama.cpp master `kernelin-dfl2`, text only; 69.5 with reasoning on (board below), 68.8 over the 6 text categories | `v100-q4-dsp2-128k` | 128k | 167.4 | 50 | 75 | 50 | 88 | 100 | - | 50 | **58.9**\* |
+| 36 | MiniCPM5-15B-A2.5B Q4_K_M (9.1 GB, openbmb, MoE 2.5B active, **V100 only**) + DSpark drafter (2 ahead), llama.cpp master `kernel\bin-dfl2`, text only; 69.5 with reasoning on (board below), 68.8 over the 6 text categories | `v100-q4-dsp2-128k` | 128k | 167.4 | 50 | 75 | 50 | 88 | 100 | - | 50 | **58.9**\* |
 | 37 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
 | 38 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
 
@@ -369,8 +369,8 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   far below Maya `512k-fast` (91.1 with reasoning low, vision on, 118-162 tok/s on code).
 - **Qwen4-35B-A3B** ([unsloth GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), MoE 35B / 3B active, hybrid
   Gated DeltaNet + sparse attention, MTP, vision, 1M native context, plus a 20B **engram** n-gram table). Needs llama.cpp
-  with PR #33626 (merged 2026-12-03): `kernelin-qwen4` = master 59b716523 (b12973), built with
-  `toolsuild-kernel.bat D:\pxa\cuda-12.9 qwen4`. Every quant ships the same 11.5 GB `-00002` engram shard (IQ4_NL,
+  with PR #33626 (merged 2026-12-03): `kernel\bin-qwen4` = master 59b716523 (b12973), built with
+  `tools\build-kernel.bat D:\pxa\cuda-12.9 qwen4`. Every quant ships the same 11.5 GB `-00002` engram shard (IQ4_NL,
   SHA-256 419b9385…), downloaded once; it stays in system RAM with unsloth's flags `-ot per_layer_token_embd=CPU
   --load-mode mmap --lazy-mode on`. D: is a hard disk and the engram is read at random, so it lives on the NVMe SSD
   (`C:\ssd-models\qwen4`, junction `models\qwen4-35b-a3b\ssd`; the IQ2_XS / IQ3_XXS weights too, hard links for the
@@ -390,7 +390,7 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp
-  master `kernelin-dfl2`, sampling temp 1.0 / top-p 0.95 / min-p 0 (openbmb). KV is tiny (2 KV heads: 28 KiB/token
+  master `kernel\bin-dfl2`, sampling temp 1.0 / top-p 0.95 / min-p 0 (openbmb). KV is tiny (2 KV heads: 28 KiB/token
   f16), so 262k Q8 KV fits the V100. Speed (tune, mean of code / chat, sets `v100` / `a4500`):
 
   | | no drafter | DSpark 7 ahead | DSpark 4 ahead | DSpark 2 ahead |
@@ -402,12 +402,12 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   V100 Q4 at 262k Q8 KV: 155.7. A4500 Q4 at 512k Q8 KV fills the card (20.0 GB) and drops to 81.9. Hard suite (vision
   counted 0): reasoning off Q4 58.9 / Q8 64.1 (68.8 / 74.8 over the 6 text categories); reasoning on (5x budget) Q4
   69.5 / Q8 73.1 (81.1 / 85.3 text only). Tool calling is 100 in every run. With reasoning off it loses on instructions
-  (50) and long context (50), and its math answers often end in LaTeX `oxed{}` that the last-line grader rejects;
+  (50) and long context (50), and its math answers often end in LaTeX `\boxed{}` that the last-line grader rejects;
   reasoning on fixes those (reasoning 95, long context 100) but long thinking costs code answers (Q4 coding 38: no
   code in the reply). Q8 is clearly better at code than Q4 (81 vs 50 off). The fastest model here per token, not the
   most accurate.
 - **Inkling-2-Mini Ora 2.4 / 2.6 bpw** ([oracomputing/Inkling-2-Mini-Ora-GGUF](https://huggingface.co/oracomputing/Inkling-2-Mini-Ora-GGUF),
-  7.76 / 8.45 GB, SHA-256 checked), llama.cpp master `kernelin-dfl2`, 64k, f16 KV, b/ub 256, reasoning effort minimal,
+  7.76 / 8.45 GB, SHA-256 checked), llama.cpp master `kernel\bin-dfl2`, 64k, f16 KV, b/ub 256, reasoning effort minimal,
   vision on (presets `v100-ora*` / `a4500-ora*`, sets `ora-v100` / `ora-a4500`). Speed (tune, code / chat):
 
   | | no drafter | DFlash 2, 7 ahead | DFlash 2, 5 ahead | DSpark (Ora's drafter), 2 ahead |
@@ -424,7 +424,7 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
 - **Inkling-2-Mini UD-Q3_K_XL on the V100, with and without DFlash 2** (unsloth's 13.63 GB file, SHA-256 checked). Without
   a drafter on `bin-inklings` (`v100-q3-*` presets, b/ub 128 or 64, Q8 KV): 39.3 tok/s at 32k and 64k, 38.9 at 128k (Q4
   KV), hard suite **89.3** at 64k (coding 63, vision 88). With the **DFlash 2 drafter** on llama.cpp master (ce94c097b, which
-  has PR #33073 "DFlash2: support Inkling-2-Mini DFlash2"; built as `kernelin-dfl2` with CUDA 12.9 for sm_70 + sm_86;
+  has PR #33073 "DFlash2: support Inkling-2-Mini DFlash2"; built as `kernel\bin-dfl2` with CUDA 12.9 for sm_70 + sm_86;
   `--spec-type draft-dflash2`, `spec: dflash2` in the presets) and maternion's `Inkling-2-Mini-DFlash2-Draft-Q8_0.gguf`
   (538 MB): 7 ahead **50.1 tok/s** (code 55.5, chat 44.8, 42% accepted), 5 ahead 46.5, 3 ahead 48.8 (57% accepted); the
   same build without a drafter 35.2. 64k with 7 ahead: 49.7 tok/s, 15.9 GB of the V100, and hard suite **93.7** at 52.6
