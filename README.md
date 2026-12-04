@@ -66,7 +66,7 @@ split and packed with Strata's tools (`tools\prep-strata-qwen4.bat`), plus unslo
 | quantization | cards | ctx | decode tok/s (code / prose) | prefill (15k prompt) | on | off | config (`configs/strata/`) |
 |---|---|---|---|---|---|---|---|
 | **UD-Q4_K_XL** | **A4500** | **1M** | **118-150 / 122-128** | 2,453 t/s | **99.1** | 88.6 | `qwen4-a4500-q4-1m.json` (default) |
-| UD-Q4_K_XL | V100 | **1M** | 110-123 / 98-107 | 2,101 t/s | | | `qwen4-v100-q4-1m.json` |
+| UD-Q4_K_XL | V100 | **1M** | 110-123 / 98-107 | 2,101 t/s | 96.4 | 84.2 | `qwen4-v100-q4-1m.json` |
 | UD-Q4_K_XL | A4500 | 512k | 129-155 / 118-132 | 2,558 t/s | 96.4 | 86.2 | `qwen4-a4500-q4.json` |
 | UD-Q4_K_XL | V100 | 512k | 101-125 / 101-109 | 2,159 t/s | 99.1 | 82.4 | `qwen4-v100-q4.json` |
 | UD-Q4_K_XL | V100 alone (pictures on the V100 too) | 512k | 80-110 / 83-100 | 2,090 t/s | 94.6 | 87.5 | `qwen4-v100solo-q4.json` |
