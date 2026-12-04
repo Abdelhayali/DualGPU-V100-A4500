@@ -1,4 +1,4 @@
-# Writes catalog.json for the GUI (gui\launcher.py, START-GUI.bat) from configs\<model>.json, presets.json,
+﻿# Writes catalog.json for the GUI (gui\launcher.py, START-GUI.bat) from configs\<model>.json, presets.json,
 # configs\files.json (sizes + hashes, tools\fill-hashes.py) and the tune results. Presets from presets.json come first;
 # every other config that passed tune.ps1 follows as an extra preset. Parameters come from Get-SrvArgs, so the GUI starts
 # exactly what tune.ps1 / start.bat tested. Usage: tools\make-catalog.ps1
@@ -73,6 +73,12 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
         if ($c.gpu) { $e1.gpu = $c.gpu }                          # one card only: the launcher hides the other
         $list += $e1
     }
+    foreach ($p in @($m.strata_presets)) {   # tested Strata setups (configs\strata\*.json), started by the launcher's strata-cfg type
+        if (-not $p) { continue }
+        $list += [ordered]@{ id = $p.name; name = "$($p.name): $($p.summary)"; kernel = 'strata-q4'; kernels = @('strata-q4')
+                             bench = $p.bench; env = [ordered]@{ STRATA_PREFILL_CPU_SHARE = '0' }
+                             params = @(, @('--strata-config', $p.config, '')) }
+    }
     $used = @($pm.presets | ForEach-Object { $_.config })
     foreach ($c in @($m.configs)) {
         $r = $res[$c.name]
@@ -142,6 +148,10 @@ $cat = [ordered]@{
         name = 'llama.cpp master ce94c097b + PR #33073 (DFlash 2, DSpark, MiniCPM5, Ora GGUF)'
         desc = 'kernel\src-dfl2 built with tools\build-kernel.bat (variant dfl2, sm 70 + 86) into kernel\bin-dfl2.'
         exe = 'llama-server.exe'; dir = 'bin-dfl2' }
+      'strata-q4' = [ordered]@{
+        name = 'Strata qwen4-opt (alesha-pro/Strata 3c7556d8, Qwen4 q4_lite, sm_86 / sm_70) + strata-vision'
+        desc = 'Built from kernel\src-strata-q4 by toolsuild-strata-q4.bat [v100] and toolsuild-strata-vision.bat into kerneluild-strata-q4 (A4500) and kerneluild-strata-q4-v100 (V100). Runs a configs\strata\*.json setup through its own OpenAI server.'
+        type = 'strata-cfg'; exe = 'strata.exe'; dir = 'build-strata-q4' }
       'dualgpu-qwen4' = [ordered]@{
         name = 'llama.cpp master 59b716523 b12973 + PR #33626 (Qwen4, engram table)'
         desc = 'kernel\src-qwen4 built with tools\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\bin-qwen4.'

@@ -469,6 +469,41 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   - `--vram-reserve-mib 1400` keeps room for the reader. 4,541 experts fit in VRAM, against 6,106 without the reader.
   - Speed: code 119-124 tok/s, prose 107-109, 8k-prompt answer 97-130, 15k prefill 2,091 t/s.
   - The default reserve of 2,048 MiB left only 4,049 experts on the card: code 95-112 tok/s, prose 99-105.
+
+  **All Strata setups for Qwen4 (2026-12-04)**. Images on in every row. Speed = greedy decode tok/s (code / prose, 800
+  tokens). Prefill = a 15k-token prompt. Hard suite = 7 categories with vision, reasoning on at a 5x token budget.
+
+  | quantization | cards | ctx | decode tok/s | prefill 15k | hard suite, reasoning on | hard suite, reasoning off | engine (code changed?) | config |
+  |---|---|---|---|---|---|---|---|---|
+  | UD-IQ3_XXS | V100 alone (picture reader on the V100) | 262k | 119-124 / 107-109 | 2,091 t/s | 91.4 | 85.7 | Strata qwen4-opt 3c7556d8, sm_70 build: **no code change**, experimental Volta build switch | `qwen4-v100solo.json` |
+  | UD-IQ3_XXS | V100 (picture reader on the A4500) | 262k | 118-134 / 106-112 | 2,342 t/s | 91.4 | 87.2 | same, sm_70: no code change | `qwen4-v100.json` |
+  | UD-IQ3_XXS | A4500 (picture reader on the V100) | 262k | 140-163 / 128-135 | 1,718 t/s | **97.0** | **88.4** | Strata qwen4-opt 3c7556d8, sm_86 build: no code change | `qwen4-a4500.json` |
+  | UD-IQ3_XXS | both cards | - | not tested | | | | | |
+  | UD-Q4_K_XL | V100 alone (picture reader on the V100) | **512k** | 80-110 / 83-100 | 2,090 t/s | 94.6 | 87.5 | sm_70 build: no code change, experimental Volta switch | `qwen4-v100solo-q4.json` |
+  | UD-Q4_K_XL | V100 (picture reader on the A4500) | **512k** | 106-128 / 103-109 | 2,168 t/s | 96.1 | 82.4 | sm_70 build: no code change | `qwen4-v100-q4.json` |
+  | UD-Q4_K_XL | A4500 (picture reader on the V100) | **512k** | **129-155 / 118-132** | 2,558 t/s | **96.4** | 86.2 | sm_86 build: no code change | `qwen4-a4500-q4.json` |
+  | UD-Q4_K_XL | both cards (layer split, picture reader on the A4500) | **1M** | 122-135 / 107-113 | **2,823** t/s | **96.4** (first run 92.6) | 83.5 | sm_70 + sm_86 build (`build-strata-q4.bat both`): no code change, experimental Volta switch | `qwen4-both-q4.json` |
+
+  Notes:
+  - **Engine.** Every row runs alesha-pro/Strata `qwen4-opt` at 3c7556d8 (Strata 0.2.25 + PR #7774). The source is not
+    modified. The only differences are CMake switches: `-DSTRATA_GEOMETRY=q4_lite`, the CUDA architectures, and, for any
+    build that runs on the V100, `-DSTRATA_EXPERIMENTAL_SM60=ON`. Upstream does not support that Volta path. The
+    picture reader is the same source's `strata-vision`, unmodified.
+  - **The Q4 rows reach 512k / 1M by streaming the KV cache** (`--kv-resident 32768`): 32k cells per attention layer
+    stay in VRAM and the rest sits in pinned RAM, so the VRAM goes to experts. On the A4500 this raised the experts in
+    VRAM from 3,629 to 6,394 and decode from 97-112 to 118-155 tok/s at 512k.
+  - **Scores move by a few points between runs.** The suite samples at temperature 1.0, and each category has few
+    items: one coding task is 6.25 points of coding, and one search question is 12.5 points of search. The both-cards
+    reasoning-on suite gave 92.6, then 96.4 on a second run with nothing changed.
+  - **Parallel requests** (`--batch 8 --batch-mtp`, 128k, 600-token answers, total tok/s for 1 / 4 / 8 requests):
+    A4500 Q4_K_XL 94 / 103 / 102; both cards Q4_K_XL 98 / 118 / **163**; both cards IQ3_XXS 89 (8 requests). 300 tok/s
+    is out of reach here. The 8 slots leave room for only about 4,000 experts in VRAM, so 15% of expert work falls to
+    the 2.0 GHz Xeon: 34 ms of each 65 ms batch step on the A4500. The link (Niko1221/Strata PR #7774, the Qwen4 support
+    this build already has) reports 232-266 tok/s total for 8 requests on 3x V100. Its best single-request figure is
+    190.7 tok/s on an RTX PRO 6000.
+  - The UD-Q4_K_XL file is unsloth's, split and packed the same way as IQ3_XXS (`qwen4_split_gguf.py`, then
+    `iq_pack.py --compat-bf16`).
+  - Every setup is a preset in the launcher and the phone app (`strata-*`, kernel type `strata-cfg`).
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp

@@ -1007,5 +1007,49 @@
       "v100-iq2xs-dfl2n3-32k-topk256",
       "a4500-iq3xxs-dfl2n3-32k-ub2048"
     ]
-  }
+  },
+  "strata_presets": [
+    {
+      "name": "strata-q4-both-1m",
+      "config": "configs/strata/qwen4-both-q4.json",
+      "summary": "Strata engine, both cards, UD-Q4_K_XL, 1M ctx (KV streamed), pictures on - 107-135 tok/s",
+      "bench": "code 122-135 / prose 107-113 tok/s, 15k prompt 2,823 t/s"
+    },
+    {
+      "name": "strata-q4-a4500-512k",
+      "config": "configs/strata/qwen4-a4500-q4.json",
+      "summary": "Strata engine, A4500 (pictures read on the V100), UD-Q4_K_XL, 512k ctx (KV streamed) - 118-155 tok/s, hard suite 86.2 / 96.4 reasoning off / on",
+      "bench": "code 129-155 / prose 118-132 tok/s, 15k prompt 2,558 t/s"
+    },
+    {
+      "name": "strata-q4-v100-512k",
+      "config": "configs/strata/qwen4-v100-q4.json",
+      "summary": "Strata engine, V100 (pictures read on the A4500), UD-Q4_K_XL, 512k ctx (KV streamed) - 103-128 tok/s, hard suite 82.4 / 96.1",
+      "bench": "code 106-128 / prose 103-109 tok/s, 15k prompt 2,168 t/s"
+    },
+    {
+      "name": "strata-q4-v100-alone-512k",
+      "config": "configs/strata/qwen4-v100solo-q4.json",
+      "summary": "Strata engine, everything on the V100, UD-Q4_K_XL, 512k ctx (KV streamed) - 80-110 tok/s",
+      "bench": "code 80-110 / prose 83-100 tok/s, 15k prompt 2,090 t/s, VRAM 14.9 GB"
+    },
+    {
+      "name": "strata-a4500",
+      "config": "configs/strata/qwen4-a4500.json",
+      "summary": "Strata engine, A4500 (pictures read on the V100): UD-IQ3_XXS, 262k ctx, MTP 4 - 140-163 tok/s, hard suite 88.4 / 97.0 reasoning off / on",
+      "bench": "code 140-164 / prose 128-141 tok/s, 15k prompt 1,718 t/s"
+    },
+    {
+      "name": "strata-v100",
+      "config": "configs/strata/qwen4-v100.json",
+      "summary": "Strata engine, V100 (pictures read on the A4500): UD-IQ3_XXS, 262k ctx, MTP 4 - 118-134 tok/s, hard suite 87.2",
+      "bench": "code 118-134 / prose 106-112 tok/s, 15k prompt 2,342 t/s"
+    },
+    {
+      "name": "strata-v100-alone",
+      "config": "configs/strata/qwen4-v100solo.json",
+      "summary": "Strata engine, everything on the V100 (A4500 free), pictures too: 262k ctx, 14.9 GB VRAM - 119-124 tok/s, hard suite 85.7",
+      "bench": "code 119-124 / prose 107-109 tok/s, 15k prompt 2,091 t/s, VRAM 14.9 GB"
+    }
+  ]
 }

@@ -157,6 +157,20 @@ def strata_config(mid, k, params, port):
     return [sys.executable, str(kd / "serve" / "server.py"), "--engine", "strata", "--config", str(out)]
 
 
+def is_strata_cfg(k):
+    return catalog()["kernels"][k].get("type") == "strata-cfg"
+
+
+def strata_cfg_cmd(params, port):
+    """A tested Strata setup (configs/strata/*.json, engine + picture reader paths inside): run its OpenAI server
+    (python -m serve.server) from the config's cwd on the launcher's port."""
+    rel = next(p["value"] for p in params if p.get("flag") == "--strata-config")
+    path = ROOT / rel
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    return [sys.executable, "-m", "serve.server", "--engine", "strata", "--config", str(path), "--port", str(port),
+            "--no-api-key", "--host", HOST], Path(cfg["cwd"])
+
+
 def is_maya(k):
     return catalog()["kernels"][k].get("type") == "maya"
 
@@ -469,6 +483,9 @@ def stop_server():
 
 def start_server(mid, preset, k, params, recovering=False):
     m = model_entry(mid)
+    if not params:   # no settings sent (an API client): the preset's own
+        pre0 = next((x for x in m.get("presets", []) if x["id"] == preset), None)
+        params = [{"flag": x[0], "value": x[1], "on": True} for x in (pre0 or {}).get("params", [])]
     missing = [f["name"] for f in m["files"] if not file_path(mid, f["name"]).exists()]
     if missing:
         raise FileNotFoundError("missing model files: " + ", ".join(missing) + " - press Download")
@@ -476,13 +493,15 @@ def start_server(mid, preset, k, params, recovering=False):
         if not kernel_exe(mid, k).exists():
             raise FileNotFoundError(f"kernel '{k}' not installed - press Download")
     stop_server()
-    for exe in ("llama-server.exe", "maya-ik2.exe", "maya-vision.exe"):
+    for exe in ("llama-server.exe", "maya-ik2.exe", "maya-vision.exe", "strata.exe", "strata-vision.exe"):
         subprocess.run(["taskkill", "/F", "/IM", exe], capture_output=True)
     port = catalog().get("server_port", 8899)
     free_port(port)
     time.sleep(2)
     if is_maya(k):
         cmd = maya_cmd(mid, k, params, port)
+    elif is_strata_cfg(k):
+        cmd, scwd = strata_cfg_cmd(params, port)
     elif is_strata(k):
         cmd = strata_config(mid, k, params, port) + ["--port", str(port)]
     elif is_tabby(k):
@@ -502,6 +521,9 @@ def start_server(mid, preset, k, params, recovering=False):
                 cmd[cmd.index("-mg") + 1] = "0"
         except StopIteration:
             log.append(f"[launcher] no GPU matching {pre['gpu']}; the engine sees every GPU")
+    if is_strata_cfg(k):
+        cwd = scwd
+        env["PYTHONIOENCODING"] = "utf-8"
     if is_maya(k):
         env = maya_env(env, mid, params)
         env["PYTHONIOENCODING"] = "utf-8"
