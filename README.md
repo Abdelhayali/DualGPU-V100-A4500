@@ -56,6 +56,55 @@ tok/s = decode speed of one request. Only models installed on this PC are listed
 - Results: `results/hard/*.json`. Removed models (low scores or replaced by Qwen4) and every older measurement are in
   [docs/HISTORY.md](docs/HISTORY.md).
 
+## Scores by category
+
+Points per category (out of 100) for every leaderboard result. "on" / "off" = reasoning on / off.
+
+| model | engine, cards, ctx | reasoning | coding | reasoning tasks | instructions | search | agent / tools | vision | long ctx | **overall** |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Qwen4-35B-A3B Q4_K_XL | Strata, A4500, 1M | on | 93.8 | 100 | 100 | 100 | 100 | 100 | 100 | **99.1** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, A4500, 1M | off | 87.5 | 95 | 50 | 100 | 100 | 87.5 | 100 | **88.6** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, V100, 1M | on | 87.5 | 100 | 100 | 87.5 | 100 | 100 | 100 | **96.4** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, V100, 1M | off | 81.2 | 100 | 50 | 100 | 83.3 | 75 | 100 | **84.2** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, A4500, 512k | on | 87.5 | 100 | 100 | 87.5 | 100 | 100 | 100 | **96.4** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, A4500, 512k | off | 75 | 95 | 58.3 | 87.5 | 100 | 87.5 | 100 | **86.2** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, V100, 512k | on | 93.8 | 100 | 100 | 100 | 100 | 100 | 100 | **99.1** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, V100, 512k | off | 81.2 | 100 | 33.3 | 87.5 | 100 | 75 | 100 | **82.4** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, V100 alone, 512k | on | 87.5 | 100 | 100 | 75 | 100 | 100 | 100 | **94.6** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, V100 alone, 512k | off | 87.5 | 100 | 50 | 75 | 100 | 100 | 100 | **87.5** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, both cards, 1M | on | 87.5 | 100 | 100 | 87.5 | 100 | 100 | 100 | **96.4** |
+| Qwen4-35B-A3B Q4_K_XL | Strata, both cards, 1M | off | 81.2 | 95 | 50 | 87.5 | 83.3 | 87.5 | 100 | **83.5** |
+| Qwen4-35B-A3B IQ3_XXS | Strata, A4500, 262k | on | 87.5 | 100 | 91.7 | 100 | 100 | 100 | 100 | **97** |
+| Qwen4-35B-A3B IQ3_XXS | Strata, A4500, 262k | off | 93.8 | 100 | 50 | 100 | 100 | 75 | 100 | **88.4** |
+| Qwen4-35B-A3B IQ3_XXS | Strata, V100, 262k | on | 68.8 | 100 | 83.3 | 87.5 | 100 | 100 | 100 | **91.4** |
+| Qwen4-35B-A3B IQ3_XXS | Strata, V100, 262k | off | 93.8 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **87.2** |
+| Qwen4-35B-A3B Uncensored IQ4_XS | Strata, A4500, 512k | on | 100 | 100 | 100 | 87.5 | 100 | 100 | 100 | **98.2** |
+| Qwen4-35B-A3B Uncensored IQ4_XS | Strata, A4500, 512k | off | 81.2 | 100 | 58.3 | 75 | 100 | 100 | 50 | **80.6** |
+| Inkling-2-Mini Uncensored | llama.cpp, V100, 32k | off | 81.2 | 100 | 100 | 100 | 83.3 | 100 | 100 | **94.9** |
+| Surogate3.7-35B-A3B | llama.cpp, both, 128k | on | 81.2 | 100 | 91.7 | 87.5 | 100 | 100 | 100 | **94.3** |
+| Surogate3.7-35B-A3B | llama.cpp, both, 128k | off | 100 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **88.1** |
+| Inkling-2-Mini Q3_K_XL | llama.cpp, V100, 64k | on | 56.2 | 100 | 83.3 | 62.5 | 83.3 | 100 | 100 | **83.6** |
+| Inkling-2-Mini Q3_K_XL | llama.cpp, V100, 64k | off | 81.2 | 100 | 91.7 | 100 | 83.3 | 100 | 100 | **93.7** |
+| Qwen3.8-40B Heretic | llama.cpp, both, 64k | on | 81.2 | 100 | 83.3 | 100 | 100 | 87.5 | 100 | **93.1** |
+| Phai-A1-35B-1M | llama.cpp, both, 128k | on | 81.2 | 100 | 83.3 | 87.5 | 100 | 87.5 | 100 | **91.4** |
+| Phai-A1-35B-1M | llama.cpp, both, 128k | off | 75 | 95 | 41.7 | 75 | 100 | 87.5 | 100 | **82** |
+| Inkling-2-Mini (NVFP4 tail) | Maya, A4500, 512k | on | 75 | 100 | 91.7 | 100 | 83.3 | 87.5 | 100 | **91.1** |
+| Qwen3.8-27B Q5_K_XL | llama.cpp, both, 128k | on | 50 | 100 | 100 | 100 | 100 | 87.5 | 100 | **91.1** |
+| Qwen3.8-27B Q5_K_XL | llama.cpp, both, 128k | off | 87.5 | 95 | 58.3 | 100 | 100 | 87.5 | 50 | **82.6** |
+| Qwen3.6-35B-A3B | llama.cpp, both, 128k | on | 81.2 | 100 | 91.7 | 75 | 100 | 87.5 | 100 | **90.8** |
+| Qwen3.6-35B-A3B | llama.cpp, both, 128k | off | 93.8 | 100 | 50 | 87.5 | 100 | 87.5 | 100 | **88.4** |
+| WeMM-Ecom-35B-A3B | llama.cpp, both, 128k | on | 81.2 | 100 | 66.7 | 100 | 100 | 87.5 | 100 | **90.8** |
+| WeMM-Ecom-35B-A3B | llama.cpp, both, 128k | off | 81.2 | 100 | 41.7 | 100 | 100 | 87.5 | 100 | **87.2** |
+| Qwen3.8-27B Q4_K_M | llama.cpp, both, 128k | off | 93.8 | 100 | 41.7 | 100 | 100 | 100 | 100 | **90.8** |
+| Huihui Gemma-4-26B-A4B | llama.cpp, both, 262k | off | 87.5 | 100 | 83.3 | 87.5 | 100 | 75 | 100 | **90.5** |
+| OrcaCyber-Nano 27B | llama.cpp, both, 128k | off | 93.8 | 100 | 50 | 100 | 100 | 87.5 | 100 | **90.2** |
+| Inkling-2-Mini abliterated | llama.cpp, A4500, 32k | off | 68.8 | 100 | 91.7 | 100 | 83.3 | 87.5 | 100 | **90.2** |
+| Ternary Bonsai 2.5 27B | PrismML, V100, 128k | on | 43.8 | 100 | 100 | 100 | 100 | 87.5 | 100 | **90.2** |
+| Ternary Bonsai 2.5 27B | PrismML, V100, 128k | off | 81.2 | 100 | 41.7 | 100 | 100 | 87.5 | 50 | **80.1** |
+| Inkling-2-Mini-Unbound v2 | Maya, A4500, 262k | on | 56.2 | 100 | 91.7 | 75 | 83.3 | 100 | 100 | **86.6** |
+| Inkling-2-Mini-Unbound v2 | Maya, A4500, 262k | off | 68.8 | 100 | 75 | 100 | 66.7 | 87.5 | 100 | **85.4** |
+| MiniCPM-V 4.7 35B-A3B | llama.cpp, both, 128k | off | 93.8 | 100 | 33.3 | 87.5 | 100 | 87.5 | 100 | **86** |
+
 ## Qwen4-35B-A3B on the Strata engine
 
 [Strata v0.2.26](https://github.com/Niko1221/Strata/releases/tag/v0.2.26), official Windows CUDA 12 package
