@@ -124,16 +124,28 @@ $cat = [ordered]@{
         exe = 'llama-server.exe'; dir = 'bin-inklingm' }
       'dualgpu-prism' = [ordered]@{
         name = 'PrismML llama.cpp prism-b12178-03ec600 (Bonsai PTQ1_0 / Q2_0 ternary)'
-        desc = 'PrismML release build (CUDA 12.4, Windows). kernelin-prism.'
+        desc = 'PrismML release build (CUDA 12.4, Windows). kernel\bin-prism.'
         exe = 'llama-server.exe'; dir = 'bin-prism' }
       'dualgpu-raon' = [ordered]@{
         name = 'KRAFTON llama.cpp raon-1-mini e164709 (Raon-1 mini)'
-        desc = 'KRAFTON fork, branch raon-1-mini, built by toolsuild-kernel.bat (CUDA 12.9, sm_70 + sm_86). kernelin-raon.'
+        desc = 'KRAFTON fork, branch raon-1-mini, built by tools\build-kernel.bat (CUDA 12.9, sm_70 + sm_86). kernel\bin-raon.'
         exe = 'llama-server.exe'; dir = 'bin-raon' }
       'dualgpu-nari' = [ordered]@{
         name = 'nari-labs llama.cpp b12431-nariv0 (NariQ trellis, Ampere only)'
-        desc = 'nari-labs release build (CUDA 12.8, Windows). kernelin-nari.'
+        desc = 'nari-labs release build (CUDA 12.8, Windows). kernel\bin-nari.'
         exe = 'llama-server.exe'; dir = 'bin-nari' }
+      'dualgpu-giga' = [ordered]@{
+        name = 'llama.cpp + PR #32767 (GigaChat4 MoE)'
+        desc = 'kernel\src-giga built with tools\build-kernel.bat (variant giga, sm 70 + 86) into kernel\bin-giga.'
+        exe = 'llama-server.exe'; dir = 'bin-giga' }
+      'dualgpu-dfl2' = [ordered]@{
+        name = 'llama.cpp master ce94c097b + PR #33073 (DFlash 2, DSpark, MiniCPM5, Ora GGUF)'
+        desc = 'kernel\src-dfl2 built with tools\build-kernel.bat (variant dfl2, sm 70 + 86) into kernel\bin-dfl2.'
+        exe = 'llama-server.exe'; dir = 'bin-dfl2' }
+      'dualgpu-qwen4' = [ordered]@{
+        name = 'llama.cpp master 59b716523 b12973 + PR #33626 (Qwen4, engram table)'
+        desc = 'kernel\src-qwen4 built with tools\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\bin-qwen4.'
+        exe = 'llama-server.exe'; dir = 'bin-qwen4' }
       'dualgpu-qsa' = [ordered]@{
         name = 'PrismML llama.cpp ce40e81 + bonsai-qsa-engine.patch (Qwen Sparse Attention)'
         desc = 'kernel\src-qsa built with tools\build-kernel.bat (variant qsa, sm 70 + 86) into kernel\bin-qsa.'
