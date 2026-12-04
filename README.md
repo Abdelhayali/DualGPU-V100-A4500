@@ -458,9 +458,17 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   | A4500, reasoning off | 93.8 | 100 | 50 | 100 | 100 | 75 | 100 | **88.4** |
   | A4500, reasoning on (5x budget) | 87.5 | 100 | 91.7 | 100 | 100 | **100** | 100 | **97.0** |
   | V100, reasoning off | 93.8 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **87.2** |
+  | **V100 alone** (reader on the V100 too), reasoning off | 100 | 100 | 41.7 | 87.5 | 83.3 | 87.5 | 100 | **85.7** |
 
   llama.cpp on the A4500 scored 85.3 with reasoning off. Speed during the suites: 158.5-159.0 tok/s (A4500), 128.2
-  (V100).
+  (V100), 111.7 (V100 alone).
+
+  **V100 alone, everything on one card** (`start-strata-qwen4.bat v100solo`, `configs/strata/qwen4-v100solo.json`):
+  the engine and the picture reader share the 16 GB card, 262k context, int8 KV.
+  - VRAM: 14.9 of 16.4 GB in use. The reader takes 1,362 MiB, the engine about 13.4 GB.
+  - `--vram-reserve-mib 1400` keeps room for the reader. 4,541 experts fit in VRAM, against 6,106 without the reader.
+  - Speed: code 119-124 tok/s, prose 107-109, 8k-prompt answer 97-130, 15k prefill 2,091 t/s.
+  - The default reserve of 2,048 MiB left only 4,049 experts on the card: code 95-112 tok/s, prose 99-105.
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp

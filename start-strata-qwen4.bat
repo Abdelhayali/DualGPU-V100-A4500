@@ -1,6 +1,6 @@
 @echo off
 rem Qwen4-35B-A3B on the Strata engine (alesha-pro/Strata qwen4-opt), OpenAI API on http://127.0.0.1:<port>/v1
-rem Usage: start-strata-qwen4.bat [a4500|v100] [port]     (default a4500, port 8902)
+rem Usage: start-strata-qwen4.bat [a4500|v100|v100solo] [port]     (v100solo: engine + picture reader both on the V100; default a4500, port 8902)
 rem Files: tools\prep-strata-qwen4.bat makes the packs; kernel\build-strata-q4.bat [v100] builds the engines, tools\build-strata-vision.bat the picture reader (it runs on the other card).
 setlocal
 set CARD=%~1
