@@ -503,7 +503,12 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
     190.7 tok/s on an RTX PRO 6000.
   - The UD-Q4_K_XL file is unsloth's, split and packed the same way as IQ3_XXS (`qwen4_split_gguf.py`, then
     `iq_pack.py --compat-bf16`).
-  - Every setup is a preset in the launcher and the phone app (`strata-*`, kernel type `strata-cfg`).
+  - Every setup is a preset in the launcher and the phone app (`strata-*`, kernel type `strata-cfg`). The Strata presets
+    come first (`"strata_first"` in `configs/qwen4-35b-a3b.json`), so **`strata-q4-a4500-512k` is Qwen4's default**.
+    Each preset's name gives its context, tok/s, prefill and both suite scores.
+  - **Parallel preset** `strata-q4-both-parallel8-128k` (`configs/strata/qwen4-both-q4-parallel8.json`): both cards, 8
+    requests at once, **128k context each**, 150-163 tok/s total (21-23 per request, 98 for a single request), 15k
+    prefill 2,456 t/s (4k: 1,594). At 512k the 8 slots' caches do not fit and the engine stops while loading.
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp

@@ -167,7 +167,9 @@ def strata_cfg_cmd(params, port):
     rel = next(p["value"] for p in params if p.get("flag") == "--strata-config")
     path = ROOT / rel
     cfg = json.loads(path.read_text(encoding="utf-8"))
-    return [sys.executable, "-m", "serve.server", "--engine", "strata", "--config", str(path), "--port", str(port),
+    # the system Python (Strata's server needs its packages, and the portable runtime ignores the working folder)
+    py = shutil.which("python") or shutil.which("py") or sys.executable
+    return [py, "-m", "serve.server", "--engine", "strata", "--config", str(path), "--port", str(port),
             "--no-api-key", "--host", HOST], Path(cfg["cwd"])
 
 
@@ -524,6 +526,7 @@ def start_server(mid, preset, k, params, recovering=False):
     if is_strata_cfg(k):
         cwd = scwd
         env["PYTHONIOENCODING"] = "utf-8"
+        env["PYTHONPATH"] = str(scwd) + os.pathsep + env.get("PYTHONPATH", "")
     if is_maya(k):
         env = maya_env(env, mid, params)
         env["PYTHONIOENCODING"] = "utf-8"

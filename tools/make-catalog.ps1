@@ -79,6 +79,10 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
                              bench = $p.bench; env = [ordered]@{ STRATA_PREFILL_CPU_SHARE = '0' }
                              params = @(, @('--strata-config', $p.config, '')) }
     }
+    if ($m.strata_first -and $m.strata_presets) {   # the Strata presets first: the first preset is the app's default
+        $n = @($m.strata_presets).Count
+        $list = @($list[($list.Count - $n)..($list.Count - 1)]) + @($list[0..($list.Count - $n - 1)])
+    }
     $used = @($pm.presets | ForEach-Object { $_.config })
     foreach ($c in @($m.configs)) {
         $r = $res[$c.name]
