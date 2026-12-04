@@ -387,6 +387,40 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   suite: reasoning off 84.5 / 85.3 / 88.9 (V100 / A4500 / both), **reasoning on (effort high, 5x budget) 98.2 / 95.2 /
   97.9**: the best scores on this repo, the V100 one at 70.7 tok/s with a 2-bit quant and 262k context. Reasoning off
   loses mainly on instructions (42-58).
+
+  **Trying for 100+ tok/s (2026-12-04).** One chat stream stays at 75-83 tok/s on either card. A decode step is
+  5,390 graph nodes, against roughly half that for Qwen3.6-35B-A3B (119 tok/s on the same V100). These come from the
+  sparse-attention indexer, the gated residual branches and the engram. The GPU shows 97% busy while reading only about
+  75 GB/s of weights, so time goes to thousands of tiny kernels, not to memory bandwidth. Speculation does not get past
+  this, because checking k drafted tokens costs almost k times one token (the MoE reads different experts and the
+  DeltaNet layers run in sequence).
+
+  What was tried on the V100 (IQ2_XS) and the result:
+  - [DFlash2 drafter](https://huggingface.co/foobarbif/Qwen4-35B-A3B-DFlash2-GGUF), n 2-5: 72-75 tok/s, code up to
+    89, acceptance 42%.
+  - Greedy (temp 0) with MTP 2/3 or DFlash2 n3/n5: code 74-83, prose 55-63.
+  - top_k 256 for the indexer: 76.
+  - `-t 8` / `-t 20`: 75 / 76.
+  - `GGML_CUDA_GRAPH_OPT=1` and the graph chunk sizes: 73-74 (no change). CUDA graphs are on: disabling them gives 43.
+  - Engram on the GPU instead of the CPU (both cards): 68.4 against 68.4, no change.
+  - The A4500 with IQ2_XS: 70.5.
+  - Upstream master has no newer Qwen4 change (4 commits since b12973).
+
+  Over 100 tok/s needs more than one stream:
+  - The V100 with `-np 2`: **~100 tok/s in total** (57 per stream).
+  - `-np 8`: **116-155** (19-23 per stream).
+  - Or one instance per card (V100 + A4500, about 77 + 70). This was not measured together.
+
+  Prefill (llama-bench, 8k prompt) rises with the ubatch size:
+
+  | ub | A4500 IQ3_XXS | V100 IQ2_XS |
+  |---|---|---|
+  | 512 | 2,466 | 2,076 |
+  | 1024 | 3,007 | 2,474 |
+  | 2048 | **3,322** | **2,634** |
+
+  The 7k-prompt server number in the tune is lower (1,650-1,880), because the server also has the drafter and mmproj
+  loaded.
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp

@@ -35,6 +35,12 @@
       "file": "mmproj-F16.gguf",
       "gb": 0.9,
       "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+    },
+    {
+      "repo": "foobarbif/Qwen4-35B-A3B-DFlash2-GGUF",
+      "file": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf",
+      "gb": 0.43,
+      "sha256": "1e439e77bc50babc765e0797434f5b30856005e05d64ad2ce21759bc5409704a"
     }
   ],
   "sampling": [
@@ -627,6 +633,305 @@
         "--ple",
         "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
       ]
+    },
+    {
+      "name": "v100-iq2xs-dfl2n2-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 2,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n3-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n4-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 4,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n5-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 5,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-iq3xxs-dfl2n3-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "A4500",
+      "gguf": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "both-q4kxl-dfl2n3-64k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "ctx": 65536,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-iq3xxs-dfl2n4-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "A4500",
+      "gguf": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 4,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "both-q4kxl-dfl2n4-64k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "ctx": 65536,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 4,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "both-iq2xs-nodraft-32k",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf"
+    },
+    {
+      "name": "both-iq2xs-nodraft-32k-engramgpu",
+      "b": 512,
+      "ub": 512,
+      "extra": [],
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf"
+    },
+    {
+      "name": "both-iq2xs-dfl2n3-32k-engramgpu",
+      "b": 512,
+      "ub": 512,
+      "extra": [],
+      "ctx": 32768,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n3-32k-t8",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "-t",
+        "8"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n3-32k-t20",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "-t",
+        "20"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n3-32k-ub2048",
+      "b": 2048,
+      "ub": 2048,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "v100-iq2xs-dfl2n3-32k-topk256",
+      "b": 512,
+      "ub": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--override-kv",
+        "qwen4exp.attention.indexer.top_k=int:256"
+      ],
+      "ctx": 32768,
+      "gpu": "V100",
+      "gguf": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
+    },
+    {
+      "name": "a4500-iq3xxs-dfl2n3-32k-ub2048",
+      "b": 2048,
+      "ub": 2048,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 32768,
+      "gpu": "A4500",
+      "gguf": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "spec": "dflash2",
+      "n": 3,
+      "draft": "UD-IQ2_XS/dflash2-Qwen4-35B-A3B-Q8_0.gguf"
     }
   ],
   "sets": {
@@ -673,6 +978,34 @@
       "both-q4kxl-nodraft-1m-q4-ub128-ts5248-mmC",
       "both-q4kxl-nodraft-512k-q8-ub128-ts5545-mmC",
       "both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC"
+    ],
+    "speed-v100": [
+      "v100-iq2xs-dfl2n2-32k",
+      "v100-iq2xs-dfl2n3-32k",
+      "v100-iq2xs-dfl2n4-32k",
+      "v100-iq2xs-dfl2n5-32k"
+    ],
+    "speed-a4500": [
+      "a4500-iq3xxs-dfl2n3-32k",
+      "a4500-iq3xxs-dfl2n4-32k"
+    ],
+    "speed-both": [
+      "both-q4kxl-dfl2n3-64k",
+      "both-q4kxl-dfl2n4-64k"
+    ],
+    "engram": [
+      "both-iq2xs-nodraft-32k",
+      "both-iq2xs-nodraft-32k-engramgpu",
+      "both-iq2xs-dfl2n3-32k-engramgpu"
+    ],
+    "cpu": [
+      "v100-iq2xs-dfl2n3-32k-t8",
+      "v100-iq2xs-dfl2n3-32k-t20"
+    ],
+    "prefill": [
+      "v100-iq2xs-dfl2n3-32k-ub2048",
+      "v100-iq2xs-dfl2n3-32k-topk256",
+      "a4500-iq3xxs-dfl2n3-32k-ub2048"
     ]
   }
 }
