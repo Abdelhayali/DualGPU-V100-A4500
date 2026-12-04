@@ -17108,6 +17108,25 @@
                                                       ]
                                        },
                                        {
+                                           "id":  "strata-q4-v100-1m",
+                                           "name":  "strata-q4-v100-1m: Strata 0.2.26, UD-Q4_K_XL, V100 (pictures on the A4500), 1M ctx: 98-123 tok/s, prefill 2,101 t/s",
+                                           "kernel":  "strata-q4",
+                                           "kernels":  [
+                                                           "strata-q4"
+                                                       ],
+                                           "bench":  "code 110-123 / prose 98-107 tok/s, 15k prompt 2,101 t/s",
+                                           "env":  {
+                                                       "STRATA_PREFILL_CPU_SHARE":  "0"
+                                                   },
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-q4-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "strata-q4-a4500-512k",
                                            "name":  "strata-q4-a4500-512k: Strata, UD-Q4_K_XL, A4500 (pictures on the V100), 512k ctx: 118-155 tok/s, prefill 2,558 t/s, hard suite 96.4 reasoning on / 86.2 off",
                                            "kernel":  "strata-q4",
@@ -17160,25 +17179,6 @@
                                                           [
                                                               "--strata-config",
                                                               "configs/strata/qwen4-both-q4-parallel8.json",
-                                                              ""
-                                                          ]
-                                                      ]
-                                       },
-                                       {
-                                           "id":  "strata-q4-v100-1m",
-                                           "name":  "strata-q4-v100-1m: Strata 0.2.26, UD-Q4_K_XL, V100 (pictures on the A4500), 1M ctx: 98-123 tok/s, prefill 2,101 t/s",
-                                           "kernel":  "strata-q4",
-                                           "kernels":  [
-                                                           "strata-q4"
-                                                       ],
-                                           "bench":  "code 110-123 / prose 98-107 tok/s, 15k prompt 2,101 t/s",
-                                           "env":  {
-                                                       "STRATA_PREFILL_CPU_SHARE":  "0"
-                                                   },
-                                           "params":  [
-                                                          [
-                                                              "--strata-config",
-                                                              "configs/strata/qwen4-v100-q4-1m.json",
                                                               ""
                                                           ]
                                                       ]
