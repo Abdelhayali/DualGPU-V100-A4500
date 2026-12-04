@@ -40,29 +40,32 @@ start.bat minicpm-v4.7-35b-a3b fast       :: a named preset
 | 10 | OrcaCyber-Nano 1.0 27B Mix-15.7G (MTP), vision | `128k` | 128k | 61.6 | 94 | 100 | 50 | 100 | 100 | 88 | 100 | **90.2** |
 | 11 | Inkling-2-Mini abliterated Mix-16G (15.7 GB, orcarouter, looped MoE, A4500 only, reasoning effort minimal), vision | `32k` | 32k | 57.5 | 69 | 100 | 92 | 100 | 83 | 88 | 100 | **90.2** |
 | 12 | Inkling-2-Mini UD-Q3_K_XL (13.6 GB, looped MoE, **V100 only**, no drafter, `bin-inklings`), reasoning effort minimal, vision | `v100-q3-64k-q8-ub64-min` | 64k | 36.5 | 63 | 100 | 92 | 100 | 83 | 88 | 100 | **89.3** |
-| 13 | Qwen3.6-35B-A3B UD-Q5_K_XL (25.3 GB, MoE, MTP), vision | `128k` | 128k | 99.6 | 94 | 100 | 50 | 88 | 100 | 88 | 100 | **88.4** |
-| 14 | Surogate3.7-35B-A3B Q5_K_M (25.3 GB, MoE, MTP, converted here), vision | `128k` | 128k | 105.3 | 100 | 100 | 42 | 88 | 100 | 88 | 100 | **88.1** |
-| 15 | WeMM-Ecom-35B-A3B Q5_K_M (27.0 GB, MoE, Tencent e-commerce fine-tune of Qwen3.5-35B-A3B, no MTP), vision | `128k` | 128k | 86.2 | 81 | 100 | 42 | 100 | 100 | 88 | 100 | **87.2** |
-| 16 | Inkling-2-Mini **Ora 2.6bpw** (8.45 GB, oracomputing, looped MoE, A4500 only) + **DFlash 2 drafter** (5 ahead), llama.cpp master `kernelin-dfl2`, reasoning effort minimal, vision | `a4500-ora26-dfl2n5-64k-min` | 64k | 78.7 | 69 | 100 | 67 | 100 | 83 | 88 | 100 | **86.6** |
-| 17 | MiniCPM-V 4.7 35B-A3B Q6_K (26.6 GB), vision | `128k` | 128k | 83.6 | 94 | 100 | 33 | 88 | 100 | 88 | 100 | **86.0** |
-| 18 | Inkling-2-Mini-**Unbound** v2 (nokeepai, uncensored; UD-Q4_K_XL graft with NVFP4 tail, 15.6 GB), **Maya engine** v1.1.84 + drafter, A4500 only, reasoning effort low (note below), vision | `start-maya.bat unbound-262k-fast` | 262k | 132.7 | 69 | 100 | 75 | 100 | 67 | 88 | 100 | **85.4** |
-| 19 | Qwen3.8-27B NariQ 3.0 bpw + **grafted MTP layer** (12.9 GB, nari-labs trellis, A4500, MTP head from `tools/mtp_graft.py`, [on Hugging Face](https://huggingface.co/abdelhayali91/Qwen3.8-27B-NariQ-MTP-GGUF)), vision on the V100 | `64k-mtp` | 64k | 56.9 | 75 | 95 | 50 | 88 | 100 | 88 | 100 | **85.0** |
-| 20 | Qwen3.8-27B UD-Q5_K_XL (20.9 GB, MTP), vision | `128k` | 128k | 51.3 | 88 | 95 | 58 | 100 | 100 | 88 | 50 | **82.6** |
-| 21 | Phai-A1-35B-1M i1-Q5_K_M (25.3 GB, MoE, MTP, coding / agent fine-tune of Qwen3.6-35B-A3B), vision | `128k` | 128k | 101.6 | 75 | 95 | 42 | 75 | 100 | 88 | 100 | **82.0** |
-| 22 | Qwen3.8-27B pi-adapted (harness-hub LoRA on UD-Q5_K_XL 21.0 GB + 0.3 GB, MTP), vision | `128k` | 128k | 43.8 | 81 | 100 | 50 | 100 | 100 | 88 | 50 | **81.2** |
-| 23 | Qwen3.8-27B opencode-adapted (harness-hub OpenCode LoRA on UD-Q5_K_XL 21.0 GB + 0.3 GB, MTP), vision | `128k` | 128k | 44.1 | 81 | 100 | 50 | 100 | 100 | 88 | 50 | **81.2** |
-| 24 | Qwen3.8-27B UD-Q5_K_XL (21.0 GB, unsloth update 2026-11-12, MTP), vision | `128k` | 128k | 51.3 | 75 | 100 | 50 | 100 | 100 | 88 | 50 | **80.4** |
-| 25 | Ternary Bonsai 2.5 27B PTQ1_0 (5.8 GB, PrismML ternary Qwen3.8-27B, 1.76 bpw, MTP, **V100 only**), vision | `fast` | 32k | 105.1 | 81 | 100 | 42 | 100 | 100 | 88 | 50 | **80.1** |
-| 26 | Ripple-65B Preview AD-IQ3_XXS (28.0 GB, dense), text only | `64k` | 64k | 13.9 | 75 | 100 | 83 | 100 | 100 | - | 100 | **79.8**\* |
-| 27 | Kintsugi-27B (Qwen3.8-27B at 2.47 bpw, 10.5 GB, EXL3 trellis, A4500 only, MTP), vision | `128k` | 128k | 89.6 | 88 | 95 | 42 | 88 | 83 | 88 | 50 | **76.1** |
-| 28 | Inkling-2-Mini SQ-15 on the **Strata 0.2.19 engine** (14.35 GB, A4500 only, reasoning effort low), text only here | `start-maya.bat strata` | 64k | 74.3 | 81 | 95 | 50 | 100 | 83 | - | 50 | **65.6**\* |
-| 29 | MiniCPM5-15B-A2.5B Q8_0 (16.0 GB, openbmb, MoE 2.5B active, A4500 only) + DSpark drafter (4 ahead), llama.cpp master `kernelin-dfl2`, text only; 73.1 with reasoning on (board below), 74.8 over the 6 text categories | `a4500-q8-dsp4-64k-q8` | 64k | 127.6 | 81 | 80 | 50 | 88 | 100 | - | 50 | **64.1**\* |
-| 30 | GigaChat4 37B-A4B Q4_K_M (23.3 GB, Giga MoE, llama.cpp PR #32767 build `kernel\bin-giga`, both cards 75/25), text only; 77.7 with reasoning on (board below) | `262k` | 262k | 78.1 | 63 | 90 | 42 | 100 | 83 | - | 50 | **61.1**\* |
-| 31 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
-| 32 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
-| 33 | MiniCPM5-15B-A2.5B Q4_K_M (9.1 GB, openbmb, MoE 2.5B active, **V100 only**) + DSpark drafter (2 ahead), llama.cpp master `kernelin-dfl2`, text only; 69.5 with reasoning on (board below), 68.8 over the 6 text categories | `v100-q4-dsp2-128k` | 128k | 167.4 | 50 | 75 | 50 | 88 | 100 | - | 50 | **58.9**\* |
-| 34 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
-| 35 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
+| 13 | **Qwen4-35B-A3B** UD-Q4_K_XL (24.7 GB + 11.5 GB engram, MoE 3B active, both cards 55/45), llama.cpp master b12973 `kernelin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; **97.9 with reasoning on** (board below) | `both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC` | 512k | 59.3 | 81 | 95 | 58 | 88 | 100 | 100 | 100 | **88.9** |
+| 14 | Qwen3.6-35B-A3B UD-Q5_K_XL (25.3 GB, MoE, MTP), vision | `128k` | 128k | 99.6 | 94 | 100 | 50 | 88 | 100 | 88 | 100 | **88.4** |
+| 15 | Surogate3.7-35B-A3B Q5_K_M (25.3 GB, MoE, MTP, converted here), vision | `128k` | 128k | 105.3 | 100 | 100 | 42 | 88 | 100 | 88 | 100 | **88.1** |
+| 16 | WeMM-Ecom-35B-A3B Q5_K_M (27.0 GB, MoE, Tencent e-commerce fine-tune of Qwen3.5-35B-A3B, no MTP), vision | `128k` | 128k | 86.2 | 81 | 100 | 42 | 100 | 100 | 88 | 100 | **87.2** |
+| 17 | Inkling-2-Mini **Ora 2.6bpw** (8.45 GB, oracomputing, looped MoE, A4500 only) + **DFlash 2 drafter** (5 ahead), llama.cpp master `kernelin-dfl2`, reasoning effort minimal, vision | `a4500-ora26-dfl2n5-64k-min` | 64k | 78.7 | 69 | 100 | 67 | 100 | 83 | 88 | 100 | **86.6** |
+| 18 | MiniCPM-V 4.7 35B-A3B Q6_K (26.6 GB), vision | `128k` | 128k | 83.6 | 94 | 100 | 33 | 88 | 100 | 88 | 100 | **86.0** |
+| 19 | Inkling-2-Mini-**Unbound** v2 (nokeepai, uncensored; UD-Q4_K_XL graft with NVFP4 tail, 15.6 GB), **Maya engine** v1.1.84 + drafter, A4500 only, reasoning effort low (note below), vision | `start-maya.bat unbound-262k-fast` | 262k | 132.7 | 69 | 100 | 75 | 100 | 67 | 88 | 100 | **85.4** |
+| 20 | **Qwen4-35B-A3B** UD-IQ3_XXS (17.2 GB + engram, A4500 only), llama.cpp master b12973 `kernelin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; 95.2 with reasoning on | `a4500-iq3xxs-nodraft-512k-q4-ub64-mmC` | 512k | 61.7 | 81 | 95 | 58 | 75 | 100 | 88 | 100 | **85.3** |
+| 21 | Qwen3.8-27B NariQ 3.0 bpw + **grafted MTP layer** (12.9 GB, nari-labs trellis, A4500, MTP head from `tools/mtp_graft.py`, [on Hugging Face](https://huggingface.co/abdelhayali91/Qwen3.8-27B-NariQ-MTP-GGUF)), vision on the V100 | `64k-mtp` | 64k | 56.9 | 75 | 95 | 50 | 88 | 100 | 88 | 100 | **85.0** |
+| 22 | **Qwen4-35B-A3B** UD-IQ2_XS (13.0 GB + engram, **V100 only**) + MTP 2, llama.cpp master b12973 `kernelin-qwen4`, engram table (11.5 GB) in RAM from the SSD, vision; **98.2 with reasoning on** (board below) | `v100-iq2xs-mtp2-262k-q4-ub64-mmC` | 262k | 74.5 | 88 | 100 | 42 | 88 | 100 | 75 | 100 | **84.5** |
+| 23 | Qwen3.8-27B UD-Q5_K_XL (20.9 GB, MTP), vision | `128k` | 128k | 51.3 | 88 | 95 | 58 | 100 | 100 | 88 | 50 | **82.6** |
+| 24 | Phai-A1-35B-1M i1-Q5_K_M (25.3 GB, MoE, MTP, coding / agent fine-tune of Qwen3.6-35B-A3B), vision | `128k` | 128k | 101.6 | 75 | 95 | 42 | 75 | 100 | 88 | 100 | **82.0** |
+| 25 | Qwen3.8-27B pi-adapted (harness-hub LoRA on UD-Q5_K_XL 21.0 GB + 0.3 GB, MTP), vision | `128k` | 128k | 43.8 | 81 | 100 | 50 | 100 | 100 | 88 | 50 | **81.2** |
+| 26 | Qwen3.8-27B opencode-adapted (harness-hub OpenCode LoRA on UD-Q5_K_XL 21.0 GB + 0.3 GB, MTP), vision | `128k` | 128k | 44.1 | 81 | 100 | 50 | 100 | 100 | 88 | 50 | **81.2** |
+| 27 | Qwen3.8-27B UD-Q5_K_XL (21.0 GB, unsloth update 2026-11-12, MTP), vision | `128k` | 128k | 51.3 | 75 | 100 | 50 | 100 | 100 | 88 | 50 | **80.4** |
+| 28 | Ternary Bonsai 2.5 27B PTQ1_0 (5.8 GB, PrismML ternary Qwen3.8-27B, 1.76 bpw, MTP, **V100 only**), vision | `fast` | 32k | 105.1 | 81 | 100 | 42 | 100 | 100 | 88 | 50 | **80.1** |
+| 29 | Ripple-65B Preview AD-IQ3_XXS (28.0 GB, dense), text only | `64k` | 64k | 13.9 | 75 | 100 | 83 | 100 | 100 | - | 100 | **79.8**\* |
+| 30 | Kintsugi-27B (Qwen3.8-27B at 2.47 bpw, 10.5 GB, EXL3 trellis, A4500 only, MTP), vision | `128k` | 128k | 89.6 | 88 | 95 | 42 | 88 | 83 | 88 | 50 | **76.1** |
+| 31 | Inkling-2-Mini SQ-15 on the **Strata 0.2.19 engine** (14.35 GB, A4500 only, reasoning effort low), text only here | `start-maya.bat strata` | 64k | 74.3 | 81 | 95 | 50 | 100 | 83 | - | 50 | **65.6**\* |
+| 32 | MiniCPM5-15B-A2.5B Q8_0 (16.0 GB, openbmb, MoE 2.5B active, A4500 only) + DSpark drafter (4 ahead), llama.cpp master `kernelin-dfl2`, text only; 73.1 with reasoning on (board below), 74.8 over the 6 text categories | `a4500-q8-dsp4-64k-q8` | 64k | 127.6 | 81 | 80 | 50 | 88 | 100 | - | 50 | **64.1**\* |
+| 33 | GigaChat4 37B-A4B Q4_K_M (23.3 GB, Giga MoE, llama.cpp PR #32767 build `kernel\bin-giga`, both cards 75/25), text only; 77.7 with reasoning on (board below) | `262k` | 262k | 78.1 | 63 | 90 | 42 | 100 | 83 | - | 50 | **61.1**\* |
+| 34 | Raon-1-mini IQ4_XS (16.2 GB, KRAFTON 30B-A4B MoE trained from scratch, A4500 only), text only | `262k` | 262k | 93.1 | 94 | 95 | 50 | 88 | 100 | - | 0 | **60.9**\* |
+| 35 | Apex-35B-V1.0 Q4_K_M (21.7 GB, MoE, fine-tune of Qwen3.6-35B-A3B), text only | `262k` | 262k | 100.2 | 50 | 85 | 25 | 63 | 100 | - | 100 | **60.4**\* |
+| 36 | MiniCPM5-15B-A2.5B Q4_K_M (9.1 GB, openbmb, MoE 2.5B active, **V100 only**) + DSpark drafter (2 ahead), llama.cpp master `kernelin-dfl2`, text only; 69.5 with reasoning on (board below), 68.8 over the 6 text categories | `v100-q4-dsp2-128k` | 128k | 167.4 | 50 | 75 | 50 | 88 | 100 | - | 50 | **58.9**\* |
+| 37 | Kimi-Linear 48B-A3B abliterated i1-Q4_K_M (27.7 GB), text only | `262k` | 262k | 100.9 | 56 | 60 | 50 | 88 | 100 | - | 50 | **57.7**\* |
+| 38 | Qwen2.5-Coder-32B PCB GRPO (Simonssb LoRA on Q4_K_M 19.9 GB + 0.5 GB, dense), text only | `32k` | 32k | 20.0 | 63 | 60 | 42 | 75 | 50 | - | 50 | **48.5**\* |
 
 Qwen3.8-40B Ultimate Heretic (marked "thinking on") ran with reasoning on (`eval_thinking`, 5x token budget): with `enable_thinking=false` this model still reasons, into
 the answer, without closing `</think>`, which scored 80.7 (instruction following 8.3, coding 68.8). All other rows ran
@@ -101,19 +104,22 @@ Same presets as above with reasoning on (`EVAL_THINKING=1`, 5x token budget). In
 
 | # | model | gen tok/s | coding | reasoning | instr | search | agent | vision | longctx | **overall on** | off | change |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Surogate3.7-35B-A3B Q5_K_M | 101.6 | 81 | 100 | 92 | 88 | 100 | 100 | 100 | **94.3** | 88.1 | +6.2 |
-| 2 | Qwen3.8-40B Ultimate Heretic | 37.3 | 81 | 100 | 83 | 100 | 100 | 88 | 100 | **93.1** | 80.7 | +12.4 |
-| 3 | Phai-A1-35B-1M i1-Q5_K_M | 92.4 | 81 | 100 | 83 | 88 | 100 | 88 | 100 | **91.4** | 82.0 | +9.4 |
-| 4 | Qwen3.8-27B NariQ 3.0 bpw + MTP | 51.5 | 44 | 95 | 100 | 100 | 100 | 100 | 100 | **91.3** | 85.0 | +6.3 |
-| 5 | Qwen3.8-27B UD-Q5_K_XL | 46.1 | 50 | 100 | 100 | 100 | 100 | 88 | 100 | **91.1** | 82.6 | +8.5 |
-| 6 | WeMM-Ecom-35B-A3B Q5_K_M | 87.2 | 81 | 100 | 67 | 100 | 100 | 88 | 100 | **90.8** | 87.2 | +3.6 |
-| 7 | Qwen3.6-35B-A3B UD-Q5_K_XL | 95.3 | 81 | 100 | 92 | 75 | 100 | 88 | 100 | **90.8** | 88.4 | +2.4 |
-| 8 | Ternary Bonsai 2.5 27B PTQ1_0 | 86.5 | 44 | 100 | 100 | 100 | 100 | 88 | 100 | **90.2** | 80.1 | +10.1 |
-| 9 | Inkling-2-Mini IQ4_NL | 36.2 | 56 | 100 | 83 | 62 | 83 | 100 | 100 | **83.6** | 92.0 | -8.4 |
-| 10 | GigaChat4 37B-A4B Q4_K_M (text only, 5x budget) | 77.3 | 81 | 100 | 75 | 88 | 100 | 0 | 100 | **77.7** | 61.1 | +16.6 |
-| 11 | MiniCPM5-15B-A2.5B Q8_0 (text only, 5x budget) | 117.2 | 75 | 95 | 67 | 75 | 100 | 0 | 100 | **73.1** | 64.1 | +9.0 |
-| 12 | MiniCPM5-15B-A2.5B Q4_K_M (text only, 5x budget) | 145.0 | 38 | 95 | 92 | 62 | 100 | 0 | 100 | **69.5** | 58.9 | +10.6 |
-| 13 | Apex-35B-V1.0 Q4_K_M (text only) | 101.0 | 31 | 95 | 58 | 88 | 100 | 0 | 100 | **67.4** | 60.4 | +7.0 |
+| 1 | **Qwen4-35B-A3B UD-IQ2_XS, V100 only** (MTP 2, 262k, reasoning effort high) | 70.7 | 88 | 100 | 100 | 100 | 100 | 100 | 100 | **98.2** | 84.5 | +13.7 |
+| 2 | **Qwen4-35B-A3B UD-Q4_K_XL, both cards** (512k, reasoning effort high) | 60.1 | 94 | 100 | 92 | 100 | 100 | 100 | 100 | **97.9** | 88.9 | +9.0 |
+| 3 | **Qwen4-35B-A3B UD-IQ3_XXS, A4500 only** (512k, reasoning effort high) | 61.0 | 88 | 100 | 92 | 88 | 100 | 100 | 100 | **95.2** | 85.3 | +9.9 |
+| 4 | Surogate3.7-35B-A3B Q5_K_M | 101.6 | 81 | 100 | 92 | 88 | 100 | 100 | 100 | **94.3** | 88.1 | +6.2 |
+| 5 | Qwen3.8-40B Ultimate Heretic | 37.3 | 81 | 100 | 83 | 100 | 100 | 88 | 100 | **93.1** | 80.7 | +12.4 |
+| 6 | Phai-A1-35B-1M i1-Q5_K_M | 92.4 | 81 | 100 | 83 | 88 | 100 | 88 | 100 | **91.4** | 82.0 | +9.4 |
+| 7 | Qwen3.8-27B NariQ 3.0 bpw + MTP | 51.5 | 44 | 95 | 100 | 100 | 100 | 100 | 100 | **91.3** | 85.0 | +6.3 |
+| 8 | Qwen3.8-27B UD-Q5_K_XL | 46.1 | 50 | 100 | 100 | 100 | 100 | 88 | 100 | **91.1** | 82.6 | +8.5 |
+| 9 | WeMM-Ecom-35B-A3B Q5_K_M | 87.2 | 81 | 100 | 67 | 100 | 100 | 88 | 100 | **90.8** | 87.2 | +3.6 |
+| 10 | Qwen3.6-35B-A3B UD-Q5_K_XL | 95.3 | 81 | 100 | 92 | 75 | 100 | 88 | 100 | **90.8** | 88.4 | +2.4 |
+| 11 | Ternary Bonsai 2.5 27B PTQ1_0 | 86.5 | 44 | 100 | 100 | 100 | 100 | 88 | 100 | **90.2** | 80.1 | +10.1 |
+| 12 | Inkling-2-Mini IQ4_NL | 36.2 | 56 | 100 | 83 | 62 | 83 | 100 | 100 | **83.6** | 92.0 | -8.4 |
+| 13 | GigaChat4 37B-A4B Q4_K_M (text only, 5x budget) | 77.3 | 81 | 100 | 75 | 88 | 100 | 0 | 100 | **77.7** | 61.1 | +16.6 |
+| 14 | MiniCPM5-15B-A2.5B Q8_0 (text only, 5x budget) | 117.2 | 75 | 95 | 67 | 75 | 100 | 0 | 100 | **73.1** | 64.1 | +9.0 |
+| 15 | MiniCPM5-15B-A2.5B Q4_K_M (text only, 5x budget) | 145.0 | 38 | 95 | 92 | 62 | 100 | 0 | 100 | **69.5** | 58.9 | +10.6 |
+| 16 | Apex-35B-V1.0 Q4_K_M (text only) | 101.0 | 31 | 95 | 58 | 88 | 100 | 0 | 100 | **67.4** | 60.4 | +7.0 |
 
 - Reasoning raises instruction following on every Qwen model (Qwen3.8-27B 58 -> 100, Qwen3.6 50 -> 92) and fixes
   Qwen3.8-27B's long-context misses (50 -> 100). It costs coding: Qwen3.8-27B drops 88 -> 50 and Inkling 81 -> 56, mostly
@@ -361,6 +367,26 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
   stays on the GPUs but the drafter is off: a flat 31 tok/s. Hard suite on two cards **66.3** (coding 94, reasoning 95,
   instructions 42, search 100, agent 83, long context 50; 77.3 over the 6 text categories), the best Strata score here and
   far below Maya `512k-fast` (91.1 with reasoning low, vision on, 118-162 tok/s on code).
+- **Qwen4-35B-A3B** ([unsloth GGUF](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF), MoE 35B / 3B active, hybrid
+  Gated DeltaNet + sparse attention, MTP, vision, 1M native context, plus a 20B **engram** n-gram table). Needs llama.cpp
+  with PR #33626 (merged 2026-12-03): `kernelin-qwen4` = master 59b716523 (b12973), built with
+  `toolsuild-kernel.bat D:\pxa\cuda-12.9 qwen4`. Every quant ships the same 11.5 GB `-00002` engram shard (IQ4_NL,
+  SHA-256 419b9385…), downloaded once; it stays in system RAM with unsloth's flags `-ot per_layer_token_embd=CPU
+  --load-mode mmap --lazy-mode on`. D: is a hard disk and the engram is read at random, so it lives on the NVMe SSD
+  (`C:\ssd-models\qwen4`, junction `models\qwen4-35b-a3b\ssd`; the IQ2_XS / IQ3_XXS weights too, hard links for the
+  shard names). The both-cards Q4_K_XL stays on D: and gets the SSD engram with `--ple`. Speed (tune, mean of code / chat):
+
+  | | short context | MTP 2 | max context that fits |
+  |---|---|---|---|
+  | V100, UD-IQ2_XS (13.0 GB) | 68.0 (64k) | **77.4** (82.4 / 72.4) | **262k** Q4 KV, ub 64, mmproj on CPU: **71.5** |
+  | A4500, UD-IQ3_XXS (17.2 GB) | **70.6** (64k) | 70.1 | **512k** Q4 KV, ub 64: **64.9** (262k: 67.3) |
+  | both, UD-Q4_K_XL (24.7 GB) | **67.8** (128k) | 64.6 | 512k Q4 KV, ts 55/45: **61.7**; **1M** Q4 KV: 51.7 (both cards full) |
+
+  Long context needs a small ubatch (the compute buffer is 4 GB at 1M with ub 512) and the vision projector on the CPU;
+  without that 262k+ runs do not start or spill into shared memory (27-50 tok/s). MTP 3 is slower everywhere. Hard
+  suite: reasoning off 84.5 / 85.3 / 88.9 (V100 / A4500 / both), **reasoning on (effort high, 5x budget) 98.2 / 95.2 /
+  97.9**: the best scores on this repo, the V100 one at 70.7 tok/s with a 2-bit quant and 262k context. Reasoning off
+  loses mainly on instructions (42-58).
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp

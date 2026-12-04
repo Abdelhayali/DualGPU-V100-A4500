@@ -215,3 +215,9 @@ git clone https://github.com/ggml-org/llama.cpp kernel\src-dfl2
 cd kernel\src-dfl2 && git checkout ce94c097b
 tools\build-kernel.bat D:\pxa\cuda-12.9 dfl2
 ```
+
+## Variant: `bin-qwen4`
+
+llama.cpp master 59b716523 (build 12973, 2026-12-04), which includes PR #33626 "model: qwen4" (merge 74e7f4465). Clone
+into `kernel\src-qwen4`, then `tools\build-kernel.bat D:\pxa\cuda-12.9 qwen4`. Used by `configs/qwen4-35b-a3b.json`
+(engram flags `--load-mode`, `--lazy-mode`, `--ple` are new in this build).

@@ -25,6 +25,9 @@ PAIRS = [
     ("Qwen3.8-27B NariQ 3.0 bpw + MTP", "qwen3.8-27b-nariq@q30-mtp3-64k-mV", "qwen3.8-27b-nariq@q30-mtp3-64k-mV-thinking-on-5x"),
     ("Ternary Bonsai 2.5 27B PTQ1_0", "ternary-bonsai-2.5-27b@v100-mtp3-32k", "ternary-bonsai-2.5-27b@v100-mtp3-128k-q8-mmA-thinking-on-5x"),
     ("Apex-35B-V1.0 Q4_K_M (text only)", "apex-35b-v1@l60-nodraft-262k", "apex-35b-v1@l60-nodraft-262k-thinking-on"),
+    ("Qwen4-35B-A3B UD-IQ2_XS, V100 only", "qwen4-35b-a3b@v100-iq2xs-mtp2-262k-q4-ub64-mmC", "qwen4-35b-a3b@v100-iq2xs-mtp2-262k-q4-ub64-mmC-thinking-on-5x"),
+    ("Qwen4-35B-A3B UD-Q4_K_XL, both cards", "qwen4-35b-a3b@both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC", "qwen4-35b-a3b@both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC-thinking-on-5x"),
+    ("Qwen4-35B-A3B UD-IQ3_XXS, A4500 only", "qwen4-35b-a3b@a4500-iq3xxs-nodraft-512k-q4-ub64-mmC", "qwen4-35b-a3b@a4500-iq3xxs-nodraft-512k-q4-ub64-mmC-thinking-on-5x"),
     ("MiniCPM5-15B-A2.5B Q8_0 (text only)", "minicpm5-15b@a4500-q8-dsp4-64k-q8", "minicpm5-15b@a4500-q8-dsp4-64k-q8-thinking-on-5x"),
     ("MiniCPM5-15B-A2.5B Q4_K_M (text only)", "minicpm5-15b@v100-q4-dsp2-128k", "minicpm5-15b@v100-q4-dsp2-128k-thinking-on-5x"),
 ]

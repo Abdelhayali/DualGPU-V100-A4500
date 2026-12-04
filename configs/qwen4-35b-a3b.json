@@ -1,0 +1,678 @@
+{
+  "id": "qwen4-35b-a3b",
+  "name": "Qwen4-35B-A3B (Qwen, MoE 35B / 3B active + 20B engram table in RAM, hybrid DeltaNet / sparse attention, MTP, vision)",
+  "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+  "mmproj": "mmproj-F16.gguf",
+  "kernel": "qwen4",
+  "files": [
+    {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "file": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "gb": 12.95,
+      "sha256": "cce1a248ac223b741c02c8acb73d50686ce45b9fd2f6ee803a97900217272569"
+    },
+    {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "file": "UD-IQ3_XXS/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "gb": 17.21,
+      "sha256": "5dd9d1b30830d9573649aa1d2d2e5a6533e2f6c8eba27bd6e042c6a2adb50ecb"
+    },
+    {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "file": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "gb": 24.72,
+      "sha256": "c70ce391c1a6bb464837e52c5c5648292cb48b7ab38fb01b2238ed0676b97cb8"
+    },
+    {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "file": "UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf",
+      "gb": 11.52,
+      "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+      "note": "engram table (IQ4_NL), the same file for every quant above; hard-linked as each quant's -00002 shard, stays in system RAM"
+    },
+    {
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "file": "mmproj-F16.gguf",
+      "gb": 0.9,
+      "sha256": "3805de49141d2695d7d399ec67766b9f9d9b5f7b00050c1f3e78b3793be77ac6"
+    }
+  ],
+  "sampling": [
+    "--temp",
+    "1.0",
+    "--top-p",
+    "0.95",
+    "--top-k",
+    "20",
+    "--min-p",
+    "0"
+  ],
+  "notes": "llama.cpp master with PR #33626 (kernel bin-qwen4). The engram table (-00002 shard, 11.5 GB) stays on the CPU (-ot per_layer_token_embd=CPU, --load-mode mmap --lazy-mode on, unsloth's flags).",
+  "configs": [
+    {
+      "name": "v100-iq2xs-nodraft-64k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf"
+    },
+    {
+      "name": "a4500-iq3xxs-nodraft-64k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf"
+    },
+    {
+      "name": "both-q4kxl-nodraft-128k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "ctx": 131072,
+      "sm": "layer",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+    },
+    {
+      "name": "v100-iq2xs-mtp2-64k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "a4500-iq3xxs-mtp2-64k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "both-q4kxl-mtp2-128k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "ctx": 131072,
+      "sm": "layer",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "v100-iq2xs-mtp3-64k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 65536,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "spec": "mtp",
+      "n": 3
+    },
+    {
+      "name": "a4500-iq3xxs-mtp3-64k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 65536,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "spec": "mtp",
+      "n": 3
+    },
+    {
+      "name": "both-q4kxl-mtp3-128k",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "ctx": 131072,
+      "sm": "layer",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "spec": "mtp",
+      "n": 3
+    },
+    {
+      "name": "v100-iq2xs-mtp2-262k-q8",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 262144,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "a4500-iq3xxs-mtp2-262k-q8",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "ctx": 262144,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "both-q4kxl-mtp2-1m-q8",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "ctx": 1048576,
+      "sm": "layer",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "v100-iq2xs-mtp2-512k-q4",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "spec": "mtp",
+      "n": 2,
+      "ctx": 524288,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "kv": "q4_0"
+    },
+    {
+      "name": "a4500-iq3xxs-mtp2-512k-q4",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "spec": "mtp",
+      "n": 2,
+      "ctx": 524288,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "kv": "q4_0"
+    },
+    {
+      "name": "both-q4kxl-mtp2-1m-q4",
+      "ub": 512,
+      "b": 512,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "spec": "mtp",
+      "n": 2,
+      "ctx": 1048576,
+      "sm": "layer",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q4_0"
+    },
+    {
+      "name": "v100-iq2xs-mtp2-128k-q8-ub128-mmC",
+      "ctx": 131072,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "a4500-iq3xxs-nodraft-128k-q8-ub128-mmC",
+      "ctx": 131072,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ]
+    },
+    {
+      "name": "v100-iq2xs-mtp2-262k-q8-ub64-mmC",
+      "ctx": 262144,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "a4500-iq3xxs-nodraft-262k-q8-ub64-mmC",
+      "ctx": 262144,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ]
+    },
+    {
+      "name": "v100-iq2xs-mtp2-262k-q4-ub64-mmC",
+      "ctx": 262144,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "a4500-iq3xxs-nodraft-262k-q4-ub64-mmC",
+      "ctx": 262144,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ]
+    },
+    {
+      "name": "v100-iq2xs-mtp2-512k-q4-ub64-mmC",
+      "ctx": 524288,
+      "gpu": "V100",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ],
+      "spec": "mtp",
+      "n": 2
+    },
+    {
+      "name": "a4500-iq3xxs-nodraft-512k-q4-ub64-mmC",
+      "ctx": 524288,
+      "gpu": "A4500",
+      "gguf": "ssd/Qwen4-35B-A3B-UD-IQ3_XXS-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-512k-q8-ub128-ts4555-mmC",
+      "ctx": 524288,
+      "sm": "layer",
+      "ts": "45,55",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-1m-q4-ub128-ts4555-mmC",
+      "ctx": 1048576,
+      "sm": "layer",
+      "ts": "45,55",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-1m-q8-ub64-ts4060-mmC",
+      "ctx": 1048576,
+      "sm": "layer",
+      "ts": "40,60",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 64,
+      "ub": 64,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-1m-q4-ub128-ts5545-mmC",
+      "ctx": 1048576,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-1m-q4-ub128-ts5248-mmC",
+      "ctx": 1048576,
+      "sm": "layer",
+      "ts": "52,48",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-512k-q8-ub128-ts5545-mmC",
+      "ctx": 524288,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q8_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    },
+    {
+      "name": "both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC",
+      "ctx": 524288,
+      "sm": "layer",
+      "ts": "55,45",
+      "gguf": "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+      "kv": "q4_0",
+      "b": 128,
+      "ub": 128,
+      "mmgpu": false,
+      "extra": [
+        "--load-mode",
+        "mmap",
+        "--lazy-mode",
+        "on",
+        "-ot",
+        "per_layer_token_embd=CPU",
+        "--ple",
+        "C:/ssd-models/qwen4/Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf"
+      ]
+    }
+  ],
+  "sets": {
+    "v100": [
+      "v100-iq2xs-nodraft-64k",
+      "v100-iq2xs-mtp2-64k",
+      "v100-iq2xs-mtp3-64k",
+      "v100-iq2xs-mtp2-262k-q8",
+      "v100-iq2xs-mtp2-512k-q4"
+    ],
+    "a4500": [
+      "a4500-iq3xxs-nodraft-64k",
+      "a4500-iq3xxs-mtp2-64k",
+      "a4500-iq3xxs-mtp3-64k",
+      "a4500-iq3xxs-mtp2-262k-q8",
+      "a4500-iq3xxs-mtp2-512k-q4"
+    ],
+    "both": [
+      "both-q4kxl-nodraft-128k",
+      "both-q4kxl-mtp2-128k",
+      "both-q4kxl-mtp3-128k",
+      "both-q4kxl-mtp2-1m-q8",
+      "both-q4kxl-mtp2-1m-q4"
+    ],
+    "ctx-v100": [
+      "v100-iq2xs-mtp2-128k-q8-ub128-mmC",
+      "v100-iq2xs-mtp2-262k-q8-ub64-mmC",
+      "v100-iq2xs-mtp2-262k-q4-ub64-mmC",
+      "v100-iq2xs-mtp2-512k-q4-ub64-mmC"
+    ],
+    "ctx-a4500": [
+      "a4500-iq3xxs-nodraft-128k-q8-ub128-mmC",
+      "a4500-iq3xxs-nodraft-262k-q8-ub64-mmC",
+      "a4500-iq3xxs-nodraft-262k-q4-ub64-mmC",
+      "a4500-iq3xxs-nodraft-512k-q4-ub64-mmC"
+    ],
+    "ctx-both": [
+      "both-q4kxl-nodraft-512k-q8-ub128-ts4555-mmC",
+      "both-q4kxl-nodraft-1m-q4-ub128-ts4555-mmC",
+      "both-q4kxl-nodraft-1m-q8-ub64-ts4060-mmC"
+    ],
+    "ctx-both2": [
+      "both-q4kxl-nodraft-1m-q4-ub128-ts5545-mmC",
+      "both-q4kxl-nodraft-1m-q4-ub128-ts5248-mmC",
+      "both-q4kxl-nodraft-512k-q8-ub128-ts5545-mmC",
+      "both-q4kxl-nodraft-512k-q4-ub128-ts5545-mmC"
+    ]
+  }
+}
