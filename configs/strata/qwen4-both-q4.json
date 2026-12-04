@@ -1,6 +1,6 @@
 {
- "note": "Qwen4-35B-A3B UD-Q4_K_XL on Strata, layer split over both cards (A4500 + V100), picture reader on the A4500, 1M int8 KV streamed, MTP 4",
- "exe": "D:/DualGPU/kernel/build-strata-q4-both/strata.exe",
+ "note": "Qwen4-35B-A3B UD-Q4_K_XL on Strata, layer split over both cards (A4500 + V100), picture reader on the A4500, 1M int8 KV streamed, MTP 4 [engine: official Strata 0.2.26, strata-q4-lite 0.1.74 package, strata.exe]",
+ "exe": "D:/DualGPU/kernel/strata-q4lite-0174/strata.exe",
  "args": [
   "--pack",
   "D:/DualGPU/models/qwen4-35b-a3b/strata/pack-Q4_K_XL",
@@ -48,7 +48,7 @@
  ],
  "cuda": 12,
  "vision": {
-  "exe": "D:/DualGPU/kernel/build-strata-q4-both/strata-vision.exe",
+  "exe": "D:/DualGPU/kernel/strata-q4lite-0174/strata-vision.exe",
   "mmproj": "D:/DualGPU/models/qwen4-35b-a3b/mmproj-F16.gguf",
   "model": "D:/DualGPU/models/qwen4-35b-a3b/strata/Qwen4-35B-A3B-UD-Q4_K_XL-trunk40.gguf",
   "gpu": true,

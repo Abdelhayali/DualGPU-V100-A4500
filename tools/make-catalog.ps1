@@ -43,6 +43,7 @@ function Get-Bench($r) {
 $models = @()
 foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     $m = Get-Content $f.FullName -Raw | ConvertFrom-Json
+    if ($m.hidden) { Write-Warning "$($m.id): hidden ($($m.hidden))"; continue }
     if ($m.wip) { Write-Warning "$($m.id): work in progress ($($m.wip)), skipped"; continue }
     $res = Get-Results $m.id
     $pm = $presets.models.($m.id)
@@ -79,7 +80,7 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
                              bench = $p.bench; env = [ordered]@{ STRATA_PREFILL_CPU_SHARE = '0' }
                              params = @(, @('--strata-config', $p.config, '')) }
     }
-    if ($m.strata_first -and $m.strata_presets) {   # the Strata presets first: the first preset is the app's default
+    if ($m.strata_first -and $m.strata_presets -and $list.Count -gt @($m.strata_presets).Count) {   # the Strata presets first: the first preset is the app's default
         $n = @($m.strata_presets).Count
         $list = @($list[($list.Count - $n)..($list.Count - 1)]) + @($list[0..($list.Count - $n - 1)])
     }
@@ -153,9 +154,9 @@ $cat = [ordered]@{
         desc = 'kernel\src-dfl2 built with tools\build-kernel.bat (variant dfl2, sm 70 + 86) into kernel\bin-dfl2.'
         exe = 'llama-server.exe'; dir = 'bin-dfl2' }
       'strata-q4' = [ordered]@{
-        name = 'Strata qwen4-opt (alesha-pro/Strata 3c7556d8, Qwen4 q4_lite, sm_86 / sm_70) + strata-vision'
-        desc = 'Built from kernel\src-strata-q4 by toolsuild-strata-q4.bat [v100] and toolsuild-strata-vision.bat into kerneluild-strata-q4 (A4500) and kerneluild-strata-q4-v100 (V100). Runs a configs\strata\*.json setup through its own OpenAI server.'
-        type = 'strata-cfg'; exe = 'strata.exe'; dir = 'build-strata-q4' }
+        name = 'Strata 0.2.26 official (strata-q4-lite 0.1.74, CUDA 12.9, sm_60-sm_120 incl. V100 sm_70 + A4500 sm_86) + strata-vision'
+        desc = 'Official Niko1221/Strata v0.2.26 package strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda12.tar.gz (commit a4b1540cf8b0) unpacked into kernel\strata-q4lite-0174, unmodified; its strata.exe runs a configs\strata\*.json setup through the Strata 0.2.25 OpenAI server (kernel\src-strata-q4\terminal).'
+        type = 'strata-cfg'; exe = 'strata.exe'; dir = 'strata-q4lite-0174' }
       'dualgpu-qwen4' = [ordered]@{
         name = 'llama.cpp master 59b716523 b12973 + PR #33626 (Qwen4, engram table)'
         desc = 'kernel\src-qwen4 built with tools\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\bin-qwen4.'

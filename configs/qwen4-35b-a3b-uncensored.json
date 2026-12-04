@@ -1,0 +1,25 @@
+{
+  "id": "qwen4-35b-a3b-uncensored",
+  "name": "Qwen4-35B-A3B Uncensored (AtomicChat abliteration LoRA baked in, MoE 35B / 3B active, vision) on the Strata engine",
+  "gguf": "Qwen4-35B-A3B-Uncensored-AD-IQ4_XS.gguf",
+  "kernel": "qwen4",
+  "files": [
+    {
+      "repo": "AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF",
+      "file": "Qwen4-35B-A3B-Uncensored-AD-IQ4_XS.gguf",
+      "gb": 35.43,
+      "sha256": "0e8f3fdce3fed2ca62ea35f08e8c8eb49c47caed26ed4ed42f8841b44102b4ca"
+    }
+  ],
+  "notes": "AtomicChat AD-IQ4_XS (imatrix, the uncensoring LoRA at scale 1.1 baked in). Strata needs it split and packed (qwen4_split_gguf.py, iq_pack.py --compat-bf16 into models/qwen4-35b-a3b-uncensored/strata). The LoRA does not touch the engram table, so unsloth's base table (Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf, IQ4_NL) is used: this file's own table is Q4_1, which the engine does not read. MTP drafter and image reader file come from the base model folder.",
+  "configs": [],
+  "strata_first": true,
+  "strata_presets": [
+    {
+      "name": "strata-iq4xs-a4500-512k",
+      "config": "configs/strata/qwen4-uncensored-a4500.json",
+      "summary": "DEFAULT - Strata, AD-IQ4_XS, A4500 (pictures on the V100), 512k ctx: 119-155 tok/s, prefill 2,663 t/s, hard suite 98.2 reasoning on / 80.6 off",
+      "bench": "code 130-155 / prose 119-133 tok/s, 15k prompt 2,663 t/s (340k prompt 2,008 t/s, needle found), hard suite 98.2 on / 80.6 off"
+    }
+  ]
+}
