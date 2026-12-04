@@ -221,3 +221,13 @@ tools\build-kernel.bat D:\pxa\cuda-12.9 dfl2
 llama.cpp master 59b716523 (build 12973, 2026-12-04), which includes PR #33626 "model: qwen4" (merge 74e7f4465). Clone
 into `kernel\src-qwen4`, then `tools\build-kernel.bat D:\pxa\cuda-12.9 qwen4`. Used by `configs/qwen4-35b-a3b.json`
 (engram flags `--load-mode`, `--lazy-mode`, `--ple` are new in this build).
+
+## Engine: `build-strata-q4` / `build-strata-q4-v100` (Strata qwen4-opt, Qwen4-35B-A3B)
+
+`kernel/src-strata-q4` = https://github.com/alesha-pro/Strata commit `3c7556d8` (Niko1221/Strata v0.2.25 + PR #7774
+"qwen4exp: Qwen4-35B-A3B (q4_lite) support" + alesha-pro's sm_86 tuning: fused 256x8 router, QFUSE / Q8_INPLACE defaults).
+PR Niko1221/Strata#7779 changes only the BF16 MTP route's `mtp_rt.py`; with unsloth's Q8_0 MTP file the fork's own
+`qwen4_mtp_rt.py` is used, so it is not needed here. Built with CUDA 12.9, geometry `q4_lite`, one engine per card:
+`tools\build-strata-q4.bat` (sm_86, the A4500) and `tools\build-strata-q4.bat v100` (sm_70 with
+`-DSTRATA_EXPERIMENTAL_SM60=ON`). The engine has no GPU kernels for IQ2_XS / IQ2_S experts, so both cards use UD-IQ3_XXS.
+Files: `tools\prep-strata-qwen4.bat`. Start: `start-strata-qwen4.bat [a4500|v100] [port]` (configs `configs\strata\`).

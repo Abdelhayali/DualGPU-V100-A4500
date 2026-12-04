@@ -421,6 +421,38 @@ All presets pass the image test (vision models) and a ~7k-token prompt. Per-mode
 
   The 7k-prompt server number in the tune is lower (1,650-1,880), because the server also has the drafter and mmproj
   loaded.
+
+  **Over 100 tok/s: the Strata engine.** [alesha-pro/Strata](https://github.com/alesha-pro/Strata) (`qwen4-opt`,
+  Strata 0.2.25 + PR #7774, built from source, see `kernel\SOURCE.md`) runs Qwen4 at about twice llama.cpp's speed on
+  each card. Setup:
+  - The same unsloth UD-IQ3_XXS file, split to a 40-layer trunk and packed (`tools\prep-strata-qwen4.bat`).
+  - Unsloth's MTP drafter as a Q4_0 runtime pack, `--spec 4`.
+  - The engram table in RAM (`--ple-io ram`) and int8 KV.
+  - A uniform expert profile filling the VRAM expert cache.
+
+  Start it with `start-strata-qwen4.bat [a4500|v100] [port]`. It is text only for now: `strata-vision` is not built.
+  Greedy bench (800 tokens, decode tok/s; prefill = a 15k-token prompt):
+
+  | card, context | experts in VRAM | code | prose | prefill 15k |
+  |---|---|---|---|---|
+  | A4500, 64k | 10,024 / 10,240 | **158-172** | 141-146 | 1,736 t/s (`--prefill 8192`) |
+  | A4500, **262k** | 8,137 | **140-163** | 128-135 | 1,718 t/s |
+  | V100, 64k | 7,992 | **127-147** | 109-114 | **2,363** t/s (`--prefill 4096`) |
+  | V100, **262k** | 6,106 | **118-134** | 106-112 | 2,342 t/s |
+
+  Prefill on this machine:
+  - `STRATA_PREFILL_CPU_SHARE=0` helps, because the 2.0 GHz Xeon is slower than the GPU.
+  - Bigger chunks help: the A4500 at 15k reads 227 t/s with `--prefill 512`, 716 with 2048, 1,169 with 4096 and 1,764
+    with 8192.
+  - IQ3_XXS experts read prompts on the FP16 path (32 of 40 layers). alesha-pro's IQ4_XS gets 3,006 t/s at 8k on a
+    3090, but at 20.5 GB it does not fit our cards whole.
+
+  Hard suite, A4500, 262k:
+  - Reasoning off: 77.7. Text categories: coding 93.8, reasoning 100, ifeval 50, search 100, agent 100, long context
+    100, so **90.6 over the 6 text categories** (llama.cpp on the same card: 85.3 including vision).
+  - Reasoning on (5x budget): **82.7**. Text categories: coding 87.5, ifeval 91.7, the rest 100, so **96.5 over the
+    text categories**.
+  - Vision counts as 0 in both, because it is not set up. Speed during the suite: 158.5 / 159.0 tok/s.
 - **MiniCPM5-15B-A2.5B** ([openbmb](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF), MoE 15B / 2.5B active, 160
   experts, text only, up to 512k context; official Q4_K_M 9.12 GB and Q8_0 15.97 GB plus the
   [DSpark drafter](https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF) 0.86 GB, SHA-256 checked), llama.cpp
