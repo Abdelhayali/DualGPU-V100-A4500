@@ -17155,6 +17155,25 @@
                                                       ]
                                        },
                                        {
+                                           "id":  "strata-q4-a4500-1m-loop2",
+                                           "name":  "strata-q4-a4500-1m-loop2: Strata 0.2.26 + Loop adapter (2 passes over layers 12-27), UD-Q4_K_XL, A4500 (pictures on the V100), 1M ctx: 80-98 tok/s, prefill 1,706 t/s, hard suite 96.4 reasoning on / 84.4 off (coding 100 off)",
+                                           "kernel":  "strata-q4",
+                                           "kernels":  [
+                                                           "strata-q4"
+                                                       ],
+                                           "bench":  "code 80-98 / prose 80-86 tok/s, 29k prompt 1,706 t/s",
+                                           "env":  {
+                                                       "STRATA_PREFILL_CPU_SHARE":  "0"
+                                                   },
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-q4-1m-loop2.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "strata-q4-a4500-512k",
                                            "name":  "strata-q4-a4500-512k: Strata, UD-Q4_K_XL, A4500 (pictures on the V100), 512k ctx: 118-155 tok/s, prefill 2,558 t/s, hard suite 96.4 reasoning on / 86.2 off",
                                            "kernel":  "strata-q4",

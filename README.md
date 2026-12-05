@@ -80,6 +80,8 @@ Points per category (out of 100) for every leaderboard result. "on" / "off" = re
 | Qwen4-35B-A3B IQ3_XXS | Strata, A4500, 262k | off | 93.8 | 100 | 50 | 100 | 100 | 75 | 100 | **88.4** |
 | Qwen4-35B-A3B IQ3_XXS | Strata, V100, 262k | on | 68.8 | 100 | 83.3 | 87.5 | 100 | 100 | 100 | **91.4** |
 | Qwen4-35B-A3B IQ3_XXS | Strata, V100, 262k | off | 93.8 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **87.2** |
+| Qwen4-35B-A3B Q4_K_XL + Loop | Strata, A4500, 1M | on | 87.5 | 100 | 100 | 87.5 | 100 | 100 | 100 | **96.4** |
+| Qwen4-35B-A3B Q4_K_XL + Loop | Strata, A4500, 1M | off | 100 | 95 | 33.3 | 75 | 100 | 87.5 | 100 | **84.4** |
 | Qwen4-35B-A3B YASAKANI hq-24gb-v2 | YASAKANI, A4500, 262k | on | 93.8 | 100 | 100 | 100 | 100 | 100 | 100 | **99.1** |
 | Qwen4-35B-A3B YASAKANI hq-24gb-v2 | YASAKANI, A4500, 262k | off | 93.8 | 100 | 41.7 | 87.5 | 83.3 | 100 | 50 | **79.5** |
 | Qwen4-35B-A3B Uncensored IQ4_XS | Strata, A4500, 512k | on | 100 | 100 | 100 | 87.5 | 100 | 100 | 100 | **98.2** |
@@ -119,6 +121,7 @@ split and packed with Strata's tools (`tools\prep-strata-qwen4.bat`), plus unslo
 | quantization | cards | ctx | decode tok/s (code / prose) | prefill (15k prompt) | on | off | config (`configs/strata/`) |
 |---|---|---|---|---|---|---|---|
 | **UD-Q4_K_XL** | **A4500** | **1M** | **118-150 / 122-128** | 2,453 t/s | **99.1** | 88.6 | `qwen4-a4500-q4-1m.json` (default) |
+| UD-Q4_K_XL + Loop (2 passes) | A4500 | 1M | 80-98 / 80-86 | 1,706 t/s (29k prompt) | 96.4 | 84.4 | `qwen4-a4500-q4-1m-loop2.json` |
 | UD-Q4_K_XL | V100 | **1M** | 110-123 / 98-107 | 2,101 t/s | 96.4 | 84.2 | `qwen4-v100-q4-1m.json` |
 | UD-Q4_K_XL | A4500 | 512k | 129-155 / 118-132 | 2,558 t/s | 96.4 | 86.2 | `qwen4-a4500-q4.json` |
 | UD-Q4_K_XL | V100 | 512k | 101-125 / 101-109 | 2,159 t/s | 99.1 | 82.4 | `qwen4-v100-q4.json` |
@@ -139,6 +142,7 @@ How it gets there:
 - **Parallel requests** top out at about 163 tok/s total: with 8 slots only about 4,000 experts fit in VRAM and 15% of the
   expert work falls to the slow CPU.
 - Against llama.cpp: llama.cpp runs Qwen4 at 60-83 tok/s for one request, Strata at 118-155.
+- **Loop** = Strata's recurrent-depth adapter (`Qwen4-35B-A3B-Loop.safetensors`, 147 MB, from strata-engine/Qwen4-35B-A3B-Strata): layers 12-27 run twice. About 35% slower; coding rose to 100 with reasoning off, but overall it did not beat the plain setup (96.4 / 84.4 vs 99.1 / 88.6). The looped adapter of [this post](https://blog.tiltastech.com/projects/looped-qwen4-35b-recurrent-depth/) needs vLLM on Linux with the FP8 model (an 80 GB H100) and does not run here.
 - **Uncensored** = [AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF)
   AD-IQ4_XS. Its own engram table is Q4_1, which Strata does not read; the uncensoring LoRA does not touch that table, so
   unsloth's base table is used.
