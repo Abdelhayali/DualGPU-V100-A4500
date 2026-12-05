@@ -87,6 +87,13 @@
                                       "exe":  "strata.exe",
                                       "dir":  "strata-q4lite-0174"
                                   },
+                    "yasakani":  {
+                                     "name":  "YASAKANI 0.6.5 (yasakani-dev/yasakani, Windows x64 build: yskn_qwen4.dll sm_86/89/120)",
+                                     "desc":  "Official yasakani-0.6.5-win-x64.zip (sha256 81ee0bf3...) unpacked into kernel\\yasakani-0.6.5, unmodified; runs python -m yasakani serve on a model folder (A4500 only: no sm_70 Qwen4 build).",
+                                     "type":  "yasakani",
+                                     "exe":  "yskn_qwen4.dll",
+                                     "dir":  "yasakani-0.6.5"
+                                 },
                     "dualgpu-qwen4":  {
                                           "name":  "llama.cpp master 59b716523 b12973 + PR #33626 (Qwen4, engram table)",
                                           "desc":  "kernel\\src-qwen4 built with tools\\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\\bin-qwen4.",
@@ -17122,6 +17129,27 @@
                                                           [
                                                               "--strata-config",
                                                               "configs/strata/qwen4-v100-q4-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "yasakani-a4500-262k",
+                                           "name":  "yasakani-a4500-262k: YASAKANI 0.6.5, high-quality-24gb-v2 (16.6 GiB), A4500 (pictures on the A4500), 262k ctx, DFlash2: code 189-208 / prose 123-134 tok/s, prefill 1,279 t/s, hard suite 99.1 reasoning on / 79.5 off",
+                                           "kernel":  "yasakani",
+                                           "kernels":  [
+                                                           "yasakani"
+                                                       ],
+                                           "bench":  "code 189-208 / prose 123-134 tok/s, 29k prompt 1,279 t/s",
+                                           "params":  [
+                                                          [
+                                                              "--yasakani-model",
+                                                              "models/qwen4-yasakani",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--device",
+                                                              "1",
                                                               ""
                                                           ]
                                                       ]

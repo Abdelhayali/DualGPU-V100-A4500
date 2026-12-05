@@ -1023,6 +1023,13 @@
       "bench": "code 110-123 / prose 98-107 tok/s, 15k prompt 2,101 t/s"
     },
     {
+      "name": "yasakani-a4500-262k",
+      "kernel": "yasakani",
+      "params": [["--yasakani-model", "models/qwen4-yasakani", ""], ["--device", "1", ""]],
+      "summary": "YASAKANI 0.6.5, high-quality-24gb-v2 (16.6 GiB), A4500 (pictures on the A4500), 262k ctx, DFlash2: code 189-208 / prose 123-134 tok/s, prefill 1,279 t/s, hard suite 99.1 reasoning on / 79.5 off",
+      "bench": "code 189-208 / prose 123-134 tok/s, 29k prompt 1,279 t/s"
+    },
+    {
       "name": "strata-q4-a4500-512k",
       "config": "configs/strata/qwen4-a4500-q4.json",
       "summary": "Strata, UD-Q4_K_XL, A4500 (pictures on the V100), 512k ctx: 118-155 tok/s, prefill 2,558 t/s, hard suite 96.4 reasoning on / 86.2 off",

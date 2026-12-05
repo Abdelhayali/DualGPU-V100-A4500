@@ -30,29 +30,31 @@ tok/s = decode speed of one request. Only models installed on this PC are listed
 | # | model, quantization | engine | cards | ctx | tok/s | **on** | **off** | preset |
 |---|---|---|---|---|---|---|---|---|
 | 1 | **Qwen4-35B-A3B** UD-Q4_K_XL | Strata 0.2.26 | A4500 (pictures on the V100) | **1M** | **118-150** | **99.1** | 88.6 | `strata-q4-a4500-1m` |
-| 2 | **Qwen4-35B-A3B Uncensored** AD-IQ4_XS | Strata 0.2.26 | A4500 (pictures on the V100) | 512k | **119-155** | **98.2** | 80.6 | `strata-iq4xs-a4500-512k` |
-| 3 | Inkling-2-Mini Uncensored AD-IQ3_S | llama.cpp | V100 | 32k | 32 | - | **94.9** | `v100` |
-| 4 | Surogate3.7-35B-A3B Q5_K_M | llama.cpp | both | 128k | 105 | 94.3 | 88.1 | `128k` |
-| 5 | Inkling-2-Mini UD-Q3_K_XL + DFlash 2 | llama.cpp | V100 | 64k | 53 | 83.6 | 93.7 | `v100-q3-dfl2n7-64k-q8-min` |
-| 6 | Qwen3.8-40B Ultimate Heretic MTP-Q4_K_M | llama.cpp | both | 64k | 37 | 93.1 | 80.7 | `64k` |
-| 7 | Phai-A1-35B-1M i1-Q5_K_M | llama.cpp | both | 128k | 102 | 91.4 | 82.0 | `auto-mtp3-32k` (scored at 128k) |
-| 8 | Inkling-2-Mini (NVFP4 tail) | Maya 1.1.75 | A4500 | 512k | 128 | 91.1 (effort low) | - | `512k-fast` |
-| 9 | Qwen3.8-27B UD-Q5_K_XL | llama.cpp | both | 128k | 51 | 91.1 | 82.6 | `128k` |
-| 10 | Qwen3.6-35B-A3B UD-Q5_K_XL | llama.cpp | both | 128k | 100 | 90.8 | 88.4 | `128k` |
-| 11 | WeMM-Ecom-35B-A3B Q5_K_M | llama.cpp | both | 128k | 86 | 90.8 | 87.2 | `auto-nodraft-32k` (scored at 128k) |
-| 12 | Qwen3.8-27B UD-Q4_K_M | llama.cpp | both | 128k | 59 | - | 90.8 | `128k` |
-| 13 | Huihui Gemma-4-26B-A4B abliterated Q4_K | llama.cpp | both | 262k | 87 | - | 90.5 | `262k` |
-| 14 | OrcaCyber-Nano 27B Mix-15.7G | llama.cpp | both | 128k | 62 | - | 90.2 | `128k` |
-| 15 | Inkling-2-Mini abliterated Mix-16G | llama.cpp | A4500 | 32k | 58 | - | 90.2 | `a4500-32k-min` |
-| 16 | Ternary Bonsai 2.5 27B PTQ1_0 | PrismML llama.cpp | V100 | 32k | 105 | 90.2 | 80.1 | `fast` |
-| 17 | Inkling-2-Mini-Unbound v2 | Maya 1.1.84 | A4500 | 262k | 133 | 86.6 (effort high) | 85.4 (effort low) | `262k-fast` |
-| 18 | MiniCPM-V 4.7 35B-A3B Q6_K | llama.cpp | both | 128k | 84 | - | 86.0 | `128k` |
-| 19 | Gemma-4-31B Ara Heretic | llama.cpp | both | 64k | 43 | - | - | `64k` |
+| 2 | **Qwen4-35B-A3B** YASAKANI high-quality-24gb-v2 | YASAKANI 0.6.5 | A4500 | 262k | **189-259** | **99.1** | 79.5 | `yasakani-a4500-262k` |
+| 3 | **Qwen4-35B-A3B Uncensored** AD-IQ4_XS | Strata 0.2.26 | A4500 (pictures on the V100) | 512k | **119-155** | **98.2** | 80.6 | `strata-iq4xs-a4500-512k` |
+| 4 | Inkling-2-Mini Uncensored AD-IQ3_S | llama.cpp | V100 | 32k | 32 | - | **94.9** | `v100` |
+| 5 | Surogate3.7-35B-A3B Q5_K_M | llama.cpp | both | 128k | 105 | 94.3 | 88.1 | `128k` |
+| 6 | Inkling-2-Mini UD-Q3_K_XL + DFlash 2 | llama.cpp | V100 | 64k | 53 | 83.6 | 93.7 | `v100-q3-dfl2n7-64k-q8-min` |
+| 7 | Qwen3.8-40B Ultimate Heretic MTP-Q4_K_M | llama.cpp | both | 64k | 37 | 93.1 | 80.7 | `64k` |
+| 8 | Phai-A1-35B-1M i1-Q5_K_M | llama.cpp | both | 128k | 102 | 91.4 | 82.0 | `auto-mtp3-32k` (scored at 128k) |
+| 9 | Inkling-2-Mini (NVFP4 tail) | Maya 1.1.75 | A4500 | 512k | 128 | 91.1 (effort low) | - | `512k-fast` |
+| 10 | Qwen3.8-27B UD-Q5_K_XL | llama.cpp | both | 128k | 51 | 91.1 | 82.6 | `128k` |
+| 11 | Qwen3.6-35B-A3B UD-Q5_K_XL | llama.cpp | both | 128k | 100 | 90.8 | 88.4 | `128k` |
+| 12 | WeMM-Ecom-35B-A3B Q5_K_M | llama.cpp | both | 128k | 86 | 90.8 | 87.2 | `auto-nodraft-32k` (scored at 128k) |
+| 13 | Qwen3.8-27B UD-Q4_K_M | llama.cpp | both | 128k | 59 | - | 90.8 | `128k` |
+| 14 | Huihui Gemma-4-26B-A4B abliterated Q4_K | llama.cpp | both | 262k | 87 | - | 90.5 | `262k` |
+| 15 | OrcaCyber-Nano 27B Mix-15.7G | llama.cpp | both | 128k | 62 | - | 90.2 | `128k` |
+| 16 | Inkling-2-Mini abliterated Mix-16G | llama.cpp | A4500 | 32k | 58 | - | 90.2 | `a4500-32k-min` |
+| 17 | Ternary Bonsai 2.5 27B PTQ1_0 | PrismML llama.cpp | V100 | 32k | 105 | 90.2 | 80.1 | `fast` |
+| 18 | Inkling-2-Mini-Unbound v2 | Maya 1.1.84 | A4500 | 262k | 133 | 86.6 (effort high) | 85.4 (effort low) | `262k-fast` |
+| 19 | MiniCPM-V 4.7 35B-A3B Q6_K | llama.cpp | both | 128k | 84 | - | 86.0 | `128k` |
+| 20 | Gemma-4-31B Ara Heretic | llama.cpp | both | 64k | 43 | - | - | `64k` |
 
 - Scores move by 2-4 points between runs: the suite samples at temperature 1.0 and has few items per category (one coding
   task = 6.25 points of coding, one search question = 12.5 points of search).
 - Reasoning on helps instruction following and long context on every Qwen model. Inkling-2-Mini is the exception
   (93.7 -> 83.6): keep it on reasoning effort minimal.
+- YASAKANI ([yasakani-dev/yasakani](https://github.com/yasakani-dev/yasakani) 0.6.5, official Windows build, unmodified) runs Qwen4 on the A4500 only (its Qwen4 engine has no V100 build): fastest decode here (code 189-208, prose 123-134 tok/s, DFlash2 drafter), but half of Strata's prefill (1,279 t/s) and 262k context at most. Basalt (Qwen4 NVFP4) needs a Blackwell GPU and does not run on these cards.
 - Results: `results/hard/*.json`. Removed models (low scores or replaced by Qwen4) and every older measurement are in
   [docs/HISTORY.md](docs/HISTORY.md).
 
@@ -78,6 +80,8 @@ Points per category (out of 100) for every leaderboard result. "on" / "off" = re
 | Qwen4-35B-A3B IQ3_XXS | Strata, A4500, 262k | off | 93.8 | 100 | 50 | 100 | 100 | 75 | 100 | **88.4** |
 | Qwen4-35B-A3B IQ3_XXS | Strata, V100, 262k | on | 68.8 | 100 | 83.3 | 87.5 | 100 | 100 | 100 | **91.4** |
 | Qwen4-35B-A3B IQ3_XXS | Strata, V100, 262k | off | 93.8 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **87.2** |
+| Qwen4-35B-A3B YASAKANI hq-24gb-v2 | YASAKANI, A4500, 262k | on | 93.8 | 100 | 100 | 100 | 100 | 100 | 100 | **99.1** |
+| Qwen4-35B-A3B YASAKANI hq-24gb-v2 | YASAKANI, A4500, 262k | off | 93.8 | 100 | 41.7 | 87.5 | 83.3 | 100 | 50 | **79.5** |
 | Qwen4-35B-A3B Uncensored IQ4_XS | Strata, A4500, 512k | on | 100 | 100 | 100 | 87.5 | 100 | 100 | 100 | **98.2** |
 | Qwen4-35B-A3B Uncensored IQ4_XS | Strata, A4500, 512k | off | 81.2 | 100 | 58.3 | 75 | 100 | 100 | 50 | **80.6** |
 | Inkling-2-Mini Uncensored | llama.cpp, V100, 32k | off | 81.2 | 100 | 100 | 100 | 83.3 | 100 | 100 | **94.9** |

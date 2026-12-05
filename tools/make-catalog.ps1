@@ -76,6 +76,11 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     }
     foreach ($p in @($m.strata_presets)) {   # tested Strata setups (configs\strata\*.json), started by the launcher's strata-cfg type
         if (-not $p) { continue }
+        if ($p.kernel) {   # another engine's preset in the same list (e.g. YASAKANI): its kernel and params as given
+            $list += [ordered]@{ id = $p.name; name = "$($p.name): $($p.summary)"; kernel = $p.kernel; kernels = @($p.kernel)
+                                 bench = $p.bench; params = @($p.params | ForEach-Object { , @($_) }) }
+            continue
+        }
         $list += [ordered]@{ id = $p.name; name = "$($p.name): $($p.summary)"; kernel = 'strata-q4'; kernels = @('strata-q4')
                              bench = $p.bench; env = [ordered]@{ STRATA_PREFILL_CPU_SHARE = '0' }
                              params = @(, @('--strata-config', $p.config, '')) }
@@ -157,6 +162,10 @@ $cat = [ordered]@{
         name = 'Strata 0.2.26 official (strata-q4-lite 0.1.74, CUDA 12.9, sm_60-sm_120 incl. V100 sm_70 + A4500 sm_86) + strata-vision'
         desc = 'Official Niko1221/Strata v0.2.26 package strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda12.tar.gz (commit a4b1540cf8b0) unpacked into kernel\strata-q4lite-0174, unmodified; its strata.exe runs a configs\strata\*.json setup through the Strata 0.2.25 OpenAI server (kernel\src-strata-q4\terminal).'
         type = 'strata-cfg'; exe = 'strata.exe'; dir = 'strata-q4lite-0174' }
+      'yasakani' = [ordered]@{
+        name = 'YASAKANI 0.6.5 (yasakani-dev/yasakani, Windows x64 build: yskn_qwen4.dll sm_86/89/120)'
+        desc = 'Official yasakani-0.6.5-win-x64.zip (sha256 81ee0bf3...) unpacked into kernel\yasakani-0.6.5, unmodified; runs python -m yasakani serve on a model folder (A4500 only: no sm_70 Qwen4 build).'
+        type = 'yasakani'; exe = 'yskn_qwen4.dll'; dir = 'yasakani-0.6.5' }
       'dualgpu-qwen4' = [ordered]@{
         name = 'llama.cpp master 59b716523 b12973 + PR #33626 (Qwen4, engram table)'
         desc = 'kernel\src-qwen4 built with tools\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\bin-qwen4.'

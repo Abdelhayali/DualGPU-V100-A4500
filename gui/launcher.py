@@ -173,6 +173,23 @@ def strata_cfg_cmd(params, port):
             "--no-api-key", "--host", HOST], Path(cfg["cwd"])
 
 
+def is_yasakani(k):
+    return catalog()["kernels"][k].get("type") == "yasakani"
+
+
+def yasakani_cmd(mid, k, params, port):
+    """YASAKANI (yasakani-dev/yasakani, Windows build: Python package + yskn*.dll in the kernel folder): serve the
+    model folder named by the "--yasakani-model" param (relative to ROOT); every other param is passed as is."""
+    model = next(p["value"] for p in params if p.get("flag") == "--yasakani-model")
+    rest = []
+    for p in params:
+        if p.get("flag") == "--yasakani-model" or not p.get("on", True):
+            continue
+        rest += [p["flag"]] + ([str(p["value"])] if str(p.get("value", "")).strip() else [])
+    py = shutil.which("python") or shutil.which("py") or sys.executable
+    return [py, "-m", "yasakani", "serve", str(ROOT / model)] + rest + ["--host", HOST, "--port", str(port)]
+
+
 def is_maya(k):
     return catalog()["kernels"][k].get("type") == "maya"
 
@@ -504,6 +521,8 @@ def start_server(mid, preset, k, params, recovering=False):
         cmd = maya_cmd(mid, k, params, port)
     elif is_strata_cfg(k):
         cmd, scwd = strata_cfg_cmd(params, port)
+    elif is_yasakani(k):
+        cmd = yasakani_cmd(mid, k, params, port)
     elif is_strata(k):
         cmd = strata_config(mid, k, params, port) + ["--port", str(port)]
     elif is_tabby(k):
@@ -527,6 +546,11 @@ def start_server(mid, preset, k, params, recovering=False):
         cwd = scwd
         env["PYTHONIOENCODING"] = "utf-8"
         env["PYTHONPATH"] = str(scwd) + os.pathsep + env.get("PYTHONPATH", "")
+    if is_yasakani(k):
+        env["PYTHONIOENCODING"] = "utf-8"
+        env["YASAKANI_DLL"] = str(kernel_dir(mid, k) / "yskn.dll")
+        env.pop("CUDA_VISIBLE_DEVICES", None)   # --device N is nvidia-smi's GPU N; YASAKANI pins that card itself
+        env["PYTHONPATH"] = str(kernel_dir(mid, k)) + os.pathsep + env.get("PYTHONPATH", "")
     if is_maya(k):
         env = maya_env(env, mid, params)
         env["PYTHONIOENCODING"] = "utf-8"

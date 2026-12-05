@@ -233,3 +233,11 @@ PR Niko1221/Strata#7779 changes only the BF16 MTP route's `mtp_rt.py`; with unsl
 Files: `tools\prep-strata-qwen4.bat`. Start: `start-strata-qwen4.bat [a4500|v100] [port]` (configs `configs\strata\`).
 
 - `build-strata-q4\strata-vision.exe` and `build-strata-q4-v100\strata-vision.exe`: Strata's own picture reader from the same source (`terminal\tools\vision`, `-DSTRATA_VISION_CUDA=ON -DSTRATA_PORTABLE=ON`, CUDA 12.9, archs 70-real;86-real), built by `tools\build-strata-vision.bat`.
+
+## yasakani-0.6.5 (YASAKANI)
+
+- Source: https://github.com/yasakani-dev/yasakani/releases/tag/v0.6.5, `yasakani-0.6.5-win-x64.zip`
+  (sha256 81ee0bf3ead370a47aa4a15207b4e7cba04b9e6cd08d8a36b1c4b7be334f748a), unpacked unmodified into `kernel\yasakani-0.6.5`.
+- Model: https://huggingface.co/yasakani-dev/Qwen4-35B-A3B-YASAKANI, `qwen4-35b-a3b-high-quality-24gb-v2.yskn` + `qwen4.ple8`
+  + `q4_dflash2_q8.yskn` + `qwen4_vision_q8.yskn` + tokenizer/config files in `models\qwen4-yasakani` (checksums verified).
+- Launcher kernel type `yasakani`: `python -m yasakani serve models\qwen4-yasakani --device 1` (A4500; the Qwen4 dll has no sm_70).
