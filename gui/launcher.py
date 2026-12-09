@@ -108,7 +108,19 @@ def model_status(m):
                       "partial": p.stat().st_size if p.exists() and not have else 0})
     kernels = {k: kernel_exe(m["id"], k).exists() or (ROOT / "_kernels" / k / catalog()["kernels"][k]["exe"]).exists()
                for k in {k for p in m["presets"] for k in p.get("kernels", [p["kernel"]])}}
-    return {"files": files, "kernels": kernels}
+    all_files = all(f["have"] for f in files)
+    ready = []   # presets that can start now: a Strata setup needs its own files, the others the model's files
+    for p in m["presets"]:
+        k = p["kernel"]
+        if not kernels.get(k):
+            continue
+        if k in catalog()["kernels"] and is_strata_cfg(k):
+            params = [{"flag": x[0], "value": x[1]} for x in p.get("params", []) if isinstance(x, (list, tuple)) and len(x) > 1]
+            if not strata_cfg_missing(params):
+                ready.append(p["id"])
+        elif all_files:
+            ready.append(p["id"])
+    return {"files": files, "kernels": kernels, "ready_presets": ready}
 
 
 def resolve(mid, value):
