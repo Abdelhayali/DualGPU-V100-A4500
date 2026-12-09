@@ -173,6 +173,20 @@ def strata_cfg_cmd(params, port):
             "--no-api-key", "--host", HOST], Path(cfg["cwd"])
 
 
+def strata_cfg_missing(params):
+    """The files a Strata setup needs: its config, and every absolute path among the config's engine arguments
+    (pack, trunk GGUF, MTP, picture reader ...). The model's own GGUF list is not used by it."""
+    rel = next((p["value"] for p in params if p.get("flag") == "--strata-config"), None)
+    if not rel:
+        return ["--strata-config"]
+    path = ROOT / rel
+    if not path.exists():
+        return [rel]
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    vals = [str(a) for a in cfg.get("args", [])] + [str(v) for v in (cfg.get("vision") or {}).values() if isinstance(v, str)]
+    return [v for v in vals if re.match(r"^[A-Za-z]:[\/]", v) and not Path(v).exists()]
+
+
 def is_yasakani(k):
     return catalog()["kernels"][k].get("type") == "yasakani"
 
@@ -505,7 +519,10 @@ def start_server(mid, preset, k, params, recovering=False):
     if not params:   # no settings sent (an API client): the preset's own
         pre0 = next((x for x in m.get("presets", []) if x["id"] == preset), None)
         params = [{"flag": x[0], "value": x[1], "on": True} for x in (pre0 or {}).get("params", [])]
-    missing = [f["name"] for f in m["files"] if not file_path(mid, f["name"]).exists()]
+    if is_strata_cfg(k):
+        missing = strata_cfg_missing(params)   # a tested Strata setup runs from its own files, not the model's GGUFs
+    else:
+        missing = [f["name"] for f in m["files"] if not file_path(mid, f["name"]).exists()]
     if missing:
         raise FileNotFoundError("missing model files: " + ", ".join(missing) + " - press Download")
     if not kernel_exe(mid, k).exists():
