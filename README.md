@@ -92,14 +92,28 @@ All runs: Strata v0.2.29 / Qwen4 engine 0.1.77, **1M context (1,048,576)**, int8
 **YaRN off** (Qwen4 is native 1M; `--rope-scaling yarn --rope-scale 4` cut coding, see [Niko1221/Strata#9264](https://github.com/Niko1221/Strata/issues/9264)).
 Hard suite: reasoning on, 5x token budget, temperature 0. Each row links its exact config.
 
+PC: **Tesla V100 SXM2 16 GB** + **RTX A4500 20 GB**, Xeon E5-2660 v4, **64 GB RAM**, SSD = WD Green SN350 500 GB NVMe (C:), HDD = Seagate 4 TB (D:).
+
 ### Scores (reasoning on)
 
 | GPU | Quantization | Context | Coding | Reasoning | IFEval | Search | Agent | Vision | Longctx | **Total** |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RTX A4500 20 GB (pictures on V100) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running | running | running |
-| RTX A4500 20 GB (pictures on V100) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running | running | running |
+| RTX A4500 20 GB (pictures on V100 16 GB) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running | running | running |
+| RTX A4500 20 GB (pictures on V100 16 GB) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running | running | running |
 | Tesla V100 16 GB alone | [UD-Q4_K_XL](configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running | running | running |
 | Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running | running | running |
+
+### RAM, SSD and HDD used
+
+Model weights (the trunk GGUF) are read from the HDD at start and kept in RAM (experts that do not fit in VRAM run from RAM).
+The 21.8 GB n-gram table is read from the SSD on every token (`--ple-io direct`), not held in RAM. RAM = peak of the engine and picture reader (working set), and of the whole PC, during the run.
+
+| GPU | Quantization | Weights on HDD (D:) -> RAM | n-gram table on SSD (C:) | Engine RAM peak | PC RAM used peak (of 64 GB) |
+|---|---|---|---|---|---|
+| RTX A4500 20 GB (pictures on V100 16 GB) | UD-Q4_K_XL | trunk 24.1 GB | 21.8 GB, read per token | running | running |
+| RTX A4500 20 GB (pictures on V100 16 GB) | GSQ-RCO IQ3_XXS | trunk 15.1 GB | 21.8 GB, read per token | running | running |
+| Tesla V100 16 GB alone | UD-Q4_K_XL | trunk 24.1 GB | 21.8 GB, read per token | running | running |
+| Tesla V100 16 GB alone | GSQ-RCO IQ3_XXS | trunk 15.1 GB | 21.8 GB, read per token | 27.1 GB | 49.1 GB |
 
 ### Speed
 
@@ -107,10 +121,10 @@ Short chats: median generation tok/s (code / prose / technical). Prompt sweep: p
 
 | GPU | Quantization | Context | Short chats code / prose / tech | 1K | 16K | 128K | 512K | 1000K |
 |---|---|---|---|---|---|---|---|---|
-| RTX A4500 20 GB (pictures on V100) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running |
-| RTX A4500 20 GB (pictures on V100) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running |
+| RTX A4500 20 GB (pictures on V100 16 GB) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running |
+| RTX A4500 20 GB (pictures on V100 16 GB) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running |
 | Tesla V100 16 GB alone | [UD-Q4_K_XL](configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running |
-| Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | 149 / 106 / 135 | 816 / 131 | 2,166 / 154 | 2,170 / 145 | 1,695 / 131 | running |
+| Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | 149 / 106 / 135 | 816 / 131 | 2,166 / 154 | 2,170 / 145 | 1,695 / 131 | 1,340 / 126 |
 
 Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).
 <!-- /QWEN4-TABLE -->
