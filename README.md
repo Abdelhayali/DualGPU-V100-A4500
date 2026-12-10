@@ -101,7 +101,7 @@ PC: **Tesla V100 SXM2 16 GB** + **RTX A4500 20 GB**, Xeon E5-2660 v4, **64 GB RA
 | RTX A4500 20 GB (pictures on V100 16 GB) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running | running | running |
 | RTX A4500 20 GB (pictures on V100 16 GB) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running | running | running |
 | Tesla V100 16 GB alone | [UD-Q4_K_XL](configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json) | 1M | running | running | running | running | running | running | running | running |
-| Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | running | running | running | running | running | running | running | running |
+| Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | 93.8 | 100.0 | 91.7 | 87.5 | 100.0 | 100.0 | 100.0 | **96.1** |
 
 ### RAM, SSD and HDD used
 
