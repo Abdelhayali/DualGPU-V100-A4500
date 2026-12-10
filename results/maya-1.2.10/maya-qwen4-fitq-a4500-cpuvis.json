@@ -1,0 +1,33 @@
+{
+ "exe": "D:/DualGPU/kernel/build-maya6/maya-qwen4moe.exe",
+ "backend": "cuda",
+ "gpu": [
+  1
+ ],
+ "args": [
+  "--serve",
+  "--model",
+  "C:/ssd-models/qwen4-fitq/model.fitq",
+  "--max-context",
+  "131072",
+  "--kv",
+  "q8",
+  "--backend",
+  "cuda",
+  "--mmproj",
+  "D:/DualGPU/models/qwen4-35b-a3b/mmproj-F16.gguf",
+  "--drafting",
+  "auto",
+  "--cal-file",
+  "D:/DualGPU/results/maya-1.2.10/cal-a4500.json"
+ ],
+ "cwd": "D:/DualGPU/kernel/src-maya6",
+ "tokenizer": "C:/ssd-models/qwen4-fitq",
+ "chat_template": "C:/ssd-models/qwen4-fitq/chat_template.jinja",
+ "model_name": "qwen4-fitq",
+ "port": 8098,
+ "env": {
+  "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+ },
+ "log": "D:/DualGPU/results/maya-1.2.10/maya-qwen4-fitq-a4500cpuvis.log"
+}

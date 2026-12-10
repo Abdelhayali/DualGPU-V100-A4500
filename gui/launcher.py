@@ -506,7 +506,7 @@ def free_port(port):
     for pid in pids:
         name = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True,
                               text=True).stdout.split(",")[0].strip('"').lower()
-        if name in ("python.exe", "pythonw.exe", "llama-server.exe", "maya-ik2.exe"):
+        if name in ("python.exe", "pythonw.exe", "llama-server.exe", "maya-ik2.exe", "maya-qwen4moe.exe"):
             subprocess.run(["taskkill", "/F", "/T", "/PID", pid], capture_output=True)
             log.append(f"[launcher] ended a leftover {name} (pid {pid}) on port {port}")
 
@@ -542,7 +542,7 @@ def start_server(mid, preset, k, params, recovering=False):
         if not kernel_exe(mid, k).exists():
             raise FileNotFoundError(f"kernel '{k}' not installed - press Download")
     stop_server()
-    for exe in ("llama-server.exe", "maya-ik2.exe", "maya-vision.exe", "strata.exe", "strata-vision.exe"):
+    for exe in ("llama-server.exe", "maya-ik2.exe", "maya-qwen4moe.exe", "maya-vision.exe", "strata.exe", "strata-vision.exe"):
         subprocess.run(["taskkill", "/F", "/IM", exe], capture_output=True)
     port = catalog().get("server_port", 8899)
     free_port(port)

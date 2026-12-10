@@ -1,0 +1,34 @@
+{
+  "id": "qwen4-35b-a3b-maya",
+  "engine": "maya",
+  "name": "Qwen4-35B-A3B FITQ 4.0bpw on the Maya engine (v1.2.10, V100 alone, 300K, pictures on the CPU)",
+  "gguf": "model.fitq",
+  "mmproj": "../qwen4-35b-a3b/mmproj-F16.gguf",
+  "files": [
+    {
+      "repo": "peasantsmith/Qwen4-35B-A3B-FITQ",
+      "file": "model.fitq",
+      "path": "Qwen4-35B-A3B-FITQ-4.0bpw/model.fitq",
+      "gb": 30.17,
+      "revision": "8f084fb1dfc024bfffc2cb22fef8618a7b4f9eef",
+      "note": "FITQ 4.0bpw: weights, built-in MTP layer and the 10.6 GB 4-bit n-gram table in one file; keep it on the SSD"
+    },
+    {
+      "repo": "peasantsmith/Qwen4-35B-A3B-FITQ",
+      "file": "tokenizer.json",
+      "path": "Qwen4-35B-A3B-FITQ-4.0bpw/tokenizer.json",
+      "gb": 0.01
+    }
+  ],
+  "notes": "Project Maya v1.2.10 maya-qwen4moe (kernel/build-maya6, kernel/src-maya6) with peasantsmith/Qwen4-35B-A3B-FITQ 4.0bpw. Tests 2026-12-10 (results/maya-1.2.10): V100 alone 128K code 102 / prose 91 tok/s; at 1M 90 / 71 (prompt reading 520-690 t/s); A4500 alone 68 / 55; both GPUs 65 / 58; Strata both GPUs 110 / 97. Hard suite reasoning on, V100 300K: 96.1.",
+  "maya": {
+    "template": "qwen4-fitq",
+    "presets": [
+      {
+        "name": "v100-300k",
+        "summary": "V100 alone (Maya v1.2.10, FITQ 4.0bpw), 300K ctx, q8 KV, mtp+lookup drafting, pictures on the CPU - 90-102 tok/s code, 71-91 prose; the A4500 stays free",
+        "bench": "code 90-102 / prose 71-91 tok/s; hard suite 96.1 reasoning on (coding 93.8, reasoning 100, ifeval 91.7, search 87.5, agent 100, vision 100, longctx 100)"
+      }
+    ]
+  }
+}

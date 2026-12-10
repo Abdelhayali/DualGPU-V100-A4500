@@ -241,3 +241,12 @@ Files: `tools\prep-strata-qwen4.bat`. Start: `start-strata-qwen4.bat [a4500|v100
 - Model: https://huggingface.co/yasakani-dev/Qwen4-35B-A3B-YASAKANI, `qwen4-35b-a3b-high-quality-24gb-v2.yskn` + `qwen4.ple8`
   + `q4_dflash2_q8.yskn` + `qwen4_vision_q8.yskn` + tokenizer/config files in `models\qwen4-yasakani` (checksums verified).
 - Launcher kernel type `yasakani`: `python -m yasakani serve models\qwen4-yasakani --device 1` (A4500; the Qwen4 dll has no sm_70).
+
+## Engine: `build-maya6` (Maya v1.2.10 `maya-qwen4moe`: Qwen4-35B-A3B FITQ 4.0bpw)
+
+`kernel/src-maya6` = https://github.com/mw00/project-maya tag `v1.2.10` (commit `4e6d6bf`), unchanged. `kernel\build-maya6.bat`:
+CUDA 12.9, MSVC 2022, `-DMAYA_ENABLE_CUDA=ON -DMAYA_QWEN4MOE_ONLY=ON`, archs `70-real;86-real`, target `maya-qwen4moe`, CUDA DLLs
+copied beside it. Model: `peasantsmith/Qwen4-35B-A3B-FITQ` revision `8f084fb`, `Qwen4-35B-A3B-FITQ-4.0bpw/` (model.fitq sha256
+`ef91c387...5955`) in `C:\ssd-models\qwen4-fitq`, linked as `models\qwen4-35b-a3b-maya` (it must be on the SSD: the engine reads the
+n-gram table from the file every token; from the hard disk it runs 5-6 tok/s). Preset `configs\maya\qwen4-fitq-v100-300k.json`
+(launcher model `qwen4-35b-a3b-maya`). Tests: `results\maya-1.2.10`.
