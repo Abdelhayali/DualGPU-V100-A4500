@@ -1,4 +1,4 @@
-"""Build QWEN4-BENCHMARKS.md from results/noyarn-1m-20261210/<setup>/ (metrics.jsonl + hard/*.json)."""
+"""Fill the Qwen4 table in README.md from results/noyarn-1m-20261210/<setup>/ (metrics.jsonl + hard/*.json)."""
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,5 +39,8 @@ for d, gpu, q, cfg in SETUPS:
     cells = [f"{sweep[k]['prefill']:,.0f} / {sweep[k]['decode']:.0f}" if k in sweep else "running" for k in SIZES]
     speed.append(f"| {g} | {qq} | 1M | {s} | " + " | ".join(cells) + " |")
 out += ["", *speed, "", "Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).", ""]
-(ROOT / "QWEN4-BENCHMARKS.md").write_text("\n".join(out), encoding="utf-8")
 print("\n".join(out))
+body = "\n".join("### " + l[3:] if l.startswith("## ") else l for l in out[2:]).strip()
+rd = (ROOT / "README.md").read_text(encoding="utf-8")
+a, b = rd.index("<!-- QWEN4-TABLE -->") + len("<!-- QWEN4-TABLE -->"), rd.index("<!-- /QWEN4-TABLE -->")
+(ROOT / "README.md").write_text(rd[:a] + "\n" + body + "\n" + rd[b:], encoding="utf-8")
