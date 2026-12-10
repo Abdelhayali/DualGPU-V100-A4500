@@ -106,7 +106,8 @@ def model_status(m):
         have = p.exists() and (f.get("size") is None or p.stat().st_size == f["size"])
         files.append({"name": f["name"], "size": f["size"], "have": have,
                       "partial": p.stat().st_size if p.exists() and not have else 0})
-    kernels = {k: kernel_exe(m["id"], k).exists() or (ROOT / "_kernels" / k / catalog()["kernels"][k]["exe"]).exists()
+    c = catalog()   # read once: model_status runs for every model on each /api/catalog poll
+    kernels = {k: kernel_exe(m["id"], k).exists() or (ROOT / "_kernels" / k / c["kernels"][k]["exe"]).exists()
                for k in {k for p in m["presets"] for k in p.get("kernels", [p["kernel"]])}}
     all_files = all(f["have"] for f in files)
     ready = []   # presets that can start now: a Strata setup needs its own files, the others the model's files
@@ -114,7 +115,7 @@ def model_status(m):
         k = p["kernel"]
         if not kernels.get(k):
             continue
-        if k in catalog()["kernels"] and is_strata_cfg(k):
+        if c["kernels"].get(k, {}).get("type") == "strata-cfg":
             params = [{"flag": x[0], "value": x[1]} for x in p.get("params", []) if isinstance(x, (list, tuple)) and len(x) > 1]
             if not strata_cfg_missing(params):
                 ready.append(p["id"])
