@@ -1012,17 +1012,17 @@
   "strata_first": true,
   "strata_presets": [
     {
-      "name": "strata-ud-iq4-xs-a4500-1m",
+      "name": "strata-gsq-iq3-xxs-v100only-1m",
       "kernel": "strata-q4-0177",
       "params": [
         [
           "--strata-config",
-          "configs/strata/qwen4-a4500-ud-iq4-xs-1m.json",
+          "configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json",
           ""
         ]
       ],
-      "summary": "DEFAULT - Strata 0.1.77, UD-IQ4_XS (unsloth), A4500 text and V100 pictures, 1M context",
-      "bench": "Gen 174 / 207 / 180 tok/s and prefill 764 / 3,470 / 3,184 t/s at 1K / 16K / 128K; hard suite 96.4 reasoning on (coding 87.5)"
+      "summary": "DEFAULT - V100 16 GB alone, GSQ-RCO IQ3_XXS, text and pictures on the V100, 1M context, YaRN off, n-gram table on the SSD",
+      "bench": "Hard suite 96.1 reasoning on (coding 93.8); writing 106-154 tok/s, reading 1,340-2,170 t/s; PC RAM peak 49.1 GB"
     },
     {
       "name": "strata-gsq-iq3-xxs-a4500-1m",
@@ -1034,21 +1034,47 @@
           ""
         ]
       ],
-      "summary": "Strata 0.2.29, GSQ-RCO IQ3_XXS, A4500 text and V100 pictures, 1M context, RAM-backed n-gram table",
-      "bench": "Short generation 244.1 code / 160.2 prose tok/s, DualGPU hard suite 89.2 reasoning off / 94.9 on"
+      "summary": "A4500 20 GB text, V100 pictures, GSQ-RCO IQ3_XXS, 1M context, YaRN off, n-gram table on the SSD",
+      "bench": "Hard suite 94.9 reasoning on (coding 93.8); writing 126-230 tok/s, reading 1,459-3,220 t/s; PC RAM peak 55.4 GB"
     },
     {
-      "name": "strata-gsq-iq3-xxs-v100only-1m",
+      "name": "strata-ud-q4kxl-v100only-1m",
       "kernel": "strata-q4-0177",
       "params": [
         [
           "--strata-config",
-          "configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json",
+          "configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json",
           ""
         ]
       ],
-      "summary": "V100 alone - Strata 0.1.77 CUDA 12.9 build, GSQ-RCO IQ3_XXS, text and pictures on the V100, 1M context (A4500 left free)",
-      "bench": "benchmark running"
+      "summary": "V100 16 GB alone, UD-Q4_K_XL (unsloth), text and pictures on the V100, 1M context, YaRN off, n-gram table on the SSD",
+      "bench": "Hard suite 94.6 reasoning on (coding 75.0); writing 64-90 tok/s, reading 1,236-2,021 t/s; PC RAM peak 57.5 GB (RAM-bound)"
+    },
+    {
+      "name": "strata-ud-q4kxl-a4500-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json",
+          ""
+        ]
+      ],
+      "summary": "A4500 20 GB text, V100 pictures, UD-Q4_K_XL (unsloth), 1M context, YaRN off, n-gram table on the SSD",
+      "bench": "Hard suite 94.6 reasoning on (coding 75.0); writing 85-117 tok/s, reading 1,430-2,784 t/s; PC RAM peak 57.0 GB (RAM-bound)"
+    },
+    {
+      "name": "strata-ud-iq4-xs-a4500-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-a4500-ud-iq4-xs-1m.json",
+          ""
+        ]
+      ],
+      "summary": "Strata 0.1.77, UD-IQ4_XS (unsloth), A4500 text and V100 pictures, 1M context",
+      "bench": "Gen 174 / 207 / 180 tok/s and prefill 764 / 3,470 / 3,184 t/s at 1K / 16K / 128K; hard suite 96.4 reasoning on (coding 87.5)"
     },
     {
       "name": "strata-ud-iq4-xs-v100only-1m",
