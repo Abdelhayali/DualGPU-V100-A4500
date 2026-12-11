@@ -3,12 +3,13 @@ import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RUN = ROOT / "results" / "noyarn-1m-20261210"
-FILES = {"UD-Q4_K_XL": "trunk 24.1 GB", "GSQ-RCO IQ3_XXS": "trunk 15.1 GB"}
+FILES = {"UD-Q4_K_XL": "trunk 24.1 GB", "GSQ-RCO IQ3_XXS": "trunk 15.1 GB", "Uncensored GSQ-RCO IQ3_XXS (tanarchy)": "trunk 15.1 GB"}
 SETUPS = [
     ("q4kxl-a4500-visv100-1m-noyarn", "RTX A4500 20 GB (pictures on V100 16 GB)", "UD-Q4_K_XL", "configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json"),
     ("gsq-a4500-visv100-1m-noyarn", "RTX A4500 20 GB (pictures on V100 16 GB)", "GSQ-RCO IQ3_XXS", "configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json"),
     ("q4kxl-v100only-1m-noyarn", "Tesla V100 16 GB alone", "UD-Q4_K_XL", "configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json"),
     ("gsq-v100only-1m-noyarn", "Tesla V100 16 GB alone", "GSQ-RCO IQ3_XXS", "configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json"),
+    ("../uncensored-tanarchy-20261211/v100only-1m", "Tesla V100 16 GB alone", "Uncensored GSQ-RCO IQ3_XXS (tanarchy)", "configs/strata/qwen4u-v100only-tanarchy-iq3-xxs-1m.json"),
 ]
 SIZES = ["1K", "16K", "128K", "512K", "1000K"]
 RECODE = {"q4kxl-a4500-visv100-1m-noyarn": 87.5}
@@ -53,7 +54,7 @@ for d, gpu, q, cfg in SETUPS:
     used = f"{max(r['used'] for r in rr):.1f} GB" if rr else "running"
     mem.append(f"| {gpu} | {q} | {FILES[q]} | 21.8 GB, read per token | {ws} | {used} |")
 out += ["", *mem]
-out += ["", "A4500 UD-Q4_K_XL coding: 87.5 from the coding-only re-run (3 of 4 runs scored 87.5, one 75.0; the first full run scored 75.0), total recomputed. Q4_K_XL coding changes from run to run; see [results/q4-coding-20261211](results/q4-coding-20261211).", "", *speed, "", "Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).", ""]
+out += ["", "A4500 UD-Q4_K_XL coding: 87.5 from the coding-only re-run (3 of 4 runs scored 87.5, one 75.0; the first full run scored 75.0), total recomputed. Q4_K_XL coding changes from run to run; see [results/q4-coding-20261211](results/q4-coding-20261211).", "", "Uncensored row: [tanarchy/Qwen4-35B-A3B-Uncensored-GSQ-RCO-GGUF](https://huggingface.co/tanarchy/Qwen4-35B-A3B-Uncensored-GSQ-RCO-GGUF) IQ3_XXS with the base Q8_0 n-gram table; other uncensored GSQ builds scored lower on coding (aimlapi 62.5 with its own 4-bit n-gram table, 87.5 with Q8_0; Abiray 87.5), see [results/uncensored-coding-20261211](results/uncensored-coding-20261211) and [results/uncensored-tanarchy-20261211](results/uncensored-tanarchy-20261211).", "", *speed, "", "Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).", ""]
 print("\n".join(out))
 body = "\n".join("### " + l[3:] if l.startswith("## ") else l for l in out[2:]).strip()
 rd = (ROOT / "README.md").read_text(encoding="utf-8")

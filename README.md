@@ -102,6 +102,7 @@ PC: **Tesla V100 SXM2 16 GB** + **RTX A4500 20 GB**, Xeon E5-2660 v4, **64 GB RA
 | RTX A4500 20 GB (pictures on V100 16 GB) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | 93.8 | 100.0 | 83.3 | 87.5 | 100.0 | 100.0 | 100.0 | **94.9** |
 | Tesla V100 16 GB alone | [UD-Q4_K_XL](configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json) | 1M | 75.0 | 100.0 | 100.0 | 87.5 | 100.0 | 100.0 | 100.0 | **94.6** |
 | Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | 93.8 | 100.0 | 91.7 | 87.5 | 100.0 | 100.0 | 100.0 | **96.1** |
+| Tesla V100 16 GB alone | [Uncensored GSQ-RCO IQ3_XXS (tanarchy)](configs/strata/qwen4u-v100only-tanarchy-iq3-xxs-1m.json) | 1M | 93.8 | 100.0 | 83.3 | 87.5 | 100.0 | 87.5 | 100.0 | **93.2** |
 
 ### RAM, SSD and HDD used
 
@@ -114,8 +115,11 @@ The 21.8 GB n-gram table is read from the SSD on every token (`--ple-io direct`)
 | RTX A4500 20 GB (pictures on V100 16 GB) | GSQ-RCO IQ3_XXS | trunk 15.1 GB | 21.8 GB, read per token | 27.4 GB | 55.4 GB |
 | Tesla V100 16 GB alone | UD-Q4_K_XL | trunk 24.1 GB | 21.8 GB, read per token | 35.1 GB | 57.5 GB |
 | Tesla V100 16 GB alone | GSQ-RCO IQ3_XXS | trunk 15.1 GB | 21.8 GB, read per token | 27.1 GB | 49.1 GB |
+| Tesla V100 16 GB alone | Uncensored GSQ-RCO IQ3_XXS (tanarchy) | trunk 15.1 GB | 21.8 GB, read per token | 27.1 GB | 45.2 GB |
 
 A4500 UD-Q4_K_XL coding: 87.5 from the coding-only re-run (3 of 4 runs scored 87.5, one 75.0; the first full run scored 75.0), total recomputed. Q4_K_XL coding changes from run to run; see [results/q4-coding-20261211](results/q4-coding-20261211).
+
+Uncensored row: [tanarchy/Qwen4-35B-A3B-Uncensored-GSQ-RCO-GGUF](https://huggingface.co/tanarchy/Qwen4-35B-A3B-Uncensored-GSQ-RCO-GGUF) IQ3_XXS with the base Q8_0 n-gram table; other uncensored GSQ builds scored lower on coding (aimlapi 62.5 with its own 4-bit n-gram table, 87.5 with Q8_0; Abiray 87.5), see [results/uncensored-coding-20261211](results/uncensored-coding-20261211) and [results/uncensored-tanarchy-20261211](results/uncensored-tanarchy-20261211).
 
 ### Speed
 
@@ -127,6 +131,7 @@ Short chats: median generation tok/s (code / prose / technical). Prompt sweep: p
 | RTX A4500 20 GB (pictures on V100 16 GB) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | 230 / 154 / 218 | 1,424 / 226 | 3,220 / 211 | 3,029 / 188 | 2,051 / 155 | 1,459 / 126 |
 | Tesla V100 16 GB alone | [UD-Q4_K_XL](configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json) | 1M | 80 / 64 / 64 | 698 / 80 | 2,021 / 90 | 1,925 / 81 | 1,533 / 83 | 1,236 / 78 |
 | Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | 149 / 106 / 135 | 816 / 131 | 2,166 / 154 | 2,170 / 145 | 1,695 / 131 | 1,340 / 126 |
+| Tesla V100 16 GB alone | [Uncensored GSQ-RCO IQ3_XXS (tanarchy)](configs/strata/qwen4u-v100only-tanarchy-iq3-xxs-1m.json) | 1M | 155 / 109 / 141 | 826 / 147 | 2,285 / 162 | 2,210 / 149 | 1,730 / 138 | 1,360 / 132 |
 
 Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).
 <!-- /QWEN4-TABLE -->
