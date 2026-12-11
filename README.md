@@ -98,7 +98,7 @@ PC: **Tesla V100 SXM2 16 GB** + **RTX A4500 20 GB**, Xeon E5-2660 v4, **64 GB RA
 
 | GPU | Quantization | Context | Coding | Reasoning | IFEval | Search | Agent | Vision | Longctx | **Total** |
 |---|---|---|---|---|---|---|---|---|---|---|
-| RTX A4500 20 GB (pictures on V100 16 GB) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | 75.0 | 100.0 | 100.0 | 87.5 | 100.0 | 100.0 | 100.0 | **94.6** |
+| RTX A4500 20 GB (pictures on V100 16 GB) | [UD-Q4_K_XL](configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json) | 1M | 87.5 | 100.0 | 100.0 | 87.5 | 100.0 | 100.0 | 100.0 | **96.4** |
 | RTX A4500 20 GB (pictures on V100 16 GB) | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-a4500-gsq-rco-iq3-xxs-1m.json) | 1M | 93.8 | 100.0 | 83.3 | 87.5 | 100.0 | 100.0 | 100.0 | **94.9** |
 | Tesla V100 16 GB alone | [UD-Q4_K_XL](configs/strata/qwen4-v100only-ud-q4kxl-0177-1m.json) | 1M | 75.0 | 100.0 | 100.0 | 87.5 | 100.0 | 100.0 | 100.0 | **94.6** |
 | Tesla V100 16 GB alone | [GSQ-RCO IQ3_XXS](configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json) | 1M | 93.8 | 100.0 | 91.7 | 87.5 | 100.0 | 100.0 | 100.0 | **96.1** |
@@ -114,6 +114,8 @@ The 21.8 GB n-gram table is read from the SSD on every token (`--ple-io direct`)
 | RTX A4500 20 GB (pictures on V100 16 GB) | GSQ-RCO IQ3_XXS | trunk 15.1 GB | 21.8 GB, read per token | 27.4 GB | 55.4 GB |
 | Tesla V100 16 GB alone | UD-Q4_K_XL | trunk 24.1 GB | 21.8 GB, read per token | 35.1 GB | 57.5 GB |
 | Tesla V100 16 GB alone | GSQ-RCO IQ3_XXS | trunk 15.1 GB | 21.8 GB, read per token | 27.1 GB | 49.1 GB |
+
+A4500 UD-Q4_K_XL coding: 87.5 from the coding-only re-run (3 of 4 runs scored 87.5, one 75.0; the first full run scored 75.0), total recomputed. Q4_K_XL coding changes from run to run; see [results/q4-coding-20261211](results/q4-coding-20261211).
 
 ### Speed
 

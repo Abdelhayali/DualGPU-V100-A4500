@@ -11,6 +11,7 @@ SETUPS = [
     ("gsq-v100only-1m-noyarn", "Tesla V100 16 GB alone", "GSQ-RCO IQ3_XXS", "configs/strata/qwen4-v100only-gsq-rco-iq3-xxs-1m.json"),
 ]
 SIZES = ["1K", "16K", "128K", "512K", "1000K"]
+RECODE = {"q4kxl-a4500-visv100-1m-noyarn": 87.5}
 CATS = ["coding", "reasoning", "ifeval", "search", "agent", "vision", "longctx"]
 def load(d):
     rows = [json.loads(l) for l in (RUN / d / "metrics.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()] if (RUN / d / "metrics.jsonl").exists() else []
@@ -35,6 +36,8 @@ for d, gpu, q, cfg in SETUPS:
     g = f"{gpu}"
     qq = f"[{q}]({cfg})"
     sc = hard["scores"] if hard else {}
+    if hard and d in RECODE:   # coding re-run (results/q4-coding-20261211): coding replaced, total recomputed
+        sc = dict(sc, coding=RECODE[d]); hard = dict(hard, scores=sc, overall=round(sum(sc.values()) / len(sc), 1))
     out.append(f"| {g} | {qq} | 1M | " + " | ".join(f"{sc[c]:.1f}" if c in sc else "running" for c in CATS) + f" | **{hard['overall']:.1f}** |" if hard else f"| {g} | {qq} | 1M | " + " | ".join("running" for _ in CATS) + " | running |")
     m = summ["medians"] if summ else None
     s = f"{m['code']:.0f} / {m['prose']:.0f} / {m['technical']:.0f}" if m else "running"
@@ -50,7 +53,7 @@ for d, gpu, q, cfg in SETUPS:
     used = f"{max(r['used'] for r in rr):.1f} GB" if rr else "running"
     mem.append(f"| {gpu} | {q} | {FILES[q]} | 21.8 GB, read per token | {ws} | {used} |")
 out += ["", *mem]
-out += ["", *speed, "", "Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).", ""]
+out += ["", "A4500 UD-Q4_K_XL coding: 87.5 from the coding-only re-run (3 of 4 runs scored 87.5, one 75.0; the first full run scored 75.0), total recomputed. Q4_K_XL coding changes from run to run; see [results/q4-coding-20261211](results/q4-coding-20261211).", "", *speed, "", "Raw data: [results/noyarn-1m-20261210](results/noyarn-1m-20261210) (metrics.jsonl per setup, hard/*.json per suite run).", ""]
 print("\n".join(out))
 body = "\n".join("### " + l[3:] if l.startswith("## ") else l for l in out[2:]).strip()
 rd = (ROOT / "README.md").read_text(encoding="utf-8")
