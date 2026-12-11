@@ -16,9 +16,22 @@
   "strata_first": true,
   "strata_presets": [
     {
+      "name": "strata-tanarchy-gsq-iq3-xxs-v100only-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4u-v100only-tanarchy-iq3-xxs-1m.json",
+          ""
+        ]
+      ],
+      "summary": "DEFAULT - Score 93.2 (coding 93.8), 109-155 tok/s - V100 16 GB alone, tanarchy Uncensored GSQ IQ3_XXS, 1M, pictures on V100",
+      "bench": "Hard suite 93.2 reasoning on (coding 93.8); writing 109-168 tok/s, reading 826-2,315 t/s, 1M prompt 1,360 t/s; PC RAM peak 45.2 GB"
+    },
+    {
       "name": "strata-iq4xs-a4500-512k",
       "config": "configs/strata/qwen4-uncensored-a4500.json",
-      "summary": "DEFAULT - Strata, AD-IQ4_XS, A4500 (pictures on the V100), 512k ctx: 119-155 tok/s, prefill 2,663 t/s, hard suite 98.2 reasoning on / 80.6 off",
+      "summary": "Strata, AD-IQ4_XS, A4500 (pictures on the V100), 512k ctx: 119-155 tok/s, prefill 2,663 t/s, hard suite 98.2 reasoning on / 80.6 off",
       "bench": "code 130-155 / prose 119-133 tok/s, 15k prompt 2,663 t/s (340k prompt 2,008 t/s, needle found), hard suite 98.2 on / 80.6 off"
     }
   ]
