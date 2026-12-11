@@ -1,0 +1,10 @@
+{"test": "baseline", "config": "configs/strata/qwen4-a4500-ud-q4kxl-0177-1m.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens, images on)"}
+{"test": "baseline", "coding": 87.5, "failed": ["regex", "spiral_gen"], "gen_tps": 107.3}
+{"test": "q4mtp", "config": "configs/strata/qwen4-a4500-ud-q4kxl-0177-1m-q4mtp.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens, images on)"}
+{"test": "q4mtp", "coding": 87.5, "failed": ["bigmul", "sudoku"], "gen_tps": 85.0}
+{"test": "old0174", "config": "configs/strata/qwen4-a4500-q4-1m.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens, images on)"}
+{"test": "old0174", "coding": 75.0, "failed": ["calc", "sudoku", "trie", "rle"], "gen_tps": 84.2}
+{"test": "nodense", "config": "configs/strata/qwen4-a4500-ud-q4kxl-0177-1m-nodense.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens, images on)"}
+{"test": "nodense", "coding": 87.5, "failed": ["bigmul", "sudoku"], "gen_tps": 97.6}
+{"test": "nospec", "config": "configs/strata/qwen4-a4500-ud-q4kxl-0177-1m-nospec.json", "started": false, "info": "2144) |   strata generate: D:/DualGPU/models/qwen4-35b-a3b/strata/pack-Q4_K_XL is a native (IQ) pack: it needs --native SHARD1, --spec T (T >= 2) and --prefill CHUNK | [launcher] server exited with code 1 | [launcher] it exited while loading (often: not enough memory for this preset); not restarting"}
+{"done": true}
