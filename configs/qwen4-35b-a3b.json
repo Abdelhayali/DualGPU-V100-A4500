@@ -1064,6 +1064,19 @@
       "bench": "Hard suite 96.4 reasoning on (coding 87.5 in 3 of 4 coding re-runs); writing 85-117 tok/s, reading 1,430-2,784 t/s; PC RAM peak 57.0 GB (RAM-bound)"
     },
     {
+      "name": "strata-swift-iq3-xxs-v100only-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-v100only-swift-iq3-xxs-1m.json",
+          ""
+        ]
+      ],
+      "summary": "Score 94.0 (coding 87.5), 107-167 tok/s - V100 16 GB alone, Swift (ukisai) GSQ IQ3_XXS, prompts up to 512K (1M crashed), pictures on V100",
+      "bench": "Hard suite 94.0 reasoning on (coding 87.5); writing 107-167 tok/s, reading 879-2,345 t/s up to 512K; 1M prompt crashed the server twice; PC RAM peak 47.8 GB"
+    },
+    {
       "name": "strata-ud-iq4-xs-a4500-1m",
       "kernel": "strata-q4-0177",
       "params": [
