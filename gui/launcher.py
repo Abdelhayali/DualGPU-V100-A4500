@@ -29,11 +29,17 @@ from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent   # the launcher itself: gui/, catalog.json, configs/ (read only)
+# where models, engines and the user's own files live. Same as ROOT in the DualGPU repo; Rafiq runs the launcher from
+# its install folder and points DUALGPU_DATA at a writable folder (D:\DualGPU on the main PC).
+DATA = Path(os.environ.get("DUALGPU_DATA") or ROOT).resolve()
+# catalog + configs: the data folder's own copy when it has one (the DualGPU repo on the main PC, always current),
+# else the copy that came with the launcher
+CFG = DATA if (DATA / "catalog.json").is_file() else ROOT
 GUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(GUI))   # the portable Python does not add the script's folder: needed for `import shop`
-CATALOG = ROOT / "catalog.json"
-USER_PARAMS = ROOT / "user-params.json"
+CATALOG = CFG / "catalog.json"
+USER_PARAMS = DATA / "user-params.json"
 UI_PORT = int(os.environ.get("LAUNCHER_PORT", "7860"))
 HOST = "127.0.0.1"
 
@@ -45,7 +51,7 @@ lock = threading.Lock()
 
 
 # ---------------------------------------------------------------- catalog / paths
-USER_CATALOG = ROOT / "user-models.json"   # models installed from the phone app's Model shop (not in git)
+USER_CATALOG = DATA / "user-models.json"   # models installed from the phone app's Model shop (not in git)
 
 
 def catalog():
@@ -65,12 +71,12 @@ def model_entry(mid):
 
 
 def model_dir(mid):
-    return ROOT / "models" / mid
+    return DATA / "models" / mid
 
 
 def kernel_dir(mid, k):
     # one shared engine (kernel/bin); a model on a new architecture names a variant build (kernel/bin-<x>) via "dir"
-    return ROOT / "kernel" / catalog()["kernels"][k].get("dir", "bin")
+    return DATA / "kernel" / catalog()["kernels"][k].get("dir", "bin")
 
 
 def kernel_exe(mid, k):
@@ -107,7 +113,7 @@ def model_status(m):
         files.append({"name": f["name"], "size": f["size"], "have": have,
                       "partial": p.stat().st_size if p.exists() and not have else 0})
     c = catalog()   # read once: model_status runs for every model on each /api/catalog poll
-    kernels = {k: kernel_exe(m["id"], k).exists() or (ROOT / "_kernels" / k / c["kernels"][k]["exe"]).exists()
+    kernels = {k: kernel_exe(m["id"], k).exists() or (DATA / "_kernels" / k / c["kernels"][k]["exe"]).exists()
                for k in {k for p in m["presets"] for k in p.get("kernels", [p["kernel"]])}}
     all_files = all(f["have"] for f in files)
     ready = []   # presets that can start now: a Strata setup needs its own files, the others the model's files
@@ -174,16 +180,36 @@ def is_strata_cfg(k):
     return catalog()["kernels"][k].get("type") == "strata-cfg"
 
 
+REPO_DATA = "D:/DualGPU"   # the folder the tested configs/strata/*.json were written for
+
+
+def strata_cfg(rel):
+    """A configs/strata/*.json with its D:/DualGPU paths moved to DATA (unchanged on the main PC)."""
+    text = (CFG / rel).read_text(encoding="utf-8")
+    here = str(DATA).replace("\\", "/")
+    if here.lower() != REPO_DATA.lower():
+        text = re.sub(re.escape(REPO_DATA), here.replace("\\", "\\\\"), text, flags=re.I)
+        text = re.sub(r"D:\\\\DualGPU", here.replace("/", "\\\\").replace("\\", "\\\\"), text, flags=re.I)
+    return json.loads(text)
+
+
 def strata_cfg_cmd(params, port):
     """A tested Strata setup (configs/strata/*.json, engine + picture reader paths inside): run its OpenAI server
     (python -m serve.server) from the config's cwd on the launcher's port."""
     rel = next(p["value"] for p in params if p.get("flag") == "--strata-config")
-    path = ROOT / rel
-    cfg = json.loads(path.read_text(encoding="utf-8"))
-    # the system Python (Strata's server needs its packages, and the portable runtime ignores the working folder)
-    py = shutil.which("python") or shutil.which("py") or sys.executable
-    return [py, "-m", "serve.server", "--engine", "strata", "--config", str(path), "--port", str(port),
-            "--no-api-key", "--host", HOST], Path(cfg["cwd"])
+    cfg = strata_cfg(rel)
+    path = CFG / rel
+    if str(DATA).replace("\\", "/").lower() != REPO_DATA.lower():   # write the moved copy where the user can write
+        path = DATA / "run" / Path(rel).name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+    args = ["serve.server", "--engine", "strata", "--config", str(path), "--port", str(port), "--no-api-key", "--host", HOST]
+    py = shutil.which("python") or shutil.which("py")
+    if py and not os.environ.get("DUALGPU_DATA"):
+        return [py, "-m"] + args, Path(cfg["cwd"])
+    # Rafiq's own portable Python: it ignores PYTHONPATH and the working folder, so put the engine folder on sys.path here
+    boot = f"import sys,runpy; sys.path.insert(0, {str(cfg['cwd'])!r}); sys.argv={args!r}; runpy.run_module('serve.server', run_name='__main__')"
+    return [sys.executable, "-c", boot], Path(cfg["cwd"])
 
 
 def strata_cfg_missing(params):
@@ -192,10 +218,9 @@ def strata_cfg_missing(params):
     rel = next((p["value"] for p in params if p.get("flag") == "--strata-config"), None)
     if not rel:
         return ["--strata-config"]
-    path = ROOT / rel
-    if not path.exists():
+    if not (CFG / rel).exists():
         return [rel]
-    cfg = json.loads(path.read_text(encoding="utf-8"))
+    cfg = strata_cfg(rel)
     vals = [str(a) for a in cfg.get("args", [])] + [str(v) for v in (cfg.get("vision") or {}).values() if isinstance(v, str)]
     return [v for v in vals if re.match(r"^[A-Za-z]:[\/]", v) and not Path(v).exists()]
 
@@ -214,7 +239,7 @@ def yasakani_cmd(mid, k, params, port):
             continue
         rest += [p["flag"]] + ([str(p["value"])] if str(p.get("value", "")).strip() else [])
     py = shutil.which("python") or shutil.which("py") or sys.executable
-    return [py, "-m", "yasakani", "serve", str(ROOT / model)] + rest + ["--host", HOST, "--port", str(port)]
+    return [py, "-m", "yasakani", "serve", str(DATA / model)] + rest + ["--host", HOST, "--port", str(port)]
 
 
 def is_maya(k):
@@ -227,23 +252,23 @@ def maya_cmd(mid, k, params, port):
     kern = catalog()["kernels"][k]
     m = model_entry(mid)
     preset = next((str(p.get("value", "")).strip() for p in params if p.get("flag") == "--preset" and p.get("on", True)), "")
-    src = ROOT / "configs" / "maya" / f'{m["maya"]["template"]}-{preset}.json'
+    src = CFG / "configs" / "maya" / f'{m["maya"]["template"]}-{preset}.json'
     if not src.exists():
         raise FileNotFoundError(f"no Maya preset {src.name} in configs/maya")
-    cfg = src.read_text(encoding="utf-8").replace("{root}", str(ROOT).replace("\\", "/"))
+    cfg = src.read_text(encoding="utf-8").replace("{root}", str(DATA).replace("\\", "/"))
     out = model_dir(mid) / f"maya-{preset}.json"
     out.write_text(cfg, encoding="utf-8")
     py = Path(kern["python"])
     if not py.exists():
         raise FileNotFoundError(f"Maya's Python venv is missing ({py}); see kernel/SOURCE.md")
-    return [str(py), str(ROOT / "kernel" / maya_src(mid, k, params) / "serve" / "server.py"), "--engine", "maya",
+    return [str(py), str(DATA / "kernel" / maya_src(mid, k, params) / "serve" / "server.py"), "--engine", "maya",
             "--config", str(out), "--host", HOST, "--port", str(port)]
 
 
 def maya_template(mid, params):
     """The preset's template in configs/maya as a dict ({} if it is missing)."""
     preset = next((str(p.get("value", "")).strip() for p in params if p.get("flag") == "--preset" and p.get("on", True)), "")
-    src = ROOT / "configs" / "maya" / f'{model_entry(mid)["maya"]["template"]}-{preset}.json'
+    src = CFG / "configs" / "maya" / f'{model_entry(mid)["maya"]["template"]}-{preset}.json'
     try:
         return json.loads(src.read_text(encoding="utf-8"))
     except Exception:
@@ -314,7 +339,7 @@ def hf_token():
     """The user's own Hugging Face token, for gated models: HF_TOKEN, hf-token.txt in this folder, or `hf auth login`."""
     if os.environ.get("HF_TOKEN"):
         return os.environ["HF_TOKEN"].strip()
-    for f in (ROOT / "hf-token.txt", Path.home() / ".cache" / "huggingface" / "token"):
+    for f in (DATA / "hf-token.txt", Path.home() / ".cache" / "huggingface" / "token"):
         try:
             tok = f.read_text(encoding="utf-8").strip()
             if tok:
@@ -368,7 +393,7 @@ def ensure_vc_runtime(store):
     missing = [d for d in VC_DLLS if not (store / d).exists() and not (sys32 / d).exists()]
     if not missing:
         return
-    for other in [d for d in (ROOT / "_kernels").glob("*") if d.is_dir()]:
+    for other in [d for d in (DATA / "_kernels").glob("*") if d.is_dir()]:
         if other != store and all((other / d).exists() for d in missing):
             for d in missing:
                 shutil.copy2(other / d, store / d)
@@ -584,8 +609,8 @@ def start_server(mid, preset, k, params, recovering=False):
     if is_maya(k):
         env = maya_env(env, mid, params)
         env["PYTHONIOENCODING"] = "utf-8"
-        cwd = ROOT / "kernel" / maya_src(mid, k, params)
-        exe_dir = Path(maya_template(mid, params).get("exe", "").replace("{root}", str(ROOT))).parent
+        cwd = DATA / "kernel" / maya_src(mid, k, params)
+        exe_dir = Path(maya_template(mid, params).get("exe", "").replace("{root}", str(DATA))).parent
         env["PATH"] = str(exe_dir) + os.pathsep + env["PATH"]   # (the engine's CUDA runtime DLLs sit beside it)
     log.clear()
     log.append("[launcher] " + subprocess.list2cmdline(cmd))
@@ -904,7 +929,7 @@ class Handler(BaseHTTPRequestHandler):
                 stop_server()
             if dl["active"] and dl.get("mid") == b["id"]:
                 raise RuntimeError("this model is downloading; wait or stop the download first")
-            return {"ok": shop.remove(USER_CATALOG, ROOT / "models", b["id"])}
+            return {"ok": shop.remove(USER_CATALOG, DATA / "models", b["id"])}
         raise LookupError
 
     def do_POST(self):
