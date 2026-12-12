@@ -1034,18 +1034,27 @@ class Router(BaseHTTPRequestHandler):
         return [x for x in slots if x["proc"] and x["proc"].poll() is None]
 
     def pick(self, name):
+        """The slot a request names: by preset (most specific), then model id, then a part of it; else the first."""
         rs = self.running()
         if not rs:
             return None
-        n = (name or "").lower().split(":", 1)[-1].strip()
-        if n:
-            for x in rs:
-                if n in (str(x["model"]).lower(), str(x["preset"]).lower()):
-                    return x
-            for x in rs:
-                if n in str(x["model"]).lower() or str(x["model"]).lower() in n:
-                    return x
+        parts = [x.strip() for x in (name or "").lower().split(":") if x.strip()]   # "local:qwen4:preset" -> parts
+        for x in rs:
+            if str(x["preset"]).lower() in parts:
+                return x
+        for x in rs:
+            if str(x["model"]).lower() in parts:
+                return x
+        for x in rs:
+            if any(p in str(x["model"]).lower() or str(x["model"]).lower() in p for p in parts):
+                return x
         return rs[0]
+
+    @staticmethod
+    def api_id(x):
+        """The id /v1/models shows: the model id, or model:preset when the same model runs in both slots."""
+        twins = [y for y in slots if y["proc"] and y["proc"].poll() is None and y["model"] == x["model"]]
+        return x["model"] if len(twins) < 2 else f"{x['model']}:{x['preset']}"
 
     def reply(self, code, obj):
         b = json.dumps(obj).encode()
@@ -1060,7 +1069,7 @@ class Router(BaseHTTPRequestHandler):
         for i, x in enumerate(slots):
             if x["proc"] and x["proc"].poll() is None and server_health(x) == "ready":
                 m = next((e for e in catalog()["models"] if e["id"] == x["model"]), {})
-                data.append({"id": x["model"], "object": "model", "owned_by": "local", "created": int(x["started"] or 0),
+                data.append({"id": self.api_id(x), "object": "model", "owned_by": "local", "created": int(x["started"] or 0),
                              "name": m.get("name", x["model"]), "preset": x["preset"], "slot": i})
         self.reply(200, {"object": "list", "data": data})
 

@@ -1040,6 +1040,19 @@
       "bench": "Strata lab/best-qwen4-8860 (our CUDA 12.9 build), MTP drafter + KV int8, 1M YaRN off: hard suite 94.9 reasoning on (coding 93.8), same as Strata 0.1.77; writing 208 tok/s avg in the suite (old 203), 1M prompt 131 tok/s writing, 1,490 t/s reading. DFlash2 changes answers on the A4500 (coding 62.5-81.2)."
     },
     {
+      "name": "strata-lab-mtp-a4500only-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-a4500only-lab8860-mtp-vis-1m.json",
+          ""
+        ]
+      ],
+      "summary": "Score 94.9 (coding 93.8), 156-242 tok/s (avg 208) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP, 1M, pictures on the A4500 too - A4500 ALONE (V100 free for a second model)",
+      "bench": "Strata lab/best-qwen4-8860 (our CUDA 12.9 build), MTP drafter + KV int8, 1M YaRN off: hard suite 94.9 reasoning on (coding 93.8), same as Strata 0.1.77; writing 208 tok/s avg in the suite (old 203), 1M prompt 131 tok/s writing, 1,490 t/s reading. DFlash2 changes answers on the A4500 (coding 62.5-81.2). Same engine and model as the A4500 preset; only the picture reader moved to the A4500."
+    },
+    {
       "name": "strata-ud-q4kxl-v100only-1m",
       "kernel": "strata-q4-0177",
       "params": [
