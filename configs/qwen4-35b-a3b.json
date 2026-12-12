@@ -1013,6 +1013,19 @@
   "strata_first": true,
   "strata_presets": [
     {
+      "name": "strata-lab-dflash2-v100only-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-v100only-lab8860-dflash2-kvint8-1m.json",
+          ""
+        ]
+      ],
+      "summary": "DEFAULT - Score 96.1 (coding 93.8), 95-194 tok/s (avg 178) - V100 16 GB alone, NEW Strata + DFlash2, GSQ IQ3_XXS, 1M, pictures on V100",
+      "bench": "Strata lab/best-qwen4-8860 (cobra91 #9141, our CUDA 12.9 build), DFlash2 drafter + KV int8, 1M YaRN off: hard suite 96.1 reasoning on (coding 93.8); writing 95-194 tok/s, 178 avg in the suite (old engine 143); 1M prompt reads at about 1,290 t/s. KV q4_0 dropped coding to 68.8."
+    },
+    {
       "name": "strata-gsq-iq3-xxs-v100only-1m",
       "kernel": "strata-q4-0177",
       "params": [
@@ -1022,7 +1035,7 @@
           ""
         ]
       ],
-      "summary": "DEFAULT - Score 96.1 (coding 93.8), 106-154 tok/s - V100 16 GB alone, GSQ IQ3_XXS, 1M, pictures on V100",
+      "summary": "Score 96.1 (coding 93.8), 106-154 tok/s - V100 16 GB alone, GSQ IQ3_XXS, 1M, pictures on V100",
       "bench": "Hard suite 96.1 reasoning on (coding 93.8); writing 106-154 tok/s, reading 1,340-2,170 t/s; PC RAM peak 49.1 GB"
     },
     {
