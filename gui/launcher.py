@@ -34,9 +34,9 @@ ROOT = Path(__file__).resolve().parent.parent   # the launcher itself: gui/, cat
 # where models, engines and the user's own files live. Same as ROOT in the DualGPU repo; Rafiq runs the launcher from
 # its install folder and points DUALGPU_DATA at a writable folder (D:\DualGPU on the main PC).
 DATA = Path(os.environ.get("DUALGPU_DATA") or ROOT).resolve()
-# catalog + configs: the data folder's own copy when it has one (the DualGPU repo on the main PC, always current),
-# else the copy that came with the launcher
-CFG = DATA if (DATA / "catalog.json").is_file() else ROOT
+# catalog + configs: always the copy that came with the launcher (Rafiq's own; new ones arrive with Rafiq's updates).
+# The data folder (D:\DualGPU on the main PC) holds only models, engines and the user's files.
+CFG = Path(os.environ.get("DUALGPU_CFG") or ROOT).resolve()
 GUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(GUI))   # the portable Python does not add the script's folder: needed for `import shop`
 CATALOG = CFG / "catalog.json"
