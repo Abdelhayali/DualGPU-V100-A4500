@@ -414,12 +414,20 @@ def ensure_kernel(mid, k):
     if not (store / exe).exists():
         tmp = Path(tempfile.mkdtemp(prefix="v100llm-"))
         try:
-            for i, d in enumerate(catalog()["kernels"][k]["download"]):
-                dl["item"] = f"kernel {k} ({i + 1}/{len(catalog()['kernels'][k]['download'])})"
+            items = catalog()["kernels"][k]["download"]
+            for i, d in enumerate(items):
+                dl["item"] = f"kernel {k} ({i + 1}/{len(items)})"
                 z = tmp / f"k{i}.zip"
                 fetch(d["url"], z)
                 with zipfile.ZipFile(z) as zf:
-                    zf.extractall(tmp / "x")
+                    # "root": the zip holds paths inside the data folder (an engine spread over several folders)
+                    zf.extractall(DATA if d.get("root") else tmp / "x")
+                z.unlink()
+            if all(d.get("root") for d in items):
+                if not (store / exe).exists():
+                    raise FileNotFoundError(f"kernel '{k}': {exe} not in its download")
+                ensure_vc_runtime(store)
+                return
             # the zip may contain a top folder; the kernel root is where <exe> (which may include a sub-path) sits
             rel_exe = Path(exe)
             exe_path = next(p for p in (tmp / "x").rglob(rel_exe.name) if p.as_posix().endswith(rel_exe.as_posix()))
@@ -458,10 +466,19 @@ def download_worker(mid, k):
             env = dict(os.environ, **m["setup"].get("env", {}))
             kd = kernel_dir(mid, k or m["presets"][0]["kernel"])
             cmd = [sys.executable if a == "{python}" else a.replace("{kernel}", str(kd)).replace("{model}", str(model_dir(mid) / "model"))
-                   for a in m["setup"]["cmd"]]
+                   .replace("{data}", str(DATA)).replace("{cfg}", str(CFG)) for a in m["setup"]["cmd"]]
+            model_dir(mid).mkdir(parents=True, exist_ok=True)
+            env["PYTHONIOENCODING"] = "utf-8"
             with open(model_dir(mid) / "setup.log", "w", encoding="utf-8", errors="replace") as lf:
-                rc = subprocess.run(cmd, cwd=kd, env=env, stdout=lf, stderr=subprocess.STDOUT,
-                                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).returncode
+                p = subprocess.Popen(cmd, cwd=kd if kd.is_dir() else DATA, env=env, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                for line in p.stdout:   # the setup's progress lines show in the launcher
+                    lf.write(line)
+                    lf.flush()
+                    if line.strip():
+                        dl["item"] = f"{m['name']}: {line.strip()[:160]}"
+                rc = p.wait()
             if rc:
                 raise RuntimeError(f"setup failed (exit {rc}); see {model_dir(mid) / 'setup.log'}")
             dl["item"] = "done"

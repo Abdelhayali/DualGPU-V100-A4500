@@ -41,10 +41,12 @@ function Get-Bench($r) {
 }
 
 $models = @()
+$defaultModel = $null
 foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     $m = Get-Content $f.FullName -Raw | ConvertFrom-Json
     if ($m.hidden) { Write-Warning "$($m.id): hidden ($($m.hidden))"; continue }
     if ($m.wip) { Write-Warning "$($m.id): work in progress ($($m.wip)), skipped"; continue }
+    if ($m.default_model) { $defaultModel = $m.id }
     $res = Get-Results $m.id
     $pm = $presets.models.($m.id)
     $files = @($m.files | ForEach-Object {
@@ -103,6 +105,7 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     if (-not $list) { Write-Warning "$($m.id): no tested presets yet, skipped"; continue }
     $e = [ordered]@{ id = $m.id; name = $m.name; desc = $m.notes; files = $files; model = $m.gguf; presets = $list }
     if ($m.mmproj) { $e.mmproj = $m.mmproj }
+    if ($m.setup) { $e.setup = $m.setup }   # a model prepared by a script (Strata: download GGUFs, build packs)
     $models += $e
     "$($m.id): $($list.Count) presets"
 }
@@ -133,15 +136,18 @@ $cat = [ordered]@{
       'dualgpu-inklings' = [ordered]@{
         name = 'llama.cpp e50c254a + realugbun inkling2-speed (fused Inkling 2 CUDA kernels)'
         desc = 'https://github.com/realugbun/llama.cpp inkling2-speed 7669d899: upstream e50c254a plus 4 commits with fused CUDA kernels for Inkling 2; built by tools\build-kernel.bat <cuda> inklings. kernel\bin-inklings.'
-        exe = 'llama-server.exe'; dir = 'bin-inklings' }
+        exe = 'llama-server.exe'; dir = 'bin-inklings'
+        download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/bin-inklings.zip' }) }
       'dualgpu-inklingm' = [ordered]@{
         name = 'llama.cpp master e50c254a (Inkling-2-Mini, merged #32694)'
         desc = 'Upstream llama.cpp e50c254a (2026-11-21) with the merged looped Inkling-2-Mini support, no V100 MMVQ patch; built by tools\build-kernel.bat <cuda> inklingm. kernel\bin-inklingm.'
-        exe = 'llama-server.exe'; dir = 'bin-inklingm' }
+        exe = 'llama-server.exe'; dir = 'bin-inklingm'
+        download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/bin-inklingm.zip' }) }
       'dualgpu-prism' = [ordered]@{
         name = 'PrismML llama.cpp prism-b12178-03ec600 (Bonsai PTQ1_0 / Q2_0 ternary)'
         desc = 'PrismML release build (CUDA 12.4, Windows). kernel\bin-prism.'
-        exe = 'llama-server.exe'; dir = 'bin-prism' }
+        exe = 'llama-server.exe'; dir = 'bin-prism'
+        download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/bin-prism.zip' }) }
       'dualgpu-raon' = [ordered]@{
         name = 'KRAFTON llama.cpp raon-1-mini e164709 (Raon-1 mini)'
         desc = 'KRAFTON fork, branch raon-1-mini, built by tools\build-kernel.bat (CUDA 12.9, sm_70 + sm_86). kernel\bin-raon.'
@@ -157,7 +163,13 @@ $cat = [ordered]@{
       'dualgpu-dfl2' = [ordered]@{
         name = 'llama.cpp master ce94c097b + PR #33073 (DFlash 2, DSpark, MiniCPM5, Ora GGUF)'
         desc = 'kernel\src-dfl2 built with tools\build-kernel.bat (variant dfl2, sm 70 + 86) into kernel\bin-dfl2.'
-        exe = 'llama-server.exe'; dir = 'bin-dfl2' }
+        exe = 'llama-server.exe'; dir = 'bin-dfl2'
+        download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/bin-dfl2.zip' }) }
+      'strata-q4-0177' = [ordered]@{
+        name = 'Strata v0.2.29 / Qwen4 engine 0.1.77 (CUDA 13 text, CUDA 12.9 vision)'
+        desc = 'Official Windows Qwen4 engine and Control, with a CUDA 12.9 vision worker for the V100.'
+        type = 'strata-cfg'; exe = 'strata.exe'; dir = 'strata-q4lite-0177'
+        download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/strata-0177-a4500.zip'; root = $true }, [ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/strata-0177-v100.zip'; root = $true }) }
       'strata-q4' = [ordered]@{
         name = 'Strata 0.2.26 official (strata-q4-lite 0.1.74, CUDA 12.9, sm_60-sm_120 incl. V100 sm_70 + A4500 sm_86) + strata-vision'
         desc = 'Official Niko1221/Strata v0.2.26 package strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda12.tar.gz (commit a4b1540cf8b0) unpacked into kernel\strata-q4lite-0174, unmodified; its strata.exe runs a configs\strata\*.json setup through the Strata 0.2.25 OpenAI server (kernel\src-strata-q4\terminal).'
@@ -169,11 +181,13 @@ $cat = [ordered]@{
       'dualgpu-qwen4' = [ordered]@{
         name = 'llama.cpp master 59b716523 b12973 + PR #33626 (Qwen4, engram table)'
         desc = 'kernel\src-qwen4 built with tools\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\bin-qwen4.'
-        exe = 'llama-server.exe'; dir = 'bin-qwen4' }
+        exe = 'llama-server.exe'; dir = 'bin-qwen4'
+        download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/bin-qwen4.zip' }) }
       'dualgpu-qsa' = [ordered]@{
         name = 'PrismML llama.cpp ce40e81 + bonsai-qsa-engine.patch (Qwen Sparse Attention)'
         desc = 'kernel\src-qsa built with tools\build-kernel.bat (variant qsa, sm 70 + 86) into kernel\bin-qsa.'
         exe = 'llama-server.exe'; dir = 'bin-qsa' } }
+    default_model = $defaultModel
     models = $models
 }
 [IO.File]::WriteAllText("$Root\catalog.json", ($cat | ConvertTo-Json -Depth 10), [Text.UTF8Encoding]::new($false))
