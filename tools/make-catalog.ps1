@@ -66,6 +66,7 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
         "$($m.id): $($list.Count) presets (Maya)"
         continue
     }
+    if ($m.only_strata) { $pm = $null }   # only the tested Strata presets: no presets.json entries, no tested llama.cpp configs
     foreach ($p in @($pm.presets)) {
         if (-not $p) { continue }
         $c = @($m.configs) | Where-Object name -eq $p.config
@@ -93,6 +94,7 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     }
     $used = @($pm.presets | ForEach-Object { $_.config })
     foreach ($c in @($m.configs)) {
+        if ($m.only_strata) { break }
         $r = $res[$c.name]
         if ($used -contains $c.name -or -not $r -or $r.status -ne 'pass') { continue }
         $k = Get-Kernel $m $c
