@@ -94,7 +94,7 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     }
     $used = @($pm.presets | ForEach-Object { $_.config })
     foreach ($c in @($m.configs)) {
-        if ($m.only_strata) { break }
+        if ($m.only_strata -or -not $c) { break }
         $r = $res[$c.name]
         if ($used -contains $c.name -or -not $r -or $r.status -ne 'pass') { continue }
         $k = Get-Kernel $m $c

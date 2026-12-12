@@ -1,0 +1,173 @@
+{
+ "id": "qwen3-1.7b-wsp-clinical",
+ "name": "Qwen3-1.7B WSP Clinical Q8_0 (OpenMed, medical exam model, thinks then answers, research only - not for clinical use)",
+ "gguf": "qwen3-1.7b-wsp-clinical-q8_0.gguf",
+ "kernel": "dualgpu",
+ "files": [
+  {
+   "repo": "OpenMed/Qwen3-1.7B-WSP-Clinical-GGUF",
+   "file": "qwen3-1.7b-wsp-clinical-q8_0.gguf",
+   "gb": 2.17,
+   "note": "official GGUF, Apache-2.0"
+  }
+ ],
+ "notes": "OpenMed Qwen3-1.7B WSP Clinical (Apache-2.0). Card: research on model editing and evaluation, not for clinical use. Sampling from the card: temp 0.6, top-p 0.95, top-k 20, presence penalty 1.5; 16K context covers its longest exam reply (10,272 tokens). Small enough for one card.",
+ "strata_presets": [
+  {
+   "name": "a4500-32k",
+   "kernel": "dualgpu",
+   "summary": "A4500, 32K context, card sampling",
+   "bench": "not benchmarked",
+   "params": [
+    [
+     "-c",
+     "32768",
+     ""
+    ],
+    [
+     "-np",
+     "1",
+     ""
+    ],
+    [
+     "-fa",
+     "on",
+     ""
+    ],
+    [
+     "-b",
+     "2048",
+     ""
+    ],
+    [
+     "-ub",
+     "512",
+     ""
+    ],
+    [
+     "--jinja",
+     "",
+     ""
+    ],
+    [
+     "--cache-ram",
+     "2048",
+     ""
+    ],
+    [
+     "-ngl",
+     "all",
+     ""
+    ],
+    [
+     "--temp",
+     "0.6",
+     ""
+    ],
+    [
+     "--top-k",
+     "20",
+     ""
+    ],
+    [
+     "--top-p",
+     "0.95",
+     ""
+    ],
+    [
+     "--presence-penalty",
+     "1.5",
+     ""
+    ],
+    [
+     "-sm",
+     "none",
+     ""
+    ],
+    [
+     "-mg",
+     "0",
+     ""
+    ]
+   ]
+  },
+  {
+   "name": "a4500-16k",
+   "kernel": "dualgpu",
+   "summary": "A4500, 16K context (the card's setting)",
+   "bench": "not benchmarked",
+   "params": [
+    [
+     "-c",
+     "16384",
+     ""
+    ],
+    [
+     "-np",
+     "1",
+     ""
+    ],
+    [
+     "-fa",
+     "on",
+     ""
+    ],
+    [
+     "-b",
+     "2048",
+     ""
+    ],
+    [
+     "-ub",
+     "512",
+     ""
+    ],
+    [
+     "--jinja",
+     "",
+     ""
+    ],
+    [
+     "--cache-ram",
+     "2048",
+     ""
+    ],
+    [
+     "-ngl",
+     "all",
+     ""
+    ],
+    [
+     "--temp",
+     "0.6",
+     ""
+    ],
+    [
+     "--top-k",
+     "20",
+     ""
+    ],
+    [
+     "--top-p",
+     "0.95",
+     ""
+    ],
+    [
+     "--presence-penalty",
+     "1.5",
+     ""
+    ],
+    [
+     "-sm",
+     "none",
+     ""
+    ],
+    [
+     "-mg",
+     "0",
+     ""
+    ]
+   ]
+  }
+ ]
+}
