@@ -45,3 +45,16 @@ should change only the speed) dropped. Coding only, 1M, one change each (`../str
 | **MTP + KV int8** | **93.8** (intervals) | **217 tok/s** |
 
 On the A4500 the DFlash2 verify path is not exact; MTP on the new engine is as fast as DFlash2 with 3-token windows and keeps coding.
+
+## Final setups, 1M, YaRN off, pictures on the V100, hard suite reasoning on
+
+| | V100 alone, new Strata + DFlash2 | A4500, new Strata + MTP | A4500, old Strata 0.1.77 |
+|---|---|---|---|
+| Hard suite | **96.1** (ifeval 91.7) | 94.9 (ifeval 83.3) | 94.9 |
+| Coding | 93.8 | 93.8 | 93.8 |
+| Writing, suite average | 178 tok/s | **208** | 203 |
+| Code / prose / technical chats | 163-194 / 95-103 / 151-158 | 241-242 / 156-160 / 220-228 | 227-235 / 148-155 / 214-219 |
+| 1K prompt (writing, reading) | 163, 889 | 229, 1,530 | 227, 1,424 |
+| 16K prompt | 210, 2,430 | 219, 3,479 | 211, 3,220 |
+| 256K prompt | 171, 2,072 (127 s) | 173, 2,736 (97 s) | 178, 2,611 (101 s) |
+| 1M prompt | **157**, 1,360 (12.6 min) | 131, 1,490 (11.5 min) | 126, 1,459 (11.8 min) |
