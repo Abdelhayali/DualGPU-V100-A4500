@@ -890,8 +890,8 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(n) or b"{}")
 
     def do_GET(self):
-        if self.path == "/":
-            b = (GUI / "ui.html").read_bytes()
+        if self.path in ("/", "/duo"):
+            b = (GUI / ("duo.html" if self.path == "/duo" else "ui.html")).read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(b)))

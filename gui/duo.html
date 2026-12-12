@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duo chat - you and two models</title>
+<style>
+  :root { --bg:#f7f5f0; --card:#fff; --text:#1a1714; --muted:#6b645c; --border:#e3ded4; --a:#4b88b5; --b:#b5734b; --u:#3d8a5a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --card:#211e18; --text:#f0ebe0; --muted:#a39b8e; --border:#3a352c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); display:flex; flex-direction:column; height:100vh; }
+  header { padding:10px 14px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+  header b { font-size:16px; }
+  label { font-size:13px; color:var(--muted); display:flex; gap:6px; align-items:center; }
+  select, input[type=number] { font:inherit; font-size:13px; padding:3px 6px; border:1px solid var(--border); border-radius:6px; background:var(--card); color:var(--text); }
+  input[type=number] { width:56px; }
+  #log { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:900px; width:100%; margin:0 auto; background:var(--card); border:1px solid var(--border); border-left:4px solid var(--border); border-radius:8px; padding:8px 12px; white-space:pre-wrap; unicode-bidi:plaintext; }
+  .msg .who { font-size:12px; font-weight:600; margin-bottom:2px; }
+  .msg.user { border-left-color:var(--u); } .msg.user .who { color:var(--u); }
+  .msg.m0 { border-left-color:var(--a); } .msg.m0 .who { color:var(--a); }
+  .msg.m1 { border-left-color:var(--b); } .msg.m1 .who { color:var(--b); }
+  .msg .speed { font-weight:400; color:var(--muted); }
+  .note { text-align:center; color:var(--muted); font-size:13px; }
+  footer { border-top:1px solid var(--border); padding:10px 14px; display:flex; gap:8px; }
+  textarea { flex:1; font:inherit; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); resize:none; height:60px; }
+  button { font:inherit; padding:6px 14px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); cursor:pointer; }
+  button.primary { background:var(--text); color:var(--bg); border-color:var(--text); }
+  button:disabled { opacity:.5; cursor:default; }
+</style>
+</head>
+<body>
+<header>
+  <b>Duo chat</b>
+  <label>Model 1 <select id="m0"></select></label>
+  <label>Model 2 <select id="m1"></select></label>
+  <label>Turns after you <input id="turns" type="number" min="1" max="20" value="4"></label>
+  <label><input id="think" type="checkbox"> Think</label>
+  <button id="clear">New chat</button>
+</header>
+<div id="log"><p class="note">You, Model 1 and Model 2 share one conversation. After your message Model 1 answers, Model 2 checks and fixes it, Model 1 replies and asks the next question, and so on. Type at any time to step in.</p></div>
+<footer>
+  <textarea id="input" dir="auto" placeholder="Ask a question, or step in any time... (Enter to send, Shift+Enter for a new line)"></textarea>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <button id="send" class="primary">Send</button>
+    <button id="stop" disabled>Stop</button>
+    <button id="more" disabled title="Let the models take more turns">Continue</button>
+  </div>
+</footer>
+<script>
+const $ = (id) => document.getElementById(id)
+const NAMES = ['Model 1', 'Model 2']
+const ROLE = [
+  `You are Model 1 in a group chat with the user and Model 2 (another AI model). Messages from others are prefixed with their name.
+When the user asks something, answer it well. When Model 2 corrects or improves your answer, accept the valid fixes honestly (say what you got wrong), point out anything Model 2 got wrong, and then ask ONE new, useful follow-up question that takes the topic further.
+Keep each turn focused and reasonably short. Reply in the language the user uses. Do not prefix your reply with your own name.`,
+  `You are Model 2 in a group chat with the user and Model 1 (another AI model). Messages from others are prefixed with their name.
+Your job is to check the latest answer: find mistakes, missing points or unclear parts, and give the corrected or improved answer. If it is already right, say so briefly and add what is missing. When Model 1 asks a new question, answer it carefully.
+Keep each turn focused and reasonably short. Reply in the language the user uses. Do not prefix your reply with your own name.`,
+]
+let history = []          // {who: 'user' | 0 | 1, text}
+let ctrl = null, queue = 0, next = 0, running = false
+
+async function loadModels() {
+  const s = await fetch('/api/status').then(r => r.json())
+  const ready = (s.slots || []).filter(x => x.health === 'ready' && x.model)
+  const twins = (m) => ready.filter(y => y.model === m).length > 1
+  const opts = ready.map(x => ({ id: twins(x.model) ? `${x.model}:${x.preset}` : x.model, label: `Model ${x.slot + 1} slot: ${x.model} (${x.preset})` }))
+  for (const [i, sel] of [$('m0'), $('m1')].entries()) {
+    const keep = sel.value
+    sel.innerHTML = opts.map(o => `<option value="${o.id}">${o.label}</option>`).join('') || '<option value="">no model loaded</option>'
+    if (opts.some(o => o.id === keep)) sel.value = keep
+    else if (opts[i]) sel.value = opts[i].id
+  }
+  if (!opts.length) note('Load a model in the launcher first (Model 1 and Model 2 slots for two different models).')
+  else if (opts.length === 1) note('Only one model is loaded: both seats use it. Load a second model in the launcher for a real second opinion.')
+}
+
+function note(t) { const p = document.createElement('p'); p.className = 'note'; p.textContent = t; $('log').append(p); scroll() }
+function scroll() { $('log').scrollTop = $('log').scrollHeight }
+function bubble(who, text) {
+  const d = document.createElement('div')
+  d.className = 'msg ' + (who === 'user' ? 'user' : 'm' + who)
+  d.dir = 'auto'
+  const w = document.createElement('div'); w.className = 'who'
+  w.textContent = who === 'user' ? 'You' : NAMES[who]
+  const sp = document.createElement('span'); sp.className = 'speed'; w.append(' ', sp)
+  const t = document.createElement('div'); t.textContent = text
+  d.append(w, t); $('log').append(d); scroll()
+  return { body: t, speed: sp }
+}
+
+function messagesFor(seat) {
+  const msgs = [{ role: 'system', content: ROLE[seat] }]
+  for (const h of history) {
+    if (h.who === seat) msgs.push({ role: 'assistant', content: h.text })
+    else msgs.push({ role: 'user', content: `[${h.who === 'user' ? 'User' : NAMES[h.who]}]: ${h.text}` })
+  }
+  // the last message must come from someone else; if two "user" turns are in a row that is fine for chat templates
+  return msgs
+}
+
+async function speak(seat) {
+  const model = $('m' + seat).value
+  const ui = bubble(seat, '')
+  ctrl = new AbortController()
+  const body = { model, messages: messagesFor(seat), stream: true, max_tokens: 2048,
+                 chat_template_kwargs: { enable_thinking: $('think').checked } }
+  let text = '', toks = 0, t0 = performance.now(), t1 = 0
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl.signal })
+    const rd = r.body.getReader(), dec = new TextDecoder()
+    let buf = ''
+    for (;;) {
+      const { value, done } = await rd.read()
+      if (done) break
+      buf += dec.decode(value, { stream: true })
+      let i
+      while ((i = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1)
+        if (!line.startsWith('data:')) continue
+        const data = line.slice(5).trim()
+        if (data === '[DONE]') continue
+        try {
+          const d = JSON.parse(data).choices?.[0]?.delta || {}
+          if (d.content) { if (!t1) t1 = performance.now(); text += d.content; toks++; ui.body.textContent = text; scroll() }
+          else if (d.reasoning_content && !text) ui.body.textContent = '(thinking...)'
+        } catch {}
+      }
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') ui.body.textContent = text + '\n[error: ' + e.message + ']'
+  }
+  ctrl = null
+  text = text.replace(/^\s*\[?(Model [12])\]?:\s*/i, '').trim()
+  if (t1 && toks > 1) ui.speed.textContent = `${(toks / ((performance.now() - t1) / 1000)).toFixed(0)} tok/s`
+  if (text) history.push({ who: seat, text })
+  return !!text
+}
+
+async function run() {
+  if (running) return
+  running = true; setBusy(true)
+  while (queue > 0) {
+    const ok = await speak(next)
+    if (!ok) { queue = 0; break }
+    queue--; next = 1 - next
+  }
+  running = false; setBusy(false)
+}
+
+function setBusy(b) { $('stop').disabled = !b; $('more').disabled = b || !history.length }
+
+async function stopNow() { queue = 0; if (ctrl) ctrl.abort(); while (running) await new Promise(r => setTimeout(r, 50)) }
+
+async function send() {
+  const t = $('input').value.trim()
+  if (!t) return
+  $('input').value = ''
+  await stopNow()                       // stepping in: the model speaking stops, its text so far is kept
+  history.push({ who: 'user', text: t }); bubble('user', t)
+  next = 0; queue = Math.max(1, +$('turns').value || 4)
+  run()
+}
+
+$('send').onclick = send
+$('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } })
+$('stop').onclick = stopNow
+$('more').onclick = () => { queue = Math.max(1, +$('turns').value || 4); run() }
+$('clear').onclick = async () => { await stopNow(); history = []; $('log').innerHTML = ''; note('New chat.') }
+loadModels(); setInterval(loadModels, 15000)
+</script>
+</body>
+</html>
