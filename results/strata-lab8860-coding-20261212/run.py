@@ -1,4 +1,4 @@
-"""Strata lab/best-qwen4-8860, GSQ IQ3_XXS, V100 alone, 1M, YaRN off: coding only, reasoning on (5x), to find why coding fell to 68.8.
+"""Strata lab/best-qwen4-8860, GSQ IQ3_XXS, V100 alone or A4500, 1M, YaRN off: coding only, reasoning on (5x), to find why coding fell to 68.8.
 Usage: run.py TEST=CONFIG [TEST=CONFIG ...]  (CONFIG "live" = the server already running)."""
 import json, os, subprocess, sys, time
 from pathlib import Path

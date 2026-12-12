@@ -31,3 +31,17 @@ The 4-bit KV cache (`--kv q4_0`) costs the coding score; DFlash2 itself does not
 
 1M prompt: 136 tok/s writing, 1,286 t/s reading (old engine 126 / 1,340). Needle at 878,316 tokens: found. Needle at 288K: found.
 256K: 182-183 writing, 1,755-1,837 reading. 512K (512K context): 189 writing, 1,574 reading.
+
+## A4500 (pictures on V100): DFlash2 changes the answers
+
+Short chats with DFlash2 + KV int8: code 261-266, prose 143-152, technical 232-239 tok/s. But coding (temperature 0, where a drafter
+should change only the speed) dropped. Coding only, 1M, one change each (`../strata-lab8860-coding-20261212`):
+
+| New Strata on the A4500 | Coding | Writing |
+|---|---|---|
+| DFlash2 + KV int8 | 75.0 (regex, edit, rle, json_min) | 247 tok/s |
+| DFlash2 + KV int8, STRATA_SM86_PERF=0 | 62.5 (calc, regex, roman_parse, days, sudoku, rle) | 193 tok/s |
+| DFlash2 + KV int8, windows capped at 3 | 81.2 (regex, rle, json_min) | 220 tok/s |
+| **MTP + KV int8** | **93.8** (intervals) | **217 tok/s** |
+
+On the A4500 the DFlash2 verify path is not exact; MTP on the new engine is as fast as DFlash2 with 3-token windows and keeps coding.

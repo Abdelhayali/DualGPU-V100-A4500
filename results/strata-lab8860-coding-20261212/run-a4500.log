@@ -1,0 +1,13 @@
+{"test": "a4500-lab-mtp-kvint8", "config": "configs/strata/qwen4-a4500-lab8860-mtp-1m.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens)"}
+  coding     93.8   (93s)
+  overall 13.4  gen 216.8 tok/s  -> D:\DualGPU\results\strata-lab8860-coding-20261212\hard\coding-a4500-lab-mtp-kvint8.json
+{"test": "a4500-lab-mtp-kvint8", "config": "configs/strata/qwen4-a4500-lab8860-mtp-1m.json", "coding": 93.8, "failed": ["intervals"], "gen_tps": 216.8}
+{"test": "a4500-lab-dflash2-sm86off", "config": "configs/strata/qwen4-a4500-lab8860-dflash2-kvint8-sm86off-1m.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens, images on)"}
+  coding     62.5   (121s)
+  overall 8.9  gen 192.6 tok/s  -> D:\DualGPU\results\strata-lab8860-coding-20261212\hard\coding-a4500-lab-dflash2-sm86off.json
+{"test": "a4500-lab-dflash2-sm86off", "config": "configs/strata/qwen4-a4500-lab8860-dflash2-kvint8-sm86off-1m.json", "coding": 62.5, "failed": ["calc", "regex", "roman_parse", "days", "sudoku", "rle"], "gen_tps": 192.6}
+{"test": "a4500-lab-dflash2-cap3", "config": "configs/strata/qwen4-a4500-lab8860-dflash2-kvint8-cap3-1m.json", "started": true, "info": "ready: http://127.0.0.1:8899/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 1048576 tokens, images on)"}
+  coding     81.2   (112s)
+  overall 11.6  gen 220.0 tok/s  -> D:\DualGPU\results\strata-lab8860-coding-20261212\hard\coding-a4500-lab-dflash2-cap3.json
+{"test": "a4500-lab-dflash2-cap3", "config": "configs/strata/qwen4-a4500-lab8860-dflash2-kvint8-cap3-1m.json", "coding": 81.2, "failed": ["regex", "rle", "json_min"], "gen_tps": 220.0}
+{"done": true}
