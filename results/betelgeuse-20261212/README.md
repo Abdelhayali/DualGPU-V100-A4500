@@ -13,3 +13,8 @@ Built from source (tag v0.10.0) with CUDA 12.9 for sm_70 + sm_86: the release's 
 
 `--kv-placement gpu-resident` with q8_0 KV crashed at load. Betelgeuse targets 12 GB RTX 30 cards that keep
 experts in RAM; on the A4500 it is 3-4x slower than our Strata, so no 1M or coding benchmark was run.
+
+## V100 alone (fast test)
+
+GSQ IQ3_XXS, 6 expert layers in RAM, Sagittarius-A, sequential verify, 16K: code 35-61, prose 17-57, technical 22-60 tok/s.
+Our new Strata + DFlash2 on the V100 alone: code 163-194, prose 95-103 tok/s. Betelgeuse is about 3x slower here too.
