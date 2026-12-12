@@ -45,6 +45,19 @@ HOST = "127.0.0.1"
 
 state = {"proc": None, "model": None, "preset": None, "kernel": None, "port": None, "started": None, "cmd": None,
          "want": None, "ready_once": False, "crashes": []}   # want: what the user started (for crash recovery)
+state2 = {"proc": None, "model": None, "preset": None, "kernel": None, "port": None, "started": None, "cmd": None,
+          "want": None, "ready_once": False, "crashes": []}
+slots = [state, state2]   # two models at once: each on its own port; the router on server_port lists and routes them
+
+
+def api_port():
+    return catalog().get("server_port", 8899)
+
+
+def slot_port(i):
+    return api_port() + 1 + i
+
+
 dl = {"active": False, "item": "", "done": 0, "total": 0, "error": "", "queue": []}
 log = deque(maxlen=500)
 lock = threading.Lock()
@@ -504,34 +517,34 @@ def download_worker(mid, k):
 CRASH_LIMIT = (3, 600)   # restart a crashed server at most 3 times in 10 minutes
 
 
-def reader(proc):
+def reader(proc, s=state):
     for line in iter(proc.stdout.readline, ""):
         log.append(line.rstrip())
     code = proc.wait()
     log.append(f"[launcher] server exited with code {code}")
     with lock:   # crash recovery: the server died by itself (not Stop / a new Start) after it had been ready
-        want = state["want"] if state["proc"] is proc else None
-        was_ready = state["ready_once"]
+        want = s["want"] if s["proc"] is proc else None
+        was_ready = s["ready_once"]
     if not want:
         return
     if not was_ready:
         log.append("[launcher] it exited while loading (often: not enough memory for this preset); not restarting")
         return
     now = time.time()
-    state["crashes"] = [t for t in state["crashes"] if now - t < CRASH_LIMIT[1]] + [now]
-    if len(state["crashes"]) > CRASH_LIMIT[0]:
+    s["crashes"] = [t for t in s["crashes"] if now - t < CRASH_LIMIT[1]] + [now]
+    if len(s["crashes"]) > CRASH_LIMIT[0]:
         log.append(f"[launcher] crashed {CRASH_LIMIT[0]} times in {CRASH_LIMIT[1] // 60} minutes; giving up")
         return
     log.append(f"[launcher] crash recovery: restarting {want[0]} / {want[1]} in 3 s "
-               f"({len(state['crashes'])}/{CRASH_LIMIT[0]})")
+               f"({len(s['crashes'])}/{CRASH_LIMIT[0]})")
 
     def again():
         time.sleep(3)
         with lock:
-            if state["want"] is not want:   # the user stopped or started something meanwhile
+            if s["want"] is not want:   # the user stopped or started something meanwhile
                 return
         try:
-            start_server(*want, recovering=True)
+            start_server(*want, recovering=True, slot=slots.index(s))
         except Exception as e:
             log.append(f"[launcher] crash recovery failed: {e}")
     threading.Thread(target=again, daemon=True).start()
@@ -553,10 +566,10 @@ def free_port(port):
             log.append(f"[launcher] ended a leftover {name} (pid {pid}) on port {port}")
 
 
-def stop_server():
+def stop_server(s=state):
     with lock:
-        state["want"] = None   # an intentional stop: no crash recovery
-        p = state["proc"]
+        s["want"] = None   # an intentional stop: no crash recovery
+        p = s["proc"]
         if p and p.poll() is None:
             # the whole tree: Python servers (Strata, Maya, TabbyAPI) start the engine as a child process
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
@@ -564,12 +577,13 @@ def stop_server():
                 p.wait(10)
             except subprocess.TimeoutExpired:
                 p.kill()
-        if state.get("port"):
-            free_port(state["port"])   # (a venv launcher's real interpreter can outlive the tree kill)
-        state.update(proc=None, model=None, preset=None, kernel=None, started=None, cmd=None)
+        if s.get("port"):
+            free_port(s["port"])   # (a venv launcher's real interpreter can outlive the tree kill)
+        s.update(proc=None, model=None, preset=None, kernel=None, started=None, cmd=None)
 
 
-def start_server(mid, preset, k, params, recovering=False):
+def start_server(mid, preset, k, params, recovering=False, slot=0):
+    s = slots[slot]
     m = model_entry(mid)
     if not params:   # no settings sent (an API client): the preset's own
         pre0 = next((x for x in m.get("presets", []) if x["id"] == preset), None)
@@ -583,10 +597,8 @@ def start_server(mid, preset, k, params, recovering=False):
     if not kernel_exe(mid, k).exists():
         if not kernel_exe(mid, k).exists():
             raise FileNotFoundError(f"kernel '{k}' not installed - press Download")
-    stop_server()
-    for exe in ("llama-server.exe", "maya-ik2.exe", "maya-qwen4moe.exe", "maya-vision.exe", "strata.exe", "strata-vision.exe"):
-        subprocess.run(["taskkill", "/F", "/IM", exe], capture_output=True)
-    port = catalog().get("server_port", 8899)
+    stop_server(s)   # only this slot's server: the other model keeps running
+    port = slot_port(slot)
     free_port(port)
     time.sleep(2)
     if is_maya(k):
@@ -629,17 +641,16 @@ def start_server(mid, preset, k, params, recovering=False):
         cwd = DATA / "kernel" / maya_src(mid, k, params)
         exe_dir = Path(maya_template(mid, params).get("exe", "").replace("{root}", str(DATA))).parent
         env["PATH"] = str(exe_dir) + os.pathsep + env["PATH"]   # (the engine's CUDA runtime DLLs sit beside it)
-    log.clear()
     log.append("[launcher] " + subprocess.list2cmdline(cmd))
     proc = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                             encoding="utf-8", errors="replace", env=env,
                             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    threading.Thread(target=reader, args=(proc,), daemon=True).start()
+    threading.Thread(target=reader, args=(proc, s), daemon=True).start()
     with lock:
-        state.update(proc=proc, model=mid, preset=preset, kernel=k, port=port, started=time.time(), cmd=cmd,
+        s.update(proc=proc, model=mid, preset=preset, kernel=k, port=port, started=time.time(), cmd=cmd,
                      want=(mid, preset, k, params), ready_once=False)
         if not recovering:
-            state["crashes"] = []
+            s["crashes"] = []
     saved = load_user()
     saved[f"{mid}/{preset}/{k}"] = params
     USER_PARAMS.write_text(json.dumps(saved, indent=1), encoding="utf-8")
@@ -693,14 +704,14 @@ def write_bat(mid, preset, k, params, name=None):
     return out
 
 
-def server_health():
-    if not state["proc"] or state["proc"].poll() is not None:
+def server_health(s=state):
+    if not s["proc"] or s["proc"].poll() is not None:
         return "stopped"
     try:
-        with urllib.request.urlopen(f"http://{HOST}:{state['port']}/health", timeout=2) as r:
+        with urllib.request.urlopen(f"http://{HOST}:{s['port']}/health", timeout=2) as r:
             ok = json.loads(r.read()).get("status") in ("ok", "healthy")
             if ok:
-                state["ready_once"] = True
+                s["ready_once"] = True
             return "ready" if ok else "loading"
     except urllib.error.HTTPError as e:
         return "loading" if e.code == 503 else "error"
@@ -895,7 +906,11 @@ class Handler(BaseHTTPRequestHandler):
                             "health": server_health(), "port": state["port"],
                             "uptime": round(time.time() - state["started"]) if state["started"] else 0,
                             "gpu": gpu_info(), "sys": sys_info(), "log": list(log)[-150:], "download": dl,
-                            "exit": p.poll() if p else None})
+                            "exit": p.poll() if p else None, "api_port": api_port(),
+                            "slots": [{"slot": i, "model": x["model"], "preset": x["preset"], "kernel": x["kernel"],
+                                       "health": server_health(x), "port": x["port"],
+                                       "uptime": round(time.time() - x["started"]) if x["started"] else 0}
+                                      for i, x in enumerate(slots)]})
         elif self.path.startswith("/api/shop/"):
             self.shop_get()
         else:
@@ -942,8 +957,9 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=download_worker, args=(e["id"], "dualgpu"), daemon=True).start()
             return {"ok": True, "id": e["id"], "name": e["name"]}
         if self.path == "/api/shop/remove":
-            if state["model"] == b["id"]:
-                stop_server()
+            for x in slots:
+                if x["model"] == b["id"]:
+                    stop_server(x)
             if dl["active"] and dl.get("mid") == b["id"]:
                 raise RuntimeError("this model is downloading; wait or stop the download first")
             return {"ok": shop.remove(USER_CATALOG, DATA / "models", b["id"])}
@@ -953,10 +969,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/api/start":
                 b = self.body()
-                start_server(b["id"], b["preset"], b["kernel"], b["params"])
+                start_server(b["id"], b["preset"], b["kernel"], b["params"], slot=int(b.get("slot") or 0))
                 self.send_json({"ok": True})
             elif self.path == "/api/stop":
-                stop_server()
+                b = self.body() if int(self.headers.get("Content-Length", 0)) else {}
+                stop_server(slots[int(b.get("slot") or 0)])
                 self.send_json({"ok": True})
             elif self.path == "/api/download":
                 b = self.body()
@@ -979,7 +996,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def proxy_chat(self):
         n = int(self.headers.get("Content-Length", 0))
-        req = urllib.request.Request(f"http://{HOST}:{state['port']}/v1/chat/completions",
+        req = urllib.request.Request(f"http://{HOST}:{api_port()}/v1/chat/completions",
                                      data=self.rfile.read(n), headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=7200) as r:
             self.send_response(200)
@@ -992,6 +1009,97 @@ class Handler(BaseHTTPRequestHandler):
                     break
                 self.wfile.write(line)
                 self.wfile.flush()
+
+
+class Router(BaseHTTPRequestHandler):
+    """OpenAI-compatible API on server_port for every loaded model: /v1/models lists them (by catalog id), and a
+    request goes to the model its "model" field names (else to the first loaded one). Other paths (/health, /props)
+    go to that first model, so a client that knew one server sees the same one."""
+    def log_message(self, *a):
+        pass
+
+    def running(self):
+        return [x for x in slots if x["proc"] and x["proc"].poll() is None]
+
+    def pick(self, name):
+        rs = self.running()
+        if not rs:
+            return None
+        n = (name or "").lower().split(":", 1)[-1].strip()
+        if n:
+            for x in rs:
+                if n in (str(x["model"]).lower(), str(x["preset"]).lower()):
+                    return x
+            for x in rs:
+                if n in str(x["model"]).lower() or str(x["model"]).lower() in n:
+                    return x
+        return rs[0]
+
+    def reply(self, code, obj):
+        b = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def models(self):
+        data = []
+        for i, x in enumerate(slots):
+            if x["proc"] and x["proc"].poll() is None and server_health(x) == "ready":
+                m = next((e for e in catalog()["models"] if e["id"] == x["model"]), {})
+                data.append({"id": x["model"], "object": "model", "owned_by": "local", "created": int(x["started"] or 0),
+                             "name": m.get("name", x["model"]), "preset": x["preset"], "slot": i})
+        self.reply(200, {"object": "list", "data": data})
+
+    def forward(self):
+        n = int(self.headers.get("Content-Length", 0) or 0)
+        body = self.rfile.read(n) if n else None
+        name = ""
+        if body:
+            try:
+                name = json.loads(body).get("model", "")
+            except Exception:
+                pass
+        x = self.pick(name)
+        if not x:
+            return self.reply(503, {"error": {"message": "no model is loaded in the launcher", "type": "unavailable"}})
+        hdr = {k: v for k, v in self.headers.items() if k.lower() in ("content-type", "accept", "authorization")}
+        req = urllib.request.Request(f"http://{HOST}:{x['port']}{self.path}", data=body, headers=hdr, method=self.command)
+        try:
+            r = urllib.request.urlopen(req, timeout=7200)
+        except urllib.error.HTTPError as e:
+            r = e
+        except Exception as e:
+            return self.reply(502, {"error": {"message": f"model server: {e}", "type": "unavailable"}})
+        with r:
+            self.send_response(r.status if hasattr(r, "status") else r.code)
+            for k, v in r.headers.items():
+                if k.lower() in ("content-type", "cache-control"):
+                    self.send_header(k, v)
+            self.send_header("Connection", "close")
+            self.end_headers()
+            while True:
+                chunk = r.read1(65536) if hasattr(r, "read1") else r.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                self.wfile.flush()
+
+    def do_GET(self):
+        if self.path.rstrip("/") in ("/v1/models", "/models"):
+            return self.models()
+        self.forward()
+
+    def do_POST(self):
+        self.forward()
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.end_headers()
 
 
 def gen_all_bats():
@@ -1021,7 +1129,23 @@ if __name__ == "__main__":
     print(f"DualGPU launcher: http://{HOST}:{UI_PORT}")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.0, lambda: os.startfile(f"http://{HOST}:{UI_PORT}") if hasattr(os, "startfile") else None).start()
+    free_port(api_port())   # a model server left on the API port by an older launcher
+    def route():
+        for _ in range(30):   # the port can stay busy a few seconds after the old server ends
+            try:
+                srv = ThreadingHTTPServer((HOST, api_port()), Router)
+                break
+            except OSError as e:
+                log.append(f"[launcher] API port {api_port()} busy ({e}); retrying")
+                free_port(api_port())
+                time.sleep(2)
+        else:
+            log.append(f"[launcher] could not open the API port {api_port()}")
+            return
+        srv.serve_forever()
+    threading.Thread(target=route, daemon=True).start()
     try:
         ThreadingHTTPServer((HOST, UI_PORT), Handler).serve_forever()
     finally:
-        stop_server()
+        for x in slots:
+            stop_server(x)

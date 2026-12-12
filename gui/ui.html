@@ -134,6 +134,7 @@ details { margin-top: 8px; } details pre { font-size: 11px; background: var(--co
   </section>
   <section class="load">
     <div class="loadrow">
+      <select id="slot" title="Two models can run at once; the API on port 8899 lists both and routes by model name"><option value="0">Model 1</option><option value="1">Model 2</option></select>
       <button id="start" class="primary">▶ Load model</button>
       <button id="stop" class="danger">■ Unload</button>
     </div>
@@ -260,7 +261,7 @@ async function init() {
     return `<option value="${m.id}">${have ? '' : '⬇ '}${esc(m.name)}</option>`;
   }).join('');
   let last = null; try { last = localStorage.getItem('model'); } catch (e) {}
-  const id = cat.models.some(m => m.id === last) ? last : cat.models[0].id;
+  const id = [last, cat.default_model].find(id => cat.models.some(m => m.id === id)) || cat.models[0].id;
   $('model').value = id; selectModel(id);
   $('model').onchange = () => selectModel($('model').value);
   $('preset').onchange = () => selectPreset($('preset').value);
@@ -274,7 +275,7 @@ const plist = () => current.map(({ flag, value, on, note }) => ({ flag, value, o
 $('start').onclick = async () => {
   $('start').disabled = true;
   const params = plist();
-  const r = await api('/api/start', { id: model.id, preset: preset ? preset.id : 'custom', kernel: $('kernel').value, params });
+  const r = await api('/api/start', { id: model.id, preset: preset ? preset.id : 'custom', kernel: $('kernel').value, params, slot: +$('slot').value });
   if (!r.ok) alert(r.error);
   user[key()] = params; $('start').disabled = false; poll();
 };
@@ -288,7 +289,8 @@ $('download').onclick = async () => {
   const r = await api('/api/download', { id: model.id, kernel: $('kernel').value });
   if (!r.ok) alert(r.error);
 };
-$('stop').onclick = async () => { $('stop').disabled = true; $('loadstate').textContent = 'Unloading…'; await api('/api/stop', {}); poll(); };
+$('stop').onclick = async () => { $('stop').disabled = true; $('loadstate').textContent = 'Unloading…'; await api('/api/stop', { slot: +$('slot').value }); poll(); };
+$('slot').onchange = () => poll();
 
 async function poll() {
   let s; try { s = await api('/api/status'); } catch (e) { return; }
@@ -319,16 +321,22 @@ async function poll() {
       $('ramtext').textContent = `${(y.ram_used / 2 ** 30).toFixed(1)} / ${(y.ram_total / 2 ** 30).toFixed(0)} GB` + (y.model_ram ? ` · model ${(y.model_ram / 2 ** 30).toFixed(1)}` : '');
     }
   }
-  const loaded = s.health !== 'stopped', mine = model && s.model === model.id;
+  window._slots = s.slots; const sl = (s.slots || [])[+$('slot').value] || s;   // the slot this page loads into / unloads
+  const loaded = sl.health !== 'stopped', mine = model && sl.model === model.id;
   $('stop').disabled = !loaded;
-  $('start').disabled = s.health === 'loading' && mine;
-  $('start').textContent = !loaded ? '▶ Load model' : mine ? (s.health === 'loading' ? `Loading… ${s.uptime}s` : '↻ Reload with these settings') : '▶ Load this model instead';
-  $('loadstate').innerHTML = !loaded ? 'No model loaded. GPU memory is free.'
-    : `<b>${esc(m ? m.name : s.model)}</b> · ${esc(s.preset || '')} · ${s.health === 'ready' ? `ready on port ${s.port} (API http://127.0.0.1:${s.port}/v1)` : s.health === 'loading' ? `loading (${s.uptime}s)…` : s.health}`
-      + (y && y.model_ram ? ` · uses ${(y.model_ram / 2 ** 30).toFixed(1)} GB RAM` : '');
+  $('start').disabled = sl.health === 'loading' && mine;
+  $('start').textContent = !loaded ? '▶ Load model' : mine ? (sl.health === 'loading' ? `Loading… ${sl.uptime}s` : '↻ Reload with these settings') : '▶ Load this model instead';
+  const line = (x, i) => {
+    const mm = cat && cat.models.find(e => e.id === x.model);
+    return `Model ${i + 1}: ` + (x.health === 'stopped' ? 'empty' : `<b>${esc(mm ? mm.name : x.model)}</b> · ${esc(x.preset || '')} · ${x.health === 'ready' ? 'ready' : x.health === 'loading' ? `loading (${x.uptime}s)…` : x.health}`);
+  };
+  const any = (s.slots || []).some(x => x.health !== 'stopped');
+  $('loadstate').innerHTML = !any ? 'No model loaded. GPU memory is free.'
+    : (s.slots || [s]).map(line).join('<br>') + `<br>API (both models, pick by name): http://127.0.0.1:${s.api_port || 8899}/v1`
+      + (y && y.model_ram ? ` · model 1 uses ${(y.model_ram / 2 ** 30).toFixed(1)} GB RAM` : '');
   const lg = $('log'), atEnd = lg.scrollTop + lg.clientHeight >= lg.scrollHeight - 10;
   lg.textContent = s.log.join('\n'); if (atEnd) lg.scrollTop = lg.scrollHeight;
-  $('send').disabled = busy || s.health !== 'ready';
+  $('send').disabled = busy || !(s.slots || [s]).some(x => x.health === 'ready');
 }
 
 $('attach').onclick = e => { e.preventDefault(); $('img').click(); };
@@ -360,6 +368,7 @@ async function send() {
   const req = { messages: history, stream: true, max_tokens: +$('maxtok').value || 1024,
     chat_template_kwargs: { enable_thinking: $('think').checked }, stream_options: { include_usage: true } };
   if ($('temp').value !== '') req.temperature = +$('temp').value;
+  { const sl = (window._slots || [])[+$('slot').value]; if (sl && sl.model) req.model = sl.model; }   // chat with the model in the selected slot
 
   let answer = '', reasoning = '', firstTok = 0, n = 0, timings = null, t0 = performance.now();
   try {
