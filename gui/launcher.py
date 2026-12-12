@@ -13,6 +13,7 @@ Standard library only.
 """
 import hashlib
 import json
+import socket
 import os
 import re
 import shutil
@@ -1011,6 +1012,17 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.flush()
 
 
+class OnePortServer(ThreadingHTTPServer):
+    """Windows lets a second process bind a port that SO_REUSEADDR already holds, so two launchers (or a launcher and
+    an old model server) could share 7860 / 8899 and answer at random. Exclusive use: a second launcher fails to bind."""
+    allow_reuse_address = False
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 class Router(BaseHTTPRequestHandler):
     """OpenAI-compatible API on server_port for every loaded model: /v1/models lists them (by catalog id), and a
     request goes to the model its "model" field names (else to the first loaded one). Other paths (/health, /props)
@@ -1129,11 +1141,10 @@ if __name__ == "__main__":
     print(f"DualGPU launcher: http://{HOST}:{UI_PORT}")
     if "--no-browser" not in sys.argv:
         threading.Timer(1.0, lambda: os.startfile(f"http://{HOST}:{UI_PORT}") if hasattr(os, "startfile") else None).start()
-    free_port(api_port())   # a model server left on the API port by an older launcher
     def route():
         for _ in range(30):   # the port can stay busy a few seconds after the old server ends
             try:
-                srv = ThreadingHTTPServer((HOST, api_port()), Router)
+                srv = OnePortServer((HOST, api_port()), Router)
                 break
             except OSError as e:
                 log.append(f"[launcher] API port {api_port()} busy ({e}); retrying")
@@ -1143,9 +1154,15 @@ if __name__ == "__main__":
             log.append(f"[launcher] could not open the API port {api_port()}")
             return
         srv.serve_forever()
+    try:
+        ui = OnePortServer((HOST, UI_PORT), Handler)
+    except OSError as e:
+        print(f"another launcher already runs on port {UI_PORT} ({e}); exiting")
+        sys.exit(0)
+    free_port(api_port())   # a model server left on the API port by an older launcher (only after this one owns 7860)
     threading.Thread(target=route, daemon=True).start()
     try:
-        ThreadingHTTPServer((HOST, UI_PORT), Handler).serve_forever()
+        ui.serve_forever()
     finally:
         for x in slots:
             stop_server(x)
