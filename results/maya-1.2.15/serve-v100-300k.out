@@ -1,0 +1,77 @@
+Project Maya v1.2.10 - GLM-5.3-Flash, DeepSeek-V4.1-Flash-1017, MiniMax-M3.1-Flash or Hy4-Flash on your own GPU(s).
+
+  ----------------------------------------------------------------------------------------------------
+  Starting qwen4-fitq (maya-qwen4-fitq-v100-300k.json).
+  Dashboard:        http://127.0.0.1:8098/
+  API (OpenAI):     http://127.0.0.1:8098/v1        (any model name; the API key: any)
+  API (Anthropic):  http://127.0.0.1:8098/v1/messages
+  Qwen4-35B-A3B: the engine reads the GGUF files in place (no pack) and computes on the GPU (CUDA);
+  loading takes seconds to a minute, the engram table stays in RAM; one answer at a time, pictures read by the vision file.
+  Ctrl+C (or closing this terminal) stops it. Engine log: D:\DualGPU\results\maya-1.2.15\v100-300k.log
+  ----------------------------------------------------------------------------------------------------
+22:57:22 [maya] this server's lines go to D:\DualGPU\results\maya-1.2.15\v100-300k.log too
+22:57:24 [maya] sampling defaults from the model: temperature=1.0, top_p=0.95, top_k=20
+loading the model (the first start takes a minute or two) ...
+22:57:24 [maya] starting the engine: reading the model's weights ...
+22:57:26 [maya] the first start on this PC measures it once before it is ready: which drafting answers fastest - 3 choices, each loaded and timed on a few short answers, roughly one to two minutes; the next starts skip this
+22:57:46 [maya] still starting (22 s) - please wait ...
+22:58:07 [maya] still starting (42 s) - please wait ...
+22:58:14 [maya] measuring this PC: 6 of 7 choices done - about 8 s more
+22:58:23 [maya] images: Qwen4's vision tower runs in the engine, on the CPU, up to 4194304 pixels (4098 tokens) a picture; nothing of it is kept on a GPU
+22:58:23 [maya] thinking level when a request names none: high
+22:58:23 [maya] thinking budget: 32768 tokens (then the answer)
+22:58:23 [maya] model management: on (/models/load, /models/unload, /models/sse)
+ready: http://127.0.0.1:8098/v1  (OpenAI: /v1/chat/completions, /v1/responses, Anthropic: /v1/messages, context 307200 tokens, images on)
+       open http://127.0.0.1:8098/ in a browser to chat; close this window to stop the model
+22:58:27 [maya] done: 7 tokens in 1 s (68.0 tok/s) (stop, cancel=False), expert cache 99.9% hit
+22:58:28 [maya] answering: 36 of max 400 tokens, 63.3 tok/s, 1 s
+22:58:29 [maya] answering: 99 of max 400 tokens, 63.1 tok/s, 2 s
+22:58:30 [maya] answering: 157 of max 400 tokens, 61.0 tok/s, 3 s
+22:58:31 [maya] answering: 220 of max 400 tokens, 61.2 tok/s, 4 s
+22:58:32 [maya] answering: 280 of max 400 tokens, 60.4 tok/s, 5 s
+22:58:33 [maya] answering: 342 of max 400 tokens, 60.6 tok/s, 6 s
+22:58:34 [maya] done: 400 tokens in 7 s (60.3 tok/s) (length, cancel=False), expert cache 99.7% hit
+22:58:35 [maya] answering: 27 of max 400 tokens, 44.0 tok/s, 1 s
+22:58:36 [maya] answering: 63 of max 400 tokens, 38.7 tok/s, 2 s
+22:58:37 [maya] answering: 107 of max 400 tokens, 40.5 tok/s, 3 s
+22:58:38 [maya] answering: 152 of max 400 tokens, 41.3 tok/s, 4 s
+22:58:39 [maya] answering: 191 of max 400 tokens, 40.5 tok/s, 5 s
+22:58:40 [maya] answering: 235 of max 400 tokens, 41.1 tok/s, 6 s
+22:58:41 [maya] answering: 277 of max 400 tokens, 41.1 tok/s, 7 s
+22:58:42 [maya] answering: 320 of max 400 tokens, 41.2 tok/s, 8 s
+22:58:43 [maya] answering: 364 of max 400 tokens, 41.5 tok/s, 9 s
+22:58:44 [maya] done: 400 tokens in 10 s (42.2 tok/s) (length, cancel=False), expert cache 99.3% hit
+22:58:45 [maya] answering: 38 of max 400 tokens, 65.6 tok/s, 1 s
+22:58:46 [maya] answering: 102 of max 400 tokens, 64.1 tok/s, 2 s
+22:58:47 [maya] answering: 168 of max 400 tokens, 64.3 tok/s, 3 s
+22:58:48 [maya] answering: 233 of max 400 tokens, 64.3 tok/s, 4 s
+22:58:49 [maya] answering: 299 of max 400 tokens, 64.1 tok/s, 5 s
+22:58:50 [maya] answering: 366 of max 400 tokens, 63.8 tok/s, 6 s
+22:58:51 [maya] done: 400 tokens in 7 s (64.5 tok/s) (length, cancel=False), expert cache 99.8% hit
+22:58:52 [maya] answering: 36 of max 400 tokens, 58.1 tok/s, 1 s
+22:58:53 [maya] answering: 93 of max 400 tokens, 56.5 tok/s, 2 s
+22:58:54 [maya] answering: 153 of max 400 tokens, 57.8 tok/s, 3 s
+22:58:55 [maya] answering: 206 of max 400 tokens, 56.1 tok/s, 4 s
+22:58:56 [maya] answering: 261 of max 400 tokens, 55.9 tok/s, 5 s
+22:58:57 [maya] answering: 316 of max 400 tokens, 55.5 tok/s, 6 s
+22:58:58 [maya] answering: 377 of max 400 tokens, 56.0 tok/s, 7 s
+22:58:58 [maya] done: 400 tokens in 7 s (56.4 tok/s) (length, cancel=False), expert cache 99.8% hit
+22:59:01 [maya] reading the prompt: 525 of 8,434 tokens, 3 s so far
+22:59:04 [maya] reading the prompt: 1,037 of 8,434 tokens, 6 s so far
+22:59:08 [maya] reading the prompt: 1,549 of 8,434 tokens, 10 s so far
+22:59:11 [maya] reading the prompt: 2,061 of 8,434 tokens, 13 s so far
+22:59:14 [maya] reading the prompt: 2,573 of 8,434 tokens, 16 s so far
+22:59:18 [maya] reading the prompt: 3,085 of 8,434 tokens, 20 s so far
+22:59:21 [maya] reading the prompt: 3,597 of 8,434 tokens, 23 s so far
+22:59:25 [maya] reading the prompt: 4,096 of 8,434 tokens, 27 s so far
+22:59:28 [maya] reading the prompt: 4,608 of 8,434 tokens, 30 s so far
+22:59:32 [maya] reading the prompt: 5,120 of 8,434 tokens, 34 s so far
+22:59:35 [maya] reading the prompt: 5,632 of 8,434 tokens, 37 s so far
+22:59:39 [maya] reading the prompt: 6,144 of 8,434 tokens, 41 s so far
+22:59:43 [maya] reading the prompt: 6,656 of 8,434 tokens, 45 s so far
+22:59:46 [maya] reading the prompt: 7,168 of 8,434 tokens, 48 s so far
+22:59:50 [maya] reading the prompt: 7,680 of 8,434 tokens, 52 s so far
+22:59:52 [maya] reading the prompt: 7,922 of 8,434 tokens, 54 s so far
+22:59:54 [maya] reading the prompt: 8,192 of 8,434 tokens, 56 s so far
+22:59:56 [maya] reading the prompt: 8,429 of 8,434 tokens, 58 s so far
+22:59:57 [maya] done: 28 tokens in 59 s (45.8 tok/s) (stop, cancel=False), expert cache 99.8% hit

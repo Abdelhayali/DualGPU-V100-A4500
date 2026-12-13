@@ -1,0 +1,142 @@
+[maya] sampling defaults from the model: temperature=1.0, top_p=0.95, top_k=20
+loading the model (the first start takes a minute or two) ...
+maya-qwen4moe: 0.1.0-dev+v1.2.15, x86-64 AVX FMA F16C AVX2, 14 threads, spec_ref=c1ba741d
+maya-qwen4moe: D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/gguf/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf is Qwen4, decided by tokenizer.ggml.pre "qwen4"
+maya-qwen4moe: model D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/gguf/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf: qwen4exp, 40 layers (30 recurrent, 10 attention), 256 experts top-8, vocabulary 248320, trained context 1048576
+maya-qwen4moe: model family qwen4 (tokenizer qwen4), "Qwen4 35B A3B GSQ-RCO", MTP block present; weights mapped: 34.73 GiB (bf16:1.15G f32:0.09G iq1_m:0.12G iq2_s:1.89G iq2_xs:0.70G iq2_xxs:0.76G iq3_s:7.61G iq3_xxs:1.03G iq4_xs:0.20G q4_K:0.61G q5_K:0.39G q6_K:0.48G q8_0:22.25G), read as they are used
+maya-qwen4moe: measuring this PC once, before the first answer: drafting (7 choices, 3 requests, 48 tokens each)
+maya-qwen4moe: measuring this PC: 1 of 7 choices done in 97 s - about 582 s more
+maya-qwen4moe: measuring this PC: 2 of 7 choices done in 100 s - about 250 s more
+maya-qwen4moe: measuring this PC: 3 of 7 choices done in 112 s - about 149 s more
+maya-qwen4moe: measuring this PC: 4 of 7 choices done in 115 s - about 86 s more
+maya-qwen4moe: measuring this PC: 5 of 7 choices done in 118 s - about 47 s more
+maya-qwen4moe: measuring this PC: 6 of 7 choices done in 120 s - about 20 s more
+maya-qwen4moe: measuring this PC: 7 of 7 choices done in 123 s - about 0 s more
+maya-qwen4moe: WARNING - drafting changed a greedy answer in the measurement (a backend whose rows depend on the batch): drafting off
+maya-qwen4moe: backend cuda: Tesla V100-SXM2-16GB (sm_70, 80 SMs, L2 6 MiB, smem 96 KiB, fast on, scale auto:off), q8 KV, weights 13373 MiB in VRAM, step 1 kernels; device memory for the backend: 15275 MiB (free less the reserve); KV pages in RAM: 3287 MiB (pinned, read in place by the GPU); ready in 128.43 s
+maya-qwen4moe: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=3351 (the default: one sequence at the full context) MAYA_Q4_SNAPSHOT_EVERY=524288 (restore points: at most 8, holding at most 3351 MiB together, the least recently used given up first; one every 524288 tokens of a long prompt besides the one at its end)
+maya-qwen4moe: context 307200, kv q8 (the CPU reference keeps q8) 3.21 GiB at the full context, recurrent state 63.13 MiB, restore points at most 8 and 3351 MiB (each the recurrent state alone)
+maya-qwen4moe: env MAYA_Q4_SNAPSHOT_WRITTEN=1024 (a restore point every 1024 written tokens)
+maya-qwen4moe: env MAYA_Q4_NO_REUSE=0 (reuse on)
+maya-qwen4moe: env MAYA_Q4_SLOT_KEEP=0 (no kept conversations but a PAUSE keep's; 1 keeps them, also across starts)
+maya-qwen4moe: env MAYA_Q4_WATCHDOG_S=1800 (a request that writes no line for that long ends the engine, issue #29)
+maya-qwen4moe: end ids 248044 <|endoftext|>, 248046 <|im_end|>, 248063 <|fim_pad|>, 248064 <|repo_name|>, 248065 <|file_sep|> (llama.cpp's end-of-generation set for this vocabulary; Maya's server stops on <|im_end|> and <|endoftext|> only, and reads an answer that ends at another as cut short)
+drafting: off - --drafting auto: a drafted answer differed from the plain one - off
+maya-qwen4moe: pictures: D:/DualGPU/models/qwen4-35b-a3b/mmproj-F16.gguf, patch 16, merge 2 (a side is a multiple of 32), 8192 to 4194304 pixels (8 to 4096 tokens) a picture; the tower runs on the CPU when one arrives; tokens 248053 / 248056 / 248054
+maya-qwen4moe: session is up (serve, context 307200)
+qwen4moe serve: prompt 24 tokens (0 reused) in 224.3 ms, 107.0 tok/s; decode 7 tokens in 133.9 ms, 52.3 tok/s; stop
+qwen4moe serve: prompt 46 tokens (13 reused) in 340.2 ms, 97.0 tok/s; decode 400 tokens in 6384.5 ms, 62.7 tok/s; length
+qwen4moe serve: prompt 40 tokens (13 reused) in 295.0 ms, 91.5 tok/s; decode 400 tokens in 6618.1 ms, 60.4 tok/s; length
+qwen4moe serve: prompt 46 tokens (13 reused) in 306.8 ms, 107.6 tok/s; decode 400 tokens in 4764.6 ms, 84.0 tok/s; length
+qwen4moe serve: prompt 40 tokens (13 reused) in 285.5 ms, 94.6 tok/s; decode 400 tokens in 4817.0 ms, 83.0 tok/s; length
+qwen4moe serve: prompt 8434 tokens (13 reused) in 12151.6 ms, 693.0 tok/s; decode 16 tokens in 234.8 ms, 68.1 tok/s; stop
+ tok/s, 2 s
+[maya] answering: 172 of max 400 tokens, 63.0 tok/s, 3 s
+[maya] answering: 236 of max 400 tokens, 62.6 tok/s, 4 s
+[maya] answering: 295 of max 400 tokens, 61.8 tok/s, 5 s
+[maya] answering: 361 of max 400 tokens, 62.2 tok/s, 6 s
+[maya] done: 400 tokens in 7 s (62.7 tok/s) (length, cancel=False)
+[maya] answering: 41 of max 400 tokens, 57.6 tok/s, 1 s
+[maya] answering: 99 of max 400 tokens, 57.4 tok/s, 2 s
+[maya] answering: 160 of max 400 tokens, 58.5 tok/s, 3 s
+[maya] answering: 223 of max 400 tokens, 59.3 tok/s, 4 s
+[maya] answering: 286 of max 400 tokens, 60.1 tok/s, 5 s
+[maya] answering: 347 of max 400 tokens, 60.2 tok/s, 6 s
+[maya] done: 400 tokens in 7 s (60.4 tok/s) (length, cancel=False)
+[maya] answering: 59 of max 400 tokens, 85.7 tok/s, 1 s
+[maya] answering: 144 of max 400 tokens, 85.3 tok/s, 2 s
+[maya] answering: 229 of max 400 tokens, 84.8 tok/s, 3 s
+[maya] answering: 312 of max 400 tokens, 84.1 tok/s, 4 s
+[maya] answering: 395 of max 400 tokens, 83.8 tok/s, 5 s
+[maya] done: 400 tokens in 5 s (84.0 tok/s) (length, cancel=False)
+[maya] answering: 59 of max 400 tokens, 83.9 tok/s, 1 s
+[maya] answering: 145 of max 400 tokens, 84.6 tok/s, 2 s
+[maya] answering: 228 of max 400 tokens, 83.4 tok/s, 3 s
+[maya] answering: 311 of max 400 tokens, 83.1 tok/s, 4 s
+[maya] answering: 395 of max 400 tokens, 83.0 tok/s, 5 s
+[maya] done: 400 tokens in 5 s (83.0 tok/s) (length, cancel=False)
+[maya] reading the prompt: 1,549 of 8,434 tokens, 1 s so far
+[maya] reading the prompt: 2,573 of 8,434 tokens, 2 s so far
+[maya] reading the prompt: 3,597 of 8,434 tokens, 4 s so far
+[maya] reading the prompt: 4,621 of 8,434 tokens, 5 s so far
+[maya] reading the prompt: 5,645 of 8,434 tokens, 7 s so far
+[maya] reading the prompt: 6,669 of 8,434 tokens, 8 s so far
+[maya] reading the prompt: 7,693 of 8,434 tokens, 10 s so far
+[maya] reading the prompt: 8,429 of 8,434 tokens, 12 s so far
+[maya] done: 16 tokens in 12 s (68.1 tok/s) (stop, cancel=False)
+[maya] sampling defaults from the model: temperature=1.0, top_p=0.95, top_k=20
+loading the model (the first start takes a minute or two) ...
+maya-qwen4moe: 0.1.0-dev+v1.2.10, x86-64 AVX FMA F16C AVX2, 14 threads, spec_ref=c1ba741d
+maya-qwen4moe: D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/gguf/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf is Qwen4, decided by tokenizer.ggml.pre "qwen4"
+maya-qwen4moe: model D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/gguf/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf: qwen4exp, 40 layers (30 recurrent, 10 attention), 256 experts top-8, vocabulary 248320, trained context 1048576
+maya-qwen4moe: model family qwen4 (tokenizer qwen4), "Qwen4 35B A3B GSQ-RCO", MTP block present; weights mapped: 34.73 GiB (bf16:1.15G f32:0.09G iq1_m:0.12G iq2_s:1.89G iq2_xs:0.70G iq2_xxs:0.76G iq3_s:7.61G iq3_xxs:1.03G iq4_xs:0.20G q4_K:0.61G q5_K:0.39G q6_K:0.48G q8_0:22.25G), read as they are used
+maya-qwen4moe: measuring this PC once, before the first answer: drafting (7 choices, 3 requests, 48 tokens each)
+maya-qwen4moe: measuring this PC: 1 of 7 choices done in 24 s - about 142 s more
+maya-qwen4moe: measuring this PC: 2 of 7 choices done in 27 s - about 69 s more
+maya-qwen4moe: measuring this PC: 3 of 7 choices done in 37 s - about 49 s more
+maya-qwen4moe: measuring this PC: 4 of 7 choices done in 41 s - about 30 s more
+maya-qwen4moe: measuring this PC: 5 of 7 choices done in 45 s - about 18 s more
+maya-qwen4moe: measuring this PC: 6 of 7 choices done in 48 s - about 8 s more
+maya-qwen4moe: measuring this PC: 7 of 7 choices done in 52 s - about 0 s more
+maya-qwen4moe: measured this PC once in 53 s: drafting - mtp (off 56.92 tok/s, lookup(w8) 54.80 tok/s, mtp(w2) 64.55 tok/s, mtp(w4) 60.09 tok/s, mtp(w8) 53.18 tok/s, mtp+lookup(w4) 61.30 tok/s, mtp+lookup(w8) 55.74 tok/s)
+maya-qwen4moe: backend cuda: Tesla V100-SXM2-16GB (sm_70, 80 SMs, L2 6 MiB, smem 96 KiB, fast on, scale auto:off), q8 KV, weights 13631 MiB in VRAM, step 1 kernels, routed experts 10317 in VRAM, 179 in RAM (207 MiB), MTP block; device memory for the backend: 15271 MiB (free less the reserve); KV pages in RAM: 3616 MiB (pinned, read in place by the GPU); experts placed by the use this PC has seen and moved between VRAM and RAM as use shifts; ready in 58.26 s
+maya-qwen4moe: env MAYA_Q4_SNAPSHOTS=8 MAYA_Q4_SNAPSHOT_MIB=3679 (the default: one sequence at the full context) MAYA_Q4_SNAPSHOT_EVERY=4096 (restore points: at most 8, holding at most 3679 MiB together, the least recently used given up first; one every 4096 tokens of a long prompt besides the one at its end)
+maya-qwen4moe: context 307200, kv q8 (the CPU reference keeps q8) 3.53 GiB at the full context, recurrent state 63.13 MiB, restore points at most 8 and 3679 MiB (each the recurrent state alone)
+maya-qwen4moe: env MAYA_Q4_SNAPSHOT_WRITTEN=1024 (a restore point every 1024 written tokens)
+maya-qwen4moe: env MAYA_Q4_NO_REUSE=0 (reuse on)
+maya-qwen4moe: env MAYA_Q4_SLOT_KEEP=0 (no kept conversations but a PAUSE keep's; 1 keeps them, also across starts)
+maya-qwen4moe: env MAYA_Q4_WATCHDOG_S=1800 (a request that writes no line for that long ends the engine, issue #29)
+maya-qwen4moe: end ids 248044 <|endoftext|>, 248046 <|im_end|>, 248063 <|fim_pad|>, 248064 <|repo_name|>, 248065 <|file_sep|> (llama.cpp's end-of-generation set for this vocabulary; Maya's server stops on <|im_end|> and <|endoftext|> only, and reads an answer that ends at another as cut short)
+drafting: mtp - --drafting auto: measured off 56.92 tok/s, lookup(w8) 54.80 tok/s, mtp(w2) 64.55 tok/s, mtp(w4) 60.09 tok/s, mtp(w8) 53.18 tok/s, mtp+lookup(w4) 61.30 tok/s, mtp+lookup(w8) 55.74 tok/s
+maya-qwen4moe: pictures: D:/DualGPU/models/qwen4-35b-a3b/mmproj-F16.gguf, patch 16, merge 2 (a side is a multiple of 32), 8192 to 4194304 pixels (8 to 4096 tokens) a picture; the tower runs on the CPU when one arrives; tokens 248053 / 248056 / 248054
+maya-qwen4moe: session is up (serve, context 307200)
+qwen4moe serve: prompt 24 tokens (0 reused) in 431.4 ms, 55.6 tok/s; decode 7 tokens in 103.0 ms, 67.9 tok/s; stop; drafts 3 of 3 kept (mtp 3/3, lookup 0/0), 3 appends
+qwen4moe serve: prompt 46 tokens (13 reused) in 421.9 ms, 78.2 tok/s; decode 400 tokens in 6636.1 ms, 60.3 tok/s; length; drafts 190 of 201 kept (mtp 190/201, lookup 0/0), 209 appends
+qwen4moe serve: prompt 40 tokens (13 reused) in 393.1 ms, 68.7 tok/s; decode 400 tokens in 9485.4 ms, 42.2 tok/s; length; drafts 139 of 204 kept (mtp 139/204, lookup 0/0), 260 appends
+qwen4moe serve: prompt 46 tokens (13 reused) in 416.3 ms, 79.3 tok/s; decode 400 tokens in 6199.2 ms, 64.5 tok/s; length; drafts 190 of 201 kept (mtp 190/201, lookup 0/0), 209 appends
+qwen4moe serve: prompt 40 tokens (13 reused) in 383.3 ms, 70.4 tok/s; decode 400 tokens in 7086.2 ms, 56.4 tok/s; length; drafts 139 of 204 kept (mtp 139/204, lookup 0/0), 260 appends
+qwen4moe serve: prompt 8434 tokens (13 reused) in 57898.8 ms, 145.4 tok/s; decode 28 tokens in 611.9 ms, 45.8 tok/s; stop; drafts 11 of 14 kept (mtp 11/14, lookup 0/0), 16 appends
+maya] answering: 27 of max 400 tokens, 44.0 tok/s, 1 s
+[maya] answering: 63 of max 400 tokens, 38.7 tok/s, 2 s
+[maya] answering: 107 of max 400 tokens, 40.5 tok/s, 3 s
+[maya] answering: 152 of max 400 tokens, 41.3 tok/s, 4 s
+[maya] answering: 191 of max 400 tokens, 40.5 tok/s, 5 s
+[maya] answering: 235 of max 400 tokens, 41.1 tok/s, 6 s
+[maya] answering: 277 of max 400 tokens, 41.1 tok/s, 7 s
+[maya] answering: 320 of max 400 tokens, 41.2 tok/s, 8 s
+[maya] answering: 364 of max 400 tokens, 41.5 tok/s, 9 s
+[maya] done: 400 tokens in 10 s (42.2 tok/s) (length, cancel=False), expert cache 99.3% hit
+[maya] answering: 38 of max 400 tokens, 65.6 tok/s, 1 s
+[maya] answering: 102 of max 400 tokens, 64.1 tok/s, 2 s
+[maya] answering: 168 of max 400 tokens, 64.3 tok/s, 3 s
+[maya] answering: 233 of max 400 tokens, 64.3 tok/s, 4 s
+[maya] answering: 299 of max 400 tokens, 64.1 tok/s, 5 s
+[maya] answering: 366 of max 400 tokens, 63.8 tok/s, 6 s
+[maya] done: 400 tokens in 7 s (64.5 tok/s) (length, cancel=False), expert cache 99.8% hit
+[maya] answering: 36 of max 400 tokens, 58.1 tok/s, 1 s
+[maya] answering: 93 of max 400 tokens, 56.5 tok/s, 2 s
+[maya] answering: 153 of max 400 tokens, 57.8 tok/s, 3 s
+[maya] answering: 206 of max 400 tokens, 56.1 tok/s, 4 s
+[maya] answering: 261 of max 400 tokens, 55.9 tok/s, 5 s
+[maya] answering: 316 of max 400 tokens, 55.5 tok/s, 6 s
+[maya] answering: 377 of max 400 tokens, 56.0 tok/s, 7 s
+[maya] done: 400 tokens in 7 s (56.4 tok/s) (length, cancel=False), expert cache 99.8% hit
+[maya] reading the prompt: 525 of 8,434 tokens, 3 s so far
+[maya] reading the prompt: 1,037 of 8,434 tokens, 6 s so far
+[maya] reading the prompt: 1,549 of 8,434 tokens, 10 s so far
+[maya] reading the prompt: 2,061 of 8,434 tokens, 13 s so far
+[maya] reading the prompt: 2,573 of 8,434 tokens, 16 s so far
+[maya] reading the prompt: 3,085 of 8,434 tokens, 20 s so far
+[maya] reading the prompt: 3,597 of 8,434 tokens, 23 s so far
+[maya] reading the prompt: 4,096 of 8,434 tokens, 27 s so far
+[maya] reading the prompt: 4,608 of 8,434 tokens, 30 s so far
+[maya] reading the prompt: 5,120 of 8,434 tokens, 34 s so far
+[maya] reading the prompt: 5,632 of 8,434 tokens, 37 s so far
+[maya] reading the prompt: 6,144 of 8,434 tokens, 41 s so far
+[maya] reading the prompt: 6,656 of 8,434 tokens, 45 s so far
+[maya] reading the prompt: 7,168 of 8,434 tokens, 48 s so far
+[maya] reading the prompt: 7,680 of 8,434 tokens, 52 s so far
+[maya] reading the prompt: 7,922 of 8,434 tokens, 54 s so far
+[maya] reading the prompt: 8,192 of 8,434 tokens, 56 s so far
+[maya] reading the prompt: 8,429 of 8,434 tokens, 58 s so far
+[maya] done: 28 tokens in 59 s (45.8 tok/s) (stop, cancel=False), expert cache 99.8% hit
