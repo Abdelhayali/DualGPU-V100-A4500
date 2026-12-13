@@ -1,0 +1,28 @@
+2026-12-13 14:16:46.166  INFO  settings | command line: --allow-unlocked-host-memory, --config, --cpu-verify-misses, --cpu-verify-workers, --draft-tokens, --gdn-async-commit, --hc-int8, --host, --host-context-mib, --hot-embedding-rows, --kv-capacity, --max-concurrency, --max-context, --model-id, --moe-fused-route, --mtp-joint-acceptance, --mtp-staged-drafts, --ngram-draft-tokens, --ngram-ram-mib, --ngram-volume, --no-expert-state, --partial-ram-residency, --port, --prefill-chunk, --ram-headroom-mib, --spec | D:/DualGPU/kernel/src-volta-revival/scripts/profiles/qwen4-35b-a3b-tuned.json: --gdn-head-map, --kv-dtype, --max-pending-requests, --moe-precast-input, --pending-timeout-ms, --shared-expert-stream
+[2026-12-13 14:16:46.634] [warning] ninfer-serve: ECC is ENABLED on Tesla V100-SXM2-16GB: GDDR6X stores ECC checksums in VRAM, costing ~6.25% of capacity (23,028 vs 24,564 MiB on a 24 GB card) and ~12% of memory bandwidth (measured 803 vs 902 GB/s on an RTX 3090 Ti). KV capacity and prefill suffer accordingly. ECC is off by default on GeForce; if this is not a deliberate reliability choice, disable it with `nvidia-smi -e 0` and reboot.
+2026-12-13 14:16:46.640  INFO  starting engine
+[qwen4-35b-a3b] MTP draft vocabulary: 90068 of 248077 tokens from the tokenizer (144 MiB of head rows in VRAM, exact Q8_0)
+[qwen4-35b-a3b] token embedding: 8192 of 248320 rows in VRAM (17 MiB), the rest read from pinned RAM (515 MiB pinned): 498 MiB more VRAM for the expert cache
+[qwen4-35b-a3b] partial RAM residency (static KV + wide lend): 3650 of 10240 experts held in startup VRAM (3966 frames), RAM slots sized for 12309 MiB (1913 min frames, no saved expert state (--no-expert-state): every layer alike)
+[qwen4-35b-a3b] n-gram table: 10.90 of 10.90 GiB held in RAM (100% of its blocks), loading in the background
+[qwen4-35b-a3b] RAM: 47.0 of 63.8 GiB free; every expert fits in RAM (12.5 GiB pinned)
+[qwen4-35b-a3b] RAM ledger: available 47.03 GiB of 63.84 (commit 61.56); reserve 1.00; other pins 0.50; later pins 0.30; context cache 4.00; caches 10.97; staging 0.26; growth 1.00 -> experts 13.05 GiB of 13.05 needed (banks 12.02 + margin 1.00); every expert fits in RAM
+2026-12-13 14:16:50.185  INFO  loading weights | 3.39 GiB
+2026-12-13 14:17:00.669  INFO    loading weights 61.0% | 2.07 GiB/3.39 GiB | 157.6 MiB/s | ETA 8.6s
+2026-12-13 14:17:08.202  INFO  weights ready | 3.39 GiB | 18.0s | 192.4 MiB/s
+[qwen4-35b-a3b] PCIe link to the GPU: 12.2 GB/s measured; prefill calls of up to 16384 tokens; decode promotion interval 8 tokens after warmup (0 disables); frames a prompt lent come back free (decode promotes into them)
+[qwen4-35b-a3b] verification misses: up to 16 per layer call on the CPU, none kept for the 12.2 GB/s link
+[qwen4-35b-a3b] partial RAM residency: dynamic wide-prefill frame lending + async DMA stream active (wide_chunk 16384)
+[qwen4-35b-a3b] partial RAM residency: 3650 experts read into VRAM frames (held only there), 3650 of 3944 frames; the other 6590 in 12.0 GiB of pinned RAM slots (175.43 s)
+[qwen4-35b-a3b] expert cache: 3944 frames (6.26 GiB, 38.5% of the 10240 routed experts); KV 262144 tokens INT8, 3082 MiB backed (grows to 3082 MiB from the frames)
+[qwen4-35b-a3b] VRAM sizing: free 7049 of 16242 MiB; no display; to allocate 0; reserve 384 (64 graphs); headroom 256 (auto) -> expert frames 3944 (6.26 GiB)
+[qwen4-35b-a3b] context cache: 4.00 GiB pinned Host tier (5433 slabs of 772 KiB, ready in 2.1 s); a checkpoint is 63 MiB of state plus 0.75 MiB per 64 tokens of KV (a 32K-token one 449 MiB)
+[qwen4-35b-a3b] VRAM: 1680 MiB in use before loading; model 2.88 GiB, KV 3.01 GiB (up to 3.01), workspace 0.58 GiB, expert cache 3944 experts (6.3 GiB); 631 MiB free after startup
+2026-12-13 14:20:13.507  INFO  engine ready | Qwen4-35B-A3B | total 3m 26.9s | weights 2.88 GiB | cuda sync spin
+2026-12-13 14:20:13.507  INFO  capacity | KV 262,144 tokens, int8, explicit | pages 4,096/4,096 | runtime 10.7 GiB | free 631.1 MiB
+2026-12-13 14:20:13.507  INFO  context | history on | 1 active + 1 extra device states | host 4.00 GiB
+[qwen4-35b-a3b] mtp: 1 verification rounds (0 DFlash2, 0 n-gram copies, 0 of 0 copied tokens accepted), 1 plain; 2 drafted, 1 accepted (50.0%); 2.00 tokens per verification round; draft position 1.. offered:accepted [1:100.0% 1:0.0% 0:0.0% 0:0.0% 0:0.0% 0:0.0% 0:0.0%]
+[qwen4-35b-a3b] request: 23 prompt + 4 generated tokens; prefill 1.07 s, decode 0.18 s (17.03 tok/s); expert cache 3944 frames, 34.6% of 3266 routed experts hit, 160 promotions; decode 38.8% of 926 hit, 120 promotions; since start 34.6%; n-gram rows 432 (0 cached, 432 from RAM (100% of the blocks held), 0 block reads, 0.00 s; decode 0 block reads, 0.00 s); VRAM free 621 MiB
+[qwen4-35b-a3b] partial DMA prefill since start: 0 experts streamed in 0 copies, 0 cold (CPU), 0 left to staging (ring 0 frames)
+2026-12-13 14:20:14.766  INFO  warmup complete | 1.3s
+2026-12-13 14:20:14.770  INFO  listening on http://127.0.0.1:8080 | model qwen4-35b-a3b | auth disabled
