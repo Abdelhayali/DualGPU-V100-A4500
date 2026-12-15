@@ -171,7 +171,7 @@ Features added by us (beyond approvals/folder lock/web-access switch from earlie
   (`D:\tools\jdk-17.0.21.1+2`), Android SDK/NDK. Builds take 20-40 min each: run in background.
 - **Bump the version** in `desktop/src-tauri/tauri.conf.json`, `mobile/src-tauri/tauri.conf.json` (+ Cargo/package
   versions as in the last release commit) before building.
-- APK: zipalign + apksigner (build-tools 36.0.0, `%USERPROFILE%\.android\debug.keystore`); keep R8/minify off in the
+- APK: zipalign + apksigner (build-tools 36.0.0, keystore **`C:\Users\Abdelhay_\AppData\Roaming\SPB_Data\.android\debug.keystore`**, pass `android`; NOT `C:\Users\Abdelhay_\.android\debug.keystore`: other key, phone refuses the update "package conflicts"; cert SHA-256 starts 306e957d); keep R8/minify off in the
   generated `build.gradle.kts`. Check the APK really contains new web code before releasing (once it shipped stale).
 - Outputs: `D:\openagentd-fork\release\Rafiq_<ver>_x64.msi` (+ `.sig`) and `Rafiq_<ver>_Android.apk`.
 - Release: `gh release create v<ver> -R Abdelhayali/rafiq --notes-file release/notes-<ver>.md <msi> <msi>.sig <apk>`
