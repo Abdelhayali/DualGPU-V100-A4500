@@ -1,0 +1,8 @@
+Q3_K downloading Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf
+curl: (56) schannel: server closed abruptly (missing close_notify)
+Traceback (most recent call last):
+  File "D:\DualGPU\results\strata-0181-20261215\prep_kq.py", line 39, in <module>
+    subprocess.run(["curl", "-L", "-C", "-", "--retry", "20", "--retry-delay", "5", "-sS", "-o", str(part),
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['curl', '-L', '-C', '-', '--retry', '20', '--retry-delay', '5', '-sS', '-o', 'D:\\DualGPU\\models\\qwen4-35b-a3b\\gsq-rco-q3-k\\gguf\\Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.part', 'https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/fb2076cf859b596140ca665b2f51b4d5ed91568d/Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf']' returned non-zero exit status 56.
