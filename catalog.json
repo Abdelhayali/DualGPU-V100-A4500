@@ -18122,6 +18122,22 @@
                                                       ]
                                        },
                                        {
+                                           "id":  "strata-lab-mtp4q4-a4500-1m",
+                                           "name":  "strata-lab-mtp4q4-a4500-1m: MAX SPEED - Score 94.0 at xhigh (coding 87.5), 157-276 tok/s (avg 223) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP draft 4 + 4-bit drafter, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Same engine and model as the A4500 preset, MTP draft window 4 (--spec 4 --spec-min-p 0.5) and 4-bit draft layer (--mtp-q4 all): writing 276 code / 157 prose / 247 technical tok/s (A4500 preset 242/157/227), 16K prompt 255 tok/s writing, 3,569 t/s reading; hard suite at xhigh 94.0 (coding 87.5: bigmul, sudoku), 223 tok/s avg in the suite. See results/a4500-300tps-20261216.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-lab8860-mtp4q4-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "strata-lab-mtp-a4500only-1m",
                                            "name":  "strata-lab-mtp-a4500only-1m: Score 94.9 (coding 93.8), 156-242 tok/s (avg 208) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP, 1M, pictures on the A4500 too - A4500 ALONE (V100 free for a second model)",
                                            "kernel":  "strata-q4-0177",

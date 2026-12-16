@@ -27,3 +27,16 @@ Run them only with no other model loaded.
 
 `configs/strata/qwen4-a4500-lab8860-mtp4q4-1m.json`, script `speed_loaded.py`: code 276, prose 157, technical 247 tok/s;
 16K prompt 255 tok/s writing, 3,569 t/s reading, first word after 4.7 s (old A4500 preset at 16K: 221 / 3,380 on 0.1.81 test).
+
+## Full suite at xhigh (EVAL_EFFORT=xhigh, thinking on, token scale 5)
+
+| | A4500 preset (MTP draft 3), high | Draft 4 + 4-bit drafter, xhigh |
+|---|---|---|
+| Overall | 94.9 | 94.0 |
+| Coding | 93.8 | 87.5 (bigmul, sudoku) |
+| ifeval / search | 83.3 / 87.5 | 83.3 / 87.5 |
+| reasoning, agent, vision, longctx | 100 | 100 |
+| Writing in the suite | 208 tok/s | 223 tok/s |
+
+Added to the launcher by the user's choice as "MAX SPEED" (`strata-lab-mtp4q4-a4500-1m`), after the A4500 preset.
+A first run at the default effort (high) was stopped after a few tasks when the user asked for xhigh (`full-high-aborted.log`).

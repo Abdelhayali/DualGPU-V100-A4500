@@ -1053,6 +1053,19 @@
       "bench": "Strata lab/best-qwen4-8860 (our CUDA 12.9 build), MTP drafter + KV int8, 1M YaRN off: hard suite 94.9 reasoning on (coding 93.8), same as Strata 0.1.77; writing 208 tok/s avg in the suite (old 203), 1M prompt 131 tok/s writing, 1,490 t/s reading. DFlash2 changes answers on the A4500 (coding 62.5-81.2)."
     },
     {
+      "name": "strata-lab-mtp4q4-a4500-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-a4500-lab8860-mtp4q4-1m.json",
+          ""
+        ]
+      ],
+      "summary": "MAX SPEED - Score 94.0 at xhigh (coding 87.5), 157-276 tok/s (avg 223) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP draft 4 + 4-bit drafter, 1M, pictures on V100",
+      "bench": "Same engine and model as the A4500 preset, MTP draft window 4 (--spec 4 --spec-min-p 0.5) and 4-bit draft layer (--mtp-q4 all): writing 276 code / 157 prose / 247 technical tok/s (A4500 preset 242/157/227), 16K prompt 255 tok/s writing, 3,569 t/s reading; hard suite at xhigh 94.0 (coding 87.5: bigmul, sudoku), 223 tok/s avg in the suite. See results/a4500-300tps-20261216."
+    },
+    {
       "name": "strata-lab-mtp-a4500only-1m",
       "kernel": "strata-q4-0177",
       "params": [
