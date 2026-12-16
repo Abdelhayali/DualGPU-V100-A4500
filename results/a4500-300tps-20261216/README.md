@@ -22,3 +22,8 @@ already run on the V100. The engine has no flag to put the n-gram table on the o
 **PC crash:** the next test (`--ple-io ram`, table loaded into RAM) started while the V100 model was loaded; free RAM fell
 to 0.5 GiB and the PC hard-reset at 08:14 (Kernel-Power 41). Not finished: `--ple-io ram`, no-table ceiling, min-p 0.6.
 Run them only with no other model loaded.
+
+## Loaded as the main model (slot 1, nothing else loaded), pictures on the V100
+
+`configs/strata/qwen4-a4500-lab8860-mtp4q4-1m.json`, script `speed_loaded.py`: code 276, prose 157, technical 247 tok/s;
+16K prompt 255 tok/s writing, 3,569 t/s reading, first word after 4.7 s (old A4500 preset at 16K: 221 / 3,380 on 0.1.81 test).
