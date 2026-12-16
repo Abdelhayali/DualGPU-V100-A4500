@@ -53,8 +53,12 @@ Never commit: `models/`, `kernel/src*`, `kernel/build*`, `kernel/bin*`, raw logs
   `catalog.json`, `configs\`, `runtime\python\python.exe`). Rafiq starts it with env `DUALGPU_DATA=D:\DualGPU`, working
   dir `D:\DualGPU`, `--no-browser`. `D:\DualGPU` provides **only models and engines** (the user's wish). The copy is
   refreshed when Rafiq is rebuilt; the `D:\DualGPU\gui` launcher exits if port 7860 is already taken.
-  To update the running copy without a rebuild: copy `gui/*`, `catalog.json`, `configs/` into the sidecar folder (admin
-  may be needed) and restart it, or rebuild Rafiq.
+  **From Rafiq 3.68.14 the launcher runs from `C:\Users\Abdelhay_\.config\openagentd-fork\launcher\`** (gui, catalog.json,
+  configs, tools; Python stays in Program Files). Rafiq copies it there from the install once per Rafiq version
+  (`.rafiq-version` stamp), so a Rafiq update overwrites it with the DualGPU repo state at build time. To add a preset
+  without admin or rebuild: edit the DualGPU repo, run make-catalog.ps1, push, then copy `catalog.json` and the changed
+  `configs/` files into that folder. catalog/configs are read on every request (no restart); gui code needs a launcher
+  restart.
 - Launcher UI http://127.0.0.1:7860, Duo chat at `/duo`. API (OpenAI-compatible router) **http://127.0.0.1:8899/v1**.
 - **Two slots**: Model 1 = port 8900, Model 2 = 8901, both behind the 8899 router. `/v1/models` lists the loaded ones;
   twins of the same model are listed as `model:preset`; requests go to the model they name.
