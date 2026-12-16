@@ -49,3 +49,17 @@ Q3_K_XXS: 15-22% faster writing, same coding, one search task lost every time (d
 Configs: `configs/strata/qwen4-{v100only,a4500}-0181[-q3-k-xxs|-q3-k]-1m.json`,
 `configs/strata/qwen4-v100only-lab8860-dflash2-{q3-k-xxs,q3-k}-1m.json`.
 Scripts: `run.py`, `run_kq.py`, `run_lab.py`, `run_lab_q3k.py`, `coding_lab.py`, `full_lab.py`, `search_recheck.py`, `prep_kq.py`.
+
+## Q3_K_XXS vs IQ3_XXS by prompt size, lab V100 engine, 1M context (2026-12-16)
+
+Same engine and settings (DFlash2, KV int8, pictures on, 1M). IQ3_XXS numbers: `results/strata-lab8860-final-20261212/v100only-vis-sweep`.
+Script `sweep_lab_q3kxxs.py`, data `v100only-lab8860-q3-k-xxs-sweep/metrics.jsonl`.
+
+| Prompt | IQ3_XXS writing | Q3_K_XXS writing | IQ3_XXS reading | Q3_K_XXS reading | Wait for first word IQ3 / Q3K |
+|---|---|---|---|---|---|
+| 1K | 163 tok/s | **208** | 889 t/s | **1,043** | 1.2 s / 1.1 s |
+| 16K | 210 | **236** | 2,430 | **2,766** | 6.8 s / 6.0 s |
+| 256K | 171 | **179** | 2,072 | **2,288** | 127 s / 115 s |
+| 1M | 157 | **172** | 1,360 | **1,419** | 12.6 min / 12.1 min |
+
+Q3_K_XXS is faster at every size: writing +5-28%, reading +4-17%.
