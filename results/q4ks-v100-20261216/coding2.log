@@ -1,0 +1,8 @@
+bf16kv started
+  coding      0.0   (1s)
+  overall 0.0  gen None tok/s  -> D:\DualGPU\results\q4ks-v100-20261216\hard\coding-q4ks-bf16kv.json
+Traceback (most recent call last):
+  File "D:\DualGPU\results\q4ks-v100-20261216\coding2.py", line 37, in <module>
+    failed = [x["task"] for x in res["log"] if not x.get("ok") or x.get("ok") == "False"]
+              ~^^^^^^^^
+KeyError: 'task'

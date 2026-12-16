@@ -1,0 +1,27 @@
+Q4_K_S downloading Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf
+Q4_K_S sha256 ok
+> D:\DualGPU\kernel\dl-strata-0232\control\tools\qwen4_split_gguf.py --gguf D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\gguf\Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf --out D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\trunk40.gguf
+64 tensors
+128 tensors
+192 tensors
+256 tensors
+320 tensors
+448 tensors
+512 tensors
+576 tensors
+640 tensors
+704 tensors
+768 tensors
+832 tensors
+896 tensors
+wrote D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\trunk40.gguf: 1021 tensors, trunk 40 (+1 MTP left out), 320 splits
+> D:\DualGPU\kernel\dl-strata-0232\control\tools\iq_pack.py --gguf D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\trunk40.gguf --out D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\pack --compat-bf16
+tokenizer/: vocab 248320, merges 247587, pre qwen4, specials {'tokenizer.ggml.eos_token_id': 248046, 'tokenizer.ggml.padding_token_id': 248044}
+index.txt: 901 tensors, 231 served natively, 0 in extra.bin, arena 1.74 GiB
+conversions.json: 321 tensors converted to the engine's form (80 exact, 241 rounded; max |err| 0.0156)
+narrowed to F16 by the loader: blk.1.ple_conv1d.weight (bf16->f16 round-to-nearest-even (--compat-bf16), index kind 3)
+compat-bf16: 241 tensors, 0.63 GiB; expert and PLE table bytes unchanged
+> D:\DualGPU\kernel\dl-strata-0232\control\tools\qwen4_mtp_rt.py --gguf D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\gguf\Qwen4-35B-A3B-GSQ-RCO-Q4_K_S-00001-of-00002.gguf --out D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\mtp-rt-blk40 --experts native
+wrote D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s\mtp-rt-blk40: blk.40 -> experts.bin 452984832 B [native Q4_K/Q4_K], dense.bin 67713024 B (26 tensors)
+Q4_K_S READY D:\DualGPU\models\qwen4-35b-a3b\gsq-rco-q4-k-s
+ALL PREPARED
