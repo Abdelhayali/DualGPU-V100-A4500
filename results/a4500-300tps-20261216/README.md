@@ -1,0 +1,24 @@
+# A4500 toward 300 tok/s (2026-12-16)
+
+Lab-8860 Strata engine, GSQ-RCO IQ3_XXS unless noted, MTP drafter, KV int8, 1M context, run in launcher slot 2
+(A4500) while the user's V100 model ran in slot 1. Speed only: median of 3 runs per prompt (tok/s, writing).
+
+| Setup | Code | Prose | Technical |
+|---|---|---|---|
+| draft 3, min-p 0.5 (current A4500 preset) | 242 | 157 | 227 |
+| draft 4, min-p 0.5 | 263 | 154 | 235 |
+| draft 5, min-p 0.4 | 264 | 139 | 221 |
+| draft 6, min-p 0.3 | 258 | 121 | 209 |
+| **draft 4, min-p 0.5, 4-bit drafter (`--mtp-q4 all`)** | **273** | **156** | **247** |
+| Q3_K_XXS, draft 3 | 219 | 163 | 205 |
+| Q3_K_XXS, draft 4, 4-bit drafter | 248 | 157 | 222 |
+
+Best: draft 4 + `--mtp-q4 all`, +13% code, +9% technical, prose same. 300 not reached. Quality not tested yet.
+
+Memory placement (engine log): all 10,240 experts in A4500 VRAM; KV 99.9% VRAM hits; in RAM/SSD only the n-gram
+table (22 GB file, read per token from SSD) and the BF16 token embedding (970 MiB mapped host memory). Pictures
+already run on the V100. The engine has no flag to put the n-gram table on the other GPU except a layer split.
+
+**PC crash:** the next test (`--ple-io ram`, table loaded into RAM) started while the V100 model was loaded; free RAM fell
+to 0.5 GiB and the PC hard-reset at 08:14 (Kernel-Power 41). Not finished: `--ple-io ram`, no-table ceiling, min-p 0.6.
+Run them only with no other model loaded.
