@@ -40,3 +40,9 @@ Run them only with no other model loaded.
 
 Added to the launcher by the user's choice as "MAX SPEED" (`strata-lab-mtp4q4-a4500-1m`), after the A4500 preset.
 A first run at the default effort (high) was stopped after a few tasks when the user asked for xhigh (`full-high-aborted.log`).
+
+## Q3_K, same A4500 setup (draft 4 + 4-bit drafter, pictures on V100), xhigh
+
+Speed: code 224, prose 136, technical 203 tok/s; 16K prompt 212 tok/s writing, 1,206 t/s reading (first word 13.7 s).
+Full suite at xhigh: **90.2** (coding 93.8, reasoning 100, ifeval 75.0, search 62.5, agent/vision/longctx 100), 188 tok/s.
+Slower and lower than IQ3_XXS with the same setup (94.0, 223 tok/s): not added.
