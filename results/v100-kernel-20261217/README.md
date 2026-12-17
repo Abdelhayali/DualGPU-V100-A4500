@@ -122,3 +122,21 @@ expert cache 10.4 GiB, the rest 0.5 GiB. The per-cell tables scale with --max-co
 
 Launcher preset `strata-lab-dflash2-iq3xxs-v100-maxspeed-512k`: 266 / 141 / 224 tok/s, 15K 242, 61K 221, 244K 184; hard suite
 94.9 (coding 93.8: roman_parse; instructions 83.3; search 87.5; rest 100).
+
+## Smaller per-cell tables on Q4_K_S and Q3_K_XXS (STRATA_ROPE_TABLE_SKIP=1, kv 16384)
+
+| Setup (pictures off the V100, timers off) | code | prose | technical | slots | free |
+|---|---|---|---|---|---|
+| Q4_K_S, no --deterministic, 1M | 206 | 104 | 166 | 6,538 | 341 MiB |
+| Q4_K_S, no --deterministic, 512K | 211 | 111 | 174 | 6,954 | 342 MiB |
+| Q4_K_S, no --deterministic, 256K | 211 | 101 | 157 | 7,163 | 345 MiB |
+| Q3_K_XXS, 1M, reserve 450 | 292 | 155 | 236 | 10,240 | 694 MiB |
+| Q3_K_XXS, 1M, kv 32768 | 287 | 153 | 230 | 10,240 | 528 MiB |
+| Q3_K_XXS, 512K, reserve 600 | 284 | 152 | 229 | 10,240 | 1,354 MiB |
+
+Q4_K_S at 256K with timers: 27.1 ms per window, of it 5.4 ms CPU experts (1.36 per layer-window) and 0.30 experts per
+layer-window over PCIe. Its experts (about 15.8 GiB) cannot all fit, so a smaller context gains little.
+Q3_K_XXS long prompts (15K / 61K / 244K): 260 / 239 / 199 at 1M with the table skipped, 245 / 232 / 188 with kv 32768,
+249 / 221 / 199 at 512K: no gain from a smaller context, the table skip only frees 256 MiB of the card.
+
+Public package for other V100 owners: https://github.com/Abdelhayali/v100_qwen4_35 (engine bundle as a release, prepare.py, run.py).

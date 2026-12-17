@@ -55,31 +55,25 @@ switches (each 2% or less).
 
 ## Reproduce it
 
-- **Model:** [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF),
-  the `Q3_K_XXS` build (14.5 GB) plus the Q8_0 n-gram table (21.8 GB, stays on the SSD / in RAM)
-- **Drafter:** RadixArk/Qwen4-35B-A3B-Dflash2, packed to q4_0
-- **Engine:** [Strata](https://github.com/Niko1221/Strata), lab branch
-  [cobra91/Strata-DualGPU](https://github.com/cobra91/Strata-DualGPU) (commit a5233a6: PRs #9141 + #8859 + #8806),
-  built with CUDA 12.9 for `70-real` (Volta)
-- **Configs, scripts and every log:** [DualGPU-V100-A4500](https://github.com/Abdelhayali/DualGPU-V100-A4500),
-  folder `results/v100-kernel-20261217`; the config is
-  `configs/strata/qwen4-v100-lab8860-dflash2-q3-k-xxs-maxspeed-1m.json`
-
-Engine arguments:
+Everything is packaged here: **https://github.com/Abdelhayali/v100_qwen4_35**
 
 ```
-strata.exe --serve --pack <model>/pack --native <model>/trunk40.gguf --native-dense-gguf <model>/trunk40.gguf
-  --ple-gguf Qwen4-35B-A3B-ngram-Q8_0.gguf --ple-io direct
-  --kv int8 --kv-resident 16384 --max-context 1048576 --prefill 4096
-  --expert-cache 10240 --vram-reserve-mib 450 --expert-profile <uniform profile> --prompt-cache 4
-  --draft dflash2 --draft-model qwen4-dflash2-q4_0.pack --mtp-draft-vocab draft_vocab_en.bin
-  --spec 8 --draft-conf 0.35 --deterministic
+git clone https://github.com/Abdelhayali/v100_qwen4_35
+cd v100_qwen4_35
+python prepare.py q3_k_xxs
+python run.py q3_k_xxs
 ```
 
-For image input, give the server a vision section without `"gpu": true`, so the picture model loads on the CPU.
+`prepare.py` downloads the ready engine (Windows x64, built for Volta), the model, the n-gram table, the drafter and the
+picture reader, and converts the model. `run.py` starts an OpenAI-compatible server on port 8080. The same two commands
+work for `iq3_xxs_512k` (266 tok/s), `iq3_xxs` (243) and `q4_k_s` (204).
 
-Check the log for `100% VRAM resident: zero-doorbell graph`. If it is missing, some experts did not fit: free more of
-the card (close other GPU programs, lower `--kv-resident`).
+- **Model:** [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF), `Q3_K_XXS`
+- **Engine:** [Strata](https://github.com/Niko1221/Strata), lab branch [cobra91/Strata-DualGPU](https://github.com/cobra91/Strata-DualGPU) (commit a5233a6)
+- **Drafter:** [RadixArk/Qwen4-35B-A3B-Dflash2](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2), packed to 4 bits
+
+Check the engine log for `100% VRAM resident: zero-doorbell graph`. If it is missing, some experts did not fit: close
+other programs that use the card.
 
 ## Limits
 
