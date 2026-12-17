@@ -7,18 +7,20 @@ is cut off.
 ## The 20-minute separating benchmark
 
 ```powershell
-python run.py --port 8900 --label MODEL-NAME --items items64.jsonl
+python run.py --port 8900 --label MODEL-NAME --items items40.jsonl
 python score.py MODEL-A MODEL-B
 python score.py --compare MODEL-A MODEL-B
 ```
 
 - `--port`: the port of the running server (launcher slot 0 is 8900).
-- `items64.jsonl`: a fixed set of 64 questions (8 per family), the first 64 of `items20.jsonl`. Every model answers all 64.
+- `items40.jsonl`: a fixed set of 40 questions: one per family and level (8 families x 5 levels), the first 40 of `items20.jsonl`.
+  Every model answers all 40.
   There is no time limit and no answer limit: the run ends when the last question is answered.
-- Measured time for the 64 questions: 12 minutes at 295 tok/s (A4500 IQ3_XXS), 18 minutes at 235 tok/s (V100 Q3_K_XXS).
+- Measured time for the 40 questions: 9 minutes at 295 tok/s (A4500 IQ3_XXS), 14 minutes at 235 tok/s (V100 Q3_K_XXS),
+  so about 20 minutes at 160 tok/s.
   A slower setup takes longer; nothing is skipped.
 - No limit of any kind while the model runs: no time limit per question or per run, and the token room is the whole
-  1M context. The only thing fixed is the list of 64 questions.
+  1M context. The only thing fixed is the list of 40 questions.
 - Run it once per model, with a different `--label` each time. Results go to `results/<label>.jsonl`. A stopped run can be
   started again with the same label: finished items are skipped.
 
@@ -56,11 +58,10 @@ right, and gives the chance that such a split comes from two equal models (exact
 
 ## Limits
 
-- **First results (2026-12-17):** A4500 IQ3_XXS 70.3%, V100 Q3_K_XXS 71.9% on the 64 questions, no answer cut off; the
-  paired test shows no difference (p = 1.0). Families: arithmetic 100 and code 88-100 are near the ceiling, trace 25 and
-  state 38-50 are hard, the rest 62-88.
-- **64 questions give a wide interval,** about 11 points each way on one score. Two setups must differ by roughly 15 points,
-  or disagree on many questions in one direction, before the paired test calls it real.
+- **First results (2026-12-17):** A4500 IQ3_XXS 65.0%, V100 Q3_K_XXS 72.5% on the 40 questions, no answer cut off.
+- **40 questions give a wide interval,** about 14 points each way on one score. Two setups must differ by roughly 20 points,
+  or disagree on many questions in one direction, before the paired test calls it real. The full 240 questions
+  (`--items items20.jsonl`, about an hour) are the sharper test.
 - It measures exactness and care, not knowledge or taste. A model can be better at writing and worse here.
 
 ## The first item set (`gen.py`, `items.jsonl`)

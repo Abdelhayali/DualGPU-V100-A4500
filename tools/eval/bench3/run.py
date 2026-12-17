@@ -1,7 +1,7 @@
 """Benchmark v3 runner: ask a server every item of items.jsonl and grade the answers.
 
     python run.py --port 8900 --label v100-q3kxxs [--items items.jsonl] [--limit N] [--effort xhigh] [--quick]
-    python run.py --port 8900 --label NAME --items items64.jsonl      the 20-minute benchmark: 64 fixed questions, no time or token limit
+    python run.py --port 8900 --label NAME --items items40.jsonl      the 20-minute benchmark: 40 fixed questions, no time or token limit
 
 Writes results/<label>.jsonl (one line per item: ok, answer, tokens, finish, seconds). It can be stopped and started again:
 finished items are skipped. Temperature 0, reasoning on at effort xhigh, and room for 100,000 tokens per answer, so no answer
