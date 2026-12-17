@@ -104,3 +104,21 @@ With --deterministic every missed expert is uploaded to the GPU over PCIe; witho
 IQ3_XXS memory tries that did not help: kv 4096 + reserve 450 (9,660 slots, 197 MiB free) 244-247 code; kv 2048 + reserve 350 +
 --prefill 1024 (9,748 slots, 97 MiB free) 190 code. All 10,240 IQ3_XXS experts (11.28 GiB) do not fit beside the rest.
 Script: `finalize.py` (loads a preset through the launcher, speed, long prompts, hard suite).
+
+## Where the card's memory goes, and IQ3_XXS with all experts on the card at 512K
+
+`vram_map.py` stamps each engine log line with the card's used memory (`M-iq3.vram.txt`). IQ3_XXS, 1M, kv-resident 16384:
+context + dense weights + HC 2.4 GiB, **the session (K/V slots + per-cell tables for 1M cells) 1.8 GiB**, head 0.65 GiB,
+expert cache 10.4 GiB, the rest 0.5 GiB. The per-cell tables scale with --max-context: the QSA index is
+(max_cells / 4) rows x idx_dim floats per QSA layer (about 1.3 GiB at 1M) and the RoPE table 256 MiB at 1M.
+
+| IQ3_XXS, V100, pictures off, kv 16384 | code | prose | technical | slots | graph |
+|---|---|---|---|---|---|
+| 1M, reserve 600 | 244 | 119 | 195 | 9,417 | doorbell |
+| 1M, STRATA_ROPE_TABLE_SKIP=1 | 247 | 120 | 197 | 9,644 | doorbell |
+| 512K | 249 | 119 | 197 | 10,112 | doorbell |
+| 256K | 268 | 141 | 223 | 10,240 | zero-doorbell |
+| **512K, STRATA_ROPE_TABLE_SKIP=1, reserve 540** | **266-276** | **137-141** | **223-226** | **10,240** | **zero-doorbell** |
+
+Launcher preset `strata-lab-dflash2-iq3xxs-v100-maxspeed-512k`: 266 / 141 / 224 tok/s, 15K 242, 61K 221, 244K 184; hard suite
+94.9 (coding 93.8: roman_parse; instructions 83.3; search 87.5; rest 100).
