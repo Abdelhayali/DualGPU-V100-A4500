@@ -57,6 +57,9 @@ try:
             res.append(r); print(json.dumps(r), flush=True)
     if os.environ.get('PROF_LONG'):
         subprocess.run([sys.executable, '-I', str(HERE / 'longp.py'), label, str(PORT), *os.environ['PROF_LONG'].split()], cwd=HERE)
+    if os.environ.get('PROF_EVAL'):
+        e = os.environ.copy(); e.update(EVAL_THINKING='1', EVAL_TOKEN_SCALE='5')
+        subprocess.run([sys.executable, '-I', str(ROOT / 'tools/eval/run_eval_hard.py'), '--port', str(PORT), '--label', 'hard-' + label, '--out-dir', '../../results/v100-kernel-20261217/hard', *os.environ['PROF_EVAL'].split()], env=e)
 finally:
     (HERE / f"{label}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     p.terminate()

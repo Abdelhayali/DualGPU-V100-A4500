@@ -72,3 +72,23 @@ Hard suite from the launcher, reasoning on: **97.0** (coding 87.5: knapsack, rle
 
 IQ3_XXS at 9,550 slots fetches only 0.06 experts per layer-window over PCIe; it is 690 slots short of the zero-doorbell graph.
 Q4_K_S fetches 2.35 experts per layer-window and waits 14.5 of 35.3 ms per window for them (PCIe).
+
+## Single card: pictures on the CPU (the Reddit post's setup, `reddit-post.md`)
+
+`var/q3k-maxspeed-cpuvision.json` (the MAX SPEED config with a vision section without "gpu"): 295-297 code / 150-155 prose /
+231-235 technical tok/s, zero-doorbell graph. Hard suite without long context: coding 87.5, reasoning 100, instructions 91.7,
+search 100, agent 100, vision 100 (50 s on the CPU, 14 threads, against 24 s on the A4500): the same as from the launcher.
+
+## Q4_K_S: missed experts on the CPU (no --deterministic), IQ3_XXS: more tries
+
+| Setup (pictures off the V100, timers off) | code | prose | technical | slots |
+|---|---|---|---|---|
+| Q4_K_S, kv 16384, reserve 600, deterministic | 162 | 93 | 125 | 6,376 |
+| + learned expert profile (16 mixed prompts) | 162 | 93 | 125 | 6,376 |
+| **Q4_K_S, no --deterministic (PCIe share chosen by the engine)** | **210** | 98 | 176 | 6,376 |
+| Q4_K_S, no --deterministic, --pcie-frac 0 | 210 | 103 | 165 | 6,376 |
+| Q4_K_S, no --deterministic, --pcie-frac 0.5 | 190 | 100 | 161 | 6,376 |
+| IQ3_XXS, kv 16384, reserve 600 (348 MiB free) | 244 | 119 | 195 | 9,417 |
+| IQ3_XXS, same + STRATA_VERIFY_DEVICE_PLAN=1 (two runs) | 233 / 235 | 117 / 116 | 188 / 206 | 9,417 |
+
+With --deterministic every missed expert is uploaded to the GPU over PCIe; without it the CPU computes them from RAM.
