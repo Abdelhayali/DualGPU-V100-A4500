@@ -1,7 +1,7 @@
 """Benchmark v3 runner: ask a server every item of items.jsonl and grade the answers.
 
     python run.py --port 8900 --label v100-q3kxxs [--items items.jsonl] [--limit N] [--effort xhigh] [--quick]
-    python run.py --port 8900 --label NAME --items items20.jsonl --minutes 20      the 20-minute separating benchmark (gen20.py)
+    python run.py --port 8900 --label NAME --items items64.jsonl      the 20-minute benchmark: 64 fixed questions, no time or token limit
 
 Writes results/<label>.jsonl (one line per item: ok, answer, tokens, finish, seconds). It can be stopped and started again:
 finished items are skipped. Temperature 0, reasoning on at effort xhigh, and room for 100,000 tokens per answer, so no answer
@@ -19,7 +19,7 @@ def chat(port, prompt, max_tokens, think, effort=None):
         body["reasoning_effort"] = effort
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
     t = time.time()
-    d = json.loads(urllib.request.urlopen(req, timeout=7200).read())
+    d = json.loads(urllib.request.urlopen(req, timeout=None).read())   # no time limit
     c = d["choices"][0]
     tm = d.get("timings") or {}
     return (c["message"].get("content") or "").strip(), c.get("finish_reason"), (d.get("usage") or {}).get("completion_tokens"), time.time() - t, tm.get("predicted_per_second")
@@ -81,8 +81,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="only every k-th item so that about N items run (a quick look)")
     ap.add_argument("--quick", action="store_true", help="reasoning off (faster); answers still get the full room")
     ap.add_argument("--effort", default="xhigh", help="reasoning effort sent to the server")
-    ap.add_argument("--max-tokens", type=int, default=0, help="0: 100000, reasoning on or off (never cut off in practice)")
-    ap.add_argument("--minutes", type=float, default=0, help="stop asking new items after this many minutes (0: ask all); the item in progress is finished, never cut")
+    ap.add_argument("--max-tokens", type=int, default=0, help="0: no limit (1,000,000, the whole context)")
     ap.add_argument("--out-dir", default=str(HERE / "results"))
     a = ap.parse_args()
     items = [json.loads(l) for l in open(a.items, encoding="utf-8")]
@@ -97,14 +96,9 @@ def main():
         for it in items:
             if it["id"] in done:
                 continue
-            if a.minutes and time.time() - t0 >= a.minutes * 60:
-                print(f"time is up after {n} items ({a.minutes:g} min): the rest is left unasked", flush=True)
-                break
             try:
-                mt = a.max_tokens or 100000   # reasoning on or off: room enough that no answer is cut off
+                mt = a.max_tokens or 1000000   # no token limit: the model's whole 1M context is the room
                 text, fin, tok, sec, tps = chat(a.port, it["prompt"], mt, not a.quick, a.effort)
-                if fin == "length":   # never grade a cut-off answer: ask once more with twice the room
-                    text, fin, tok, sec, tps = chat(a.port, it["prompt"], 2 * mt, not a.quick, a.effort)
                 ok, ans = grade(it["grader"], text)
                 if fin == "length":
                     ok = False

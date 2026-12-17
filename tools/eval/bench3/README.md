@@ -17,8 +17,8 @@ python score.py --compare MODEL-A MODEL-B
   There is no time limit and no answer limit: the run ends when the last question is answered.
 - Measured time for the 64 questions: 12 minutes at 295 tok/s (A4500 IQ3_XXS), 18 minutes at 235 tok/s (V100 Q3_K_XXS).
   A slower setup takes longer; nothing is skipped.
-- `--minutes N` still exists (stop asking new questions after N minutes) but is not used: it made faster setups answer
-  more questions than slower ones.
+- No limit of any kind while the model runs: no time limit per question or per run, and the token room is the whole
+  1M context. The only thing fixed is the list of 64 questions.
 - Run it once per model, with a different `--label` each time. Results go to `results/<label>.jsonl`. A stopped run can be
   started again with the same label: finished items are skipped.
 
