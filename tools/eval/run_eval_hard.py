@@ -53,7 +53,9 @@ def run_coding(port, log):
             ok, err = False, "timeout"
         Path(path).unlink(missing_ok=True)
         ok_n += ok
-        log.append({"cat": "coding", "task": name, "ok": ok, "err": "" if ok else err})
+        log.append({"cat": "coding", "task": name, "ok": ok, "err": "" if ok else err,
+                    "tokens": sp.get("gen_tokens"), "finish": sp.get("finish"), "max_tokens": sp.get("max_tokens"),
+                    "reasoning_chars": len(msg.get("reasoning_content") or ""), "reply": reply[-4000:]})
     return 100 * ok_n / len(H.CODING), speeds
 
 

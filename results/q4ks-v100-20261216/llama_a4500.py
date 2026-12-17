@@ -26,7 +26,7 @@ while time.monotonic() - t < 1200:
     except Exception:
         pass
 print("server ready", round(time.monotonic() - t), "s", flush=True)
-env = os.environ.copy(); env.update(EVAL_THINKING="1", EVAL_TOKEN_SCALE="5")
+env = os.environ.copy(); env.update(EVAL_THINKING="1"); env.setdefault("EVAL_TOKEN_SCALE", "5")
 SKIP = ["reasoning", "ifeval", "search", "agent", "vision", "longctx"]
 for label in sys.argv[1:] or ["coding-llamacpp-a4500-q4ks-bf16"]:
     subprocess.run([sys.executable, "-I", str(EVAL), "--port", str(PORT), "--label", label, "--out-dir", str(HERE / "hard"), "--skip", *SKIP],

@@ -52,3 +52,24 @@ and the n-gram table in RAM), 128K, same 16-task coding test (`llama_a4500.py`).
 
 Same file and program, only the card and the expert split changed, and the score moved 18.7 points: Q4_K_S answers on this
 suite swing with tiny arithmetic differences, so one 16-task run does not rank it against IQ3_XXS (93.8).
+
+## Why the same model gave different coding scores (2026-12-17)
+
+- **One setup repeats exactly.** Two runs of llama.cpp on the A4500 gave the same 68.8, with the same answers on every task
+  (temperature 0, so the most likely word every time).
+- **Different setups differ** because each card and expert split rounds the arithmetic slightly differently. When two words
+  are nearly tied early in the thinking, that picks another word and the code goes another way. One task is 6.25 points.
+- **Two flaws in our test, fixed:**
+  1. `spiral_gen` said `diag_sum(m)` without saying m is the matrix; the model read m as the size and failed a fair reading.
+     The wording now says `diag_sum(m: list[list[int]]) -> int` of the square matrix m (`tools/eval/tasks_hard.py`).
+  2. The coding test did not say when an answer was cut off. It now logs tokens, `finish` (stop / length), thinking length and
+     the answer per task. `edit` was cut off at the 10,240-token limit (2048 x token scale 5) before writing any code.
+
+| llama.cpp, A4500 alone | Coding | Failed |
+|---|---|---|
+| old wording, 10,240 tokens (x2, identical) | 68.8 | regex, edit, rle, spiral_gen, json_min |
+| fixed wording, 10,240 tokens | 75.0 | regex, edit (cut off), rle, json_min |
+| fixed wording, 32,768 tokens (scale 16) | 81.2 | regex, rle, json_min |
+
+regex, rle and json_min are real bugs in the model's code (e.g. json_min rejects any one-digit number). Scores from before
+the wording fix (IQ3_XXS 93.8, Q3_K_XXS 93.8, Q4_K_S 87.5) used the old spiral_gen text.

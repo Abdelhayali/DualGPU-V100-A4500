@@ -48,7 +48,8 @@ def chat(port, messages, max_tokens=512, tools=None, timeout=900):
     tm = d.get("timings") or {}
     n = tm.get("predicted_n") or (d.get("usage") or {}).get("completion_tokens") or 0
     tps = tm.get("predicted_per_second") or (n / wall if wall > 0 else 0)
-    return msg, {"gen_tokens": n, "gen_tps": tps, "prompt_tps": tm.get("prompt_per_second"), "wall": wall}
+    return msg, {"gen_tokens": n, "gen_tps": tps, "prompt_tps": tm.get("prompt_per_second"), "wall": wall,
+                 "finish": d["choices"][0].get("finish_reason"), "max_tokens": max_tokens}
 
 
 def text_of(msg):

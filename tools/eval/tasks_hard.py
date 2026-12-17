@@ -73,7 +73,8 @@ CODING = [
      "assert encode('aaabcc') == '3ab2c' and decode('3ab2c') == 'aaabcc' and encode('') == '' and decode('') == ''\n"
      "s = 'x' * 25 + 'y' + 'zz' * 1\nassert decode(encode(s)) == s and encode('x'*12) == '12x'"),
     ("spiral_gen", "Write `spiral_matrix(n: int) -> list[list[int]]` returning an n x n matrix filled with 1..n*n in clockwise "
-                   "spiral order starting at the top-left, then `diag_sum(m)` returning the sum of both diagonals (centre counted once).",
+                   "spiral order starting at the top-left, then `diag_sum(m: list[list[int]]) -> int` returning the sum of both "
+                   "diagonals of the square matrix m (centre counted once).",
      "assert spiral_matrix(3) == [[1,2,3],[8,9,4],[7,6,5]] and spiral_matrix(1) == [[1]]\nassert diag_sum(spiral_matrix(5)) == 133 and diag_sum(spiral_matrix(4)) == 80"),
     ("json_min", "Write `parse(s: str)` that parses a JSON subset: objects, arrays, double-quoted strings with \\\" and \\\\ "
                  "escapes, integers (possibly negative), true, false, null, and whitespace. Do not use the json module.",
