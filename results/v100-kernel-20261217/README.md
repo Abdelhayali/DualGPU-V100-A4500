@@ -165,3 +165,27 @@ Notes:
 - Launcher option "Qwen4 A4500" (`configs/qwen4-a4500.json`): first entry loaded from the launcher wrote 320-327 code / 140-153 prose / 267-278 technical tok/s.
 
 Files: `hard/hard-X-*.json`, `batchX.log`.
+
+## 40-question benchmark (tools/eval/bench3, items40.jsonl), xhigh, no time or token limit (2026-12-17/18)
+
+Used as an engine check: the same file should score the same on every setup. No answer was cut off.
+
+| Setup | Context | Code tok/s | tok/s in the run | Score | 95% interval | Minutes |
+|---|---|---|---|---|---|---|
+| V100 IQ3_XXS, DFlash2, lab | 1M | 237 | 206 | 77.5 | 62.5-87.7 | 12.8 |
+| V100 IQ3_XXS, DFlash2, lab | 512K | 274 | 208 | 77.5 | 62.5-87.7 | 12.7 |
+| V100 Q4_K_S, DFlash2, lab, not deterministic | 1M | 202 | 195 | 75.0 | 59.8-85.8 | 14.6 |
+| V100 Q3_K_XXS, DFlash2, 0.2.33 | 1M | 295 | 231 | 72.5 | 57.2-83.9 | 14.3 |
+| A4500 IQ3_XXS, MTP 4 + 4-bit, lab | 1M | 272 | 234 | 75.0 | 59.8-85.8 | 12.2 |
+| A4500 IQ3_XXS, MTP 4 + 4-bit, 0.2.33 + RTX 30 switch | 1M | 295 | 255 | 75.0 | 59.8-85.8 | 11.3 |
+| A4500 Q4_K_S, DFlash2 0.7, 0.2.33 + RTX 30 switch | 1M | 237 | 234 | 70.0 | 54.6-81.9 | 11.3 |
+| A4500 IQ3_XXS, DFlash2 0.7, 0.2.33 + RTX 30 switch | 1M | 324 | 295 | 65.0 | 49.5-77.9 | 8.9 |
+
+- V100: IQ3_XXS at 512K and 1M give the same 31 right answers. Three files land at 72.5-77.5.
+- A4500 with MTP: the lab engine and 0.2.33 + RTX 30 switch give the same answers on all 40 questions and the same token count
+  (160,705). The new engine and the switch change nothing but speed (+8% on code).
+- A4500 with DFlash2 at --draft-conf 0.7: both files score 20% on state tracking (60-80% everywhere else). IQ3_XXS: 65.0 against
+  75.0 with MTP on the same engine (6 questions lost, 2 won, p = 0.29) and 77.5 on the V100 (6 lost, 1 won, p = 0.125). Not proven
+  with 40 questions, but the same direction on both files; DFlash2 on the A4500 also changed coding answers on 2026-12-12.
+
+Files: `tools/eval/bench3/results/T40-*.jsonl`, `batchT.log`, `batchT2.log`.
