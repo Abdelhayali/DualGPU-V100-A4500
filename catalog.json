@@ -18122,6 +18122,38 @@
                                                       ]
                                        },
                                        {
+                                           "id":  "strata-lab-dflash2-iq3xxs-v100-maxspeed-1m",
+                                           "name":  "strata-lab-dflash2-iq3xxs-v100-maxspeed-1m: V100 MAX SPEED IQ3 - Score 94.4 (coding 93.8), 119-243 tok/s (code 243, prose 119, technical 196) - V100 16 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Default V100 model with the picture model on the A4500 and --kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 600 (9,417 of 10,240 experts on the card, 348 MiB free). From the launcher: writing 243 code / 119 prose / 196 technical tok/s (DEFAULT preset 176 / 86 / 142); 15K prompt 208, 61K 197, 244K 174 tok/s writing, 2,000-2,380 t/s reading. Hard suite 94.4 reasoning on (coding 93.8: sudoku; instructions 91.7; search 87.5; vision 87.5: one clock picture; the rest 100), 181 tok/s avg in the suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-iq3-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-q4ks-v100-maxspeed-1m",
+                                           "name":  "strata-lab-dflash2-q4ks-v100-maxspeed-1m: V100 MAX SPEED Q4 - Score 92.6 (coding 81.2, search 75), 104-204 tok/s (code 204, prose 104, technical 164) - V100 16 GB, Q4 (ISTA GSQ-RCO Q4_K_S + BF16 table), NEW Strata + DFlash2, 1M, pictures on A4500, not deterministic",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Q4_K_S with the BF16 n-gram table, picture model on the A4500, --kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 600 and no --deterministic: the 38% of experts that do not fit on the card are computed on the CPU instead of uploaded over PCIe (deterministic: 163 tok/s code). From the launcher: writing 204 code / 104 prose / 164 technical tok/s; 15K prompt 186, 61K 186, 244K 150 tok/s writing, 2,020-2,410 t/s reading. Hard suite 92.6 reasoning on (coding 81.2: bigmul, sudoku, rle; instructions 91.7; search 75; the rest 100), 166 tok/s avg. The same prompt can give slightly different wording between runs. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-q4-k-s-bf16-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "strata-lab-mtp-a4500-1m",
                                            "name":  "strata-lab-mtp-a4500-1m: Score 94.9 (coding 93.8), 156-242 tok/s (avg 208) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP, 1M, pictures on V100",
                                            "kernel":  "strata-q4-0177",

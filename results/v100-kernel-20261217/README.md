@@ -92,3 +92,15 @@ search 100, agent 100, vision 100 (50 s on the CPU, 14 threads, against 24 s on 
 | IQ3_XXS, same + STRATA_VERIFY_DEVICE_PLAN=1 (two runs) | 233 / 235 | 117 / 116 | 188 / 206 | 9,417 |
 
 With --deterministic every missed expert is uploaded to the GPU over PCIe; without it the CPU computes them from RAM.
+
+## The three V100 MAX SPEED launcher presets (text on the V100, pictures on the A4500, 1M), measured from the launcher
+
+| Preset | Model | code / prose / technical | 15K / 61K / 244K | Hard suite | Failed |
+|---|---|---|---|---|---|
+| `strata-lab-dflash2-q3kxxs-v100-maxspeed-1m` | Q3_K_XXS | 295 / 153 / 231 | 259 / 233 / 195 | **97.0** (coding 87.5) | knapsack, rle; 1 instruction |
+| `strata-lab-dflash2-iq3xxs-v100-maxspeed-1m` | IQ3_XXS | 243 / 119 / 196 | 208 / 197 / 174 | 94.4 (coding 93.8) | sudoku; 1 instruction; 1 search; 1 vision |
+| `strata-lab-dflash2-q4ks-v100-maxspeed-1m` | Q4_K_S + BF16 table, not deterministic | 204 / 104 / 164 | 186 / 186 / 150 | 92.6 (coding 81.2) | bigmul, sudoku, rle; 1 instruction; 2 search |
+
+IQ3_XXS memory tries that did not help: kv 4096 + reserve 450 (9,660 slots, 197 MiB free) 244-247 code; kv 2048 + reserve 350 +
+--prefill 1024 (9,748 slots, 97 MiB free) 190 code. All 10,240 IQ3_XXS experts (11.28 GiB) do not fit beside the rest.
+Script: `finalize.py` (loads a preset through the launcher, speed, long prompts, hard suite).
