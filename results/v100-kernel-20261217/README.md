@@ -40,3 +40,35 @@ A picture model on the V100 costs ~6 ms per window (1-token window 22 -> 16 ms) 
 `configs/strata/qwen4-v100-lab8860-dflash2-q3-k-xxs-maxspeed-1m.json`: text on the V100, pictures on the A4500,
 --kv-resident 16384 --expert-cache 10240 (10,203 slots from the launcher). From the launcher: 273-275 code / 122-126 prose /
 208 technical tok/s.
+
+## All experts on the card: the zero-doorbell graph (Q3_K_XXS)
+
+`--kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 450` fits all 10,240 experts (9.82 GiB), and the engine then runs
+the verify window with no host wait per layer ("100% VRAM resident: zero-doorbell graph"). 424-478 MiB of the card stay free.
+
+| Q3_K_XXS, V100 | code | prose | technical | 15K | 61K | 244K |
+|---|---|---|---|---|---|---|
+| kv 32768, 9,561 slots | 264 | 124 | 202 | 225 | 213 | 176 |
+| kv 24576, 10,132 slots | | | | 224 | 213 | 176 |
+| kv 16384, 10,217 slots | 272 | 126 | 205 | 221 | 215 | 177 |
+| kv 12288, 10,240 slots (zero-doorbell) | 287 | 152 | 228 | 245 | 225 | 188 |
+| **kv 16384 + reserve 450, 10,240 slots (zero-doorbell)** | **287** | **154** | **229** | **261** | **235** | **200** |
+| same, from the launcher (pictures on the A4500) | 293-297 | 150-155 | 230-233 | 259 | 233 | 195 |
+
+Hard suite from the launcher, reasoning on: **97.0** (coding 87.5: knapsack, rle; instructions 91.7; search 100; rest 100),
+204 tok/s avg. With 10,203 slots (doorbell graph) the same preset scored 94.4 (coding 93.8: regex; search 75).
+
+## IQ3_XXS and Q4_K_S on the V100 (pictures off the V100, timers off)
+
+| Setup | code | prose | technical | slots |
+|---|---|---|---|---|
+| IQ3_XXS, kv 32768 | 225 | 115 | 182 | 8,747 |
+| IQ3_XXS, kv 16384, cache max | 242 | 119 | 192 | 9,328 |
+| IQ3_XXS, kv 8192, cache max | 245 | 119 | 194 | 9,400 |
+| IQ3_XXS, kv 16384, reserve 450 (197 MiB free: too tight) | 247 | 120 | 197 | 9,550 |
+| Q4_K_S (BF16 table), kv 32768 | 148 | 88 | 124 | 5,898 |
+| Q4_K_S, kv 16384, cache max | 161 | 90 | 122 | 6,312 |
+| Q4_K_S, kv 8192, cache max | 163 | 90 | 135 | 6,364 |
+
+IQ3_XXS at 9,550 slots fetches only 0.06 experts per layer-window over PCIe; it is 690 slots short of the zero-doorbell graph.
+Q4_K_S fetches 2.35 experts per layer-window and waits 14.5 of 35.3 ms per window for them (PCIe).

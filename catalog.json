@@ -18107,12 +18107,12 @@
                                        },
                                        {
                                            "id":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m",
-                                           "name":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m: V100 MAX SPEED - 272-279 tok/s code, 121-126 prose, 205-208 technical (score not measured yet) - V100 16 GB, Q3 (ISTA GSQ-RCO Q3_K_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
+                                           "name":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m: V100 MAX SPEED - Score 97.0 (coding 87.5, search 100), 150-297 tok/s (code 295, prose 153, technical 231) - V100 16 GB, Q3 (ISTA GSQ-RCO Q3_K_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
                                            "kernel":  "strata-q4-0177",
                                            "kernels":  [
                                                            "strata-q4-0177"
                                                        ],
-                                           "bench":  "Same engine and model as the FASTER V100 preset, with the picture model moved to the A4500 and --kv-resident 16384 --expert-cache 10240 (10,217 of 10,240 experts on the card): writing 272-279 code / 121-126 prose / 205-208 technical tok/s at a short prompt (FASTER preset 211 / 101 / 162). Hard suite not run yet. See results/v100-kernel-20261217.",
+                                           "bench":  "Same engine and model as the FASTER V100 preset, with the picture model on the A4500 and --kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 450: all 10,240 experts are on the card, so the verify window runs without a host wait per layer (zero-doorbell graph). From the launcher: writing 293-297 code / 150-155 prose / 230-233 technical tok/s (FASTER preset 211 / 101 / 162); 15K prompt 259, 61K 233, 244K 195 tok/s writing, 2,190-2,670 t/s reading. Hard suite 97.0 reasoning on (coding 87.5: knapsack, rle; instructions 91.7; search 100; the rest 100), 204 tok/s avg in the suite. With 23 experts off the card the same setup scored 94.4 (coding 93.8, search 75): one or two tasks flip with the arithmetic path. See results/v100-kernel-20261217.",
                                            "params":  [
                                                           [
                                                               "--strata-config",

@@ -36,7 +36,9 @@
     "8",
     "--draft-conf",
     "0.35",
-    "--vision"
+    "--vision",
+    "--vram-reserve-mib",
+    "450"
   ],
   "cwd": "D:/DualGPU/kernel/src-strata-lab8860/terminal",
   "tokenizer": "D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-q3-k-xxs/pack/tokenizer",
@@ -44,7 +46,7 @@
   "log": "D:/DualGPU/results/logs/strata-lab8860-v100-q3-k-xxs-maxspeed-1m.log",
   "gpu": 0,
   "cuda": 12,
-  "note": "Strata lab/best-qwen4-8860, GSQ-RCO-Q3_K_XXS, DFlash2, KV int8, 1M, text on the V100, pictures on the A4500 (a picture model on the V100 made every verify window ~6 ms slower and took 1,400 expert slots). --kv-resident 16384 + --expert-cache 10240: 10,217 of 10,240 experts stay on the card. See results/v100-kernel-20261217.",
+  "note": "Strata lab/best-qwen4-8860, GSQ-RCO-Q3_K_XXS, DFlash2, KV int8, 1M, text on the V100, pictures on the A4500 (a picture model on the V100 made every verify window ~6 ms slower and took 1,400 expert slots). --kv-resident 16384 + --expert-cache 10240 + --vram-reserve-mib 450: all 10,240 experts stay on the card, so the verify window runs the zero-doorbell graph (no host wait per layer). See results/v100-kernel-20261217.",
   "undeclared_tool_calls": "call",
   "arch": "qwen4exp",
   "drafting": "dflash2",

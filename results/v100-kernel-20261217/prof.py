@@ -39,6 +39,11 @@ if not ok:
 print("ready", round(time.monotonic() - t), "s", flush=True)
 res = []
 try:
+    if os.environ.get('PROF_LEARN'):
+        sys.path.insert(0, str(HERE)); import learn_prompts
+        for q in learn_prompts.LEARN:
+            urllib.request.urlopen(urllib.request.Request(URL + '/v1/chat/completions', json.dumps(bench.body(q, 400)).encode(), {'Content-Type': 'application/json'}), timeout=600).read()
+        print('learned', len(learn_prompts.LEARN), flush=True)
     for rep in range(2):
         for name, prompt in bench.PROMPTS.items():
             b = bench.body(prompt, 512)
@@ -50,6 +55,8 @@ try:
             n = (d.get("usage") or {}).get("completion_tokens")
             r = dict(label=label, test=name, rep=rep, tokens=n, wall=round(wall, 3), tps=tm.get("predicted_per_second"))
             res.append(r); print(json.dumps(r), flush=True)
+    if os.environ.get('PROF_LONG'):
+        subprocess.run([sys.executable, '-I', str(HERE / 'longp.py'), label, str(PORT), *os.environ['PROF_LONG'].split()], cwd=HERE)
 finally:
     (HERE / f"{label}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     p.terminate()
