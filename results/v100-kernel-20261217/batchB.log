@@ -1,0 +1,37 @@
+20 items, 55.0% right, 269 s
+40 items, 65.0% right, 535 s
+60 items, 68.3% right, 707 s
+80 items, 67.5% right, 1004 s
+time is up after 95 items (20 min): the rest is left unasked
+DONE B20-a4500-iq3-df2c70-0233-rtx30: 95 new items, 1202 s -> D:\DualGPU\tools\eval\bench3\results\B20-a4500-iq3-df2c70-0233-rtx30.jsonl
+{"ok": true}ready 111 s
+{"label": "B-v100-q3kxxs-0233", "test": "code", "rep": 0, "tokens": 512, "wall": 2.297, "tps": 294.4}
+{"label": "B-v100-q3kxxs-0233", "test": "prose", "rep": 0, "tokens": 512, "wall": 3.719, "tps": 146.8}
+{"label": "B-v100-q3kxxs-0233", "test": "technical", "rep": 0, "tokens": 512, "wall": 2.828, "tps": 224.4}
+{"label": "B-v100-q3kxxs-0233", "test": "code", "rep": 1, "tokens": 512, "wall": 2.375, "tps": 284.7}
+{"label": "B-v100-q3kxxs-0233", "test": "prose", "rep": 1, "tokens": 512, "wall": 3.625, "tps": 151.1}
+{"label": "B-v100-q3kxxs-0233", "test": "technical", "rep": 1, "tokens": 512, "wall": 2.797, "tps": 226.6}
+20 items, 70.0% right, 340 s
+40 items, 72.5% right, 859 s
+60 items, 71.7% right, 1083 s
+time is up after 67 items (20 min): the rest is left unasked
+DONE B20-v100-q3kxxs-0233: 67 new items, 1250 s -> D:\DualGPU\tools\eval\bench3\results\B20-v100-q3kxxs-0233.jsonl
+DONE
+Traceback (most recent call last):
+  File "D:\DualGPU\results\v100-kernel-20261217\prof.py", line 12, in <module>
+    cfg = json.loads(cfgpath.read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'var\\gv-iq3-res600.json'
+ready 111 s
+{"label": "B-v100-iq3-512k-lab", "test": "code", "rep": 0, "tokens": 512, "wall": 2.61, "tps": 250.5}
+{"label": "B-v100-iq3-512k-lab", "test": "prose", "rep": 0, "tokens": 512, "wall": 4.719, "tps": 114.5}
+{"label": "B-v100-iq3-512k-lab", "test": "technical", "rep": 0, "tokens": 512, "wall": 3.218, "tps": 193.1}
+{"label": "B-v100-iq3-512k-lab", "test": "code", "rep": 1, "tokens": 512, "wall": 2.672, "tps": 244.4}
+{"label": "B-v100-iq3-512k-lab", "test": "prose", "rep": 1, "tokens": 512, "wall": 4.563, "tps": 118.3}
+{"label": "B-v100-iq3-512k-lab", "test": "technical", "rep": 1, "tokens": 512, "wall": 3.218, "tps": 194.5}

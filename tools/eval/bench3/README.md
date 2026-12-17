@@ -7,14 +7,18 @@ is cut off.
 ## The 20-minute separating benchmark
 
 ```powershell
-python run.py --port 8900 --label MODEL-NAME --items items20.jsonl --minutes 20
+python run.py --port 8900 --label MODEL-NAME --items items64.jsonl
 python score.py MODEL-A MODEL-B
 python score.py --compare MODEL-A MODEL-B
 ```
 
 - `--port`: the port of the running server (launcher slot 0 is 8900).
-- `--minutes 20`: after 20 minutes no new item is asked. The item in progress is finished, never cut. Loading the model is
-  not counted.
+- `items64.jsonl`: a fixed set of 64 questions (8 per family), the first 64 of `items20.jsonl`. Every model answers all 64.
+  There is no time limit and no answer limit: the run ends when the last question is answered.
+- Measured time for the 64 questions: 12 minutes at 295 tok/s (A4500 IQ3_XXS), 18 minutes at 235 tok/s (V100 Q3_K_XXS).
+  A slower setup takes longer; nothing is skipped.
+- `--minutes N` still exists (stop asking new questions after N minutes) but is not used: it made faster setups answer
+  more questions than slower ones.
 - Run it once per model, with a different `--label` each time. Results go to `results/<label>.jsonl`. A stopped run can be
   started again with the same label: finished items are skipped.
 
@@ -48,15 +52,15 @@ tok/s, and the score of each family.
 right, and gives the chance that such a split comes from two equal models (exact sign test):
 
 - p below 0.05: a real difference.
-- p above 0.05: this run cannot tell them apart. Their intervals overlap; a longer run (`--minutes 40`) can narrow it.
+- p above 0.05: this run cannot tell them apart. Their intervals overlap; the full 240 questions (`--items items20.jsonl`, about an hour) can narrow it.
 
 ## Limits
 
-- **Not piloted.** The five levels were set from our earlier runs, not measured on a model. Look at the family scores of the
-  first run: a family at 100% or at 0% on every model adds nothing and its levels should be moved in `gen20.py`.
-- **How many items fit in 20 minutes is not measured.** At 6 to 15 seconds an item it is 80 to 200 items. With 100 items the
-  interval on one score is about 9 points wide each way; the paired test is sharper than that.
-- A faster setup answers more items in the same time. The comparison uses the shared items, so speed does not change it.
+- **First results (2026-12-17):** A4500 IQ3_XXS 70.3%, V100 Q3_K_XXS 71.9% on the 64 questions, no answer cut off; the
+  paired test shows no difference (p = 1.0). Families: arithmetic 100 and code 88-100 are near the ceiling, trace 25 and
+  state 38-50 are hard, the rest 62-88.
+- **64 questions give a wide interval,** about 11 points each way on one score. Two setups must differ by roughly 15 points,
+  or disagree on many questions in one direction, before the paired test calls it real.
 - It measures exactness and care, not knowledge or taste. A model can be better at writing and worse here.
 
 ## The first item set (`gen.py`, `items.jsonl`)
