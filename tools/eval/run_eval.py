@@ -23,9 +23,14 @@ HERE = Path(__file__).resolve().parent
 PY = sys.executable
 
 
-def chat(port, messages, max_tokens=512, tools=None, timeout=900):
+CUT_OFF = []   # one entry (the limit) per request that ended at its token limit
+
+
+def chat(port, messages, max_tokens=512, tools=None, timeout=7200):
     # models that always reason first (no thinking switch, e.g. Flint) get more room: "eval_token_scale" in the catalog
-    max_tokens = int(max_tokens * float(os.environ.get("EVAL_TOKEN_SCALE") or 1))
+    # No answer is cut off, with reasoning on or off: every request gets 50x its nominal room unless EVAL_TOKEN_SCALE says
+    # otherwise (2048 -> 102,400 tokens). The requests that still end at the limit are counted in CUT_OFF.
+    max_tokens = int(max_tokens * float(os.environ.get("EVAL_TOKEN_SCALE") or 50))
     body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0,
             "chat_template_kwargs": {"enable_thinking": False}}   # Muse Glimmer (removed) also needed "reasoning_strength": "low"; strict servers (YASAKANI) refuse unknown keys
     # models that ignore enable_thinking=false and write an unclosed <think> into the answer (DavidAU Qwen3.8-40B):
@@ -45,6 +50,8 @@ def chat(port, messages, max_tokens=512, tools=None, timeout=900):
         d = json.loads(r.read())
     wall = time.time() - t0
     msg = d["choices"][0]["message"]
+    if d["choices"][0].get("finish_reason") == "length":
+        CUT_OFF.append(max_tokens)
     tm = d.get("timings") or {}
     n = tm.get("predicted_n") or (d.get("usage") or {}).get("completion_tokens") or 0
     tps = tm.get("predicted_per_second") or (n / wall if wall > 0 else 0)

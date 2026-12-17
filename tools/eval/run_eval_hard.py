@@ -396,6 +396,8 @@ def main():
     pp = [x["prompt_tps"] for x in all_sp if x.get("prompt_tps")]
     res["speed"]["prompt_tps"] = round(max(pp), 0) if pp else None
     res["overall"] = round(sum(res["scores"].values()) / len(CATS), 1)
+    res["cut_off"] = len(R.CUT_OFF)   # answers that ended at the token limit (0 is the aim)
+    print(f"  cut off {len(R.CUT_OFF)} answers", flush=True)
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(f"  overall {res['overall']}  gen {res['speed']['gen_tps']} tok/s  -> {out}")
