@@ -18106,6 +18106,22 @@
                                                       ]
                                        },
                                        {
+                                           "id":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m",
+                                           "name":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m: V100 MAX SPEED - 272-279 tok/s code, 121-126 prose, 205-208 technical (score not measured yet) - V100 16 GB, Q3 (ISTA GSQ-RCO Q3_K_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Same engine and model as the FASTER V100 preset, with the picture model moved to the A4500 and --kv-resident 16384 --expert-cache 10240 (10,217 of 10,240 experts on the card): writing 272-279 code / 121-126 prose / 205-208 technical tok/s at a short prompt (FASTER preset 211 / 101 / 162). Hard suite not run yet. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-q3-k-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "strata-lab-mtp-a4500-1m",
                                            "name":  "strata-lab-mtp-a4500-1m: Score 94.9 (coding 93.8), 156-242 tok/s (avg 208) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP, 1M, pictures on V100",
                                            "kernel":  "strata-q4-0177",

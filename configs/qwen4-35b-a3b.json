@@ -1040,6 +1040,19 @@
       "bench": "Same lab engine and settings as the default, model ISTA GSQ-RCO Q3_K_XXS (rev fb2076cf): hard suite 94.4 reasoning on (coding 93.8, search 75 in 4 runs vs 87.5); writing 207-237 code, 111-118 prose, 193 avg in the suite (default 178). See results/strata-0181-20261215."
     },
     {
+      "name": "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-v100-lab8860-dflash2-q3-k-xxs-maxspeed-1m.json",
+          ""
+        ]
+      ],
+      "summary": "V100 MAX SPEED - 272-279 tok/s code, 121-126 prose, 205-208 technical (score not measured yet) - V100 16 GB, Q3 (ISTA GSQ-RCO Q3_K_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
+      "bench": "Same engine and model as the FASTER V100 preset, with the picture model moved to the A4500 and --kv-resident 16384 --expert-cache 10240 (10,217 of 10,240 experts on the card): writing 272-279 code / 121-126 prose / 205-208 technical tok/s at a short prompt (FASTER preset 211 / 101 / 162). Hard suite not run yet. See results/v100-kernel-20261217."
+    },
+    {
       "name": "strata-lab-mtp-a4500-1m",
       "kernel": "strata-q4-0177",
       "params": [
