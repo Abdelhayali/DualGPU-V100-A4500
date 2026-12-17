@@ -38,3 +38,17 @@ Diamond and LiveCodeBench v6, a different and larger test.
 
 Also checked: the engine stores the file's BF16 attn_k / attn_v (10 layers) as Q8_0 (#4741); a switch to keep them BF16
 fails at the first window ("blk.3.attn_k.weight is not served natively"): the native path has no BF16 kernel. Removed again.
+
+## llama.cpp on the A4500 alone (2026-12-17)
+
+Same Q4_K_S file + BF16 n-gram table, llama.cpp build 12973, `--device CUDA1 -ngl 999 --n-cpu-moe 8` (experts of the first 8 layers
+and the n-gram table in RAM), 128K, same 16-task coding test (`llama_a4500.py`).
+
+| Run | Coding | Failed | tok/s |
+|---|---|---|---|
+| llama.cpp, A4500 alone | 68.8 | regex, edit, rle, spiral_gen, json_min | 40.0 |
+| llama.cpp, both cards | 87.5 | regex, sudoku | 68.9 |
+| Strata, V100 alone (DFlash2, KV int8) | 87.5 | regex, rle | 147.7 |
+
+Same file and program, only the card and the expert split changed, and the score moved 18.7 points: Q4_K_S answers on this
+suite swing with tiny arithmetic differences, so one 16-task run does not rank it against IQ3_XXS (93.8).
