@@ -140,3 +140,28 @@ Q3_K_XXS long prompts (15K / 61K / 244K): 260 / 239 / 199 at 1M with the table s
 249 / 221 / 199 at 512K: no gain from a smaller context, the table skip only frees 256 MiB of the card.
 
 Public package for other V100 owners: https://github.com/Abdelhayali/v100_qwen4_35 (engine bundle as a release, prepare.py, run.py).
+
+## Old hard suite at xhigh, no answer cut off, pictures on the second card (2026-12-17)
+
+Speed is the best code-prompt run. Reasoning, agent, vision and long context are 100 in every run; no answer was cut off.
+
+| Card | File | Drafter, engine | Context | Code tok/s | Coding | Instructions | Search | Overall |
+|---|---|---|---|---|---|---|---|---|
+| A4500 | IQ3_XXS | DFlash2 0.7, 0.2.33 + RTX 30 switch | 1M | 324 | 81.2 | 83.3 | 87.5 | 93.1 |
+| A4500 | Q3_K_XXS | DFlash2 0.7, 0.2.33 + RTX 30 switch | 1M | 306 | 87.5 | 91.7 | 87.5 | 95.2 |
+| A4500 | IQ3_XXS | MTP 4 + 4-bit, 0.2.33 + RTX 30 switch | 1M | 295 | 87.5 | 83.3 | 87.5 | 94.0 |
+| A4500 | IQ3_XXS | MTP 4 + 4-bit, lab | 1M | 276 | 87.5 | 83.3 | 87.5 | 94.0 |
+| A4500 | Q4_K_S | DFlash2 0.7, 0.2.33 + RTX 30 switch | 1M | 220 | 81.2 | 100 | 75.0 | 93.7 |
+| V100 | Q3_K_XXS | DFlash2, lab | 1M | 294 | 75.0 | 91.7 | 87.5 | 93.5 |
+| V100 | Q3_K_XXS | DFlash2, 0.2.33 | 1M | 295 | 75.0 | 91.7 | 87.5 | 93.5 |
+| V100 | IQ3_XXS | DFlash2, lab | 512K | 274 | 75.0 | 75.0 | 75.0 | 89.3 |
+| V100 | IQ3_XXS | DFlash2, lab | 1M | 237 | 93.8 | 83.3 | 87.5 | 94.9 |
+| V100 | Q4_K_S | DFlash2, lab, not deterministic | 1M | 196 | 75.0 | 100 | 75.0 | 92.9 |
+
+Notes:
+- IQ3_XXS at 512K and at 1M are the same weights and scored 89.3 and 94.9, so about 5 points is spread on this suite. It does not rank these setups.
+- Coding is 16 tasks, one attempt each (6.25 points per task). At xhigh the V100 Q3_K_XXS run fails regex, intervals, edit and rle; at the default effort the same setup failed one or two (87.5-93.8). On `edit` it reasoned for 77,186 tokens and still returned a wrong answer. 12/16 against 15/16 is not a significant difference.
+- The lab engine and 0.2.33 give the same answers on the V100 (same failed tasks, same token counts).
+- Launcher option "Qwen4 A4500" (`configs/qwen4-a4500.json`): first entry loaded from the launcher wrote 320-327 code / 140-153 prose / 267-278 technical tok/s.
+
+Files: `hard/hard-X-*.json`, `batchX.log`.

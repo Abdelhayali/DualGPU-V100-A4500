@@ -1,0 +1,821 @@
+strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 2.0 s, on the GPU
+strata-vision: warmed up at 1024 image tokens in 0.5 s, 951 MiB of GPU memory
+[strata] 2026-12-17 20:00:59 engine started: D:/DualGPU/kernel/strata-q4lite-0183/strata.exe --serve --pack D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/pack --native D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/trunk40.gguf --native-dense-gguf D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/trunk40.gguf --ple-gguf C:/ssd-models/qwen4-iq3/Qwen4-35B-A3B-ngram-Q8_0.gguf --ple-io direct --kv int8 --max-context 1048576 --prefill 4096 --expert-cache auto --expert-profile D:\DualGPU\models\qwen4-35b-a3b\strata\expert-profile-40x256-uniform.bin --mtp D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/mtp-rt-blk40 --prompt-cache 4 --kv-resident 32768 --conversation-cache-mib 12288 --conversation-cache-min-tokens 1024 --deterministic --vision --spec 4 --spec-min-p 0.5 --mtp-q4 all
+strata: STRATA_RTX30_Q4: setting CUDA_MODULE_LOADING=LAZY (explicit CUDA_MODULE_LOADING or STRATA_RTX30_LAZY_MODULES=0 overrides)
+strata: deterministic mode ON (--deterministic / STRATA_DETERMINISTIC=1): every missed expert is computed on the GPU (--pcie-frac 1 unless you give one) and the prompt does not use CPU experts (STRATA_PREFILL_CPU_SHARE=0) and the window sizes follow a fixed cost table, not the round times (STRATA_SPEC_FIXED=1), so the same prompt and settings give the same answer on every run. Measured on an NVIDIA card with an IQ3_S pack: decode about 3% slower with the model mostly cached, none with a small expert cache; prompt speed and other cards and packs not measured yet
+strata: sm_86 (Ampere): 19 exact speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT QFUSE SMALL_UNR VERIFY_DEVICE_HITS
+strata generate: memory guard: limit 63.8 GiB (source: meminfo), current 16.5 GiB, reclaimable cache credited 0.0 GiB; available 47.3 GiB (MemAvailable 47.3 GiB), floor 2560 MiB
+strata generate: CPU expert kernels: AVX-2
+strata generate: WARNING: --max-context 1048576 is past the model's trained context of 262144 and no rope scaling is active: positions past it rotate by angles the model never saw, and it can lose track there. To extend the context: --rope-scaling yarn --rope-scale 4 (what setup writes above 262144)
+strata generate: native pack: D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/pack experts (largest blob 1.35 MB), token embedding BF16 in mapped host memory (970 MiB, 6.4 s)
+strata generate: 172 MiB of weights loaded from D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-iq3-xxs/pack in 0.2 s (392 canonical tensors skipped: served natively)
+native dense: blk.3.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.3.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.7.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.11.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.15.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.19.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.23.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.27.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.31.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.35.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_k.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+native dense: blk.39.attn_v.weight is BF16 in the file: served as Q8_0 like its siblings (#4741)
+strata: STRATA_HC_Q8=1: 0.33 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 490 native projection matrices, 1241.47 MiB of weights, in 8.9 s
+strata generate: PLE direct read probe: 57938 rows/s (fine)
+strata generate: the SSD is kept awake while rows are read: one page of the table after 100 ms without a read, until 60 s after the last request (STRATA_SSD_KEEPALIVE=0 turns it off)
+strata generate: profile D:\DualGPU\models\qwen4-35b-a3b\strata\expert-profile-40x256-uniform.bin: 10240 ranked pairs, built for 10240 slots
+strata generate: KV streaming: 32768 of 1048576 cells per QSA layer in VRAM, the K/V in 10.31 GiB of pinned RAM
+strata generate: PLE on, table 160003584 rows of C:/ssd-models/qwen4-iq3/Qwen4-35B-A3B-ngram-Q8_0.gguf
+strata mtp: --mtp-q4: 9 projections as Q4_0 (20.8 MiB)
+strata mtp: draft layer loaded (native Q4_K/Q4_K), 564 MiB of VRAM (experts 432, dense 61), files read in 1.76 s (279 MiB/s)
+strata generate: experimental native Q6_K head, 417177600 bytes, in 2.4 s
+strata generate: GPU 0: NVIDIA RTX A4500, compute capability 8.6
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 381 ms (STRATA_PREFILL_WARM=0 skips)
+strata: pinned-memory headroom: holding 800 MiB for the buffers allocated after the expert arena (released after it: 640 MiB; kept until needed: 160 MiB; STRATA_PIN_RESERVE_MIB changes it)
+strata generate: expert arena read unbuffered (0 of 16 probe reads from the file cache; 22.4 GiB available, 14.0 GiB of files)
+strata: pinned-memory headroom: 640 MiB handed back after the expert arena
+strata generate: expert arena: cudaHostRegister PORTABLE ok; large pages (2097152 B)
+strata generate: loaded 11.28 GiB at 0.16 GiB/s
+strata generate: hint: ~24x below what this hardware streams from a normal launch. If Strata is started by Task Scheduler or a service, register the task with Priority 4 (Normal) and 'Run with highest privileges' - the scheduler's defaults (Below normal + a least-privilege token) throttle the load. See docs/DETAILS.md ('Running it at startup').
+strata generate: CPU pool tasks/phase: 42 (automatic), participating threads: 14
+strata generate: CPU pool: 13 workers by default (14 physical cores, 28 logical processors; bounded by every physical core but the host's)
+strata generate: 13 pool workers on logical processors 2,4,6,8,10,12,14,16,18,20,22,24,26, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 2,4,...,26 (13 workers, one per physical core; host on 0)
+strata aux cpus: not available on this system
+strata generate: Windows WDDM (20.0 GiB): keeping 1280 MiB VRAM reserve (was 700 MiB) so the driver does not page GPU memory to host RAM (#6128/#5915; STRATA_WDDM_VRAM_FLOOR=0 or explicit --vram-reserve-mib N overrides)
+strata generate: expert cache auto: 14.04 GiB free, 1280 MiB reserved (+178 MiB for the draft head, +240 MiB for what is allocated after the cache) -> 10240 slots
+strata generate: expert cache 10240 slots, 11.28 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 10240 of 10240 slots from the profile in 1.3 s (9570 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 13 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.83)
+strata generate: token graph hit path: 10240 resident experts, decided on the device
+strata: prompt kernels: chunks of 1024 tokens or more run 39 of 40 layers on the fused kernels and 1 on the FP16 path; shorter chunks run 39 on the staged fused entry and 1 on the FP16 path.
+strata serve: Windows commit: 41.1 GiB left of a 103.8 GiB limit (RAM + page file); the page files may grow by 16.1 GiB more
+strata serve: every expert is in the GPU cache (10240 of 10240): the CPU prefill share has nothing to take, so it is not armed by default (STRATA_PREFILL_CPU_SHARE=auto forces it)
+strata serve: the prompt path borrows 2459 CUDA0 cache slots (2.71 GiB)
+strata prefill: chunk 4096 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: STRATA_GRAPH_PRIO: stream priorities side -5, cs / side2 -2, shared expert 0
+strata: exact bit-plane LM head enabled (Q6_K, +277.6 MiB VRAM; STRATA_VHEAD_BITPLANE=0 disables)
+strata verify: window up to 12 tokens, 82.2 MiB of device buffers (100% VRAM resident: zero-doorbell graph)
+strata mtp: draft head over 106299 tokens (170.3 MiB)
+strata mtp: --mtp-q4: draft head over 106299 tokens as Q4_0 (116.8 MiB read per step, was 170.3)
+strata serve: conversation cache: no SSD tier: no data folder (--pack is not under <data>/packs; --conversation-spill-dir sets one)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: 2176 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 2760 MiB were free; 584 MiB were taken since (priced: 178 MiB of draft head and buffers + 240 MiB for the rest), 406 MiB of it for the rest
+strata verify: capturing the 1-token window (2176 MiB of VRAM free)
+strata verify: the 1-token window's kernel node priorities (range 0..-5): 100 x prio -5; 667 x prio -2; 50 x prio 0; captured from the streams (50 forks, 50 tails noted)
+strata verify: captured the 1-token window (upload no error, sync no error) in 304.3 ms
+strata verify: capturing the 2-token window (2162 MiB of VRAM free)
+strata verify: the 2-token window's kernel node priorities (range 0..-5): 100 x prio -5; 747 x prio -2; 40 x prio 0; captured from the streams (50 forks, 50 tails noted)
+strata verify: captured the 2-token window (upload no error, sync no error) in 37.0 ms
+strata verify: capturing the 3-token window (2154 MiB of VRAM free)
+strata verify: the 3-token window's kernel node priorities (range 0..-5): 100 x prio -5; 767 x prio -2; 40 x prio 0; captured from the streams (50 forks, 50 tails noted)
+strata verify: captured the 3-token window (upload no error, sync no error) in 35.7 ms
+strata verify: capturing the 4-token window (2140 MiB of VRAM free)
+strata verify: the 4-token window's kernel node priorities (range 0..-5): 100 x prio -5; 767 x prio -2; 40 x prio 0; captured from the streams (50 forks, 50 tails noted)
+strata verify: captured the 4-token window (upload no error, sync no error) in 35.7 ms
+strata verify: capturing the 5-token window (2126 MiB of VRAM free)
+strata verify: the 5-token window's kernel node priorities (range 0..-5): 100 x prio -5; 772 x prio -2; 40 x prio 0; captured from the streams (50 forks, 50 tails noted)
+strata verify: captured the 5-token window (upload no error, sync no error) in 36.6 ms
+strata verify: capturing the 6-token window (2116 MiB of VRAM free)
+strata verify: the 6-token window's kernel node priorities (range 0..-5): 100 x prio -5; 769 x prio -2; 40 x prio 0; captured from the streams (50 forks, 50 tails noted)
+strata verify: captured the 6-token window (upload no error, sync no error) in 35.4 ms
+strata verify: capturing the 12-token window (2102 MiB of VRAM free)
+strata verify: the 12-token window's kernel node priorities (range 0..-5): 190 x prio -5; 1497 x prio -2; 80 x prio 0; captured from the streams (100 forks, 100 tails noted)
+strata verify: captured the 12-token window (upload no error, sync no error) in 63.9 ms
+strata serve: window warm-up: ms per width 1:101 2:88 3:81 4:83 5:16 6:18 12:27, total 963 ms
+strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata decode timing: 137 windows, avg T 3.93, 3.74 tokens/window, 12.81 ms/window = adapt wait 0.00 + verify 10.84 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.30) + commit/emit 0.18 + draft 1.78 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 597 ms (125.5 tok/s), 512 generated in 1755 ms (291.7 tok/s), drafts accepted 375 of 402, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.67% of 447690 block reads hit VRAM, 5.9 MiB read from RAM
+strata serve: conversation cache: skip parking (586 tokens, below the 1024 minimum; parked=0)
+strata decode timing: 300 windows, avg T 2.45, 1.71 tokens/window, 10.67 ms/window = adapt wait 0.00 + verify 9.30 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.38) + commit/emit 0.12 + draft 1.24 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 68 tokens = 0 reused + 68 read in 200 ms (340.1 tok/s), 512 generated in 3201 ms (159.9 tok/s), drafts accepted 212 of 434, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.76% of 603280 block reads hit VRAM, 5.8 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 2 drafts accepted
+strata serve: conversation cache: skip parking (579 tokens, below the 1024 minimum; parked=0)
+strata decode timing: 154 windows, avg T 3.82, 3.32 tokens/window, 12.63 ms/window = adapt wait 0.00 + verify 10.81 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.28) + commit/emit 0.16 + draft 1.65 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 73 tokens = 0 reused + 73 read in 429 ms (170.2 tok/s), 512 generated in 1945 ms (263.3 tok/s), drafts accepted 358 of 434, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.69% of 478880 block reads hit VRAM, 5.9 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 4 of 7 drafts accepted
+strata serve: conversation cache: skip parking (584 tokens, below the 1024 minimum; parked=0)
+strata decode timing: 137 windows, avg T 3.93, 3.74 tokens/window, 12.66 ms/window = adapt wait 0.00 + verify 10.82 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.16 + draft 1.68 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 421 ms (178.0 tok/s), 512 generated in 1735 ms (295.1 tok/s), drafts accepted 375 of 402, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.67% of 447690 block reads hit VRAM, 5.9 MiB read from RAM
+strata serve: conversation cache: skip parking (586 tokens, below the 1024 minimum; parked=0)
+strata decode timing: 300 windows, avg T 2.45, 1.71 tokens/window, 10.54 ms/window = adapt wait 0.00 + verify 9.19 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.11 + draft 1.23 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 68 tokens = 0 reused + 68 read in 193 ms (351.7 tok/s), 512 generated in 3161 ms (162.0 tok/s), drafts accepted 212 of 434, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.76% of 603280 block reads hit VRAM, 5.8 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 2 drafts accepted
+strata serve: conversation cache: skip parking (579 tokens, below the 1024 minimum; parked=0)
+strata decode timing: 154 windows, avg T 3.81, 3.32 tokens/window, 12.60 ms/window = adapt wait 0.00 + verify 10.79 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.03) + commit/emit 0.16 + draft 1.64 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 73 tokens = 0 reused + 73 read in 431 ms (169.2 tok/s), 512 generated in 1940 ms (263.9 tok/s), drafts accepted 358 of 433, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.69% of 478410 block reads hit VRAM, 5.9 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 3 of 3 drafts accepted
+strata serve: conversation cache: skip parking (584 tokens, below the 1024 minimum; parked=0)
+strata decode timing: 669 windows, avg T 3.62, 3.11 tokens/window, 12.77 ms/window = adapt wait 0.00 + verify 11.04 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.23) + commit/emit 0.16 + draft 1.56 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 100 tokens = 0 reused + 100 read in 467 ms (214.3 tok/s), 2080 generated in 8540 ms (243.6 tok/s), drafts accepted 1411 of 1750, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.92% of 6747770 block reads hit VRAM, 22.0 MiB read from RAM
+strata serve: suffix drafts: 33 windows, 225 of 255 drafts accepted
+strata serve: conversation cache: parked 2179 tokens in 76.8 ms; parked=1 bytes=160484804 evictions=0 snapshot_bytes=160484804 reused_kv_bytes=0
+strata decode timing: 297 windows, avg T 3.66, 3.10 tokens/window, 12.91 ms/window = adapt wait 0.00 + verify 11.24 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.16 + draft 1.50 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 85 tokens = 0 reused + 85 read in 521 ms (163.1 tok/s), 921 generated in 3833 ms (240.3 tok/s), drafts accepted 624 of 790, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.83% of 1442950 block reads hit VRAM, 10.2 MiB read from RAM
+strata serve: suffix drafts: 18 windows, 145 of 178 drafts accepted
+strata serve: conversation cache: skip parking (1005 tokens, below the 1024 minimum; parked=1)
+strata decode timing: 2953 windows, avg T 2.95, 2.32 tokens/window, 11.90 ms/window = adapt wait 0.00 + verify 10.31 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.28) + commit/emit 0.14 + draft 1.44 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 119 tokens = 0 reused + 119 read in 477 ms (249.3 tok/s), 6865 generated in 35139 ms (195.4 tok/s), drafts accepted 3912 of 5763, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.95% of 38568280 block reads hit VRAM, 70.3 MiB read from RAM
+strata serve: suffix drafts: 29 windows, 111 of 137 drafts accepted
+strata serve: conversation cache: parked 6983 tokens in 167.3 ms; parked=2 bytes=382941284 evictions=0 snapshot_bytes=222456480 reused_kv_bytes=0
+strata decode timing: 388 windows, avg T 2.87, 2.44 tokens/window, 11.57 ms/window = adapt wait 0.00 + verify 10.04 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.28) + commit/emit 0.13 + draft 1.39 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 610 ms (122.9 tok/s), 945 generated in 4488 ms (210.5 tok/s), drafts accepted 557 of 726, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.83% of 1493280 block reads hit VRAM, 10.3 MiB read from RAM
+strata serve: suffix drafts: 3 windows, 8 of 16 drafts accepted
+strata serve: conversation cache: skip parking (1019 tokens, below the 1024 minimum; parked=2)
+strata decode timing: 355 windows, avg T 3.51, 3.05 tokens/window, 12.66 ms/window = adapt wait 0.00 + verify 10.91 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.15 + draft 1.59 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 91 tokens = 0 reused + 91 read in 454 ms (200.4 tok/s), 1083 generated in 4493 ms (241.0 tok/s), drafts accepted 728 of 892, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.85% of 1967490 block reads hit VRAM, 11.8 MiB read from RAM
+strata serve: suffix drafts: 10 windows, 36 of 58 drafts accepted
+strata serve: conversation cache: parked 1173 tokens in 65.4 ms; parked=3 bytes=530474444 evictions=0 snapshot_bytes=147533160 reused_kv_bytes=0
+strata decode timing: 384 windows, avg T 3.73, 3.24 tokens/window, 13.11 ms/window = adapt wait 0.00 + verify 11.32 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.16 + draft 1.62 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 127 tokens = 0 reused + 127 read in 542 ms (234.3 tok/s), 1245 generated in 5036 ms (247.2 tok/s), drafts accepted 861 of 1050, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.87% of 2652790 block reads hit VRAM, 13.9 MiB read from RAM
+strata serve: suffix drafts: 30 windows, 139 of 156 drafts accepted
+strata serve: conversation cache: parked 1371 tokens in 69.8 ms; parked=4 bytes=680536156 evictions=0 snapshot_bytes=150061712 reused_kv_bytes=0
+strata decode timing: 182 windows, avg T 3.60, 3.03 tokens/window, 12.80 ms/window = adapt wait 0.00 + verify 11.05 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.15 + draft 1.59 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 101 tokens = 0 reused + 101 read in 529 ms (190.8 tok/s), 552 generated in 2329 ms (237.0 tok/s), drafts accepted 370 of 473, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.73% of 606160 block reads hit VRAM, 6.6 MiB read from RAM
+strata serve: suffix drafts: 13 windows, 57 of 63 drafts accepted
+strata serve: conversation cache: skip parking (652 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 4318 windows, avg T 3.33, 2.78 tokens/window, 12.91 ms/window = adapt wait 0.00 + verify 11.12 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.14 + draft 1.64 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 88 tokens = 0 reused + 88 read in 452 ms (194.7 tok/s), 12013 generated in 55745 ms (215.5 tok/s), drafts accepted 7695 of 10078, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.96% of 67918090 block reads hit VRAM, 121.9 MiB read from RAM
+strata serve: suffix drafts: 22 windows, 30 of 62 drafts accepted
+strata serve: conversation cache: parked 12100 tokens in 238.1 ms; parked=4 bytes=808509232 evictions=1 snapshot_bytes=288457880 reused_kv_bytes=0
+strata decode timing: 312 windows, avg T 3.27, 2.83 tokens/window, 12.35 ms/window = adapt wait 0.00 + verify 10.67 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.26) + commit/emit 0.15 + draft 1.52 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 88 tokens = 0 reused + 88 read in 715 ms (123.1 tok/s), 882 generated in 3853 ms (228.9 tok/s), drafts accepted 570 of 708, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.82% of 1345910 block reads hit VRAM, 9.8 MiB read from RAM
+strata serve: suffix drafts: 7 windows, 29 of 32 drafts accepted
+strata serve: conversation cache: skip parking (969 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 681 windows, avg T 3.64, 3.21 tokens/window, 13.04 ms/window = adapt wait 0.00 + verify 11.22 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.15 + draft 1.66 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 100 tokens = 0 reused + 100 read in 473 ms (211.6 tok/s), 2184 generated in 8881 ms (245.9 tok/s), drafts accepted 1503 of 1796, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.92% of 7130410 block reads hit VRAM, 23.0 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 0 of 5 drafts accepted
+strata serve: conversation cache: parked 2283 tokens in 74.2 ms; parked=4 bytes=747879156 evictions=2 snapshot_bytes=161826404 reused_kv_bytes=0
+strata decode timing: 331 windows, avg T 3.66, 3.35 tokens/window, 12.96 ms/window = adapt wait 0.00 + verify 11.14 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.16 + draft 1.65 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 74 tokens = 0 reused + 74 read in 538 ms (137.6 tok/s), 1109 generated in 4289 ms (258.6 tok/s), drafts accepted 778 of 881, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.84% of 1874820 block reads hit VRAM, 11.9 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 4 of 4 drafts accepted
+strata serve: conversation cache: parked 1182 tokens in 50.4 ms; parked=4 bytes=747982292 evictions=3 snapshot_bytes=147636296 reused_kv_bytes=0
+strata decode timing: 297 windows, avg T 3.23, 2.78 tokens/window, 12.24 ms/window = adapt wait 0.00 + verify 10.58 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.24) + commit/emit 0.15 + draft 1.50 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 103 tokens = 0 reused + 103 read in 531 ms (194.1 tok/s), 826 generated in 3636 ms (227.2 tok/s), drafts accepted 529 of 661, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.81% of 1229540 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: suffix drafts: 13 windows, 63 of 63 drafts accepted
+strata serve: conversation cache: skip parking (928 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 430 windows, avg T 3.06, 2.65 tokens/window, 11.93 ms/window = adapt wait 0.00 + verify 10.33 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.24) + commit/emit 0.14 + draft 1.45 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 95 tokens = 0 reused + 95 read in 458 ms (207.6 tok/s), 1138 generated in 5132 ms (221.7 tok/s), drafts accepted 708 of 885, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.86% of 2158490 block reads hit VRAM, 12.4 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 6 of 10 drafts accepted
+strata serve: conversation cache: parked 1232 tokens in 55.2 ms; parked=4 bytes=746181288 evictions=4 snapshot_bytes=148260708 reused_kv_bytes=0
+strata decode timing: 256 windows, avg T 3.55, 3.04 tokens/window, 12.73 ms/window = adapt wait 0.00 + verify 10.97 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.60 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 118 tokens = 0 reused + 118 read in 540 ms (218.5 tok/s), 779 generated in 3260 ms (239.0 tok/s), drafts accepted 523 of 652, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.80% of 1151430 block reads hit VRAM, 9.1 MiB read from RAM
+strata serve: suffix drafts: 10 windows, 50 of 50 drafts accepted
+strata serve: conversation cache: skip parking (896 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 109 windows, avg T 3.80, 3.60 tokens/window, 13.04 ms/window = adapt wait 0.00 + verify 11.18 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.18) + commit/emit 0.16 + draft 1.69 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 109 tokens = 0 reused + 109 read in 467 ms (233.6 tok/s), 392 generated in 1422 ms (275.7 tok/s), drafts accepted 283 of 305, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.60% of 316580 block reads hit VRAM, 5.1 MiB read from RAM
+strata serve: conversation cache: skip parking (500 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 656 windows, avg T 3.79, 3.44 tokens/window, 13.26 ms/window = adapt wait 0.00 + verify 11.38 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.15) + commit/emit 0.16 + draft 1.71 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 89 tokens = 0 reused + 89 read in 455 ms (195.6 tok/s), 2256 generated in 8699 ms (259.3 tok/s), drafts accepted 1600 of 1829, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.92% of 7241470 block reads hit VRAM, 23.6 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 4 of 5 drafts accepted
+strata serve: conversation cache: parked 2344 tokens in 74.8 ms; parked=4 bytes=620328892 evictions=5 snapshot_bytes=162605484 reused_kv_bytes=0
+strata decode timing: 48 windows, avg T 3.94, 3.60 tokens/window, 13.05 ms/window = adapt wait 0.00 + verify 11.16 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.16 + draft 1.72 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 81 tokens = 0 reused + 81 read in 566 ms (143.2 tok/s), 173 generated in 626 ms (276.3 tok/s), drafts accepted 125 of 141, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.19% of 79490 block reads hit VRAM, 2.6 MiB read from RAM
+strata serve: conversation cache: skip parking (253 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 72 windows, avg T 3.90, 3.57 tokens/window, 13.26 ms/window = adapt wait 0.00 + verify 11.36 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.23) + commit/emit 0.16 + draft 1.72 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 428 ms (175.2 tok/s), 257 generated in 955 ms (269.2 tok/s), drafts accepted 185 of 209, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.42% of 144290 block reads hit VRAM, 3.4 MiB read from RAM
+strata serve: conversation cache: skip parking (331 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 56 windows, avg T 3.73, 3.27 tokens/window, 12.94 ms/window = adapt wait 0.00 + verify 11.14 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.31) + commit/emit 0.15 + draft 1.64 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 89 tokens = 0 reused + 89 read in 444 ms (200.6 tok/s), 183 generated in 725 ms (252.5 tok/s), drafts accepted 127 of 153, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.29% of 97570 block reads hit VRAM, 2.8 MiB read from RAM
+strata serve: conversation cache: skip parking (271 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 116 windows, avg T 3.91, 3.61 tokens/window, 13.30 ms/window = adapt wait 0.00 + verify 11.39 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.16 + draft 1.74 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 71 tokens = 0 reused + 71 read in 440 ms (161.3 tok/s), 419 generated in 1543 ms (271.5 tok/s), drafts accepted 303 of 338, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.61% of 317640 block reads hit VRAM, 5.0 MiB read from RAM
+strata serve: conversation cache: skip parking (489 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 67 windows, avg T 3.90, 3.42 tokens/window, 13.08 ms/window = adapt wait 0.00 + verify 11.19 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.23) + commit/emit 0.16 + draft 1.73 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 63 tokens = 0 reused + 63 read in 192 ms (328.3 tok/s), 229 generated in 877 ms (261.3 tok/s), drafts accepted 162 of 194, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.40% of 121130 block reads hit VRAM, 2.9 MiB read from RAM
+strata serve: conversation cache: skip parking (291 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 84 windows, avg T 3.83, 3.31 tokens/window, 13.05 ms/window = adapt wait 0.00 + verify 11.17 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.23) + commit/emit 0.16 + draft 1.70 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 68 tokens = 0 reused + 68 read in 203 ms (335.2 tok/s), 278 generated in 1096 ms (253.7 tok/s), drafts accepted 194 of 238, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.49% of 171690 block reads hit VRAM, 3.5 MiB read from RAM
+strata serve: conversation cache: skip parking (345 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 39 windows, avg T 3.46, 3.18 tokens/window, 12.27 ms/window = adapt wait 0.00 + verify 10.56 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.16 + draft 1.55 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 435 ms (172.5 tok/s), 124 generated in 479 ms (259.1 tok/s), drafts accepted 85 of 96, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.96% of 48110 block reads hit VRAM, 2.0 MiB read from RAM
+strata serve: conversation cache: skip parking (198 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 56 windows, avg T 3.61, 3.25 tokens/window, 12.56 ms/window = adapt wait 0.00 + verify 10.76 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.16 + draft 1.63 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 433 ms (173.2 tok/s), 182 generated in 703 ms (258.8 tok/s), drafts accepted 126 of 146, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.24% of 84730 block reads hit VRAM, 2.6 MiB read from RAM
+strata serve: conversation cache: skip parking (256 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 45 windows, avg T 3.71, 3.36 tokens/window, 12.70 ms/window = adapt wait 0.00 + verify 10.89 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.18) + commit/emit 0.15 + draft 1.65 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 64 tokens = 0 reused + 64 read in 190 ms (336.9 tok/s), 151 generated in 571 ms (264.2 tok/s), drafts accepted 106 of 122, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.16% of 64220 block reads hit VRAM, 2.2 MiB read from RAM
+strata serve: conversation cache: skip parking (214 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 54 windows, avg T 3.91, 3.65 tokens/window, 13.12 ms/window = adapt wait 0.00 + verify 11.22 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.16 + draft 1.73 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 87 tokens = 0 reused + 87 read in 431 ms (201.9 tok/s), 197 generated in 709 ms (278.0 tok/s), drafts accepted 143 of 157, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.29% of 99820 block reads hit VRAM, 2.9 MiB read from RAM
+strata serve: conversation cache: skip parking (283 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 174 windows, avg T 3.84, 3.36 tokens/window, 13.11 ms/window = adapt wait 0.00 + verify 11.24 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.16 + draft 1.71 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 59 tokens = 0 reused + 59 read in 185 ms (319.2 tok/s), 585 generated in 2282 ms (256.4 tok/s), drafts accepted 411 of 494, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.73% of 592430 block reads hit VRAM, 6.5 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 3 drafts accepted
+strata serve: conversation cache: skip parking (643 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 134 windows, avg T 3.84, 3.51 tokens/window, 13.15 ms/window = adapt wait 0.00 + verify 11.29 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.16 + draft 1.70 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 73 tokens = 0 reused + 73 read in 430 ms (169.7 tok/s), 471 generated in 1762 ms (267.2 tok/s), drafts accepted 337 of 380, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.66% of 398650 block reads hit VRAM, 5.5 MiB read from RAM
+strata serve: conversation cache: skip parking (543 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 93 windows, avg T 3.83, 3.04 tokens/window, 13.07 ms/window = adapt wait 0.00 + verify 11.22 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.70 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 106 tokens = 0 reused + 106 read in 440 ms (240.8 tok/s), 283 generated in 1216 ms (232.8 tok/s), drafts accepted 190 of 263, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.55% of 219700 block reads hit VRAM, 3.9 MiB read from RAM
+strata serve: conversation cache: skip parking (388 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 69 windows, avg T 3.83, 3.20 tokens/window, 13.07 ms/window = adapt wait 0.00 + verify 11.21 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.16 + draft 1.70 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 85 tokens = 0 reused + 85 read in 441 ms (192.9 tok/s), 221 generated in 902 ms (245.0 tok/s), drafts accepted 152 of 195, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.41% of 130040 block reads hit VRAM, 3.1 MiB read from RAM
+strata serve: conversation cache: skip parking (305 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 77 windows, avg T 3.87, 3.49 tokens/window, 13.18 ms/window = adapt wait 0.00 + verify 11.29 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.17 + draft 1.72 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 70 tokens = 0 reused + 70 read in 431 ms (162.4 tok/s), 269 generated in 1015 ms (265.0 tok/s), drafts accepted 192 of 221, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.44% of 154310 block reads hit VRAM, 3.5 MiB read from RAM
+strata serve: conversation cache: skip parking (338 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 51 windows, avg T 3.82, 3.69 tokens/window, 12.96 ms/window = adapt wait 0.00 + verify 11.11 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.11) + commit/emit 0.16 + draft 1.68 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 435 ms (172.5 tok/s), 188 generated in 661 ms (284.5 tok/s), drafts accepted 137 of 144, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.21% of 83640 block reads hit VRAM, 2.7 MiB read from RAM
+strata serve: conversation cache: skip parking (262 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 98 windows, avg T 3.43, 2.67 tokens/window, 12.50 ms/window = adapt wait 0.00 + verify 10.77 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.27) + commit/emit 0.15 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 74 tokens = 0 reused + 74 read in 426 ms (173.5 tok/s), 262 generated in 1225 ms (213.8 tok/s), drafts accepted 164 of 238, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.52% of 176930 block reads hit VRAM, 3.4 MiB read from RAM
+strata serve: conversation cache: skip parking (335 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 49 windows, avg T 3.80, 3.45 tokens/window, 13.01 ms/window = adapt wait 0.00 + verify 11.18 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.16 + draft 1.67 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 75 tokens = 0 reused + 75 read in 428 ms (175.1 tok/s), 169 generated in 638 ms (265.1 tok/s), drafts accepted 120 of 137, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.18% of 75680 block reads hit VRAM, 2.5 MiB read from RAM
+strata serve: conversation cache: skip parking (243 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 49 windows, avg T 3.80, 3.33 tokens/window, 12.80 ms/window = adapt wait 0.00 + verify 10.98 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.16 + draft 1.66 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 57 tokens = 0 reused + 57 read in 170 ms (335.3 tok/s), 163 generated in 627 ms (259.8 tok/s), drafts accepted 114 of 137, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.19% of 68940 block reads hit VRAM, 2.3 MiB read from RAM
+strata serve: conversation cache: skip parking (219 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 58 windows, avg T 3.52, 3.21 tokens/window, 12.42 ms/window = adapt wait 0.00 + verify 10.69 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.57 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 85 tokens = 0 reused + 85 read in 444 ms (191.6 tok/s), 186 generated in 720 ms (258.3 tok/s), drafts accepted 128 of 146, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.26% of 91830 block reads hit VRAM, 2.7 MiB read from RAM
+strata serve: conversation cache: skip parking (270 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 99 windows, avg T 3.18, 2.36 tokens/window, 12.13 ms/window = adapt wait 0.00 + verify 10.45 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.29) + commit/emit 0.14 + draft 1.52 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 54 tokens = 0 reused + 54 read in 173 ms (312.7 tok/s), 234 generated in 1201 ms (194.8 tok/s), drafts accepted 135 of 216, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.48% of 138900 block reads hit VRAM, 2.9 MiB read from RAM
+strata serve: conversation cache: skip parking (287 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 40 windows, avg T 3.67, 3.33 tokens/window, 12.78 ms/window = adapt wait 0.00 + verify 10.97 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.16 + draft 1.64 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 56 tokens = 0 reused + 56 read in 172 ms (326.2 tok/s), 133 generated in 511 ms (260.1 tok/s), drafts accepted 93 of 107, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.02% of 49170 block reads hit VRAM, 1.9 MiB read from RAM
+strata serve: conversation cache: skip parking (188 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 442 windows, avg T 3.24, 2.62 tokens/window, 12.68 ms/window = adapt wait 0.00 + verify 11.01 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.14 + draft 1.52 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 48 tokens = 0 reused + 48 read in 166 ms (289.1 tok/s), 1156 generated in 5602 ms (206.3 tok/s), drafts accepted 714 of 991, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.87% of 2235100 block reads hit VRAM, 12.1 MiB read from RAM
+strata serve: conversation cache: parked 1203 tokens in 56.8 ms; parked=4 bytes=606396848 evictions=6 snapshot_bytes=147894360 reused_kv_bytes=0
+strata decode timing: 239 windows, avg T 3.05, 2.00 tokens/window, 11.94 ms/window = adapt wait 0.00 + verify 10.32 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.34) + commit/emit 0.13 + draft 1.48 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 60 tokens = 0 reused + 60 read in 262 ms (228.6 tok/s), 479 generated in 2855 ms (167.8 tok/s), drafts accepted 240 of 491, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.76% of 565820 block reads hit VRAM, 5.5 MiB read from RAM
+strata serve: conversation cache: skip parking (538 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 69 windows, avg T 3.45, 2.87 tokens/window, 12.49 ms/window = adapt wait 0.00 + verify 10.72 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.24) + commit/emit 0.15 + draft 1.61 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 64 tokens = 0 reused + 64 read in 192 ms (333.3 tok/s), 198 generated in 862 ms (229.8 tok/s), drafts accepted 129 of 169, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.35% of 102250 block reads hit VRAM, 2.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 1 drafts accepted
+strata serve: conversation cache: skip parking (261 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 325 windows, avg T 3.35, 2.63 tokens/window, 12.59 ms/window = adapt wait 0.00 + verify 10.87 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.14 + draft 1.56 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 61 tokens = 0 reused + 61 read in 189 ms (322.2 tok/s), 855 generated in 4091 ms (209.0 tok/s), drafts accepted 530 of 763, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.83% of 1353000 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: conversation cache: skip parking (915 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 206 windows, avg T 3.70, 3.11 tokens/window, 13.19 ms/window = adapt wait 0.00 + verify 11.38 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.15 + draft 1.65 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 39 tokens = 0 reused + 39 read in 130 ms (299.0 tok/s), 640 generated in 2717 ms (235.5 tok/s), drafts accepted 434 of 557, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.75% of 692070 block reads hit VRAM, 6.9 MiB read from RAM
+strata serve: suffix drafts: 7 windows, 27 of 35 drafts accepted
+strata serve: conversation cache: skip parking (678 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 32 windows, avg T 3.91, 3.31 tokens/window, 13.07 ms/window = adapt wait 0.00 + verify 11.22 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.10) + commit/emit 0.15 + draft 1.69 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 50 tokens = 0 reused + 50 read in 160 ms (312.1 tok/s), 106 generated in 418 ms (253.5 tok/s), drafts accepted 74 of 93, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.88% of 34700 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: conversation cache: skip parking (155 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 268 windows, avg T 3.22, 2.66 tokens/window, 12.50 ms/window = adapt wait 0.00 + verify 10.83 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.33) + commit/emit 0.14 + draft 1.52 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 56 tokens = 0 reused + 56 read in 171 ms (326.7 tok/s), 714 generated in 3349 ms (213.2 tok/s), drafts accepted 446 of 596, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.78% of 896460 block reads hit VRAM, 7.8 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 0 of 1 drafts accepted
+strata serve: conversation cache: skip parking (769 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 31 windows, avg T 3.65, 3.16 tokens/window, 12.54 ms/window = adapt wait 0.00 + verify 10.72 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.27) + commit/emit 0.16 + draft 1.65 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 60 tokens = 0 reused + 60 read in 187 ms (320.0 tok/s), 98 generated in 389 ms (252.1 tok/s), drafts accepted 67 of 82, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.88% of 35620 block reads hit VRAM, 1.6 MiB read from RAM
+strata serve: conversation cache: skip parking (157 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 136 windows, avg T 3.60, 3.04 tokens/window, 12.93 ms/window = adapt wait 0.00 + verify 11.11 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.15 + draft 1.66 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 62 tokens = 0 reused + 62 read in 192 ms (323.7 tok/s), 413 generated in 1758 ms (234.9 tok/s), drafts accepted 277 of 353, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.63% of 323890 block reads hit VRAM, 4.8 MiB read from RAM
+strata serve: conversation cache: skip parking (474 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 113 windows, avg T 3.84, 3.41 tokens/window, 13.25 ms/window = adapt wait 0.00 + verify 11.37 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.16) + commit/emit 0.17 + draft 1.70 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 68 tokens = 0 reused + 68 read in 205 ms (330.9 tok/s), 385 generated in 1497 ms (257.2 tok/s), drafts accepted 272 of 321, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.60% of 284720 block reads hit VRAM, 4.6 MiB read from RAM
+strata serve: conversation cache: skip parking (452 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 110 windows, avg T 3.40, 2.72 tokens/window, 12.59 ms/window = adapt wait 0.00 + verify 10.85 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.15 + draft 1.59 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 291 tokens = 0 reused + 291 read in 522 ms (557.1 tok/s), 299 generated in 1385 ms (215.9 tok/s), drafts accepted 189 of 264, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.64% of 406720 block reads hit VRAM, 6.0 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (302 tokens past the turn checkpoint at 287)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 55 windows, avg T 3.29, 2.80 tokens/window, 12.24 ms/window = adapt wait 0.00 + verify 10.55 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.15) + commit/emit 0.14 + draft 1.54 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 411 tokens = 287 reused + 124 read in 452 ms (274.2 tok/s), 154 generated in 673 ms (228.7 tok/s), drafts accepted 99 of 126, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.77% of 630610 block reads hit VRAM, 6.0 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (157 tokens past the turn checkpoint at 407)
+strata decode timing: 50 windows, avg T 3.24, 2.54 tokens/window, 12.22 ms/window = adapt wait 0.00 + verify 10.57 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.15) + commit/emit 0.14 + draft 1.50 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 589 tokens = 407 reused + 182 read in 465 ms (391.2 tok/s), 127 generated in 611 ms (207.9 tok/s), drafts accepted 77 of 112, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.80% of 899500 block reads hit VRAM, 7.2 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (130 tokens past the turn checkpoint at 585)
+strata decode timing: 42 windows, avg T 3.26, 2.55 tokens/window, 12.24 ms/window = adapt wait 0.00 + verify 10.57 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.15 + draft 1.51 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 729 tokens = 585 reused + 144 read in 459 ms (313.6 tok/s), 107 generated in 514 ms (208.2 tok/s), drafts accepted 65 of 95, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.82% of 1174070 block reads hit VRAM, 8.5 MiB read from RAM
+strata serve: conversation cache: skip parking (835 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 33 windows, avg T 3.79, 3.39 tokens/window, 13.11 ms/window = adapt wait 0.00 + verify 11.26 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.16 + draft 1.67 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 281 tokens = 0 reused + 281 read in 525 ms (535.1 tok/s), 112 generated in 433 ms (258.9 tok/s), drafts accepted 79 of 92, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.08% of 107570 block reads hit VRAM, 4.0 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (115 tokens past the turn checkpoint at 277)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 36 windows, avg T 3.25, 2.78 tokens/window, 12.00 ms/window = adapt wait 0.00 + verify 10.41 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.14 + draft 1.44 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 428 tokens = 277 reused + 151 read in 464 ms (325.5 tok/s), 100 generated in 432 ms (231.5 tok/s), drafts accepted 64 of 81, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.48% of 251510 block reads hit VRAM, 5.3 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 5 of 6 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (103 tokens past the turn checkpoint at 424)
+strata decode timing: 16 windows, avg T 3.38, 2.88 tokens/window, 12.22 ms/window = adapt wait 0.00 + verify 10.56 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.13) + commit/emit 0.17 + draft 1.47 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 569 tokens = 424 reused + 145 read in 453 ms (320.2 tok/s), 46 generated in 196 ms (235.2 tok/s), drafts accepted 30 of 38, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.54% of 335880 block reads hit VRAM, 6.2 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 3 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (49 tokens past the turn checkpoint at 565)
+strata decode timing: 53 windows, avg T 3.45, 2.58 tokens/window, 12.50 ms/window = adapt wait 0.00 + verify 10.76 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.31) + commit/emit 0.16 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 674 tokens = 565 reused + 109 read in 452 ms (241.1 tok/s), 137 generated in 663 ms (206.7 tok/s), drafts accepted 84 of 130, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.70% of 682360 block reads hit VRAM, 8.2 MiB read from RAM
+strata serve: conversation cache: skip parking (810 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 36 windows, avg T 3.64, 2.58 tokens/window, 12.74 ms/window = adapt wait 0.00 + verify 10.98 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.14 + draft 1.61 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 279 tokens = 0 reused + 279 read in 531 ms (525.6 tok/s), 93 generated in 459 ms (202.7 tok/s), drafts accepted 57 of 95, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.14% of 108000 block reads hit VRAM, 3.7 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (96 tokens past the turn checkpoint at 275)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 28 windows, avg T 3.43, 2.79 tokens/window, 12.27 ms/window = adapt wait 0.00 + verify 10.68 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.14 + draft 1.43 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 410 tokens = 275 reused + 135 read in 448 ms (301.5 tok/s), 78 generated in 344 ms (227.1 tok/s), drafts accepted 50 of 68, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.44% of 219290 block reads hit VRAM, 4.9 MiB read from RAM
+strata serve: suffix drafts: 3 windows, 4 of 11 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (81 tokens past the turn checkpoint at 406)
+strata decode timing: 19 windows, avg T 3.05, 2.53 tokens/window, 11.63 ms/window = adapt wait 0.00 + verify 10.07 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.18) + commit/emit 0.14 + draft 1.41 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 575 tokens = 406 reused + 169 read in 449 ms (376.1 tok/s), 48 generated in 221 ms (217.2 tok/s), drafts accepted 29 of 39, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.50% of 310880 block reads hit VRAM, 6.3 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (51 tokens past the turn checkpoint at 571)
+strata decode timing: 33 windows, avg T 3.09, 2.52 tokens/window, 11.82 ms/window = adapt wait 0.00 + verify 10.22 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.27) + commit/emit 0.14 + draft 1.45 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 676 tokens = 571 reused + 105 read in 439 ms (238.9 tok/s), 83 generated in 390 ms (212.9 tok/s), drafts accepted 50 of 69, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.62% of 499300 block reads hit VRAM, 7.7 MiB read from RAM
+strata serve: conversation cache: skip parking (758 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 32 windows, avg T 3.69, 3.00 tokens/window, 12.94 ms/window = adapt wait 0.00 + verify 11.17 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.15 + draft 1.61 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 295 tokens = 0 reused + 295 read in 531 ms (555.7 tok/s), 96 generated in 414 ms (231.9 tok/s), drafts accepted 64 of 86, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.05% of 103220 block reads hit VRAM, 3.9 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (99 tokens past the turn checkpoint at 291)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 43 windows, avg T 3.81, 3.28 tokens/window, 13.03 ms/window = adapt wait 0.00 + verify 11.20 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.08) + commit/emit 0.15 + draft 1.67 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 463 tokens = 291 reused + 172 read in 458 ms (375.5 tok/s), 141 generated in 560 ms (251.7 tok/s), drafts accepted 98 of 121, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.54% of 326010 block reads hit VRAM, 6.1 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 3 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (144 tokens past the turn checkpoint at 459)
+strata decode timing: 3 windows, avg T 3.00, 2.67 tokens/window, 10.22 ms/window = adapt wait 0.00 + verify 9.02 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.18) + commit/emit 0.13 + draft 1.05 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 609 tokens = 459 reused + 150 read in 466 ms (322.1 tok/s), 8 generated in 31 ms (260.9 tok/s), drafts accepted 5 of 6, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.55% of 344400 block reads hit VRAM, 6.2 MiB read from RAM
+strata serve: conversation cache: skip parking (616 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 26 windows, avg T 3.85, 3.46 tokens/window, 13.01 ms/window = adapt wait 0.00 + verify 11.18 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.16) + commit/emit 0.15 + draft 1.68 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 286 tokens = 0 reused + 286 read in 519 ms (550.6 tok/s), 90 generated in 338 ms (266.0 tok/s), drafts accepted 64 of 74, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.90% of 85180 block reads hit VRAM, 3.8 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (93 tokens past the turn checkpoint at 282)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 56 windows, avg T 3.30, 2.96 tokens/window, 12.28 ms/window = adapt wait 0.00 + verify 10.58 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.15 + draft 1.53 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 401 tokens = 282 reused + 119 read in 454 ms (262.3 tok/s), 166 generated in 687 ms (241.5 tok/s), drafts accepted 110 of 129, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.54% of 311830 block reads hit VRAM, 5.7 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 2 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (169 tokens past the turn checkpoint at 397)
+strata decode timing: 38 windows, avg T 3.24, 2.71 tokens/window, 12.21 ms/window = adapt wait 0.00 + verify 10.58 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.47 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 519 tokens = 397 reused + 122 read in 456 ms (267.5 tok/s), 103 generated in 464 ms (222.0 tok/s), drafts accepted 65 of 85, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.68% of 491820 block reads hit VRAM, 6.3 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 4 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (106 tokens past the turn checkpoint at 515)
+strata decode timing: 43 windows, avg T 3.23, 2.67 tokens/window, 12.19 ms/window = adapt wait 0.00 + verify 10.54 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.14 + draft 1.49 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 609 tokens = 515 reused + 94 read in 430 ms (218.7 tok/s), 115 generated in 524 ms (219.5 tok/s), drafts accepted 72 of 96, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.75% of 728320 block reads hit VRAM, 7.3 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 2 of 4 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (118 tokens past the turn checkpoint at 605)
+strata decode timing: 53 windows, avg T 3.19, 2.40 tokens/window, 12.07 ms/window = adapt wait 0.00 + verify 10.46 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.18) + commit/emit 0.13 + draft 1.47 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 701 tokens = 605 reused + 96 read in 431 ms (222.7 tok/s), 127 generated in 639 ms (198.6 tok/s), drafts accepted 74 of 116, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.80% of 1055650 block reads hit VRAM, 8.4 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 4 of 6 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (130 tokens past the turn checkpoint at 697)
+strata decode timing: 118 windows, avg T 3.06, 2.67 tokens/window, 12.16 ms/window = adapt wait 0.00 + verify 10.55 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.14 + draft 1.47 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 817 tokens = 697 reused + 120 read in 453 ms (264.7 tok/s), 315 generated in 1435 ms (219.5 tok/s), drafts accepted 197 of 243, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.85% of 1943360 block reads hit VRAM, 11.4 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 3 of 4 drafts accepted
+strata serve: conversation cache: parked 1131 tokens in 115.6 ms; parked=4 bytes=804273488 evictions=7 snapshot_bytes=345512936 reused_kv_bytes=0
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 43 windows, avg T 3.60, 2.77 tokens/window, 12.67 ms/window = adapt wait 0.00 + verify 10.90 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.62 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 290 tokens = 0 reused + 290 read in 634 ms (457.1 tok/s), 119 generated in 545 ms (218.4 tok/s), drafts accepted 76 of 112, 1 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.25% of 136700 block reads hit VRAM, 4.1 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (122 tokens past the turn checkpoint at 286)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 33 windows, avg T 3.58, 2.91 tokens/window, 12.61 ms/window = adapt wait 0.00 + verify 10.85 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.15 + draft 1.60 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 452 tokens = 286 reused + 166 read in 450 ms (369.1 tok/s), 96 generated in 416 ms (230.7 tok/s), drafts accepted 63 of 85, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.52% of 288340 block reads hit VRAM, 5.5 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (99 tokens past the turn checkpoint at 448)
+strata decode timing: 19 windows, avg T 3.74, 3.53 tokens/window, 12.90 ms/window = adapt wait 0.00 + verify 11.11 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.04) + commit/emit 0.15 + draft 1.63 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 670 tokens = 448 reused + 222 read in 474 ms (468.1 tok/s), 67 generated in 245 ms (273.3 tok/s), drafts accepted 48 of 52, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.56% of 418440 block reads hit VRAM, 7.5 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (70 tokens past the turn checkpoint at 666)
+strata decode timing: 3 windows, avg T 3.00, 2.00 tokens/window, 9.98 ms/window = adapt wait 0.00 + verify 8.81 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.11 + draft 1.04 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 723 tokens = 666 reused + 57 read in 186 ms (307.3 tok/s), 6 generated in 30 ms (200.3 tok/s), drafts accepted 3 of 6, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.65% of 532250 block reads hit VRAM, 7.5 MiB read from RAM
+strata serve: conversation cache: skip parking (728 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 112 windows, avg T 3.30, 2.62 tokens/window, 12.43 ms/window = adapt wait 0.00 + verify 10.74 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.15) + commit/emit 0.14 + draft 1.54 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 284 tokens = 0 reused + 284 read in 525 ms (540.6 tok/s), 293 generated in 1392 ms (210.5 tok/s), drafts accepted 181 of 258, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.63% of 395390 block reads hit VRAM, 5.8 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (296 tokens past the turn checkpoint at 280)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 94 windows, avg T 3.02, 2.29 tokens/window, 11.91 ms/window = adapt wait 0.00 + verify 10.35 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.16) + commit/emit 0.13 + draft 1.42 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 427 tokens = 280 reused + 147 read in 443 ms (331.5 tok/s), 215 generated in 1120 ms (192.0 tok/s), drafts accepted 121 of 190, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.79% of 776670 block reads hit VRAM, 6.5 MiB read from RAM
+strata serve: suffix drafts: 3 windows, 7 of 11 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (218 tokens past the turn checkpoint at 423)
+strata decode timing: 19 windows, avg T 3.79, 3.32 tokens/window, 13.01 ms/window = adapt wait 0.00 + verify 11.21 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.10) + commit/emit 0.18 + draft 1.60 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 542 tokens = 423 reused + 119 read in 446 ms (266.7 tok/s), 63 generated in 247 ms (254.9 tok/s), drafts accepted 44 of 53, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.82% of 884330 block reads hit VRAM, 6.5 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 5 of 7 drafts accepted
+strata decode timing: 32 windows, avg T 3.22, 2.41 tokens/window, 12.49 ms/window = adapt wait 0.00 + verify 10.83 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.22) + commit/emit 0.14 + draft 1.50 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 676 tokens = 604 reused + 72 read in 406 ms (177.4 tok/s), 77 generated in 400 ms (192.7 tok/s), drafts accepted 45 of 71, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.82% of 1073870 block reads hit VRAM, 7.6 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (80 tokens past the turn checkpoint at 672)
+strata decode timing: 30 windows, avg T 3.70, 2.80 tokens/window, 12.79 ms/window = adapt wait 0.00 + verify 10.99 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.26) + commit/emit 0.15 + draft 1.63 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 779 tokens = 672 reused + 107 read in 449 ms (238.2 tok/s), 84 generated in 384 ms (219.0 tok/s), drafts accepted 54 of 81, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.83% of 1308170 block reads hit VRAM, 8.7 MiB read from RAM
+strata serve: conversation cache: skip parking (862 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 38 windows, avg T 3.55, 3.03 tokens/window, 12.67 ms/window = adapt wait 0.00 + verify 10.92 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.15 + draft 1.59 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 299 tokens = 0 reused + 299 read in 533 ms (560.8 tok/s), 115 generated in 481 ms (238.9 tok/s), drafts accepted 77 of 97, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.15% of 122630 block reads hit VRAM, 4.2 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (118 tokens past the turn checkpoint at 295)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 41 windows, avg T 3.73, 3.29 tokens/window, 12.85 ms/window = adapt wait 0.00 + verify 11.02 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.15 + draft 1.67 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 438 tokens = 295 reused + 143 read in 459 ms (311.8 tok/s), 135 generated in 527 ms (256.2 tok/s), drafts accepted 94 of 112, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.55% of 319980 block reads hit VRAM, 5.8 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (138 tokens past the turn checkpoint at 434)
+strata decode timing: 42 windows, avg T 3.50, 3.12 tokens/window, 12.52 ms/window = adapt wait 0.00 + verify 10.80 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.14 + draft 1.57 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 598 tokens = 434 reused + 164 read in 468 ms (350.6 tok/s), 131 generated in 526 ms (249.0 tok/s), drafts accepted 89 of 105, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.68% of 568530 block reads hit VRAM, 7.4 MiB read from RAM
+strata serve: conversation cache: skip parking (728 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 13 windows, avg T 3.62, 3.08 tokens/window, 12.41 ms/window = adapt wait 0.00 + verify 10.65 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.16 + draft 1.59 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 399 tokens = 0 reused + 399 read in 559 ms (713.7 tok/s), 40 generated in 161 ms (247.9 tok/s), drafts accepted 27 of 34, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 97.89% of 52570 block reads hit VRAM, 4.5 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (43 tokens past the turn checkpoint at 395)
+strata decode timing: 18 windows, avg T 3.56, 3.28 tokens/window, 12.67 ms/window = adapt wait 0.00 + verify 10.95 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.13) + commit/emit 0.16 + draft 1.54 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 447 tokens = 395 reused + 52 read in 171 ms (304.5 tok/s), 59 generated in 228 ms (258.8 tok/s), drafts accepted 41 of 46, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.31% of 182900 block reads hit VRAM, 5.1 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (62 tokens past the turn checkpoint at 443)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 25 windows, avg T 3.84, 3.16 tokens/window, 13.07 ms/window = adapt wait 0.00 + verify 11.23 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.26) + commit/emit 0.16 + draft 1.67 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 628 tokens = 443 reused + 185 read in 506 ms (365.5 tok/s), 79 generated in 327 ms (241.8 tok/s), drafts accepted 54 of 71, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.49% of 347880 block reads hit VRAM, 7.1 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (82 tokens past the turn checkpoint at 624)
+strata decode timing: 86 windows, avg T 3.76, 3.38 tokens/window, 13.18 ms/window = adapt wait 0.00 + verify 11.32 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.17 + draft 1.69 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 744 tokens = 624 reused + 120 read in 479 ms (250.7 tok/s), 291 generated in 1134 ms (256.7 tok/s), drafts accepted 205 of 237, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.76% of 1070850 block reads hit VRAM, 10.4 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (294 tokens past the turn checkpoint at 740)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 5 windows, avg T 3.40, 3.20 tokens/window, 11.22 ms/window = adapt wait 0.00 + verify 9.76 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.15 + draft 1.30 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 1009 tokens = 740 reused + 269 read in 507 ms (530.1 tok/s), 16 generated in 56 ms (285.2 tok/s), drafts accepted 11 of 12, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.77% of 1121700 block reads hit VRAM, 10.4 MiB read from RAM
+strata decode timing: 168 windows, avg T 3.42, 3.01 tokens/window, 12.74 ms/window = adapt wait 0.00 + verify 11.00 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.15 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 1044 tokens = 1024 reused + 20 read in 66 ms (303.0 tok/s), 506 generated in 2141 ms (236.3 tok/s), drafts accepted 338 of 407, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.87% of 3047910 block reads hit VRAM, 15.6 MiB read from RAM
+strata serve: suffix drafts: 10 windows, 38 of 38 drafts accepted
+strata serve: conversation cache: parked 1549 tokens in 127.1 ms; parked=4 bytes=1006947680 evictions=8 snapshot_bytes=350934900 reused_kv_bytes=0
+strata decode timing: 15 windows, avg T 3.33, 3.20 tokens/window, 12.21 ms/window = adapt wait 0.00 + verify 10.43 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.08) + commit/emit 0.31 + draft 1.47 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 414 tokens = 0 reused + 414 read in 679 ms (609.6 tok/s), 48 generated in 183 ms (262.0 tok/s), drafts accepted 33 of 35, 1 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.00% of 58010 block reads hit VRAM, 4.7 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (51 tokens past the turn checkpoint at 410)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 8 windows, avg T 3.62, 3.50 tokens/window, 12.59 ms/window = adapt wait 0.00 + verify 10.92 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.17 + draft 1.48 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 490 tokens = 410 reused + 80 read in 442 ms (180.9 tok/s), 28 generated in 101 ms (278.0 tok/s), drafts accepted 20 of 21, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.68% of 98290 block reads hit VRAM, 5.2 MiB read from RAM
+strata decode timing: 175 windows, avg T 3.11, 2.51 tokens/window, 12.04 ms/window = adapt wait 0.00 + verify 10.41 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.14 + draft 1.48 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 593 tokens = 517 reused + 76 read in 421 ms (180.7 tok/s), 439 generated in 2107 ms (208.3 tok/s), drafts accepted 264 of 369, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.78% of 1198660 block reads hit VRAM, 10.4 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (442 tokens past the turn checkpoint at 589)
+strata decode timing: 5 windows, avg T 3.40, 3.20 tokens/window, 11.20 ms/window = adapt wait 0.00 + verify 9.75 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.14 + draft 1.30 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 739 tokens = 589 reused + 150 read in 466 ms (321.8 tok/s), 16 generated in 56 ms (285.7 tok/s), drafts accepted 11 of 12, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.79% of 1236010 block reads hit VRAM, 10.4 MiB read from RAM
+strata decode timing: 57 windows, avg T 3.30, 2.67 tokens/window, 12.26 ms/window = adapt wait 0.00 + verify 10.59 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.15 + draft 1.51 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 774 tokens = 754 reused + 20 read in 66 ms (301.7 tok/s), 152 generated in 699 ms (217.5 tok/s), drafts accepted 95 of 131, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.85% of 1673770 block reads hit VRAM, 10.4 MiB read from RAM
+strata serve: conversation cache: skip parking (925 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 11 windows, avg T 3.09, 2.27 tokens/window, 11.41 ms/window = adapt wait 0.00 + verify 9.92 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.08) + commit/emit 0.13 + draft 1.35 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 406 tokens = 0 reused + 406 read in 566 ms (717.4 tok/s), 25 generated in 126 ms (199.2 tok/s), drafts accepted 14 of 23, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 97.18% of 38720 block reads hit VRAM, 4.4 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (28 tokens past the turn checkpoint at 402)
+strata decode timing: 8 windows, avg T 3.62, 3.38 tokens/window, 12.40 ms/window = adapt wait 0.00 + verify 10.75 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.07) + commit/emit 0.16 + draft 1.47 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 434 tokens = 402 reused + 32 read in 123 ms (259.9 tok/s), 27 generated in 99 ms (272.3 tok/s), drafts accepted 19 of 21, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.88% of 103780 block reads hit VRAM, 4.7 MiB read from RAM
+strata decode timing: 40 windows, avg T 3.70, 3.52 tokens/window, 13.07 ms/window = adapt wait 0.00 + verify 11.29 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.62 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 510 tokens = 460 reused + 50 read in 153 ms (326.5 tok/s), 141 generated in 523 ms (269.6 tok/s), drafts accepted 101 of 108, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.57% of 378570 block reads hit VRAM, 6.6 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (144 tokens past the turn checkpoint at 506)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 30 windows, avg T 3.47, 3.17 tokens/window, 12.51 ms/window = adapt wait 0.00 + verify 10.78 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.12) + commit/emit 0.14 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 586 tokens = 506 reused + 80 read in 435 ms (184.1 tok/s), 95 generated in 375 ms (253.1 tok/s), drafts accepted 65 of 74, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.69% of 548130 block reads hit VRAM, 6.9 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (98 tokens past the turn checkpoint at 582)
+strata decode timing: 15 windows, avg T 2.93, 2.80 tokens/window, 11.47 ms/window = adapt wait 0.00 + verify 9.97 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.18) + commit/emit 0.14 + draft 1.34 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 616 tokens = 582 reused + 34 read in 120 ms (283.0 tok/s), 42 generated in 172 ms (244.1 tok/s), drafts accepted 27 of 29, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.74% of 667890 block reads hit VRAM, 6.9 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (45 tokens past the turn checkpoint at 612)
+strata decode timing: 3 windows, avg T 1.33, 1.00 tokens/window, 8.25 ms/window = adapt wait 0.00 + verify 7.61 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.09 + draft 0.53 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 679 tokens = 612 reused + 67 read in 215 ms (311.5 tok/s), 3 generated in 25 ms (121.3 tok/s), drafts accepted 0 of 1, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.78% of 781470 block reads hit VRAM, 6.9 MiB read from RAM
+strata serve: conversation cache: skip parking (681 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 14 windows, avg T 3.50, 2.79 tokens/window, 12.35 ms/window = adapt wait 0.00 + verify 10.68 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.04) + commit/emit 0.14 + draft 1.51 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 405 tokens = 0 reused + 405 read in 555 ms (729.5 tok/s), 39 generated in 173 ms (225.5 tok/s), drafts accepted 25 of 35, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 97.98% of 55310 block reads hit VRAM, 4.5 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (42 tokens past the turn checkpoint at 401)
+strata decode timing: 30 windows, avg T 3.63, 3.43 tokens/window, 12.76 ms/window = adapt wait 0.00 + verify 11.01 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.15) + commit/emit 0.15 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 456 tokens = 401 reused + 55 read in 181 ms (304.4 tok/s), 103 generated in 383 ms (269.1 tok/s), drafts accepted 73 of 79, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.44% of 251390 block reads hit VRAM, 5.6 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (106 tokens past the turn checkpoint at 452)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 146 windows, avg T 3.43, 2.95 tokens/window, 12.63 ms/window = adapt wait 0.00 + verify 10.89 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.23) + commit/emit 0.15 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 699 tokens = 452 reused + 247 read in 503 ms (491.3 tok/s), 430 generated in 1844 ms (233.2 tok/s), drafts accepted 284 of 355, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.80% of 1394980 block reads hit VRAM, 11.4 MiB read from RAM
+strata serve: suffix drafts: 6 windows, 21 of 25 drafts accepted
+strata serve: conversation cache: the reply this request replaces is not parked (433 tokens past the turn checkpoint at 695)
+strata decode timing: 7 windows, avg T 3.57, 3.43 tokens/window, 12.13 ms/window = adapt wait 0.00 + verify 10.50 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.09) + commit/emit 0.19 + draft 1.44 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 927 tokens = 695 reused + 232 read in 496 ms (468.1 tok/s), 24 generated in 85 ms (282.5 tok/s), drafts accepted 17 of 18, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.81% of 1460710 block reads hit VRAM, 11.4 MiB read from RAM
+strata decode timing: 38 windows, avg T 3.39, 3.11 tokens/window, 12.39 ms/window = adapt wait 0.00 + verify 10.69 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.20) + commit/emit 0.16 + draft 1.53 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 970 tokens = 950 reused + 20 read in 69 ms (290.4 tok/s), 118 generated in 471 ms (250.7 tok/s), drafts accepted 80 of 91, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.85% of 1838160 block reads hit VRAM, 11.4 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (121 tokens past the turn checkpoint at 966)
+strata decode timing: 156 windows, avg T 3.21, 2.67 tokens/window, 12.29 ms/window = adapt wait 0.00 + verify 10.60 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.26) + commit/emit 0.15 + draft 1.53 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 1122 tokens = 966 reused + 156 read in 479 ms (325.8 tok/s), 416 generated in 1917 ms (217.0 tok/s), drafts accepted 260 of 345, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.89% of 3520510 block reads hit VRAM, 15.5 MiB read from RAM
+strata serve: conversation cache: parked 1537 tokens in 131.1 ms; parked=4 bytes=1195124052 evictions=9 snapshot_bytes=350781856 reused_kv_bytes=0
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 9 windows, avg T 3.33, 2.67 tokens/window, 11.78 ms/window = adapt wait 0.00 + verify 10.18 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.10) + commit/emit 0.15 + draft 1.44 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 417 tokens = 0 reused + 417 read in 686 ms (607.7 tok/s), 24 generated in 106 ms (226.5 tok/s), drafts accepted 15 of 21, 1 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 96.87% of 35440 block reads hit VRAM, 4.5 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (27 tokens past the turn checkpoint at 413)
+strata decode timing: 11 windows, avg T 3.73, 3.00 tokens/window, 12.83 ms/window = adapt wait 0.00 + verify 11.11 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.17) + commit/emit 0.16 + draft 1.56 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 445 tokens = 413 reused + 32 read in 119 ms (268.8 tok/s), 33 generated in 141 ms (233.7 tok/s), drafts accepted 22 of 30, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.97% of 116110 block reads hit VRAM, 4.8 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (36 tokens past the turn checkpoint at 441)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 34 windows, avg T 3.91, 3.74 tokens/window, 13.41 ms/window = adapt wait 0.00 + verify 11.54 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.10) + commit/emit 0.17 + draft 1.69 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 529 tokens = 441 reused + 88 read in 447 ms (196.7 tok/s), 127 generated in 456 ms (278.5 tok/s), drafts accepted 93 of 99, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.48% of 316750 block reads hit VRAM, 6.6 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (130 tokens past the turn checkpoint at 525)
+strata decode timing: 9 windows, avg T 3.67, 3.00 tokens/window, 12.48 ms/window = adapt wait 0.00 + verify 10.80 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.09) + commit/emit 0.17 + draft 1.50 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 626 tokens = 525 reused + 101 read in 463 ms (218.2 tok/s), 27 generated in 112 ms (240.4 tok/s), drafts accepted 18 of 24, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.56% of 374270 block reads hit VRAM, 6.6 MiB read from RAM
+strata decode timing: 49 windows, avg T 3.51, 3.12 tokens/window, 12.71 ms/window = adapt wait 0.00 + verify 10.97 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.24) + commit/emit 0.15 + draft 1.58 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 710 tokens = 652 reused + 58 read in 173 ms (334.3 tok/s), 153 generated in 623 ms (245.6 tok/s), drafts accepted 104 of 123, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.73% of 810240 block reads hit VRAM, 8.7 MiB read from RAM
+strata serve: conversation cache: skip parking (862 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 14 windows, avg T 3.64, 3.50 tokens/window, 12.63 ms/window = adapt wait 0.00 + verify 10.90 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.06) + commit/emit 0.17 + draft 1.55 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 417 tokens = 0 reused + 417 read in 568 ms (734.0 tok/s), 49 generated in 177 ms (277.1 tok/s), drafts accepted 35 of 37, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.04% of 59630 block reads hit VRAM, 4.7 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (52 tokens past the turn checkpoint at 413)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 8 windows, avg T 3.62, 3.50 tokens/window, 12.43 ms/window = adapt wait 0.00 + verify 10.80 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.15 + draft 1.47 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 491 tokens = 413 reused + 78 read in 446 ms (174.8 tok/s), 28 generated in 99 ms (281.5 tok/s), drafts accepted 20 of 21, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.70% of 99990 block reads hit VRAM, 5.2 MiB read from RAM
+strata decode timing: 64 windows, avg T 3.69, 3.33 tokens/window, 12.93 ms/window = adapt wait 0.00 + verify 11.11 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.16 + draft 1.66 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 652 tokens = 518 reused + 134 read in 456 ms (293.9 tok/s), 213 generated in 828 ms (257.3 tok/s), drafts accepted 149 of 172, 3 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.61% of 552840 block reads hit VRAM, 8.7 MiB read from RAM
+strata serve: conversation cache: the reply this request replaces is not parked (216 tokens past the turn checkpoint at 648)
+strata decode timing: 5 windows, avg T 3.40, 3.20 tokens/window, 11.50 ms/window = adapt wait 0.00 + verify 10.03 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.02) + commit/emit 0.14 + draft 1.31 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 872 tokens = 648 reused + 224 read in 491 ms (456.5 tok/s), 16 generated in 58 ms (278.2 tok/s), drafts accepted 11 of 12, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.63% of 596840 block reads hit VRAM, 8.9 MiB read from RAM
+strata decode timing: 5 windows, avg T 3.00, 1.80 tokens/window, 11.05 ms/window = adapt wait 0.00 + verify 9.70 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.13) + commit/emit 0.12 + draft 1.21 + adapt join 0.00 + other 0.02; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 907 tokens = 887 reused + 20 read in 66 ms (303.5 tok/s), 9 generated in 55 ms (162.9 tok/s), drafts accepted 4 of 10, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.66% of 673790 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: conversation cache: skip parking (915 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 95 windows, avg T 3.91, 3.67 tokens/window, 13.37 ms/window = adapt wait 0.00 + verify 11.47 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.12) + commit/emit 0.16 + draft 1.72 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 291 tokens = 0 reused + 291 read in 523 ms (556.8 tok/s), 349 generated in 1270 ms (274.9 tok/s), drafts accepted 254 of 276, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.63% of 435320 block reads hit VRAM, 6.5 MiB read from RAM
+strata serve: conversation cache: skip parking (639 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 38 windows, avg T 3.92, 3.76 tokens/window, 13.20 ms/window = adapt wait 0.00 + verify 11.32 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.14) + commit/emit 0.18 + draft 1.69 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 293 tokens = 0 reused + 293 read in 500 ms (586.5 tok/s), 143 generated in 502 ms (285.0 tok/s), drafts accepted 105 of 111, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.21% of 138470 block reads hit VRAM, 4.4 MiB read from RAM
+strata serve: conversation cache: skip parking (435 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 56 windows, avg T 3.48, 2.71 tokens/window, 12.50 ms/window = adapt wait 0.00 + verify 10.76 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.24) + commit/emit 0.14 + draft 1.59 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 361 tokens = 0 reused + 361 read in 527 ms (685.4 tok/s), 152 generated in 700 ms (217.1 tok/s), drafts accepted 96 of 139, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.41% of 216920 block reads hit VRAM, 5.2 MiB read from RAM
+strata serve: conversation cache: skip parking (512 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 373 windows, avg T 3.93, 3.73 tokens/window, 13.49 ms/window = adapt wait 0.00 + verify 11.57 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.13) + commit/emit 0.15 + draft 1.76 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 302 tokens = 0 reused + 302 read in 510 ms (592.0 tok/s), 1390 generated in 5033 ms (276.2 tok/s), drafts accepted 1017 of 1093, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.88% of 3622160 block reads hit VRAM, 17.0 MiB read from RAM
+strata serve: conversation cache: parked 1691 tokens in 67.5 ms; parked=4 bytes=1201420136 evictions=10 snapshot_bytes=154190444 reused_kv_bytes=0
+strata decode timing: 158 windows, avg T 3.52, 2.90 tokens/window, 12.62 ms/window = adapt wait 0.00 + verify 10.85 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.19) + commit/emit 0.15 + draft 1.61 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 462 tokens = 0 reused + 462 read in 635 ms (727.7 tok/s), 458 generated in 1994 ms (229.7 tok/s), drafts accepted 300 of 398, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.76% of 965670 block reads hit VRAM, 9.3 MiB read from RAM
+strata serve: suffix drafts: 1 windows, 1 of 3 drafts accepted
+strata serve: conversation cache: skip parking (919 tokens, below the 1024 minimum; parked=4)
+strata decode timing: 71 windows, avg T 3.72, 3.31 tokens/window, 12.88 ms/window = adapt wait 0.00 + verify 11.03 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.28) + commit/emit 0.17 + draft 1.67 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 422 tokens = 0 reused + 422 read in 541 ms (780.7 tok/s), 235 generated in 914 ms (257.0 tok/s), drafts accepted 164 of 193, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.54% of 361180 block reads hit VRAM, 6.6 MiB read from RAM
+strata serve: conversation cache: skip parking (656 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 256 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 4269 windows, avg T 7.27, 7.03 tokens/window, 23.84 ms/window = adapt wait 0.00 + verify 21.41 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.12) + commit/emit 0.27 + draft 2.14 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 226 tokens = 0 reused + 226 read in 502 ms (449.9 tok/s), 30000 generated in 101783 ms (294.7 tok/s), drafts accepted 25731 of 26752, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.95% of 154391380 block reads hit VRAM, 304.4 MiB read from RAM
+strata serve: suffix drafts: 1955 windows, 21227 of 21243 drafts accepted
+strata decode timing: 36 windows, avg T 3.58, 2.97 tokens/window, 13.94 ms/window = adapt wait 0.00 + verify 11.66 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.25) + commit/emit 0.15 + draft 2.13 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 30244 tokens = 30225 reused + 19 read in 52 ms (363.6 tok/s), 107 generated in 502 ms (213.2 tok/s), drafts accepted 71 of 93, 1 checkpoints
+strata serve: KV streaming: 99.95% of 155146220 block reads hit VRAM, 305.7 MiB read from RAM
+strata serve: conversation cache: parked 30350 tokens in 550.1 ms; parked=4 bytes=1379811336 evictions=11 snapshot_bytes=523904136 reused_kv_bytes=0
+strata prefill: chunk 512 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 100 windows, avg T 3.86, 3.39 tokens/window, 13.32 ms/window = adapt wait 0.00 + verify 11.43 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.13) + commit/emit 0.16 + draft 1.72 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 276 tokens = 0 reused + 276 read in 1089 ms (253.5 tok/s), 339 generated in 1332 ms (254.5 tok/s), drafts accepted 239 of 286, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 99.64% of 428580 block reads hit VRAM, 6.2 MiB read from RAM
+strata serve: conversation cache: skip parking (614 tokens, below the 1024 minimum; parked=4)
+strata prefill: chunk 3433 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata decode timing: 69 windows, avg T 3.71, 3.12 tokens/window, 13.93 ms/window = adapt wait 0.00 + verify 11.85 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.21) + commit/emit 0.16 + draft 1.92 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 13733 tokens = 0 reused + 13733 read in 4165 ms (3297.1 tok/s), 215 generated in 961 ms (223.6 tok/s), drafts accepted 146 of 187, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 98.35% of 1329930 block reads hit VRAM, 88.3 MiB read from RAM
+strata serve: conversation cache: parked 13947 tokens in 267.6 ms; parked=4 bytes=1341222972 evictions=12 snapshot_bytes=312346536 reused_kv_bytes=0
+strata prefill: chunk 3434 tokens: STRATA_PF_HC_REGION on (the hyper-connection read's scratch is in the shared region);
+strata decode timing: 38 windows, avg T 3.76, 3.71 tokens/window, 13.75 ms/window = adapt wait 0.00 + verify 11.70 (GPU-reach wait 0.00 + per-layer host 0.00 [plan 0.00 actq 0.00 jobs 0.00 CPU 0.00] + stage 0.12) + commit/emit 0.16 + draft 1.88 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.00 (0.00 entries), VRAM hits 0.00, PCIe 0.00; 0.0 swaps/window
+strata serve: prompt 13738 tokens = 0 reused + 13738 read in 4445 ms (3090.9 tok/s), 141 generated in 522 ms (269.9 tok/s), drafts accepted 103 of 105, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: KV streaming: 97.34% of 749700 block reads hit VRAM, 80.2 MiB read from RAM

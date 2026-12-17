@@ -18263,6 +18263,256 @@
                                  }
                    },
                    {
+                       "id":  "qwen4-a4500",
+                       "name":  "Qwen4 A4500 (Qwen4-35B-A3B on the RTX A4500 20 GB: the new MAX SPEED setups on Strata 0.2.33 first, then the old lab-engine ones)",
+                       "desc":  "Text on the A4500, picture model on the V100 (the A4500-only entry keeps it on the A4500). See results/v100-kernel-20261217.",
+                       "files":  [
+
+                                 ],
+                       "model":  null,
+                       "presets":  [
+                                       {
+                                           "id":  "strata-0233-dflash2-iq3xxs-a4500-maxspeed-1m",
+                                           "name":  "strata-0233-dflash2-iq3xxs-a4500-maxspeed-1m: A4500 MAX SPEED - Score 93.1 at xhigh (coding 81.2), 152-328 tok/s (code 324-328, prose 152, technical 276) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), Strata 0.2.33 + DFlash2 0.7 + RTX 30 switch, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Fastest on code. Coding fails: roman_parse, sudoku, trie; instructions 83.3; search 87.5; the rest 100; 249 tok/s avg in the suite. Strata 0.2.33 (Qwen4 build 0.1.83) with the RTX 30 kernel switch (STRATA_RTX30_Q4_EXACT=1), text on the A4500, pictures on the V100, 1M context. Hard suite at xhigh with no answer cut off. Scores within about 5 points are run-to-run spread on this suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-0233-dflash2-iq3-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-0233-dflash2-q3kxxs-a4500-maxspeed-1m",
+                                           "name":  "strata-0233-dflash2-q3kxxs-a4500-maxspeed-1m: A4500 MAX SPEED Q3_K - Score 95.2 at xhigh (coding 87.5), 147-309 tok/s (code 306-309, prose 147, technical 260) - A4500 20 GB, Q3 (ISTA GSQ-RCO Q3_K_XXS), Strata 0.2.33 + DFlash2 0.7 + RTX 30 switch, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Highest suite score on the A4500. Coding fails: trie, rle; instructions 91.7; search 87.5; the rest 100; 234 tok/s avg in the suite. Strata 0.2.33 (Qwen4 build 0.1.83) with the RTX 30 kernel switch (STRATA_RTX30_Q4_EXACT=1), text on the A4500, pictures on the V100, 1M context. Hard suite at xhigh with no answer cut off. Scores within about 5 points are run-to-run spread on this suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-0233-dflash2-q3-k-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-0233-mtp4q4-iq3xxs-a4500-maxspeed-1m",
+                                           "name":  "strata-0233-mtp4q4-iq3xxs-a4500-maxspeed-1m: A4500 MAX SPEED PROSE - Score 94.0 at xhigh (coding 87.5), 162-295 tok/s (code 295, prose 162, technical 264) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), Strata 0.2.33 + MTP draft 4 + 4-bit drafter + RTX 30 switch, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Fastest on prose. Same failed tasks as the lab-engine MAX SPEED preset (coding: bigmul, sudoku; instructions 83.3; search 87.5), 240 tok/s avg in the suite (lab engine 224). Strata 0.2.33 (Qwen4 build 0.1.83) with the RTX 30 kernel switch (STRATA_RTX30_Q4_EXACT=1), text on the A4500, pictures on the V100, 1M context. Hard suite at xhigh with no answer cut off. Scores within about 5 points are run-to-run spread on this suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-0233-mtp4q4-iq3-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-0233-dflash2-q4ks-a4500-maxspeed-1m",
+                                           "name":  "strata-0233-dflash2-q4ks-a4500-maxspeed-1m: A4500 MAX SPEED Q4 - Score 93.7 at xhigh (coding 81.2, instructions 100, search 75), 108-232 tok/s (code 220-232, prose 108, technical 182-201) - A4500 20 GB, Q4 (ISTA GSQ-RCO Q4_K_S + BF16 table), Strata 0.2.33 + DFlash2 0.7 + RTX 30 switch, 1M, pictures on V100, not deterministic",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Q4_K_S with the BF16 n-gram table and no --deterministic: experts that do not fit on the card run on the CPU (deterministic: 195 tok/s code). Coding fails: 3 of 16; 197 tok/s avg in the suite. Strata 0.2.33 (Qwen4 build 0.1.83) with the RTX 30 kernel switch (STRATA_RTX30_Q4_EXACT=1), text on the A4500, pictures on the V100, 1M context. Hard suite at xhigh with no answer cut off. Scores within about 5 points are run-to-run spread on this suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-0233-dflash2-q4-k-s-bf16-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-mtp4q4-a4500-1m",
+                                           "name":  "strata-lab-mtp4q4-a4500-1m: OLD - MAX SPEED - Score 94.0 at xhigh (coding 87.5), 157-276 tok/s (avg 223) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP draft 4 + 4-bit drafter, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Same engine and model as the A4500 preset, MTP draft window 4 (--spec 4 --spec-min-p 0.5) and 4-bit draft layer (--mtp-q4 all): writing 276 code / 157 prose / 247 technical tok/s (A4500 preset 242/157/227), 16K prompt 255 tok/s writing, 3,569 t/s reading; hard suite at xhigh 94.0 (coding 87.5: bigmul, sudoku), 223 tok/s avg in the suite. See results/a4500-300tps-20261216.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-lab8860-mtp4q4-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-mtp-a4500-1m",
+                                           "name":  "strata-lab-mtp-a4500-1m: OLD - Score 94.9 (coding 93.8), 156-242 tok/s (avg 208) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Strata lab/best-qwen4-8860 (our CUDA 12.9 build), MTP drafter + KV int8, 1M YaRN off: hard suite 94.9 reasoning on (coding 93.8), same as Strata 0.1.77; writing 208 tok/s avg in the suite (old 203), 1M prompt 131 tok/s writing, 1,490 t/s reading. DFlash2 changes answers on the A4500 (coding 62.5-81.2).",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500-lab8860-mtp-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-mtp-a4500only-1m",
+                                           "name":  "strata-lab-mtp-a4500only-1m: OLD - Score 94.9 (coding 93.8), 156-242 tok/s (avg 208) - A4500 20 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + MTP, 1M, pictures on the A4500 too - A4500 ALONE (V100 free for a second model)",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Strata lab/best-qwen4-8860 (our CUDA 12.9 build), MTP drafter + KV int8, 1M YaRN off: hard suite 94.9 reasoning on (coding 93.8), same as Strata 0.1.77; writing 208 tok/s avg in the suite (old 203), 1M prompt 131 tok/s writing, 1,490 t/s reading. DFlash2 changes answers on the A4500 (coding 62.5-81.2). Same engine and model as the A4500 preset; only the picture reader moved to the A4500.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-a4500only-lab8860-mtp-vis-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       }
+                                   ],
+                       "setup":  {
+                                     "cmd":  [
+                                                 "{python}",
+                                                 "{cfg}/tools/qwen4-strata-setup.py",
+                                                 "--data",
+                                                 "{data}",
+                                                 "--model",
+                                                 "qwen4-35b-a3b"
+                                             ]
+                                 }
+                   },
+                   {
+                       "id":  "qwen4-v100",
+                       "name":  "Qwen4 V100 (Qwen4-35B-A3B on the Tesla V100 16 GB: the new MAX SPEED setups first, then the old ones with everything on the V100)",
+                       "desc":  "Text on the V100. The MAX SPEED setups keep the picture model on the A4500; the ALL ON V100 setups keep it on the V100. See results/v100-kernel-20261217.",
+                       "files":  [
+
+                                 ],
+                       "model":  null,
+                       "presets":  [
+                                       {
+                                           "id":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m",
+                                           "name":  "strata-lab-dflash2-q3kxxs-v100-maxspeed-1m: V100 MAX SPEED - Score 97.0 (coding 87.5, search 100), 150-297 tok/s (code 295, prose 153, technical 231) - V100 16 GB, Q3 (ISTA GSQ-RCO Q3_K_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Same engine and model as the FASTER V100 preset, with the picture model on the A4500 and --kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 450: all 10,240 experts are on the card, so the verify window runs without a host wait per layer (zero-doorbell graph). From the launcher: writing 293-297 code / 150-155 prose / 230-233 technical tok/s (FASTER preset 211 / 101 / 162); 15K prompt 259, 61K 233, 244K 195 tok/s writing, 2,190-2,670 t/s reading. Hard suite 97.0 reasoning on (coding 87.5: knapsack, rle; instructions 91.7; search 100; the rest 100), 204 tok/s avg in the suite. With 23 experts off the card the same setup scored 94.4 (coding 93.8, search 75): one or two tasks flip with the arithmetic path. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-q3-k-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-iq3xxs-v100-maxspeed-512k",
+                                           "name":  "strata-lab-dflash2-iq3xxs-v100-maxspeed-512k: V100 MAX SPEED IQ3 512K - Score 94.9 (coding 93.8), 141-266 tok/s (code 266, prose 141, technical 224) - V100 16 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + DFlash2, 512K context, pictures on A4500",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "IQ3_XXS with a 512K context instead of 1M and STRATA_ROPE_TABLE_SKIP=1: the per-cell tables are half the size, so all 10,240 experts fit on the card and the verify window runs without a host wait per layer (334 MiB free). From the launcher: writing 266 code / 141 prose / 224 technical tok/s (1M preset 243 / 119 / 196); 15K prompt 242, 61K 221, 244K 184 tok/s writing, 2,000-2,390 t/s reading. Hard suite 94.9 reasoning on (coding 93.8: roman_parse; instructions 83.3; search 87.5; the rest 100), 198 tok/s avg in the suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-iq3-xxs-maxspeed-512k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-iq3xxs-v100-maxspeed-1m",
+                                           "name":  "strata-lab-dflash2-iq3xxs-v100-maxspeed-1m: V100 MAX SPEED IQ3 - Score 94.4 (coding 93.8), 119-243 tok/s (code 243, prose 119, technical 196) - V100 16 GB, IQ3 (GSQ IQ3_XXS), NEW Strata + DFlash2, 1M, pictures on A4500",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Default V100 model with the picture model on the A4500 and --kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 600 (9,417 of 10,240 experts on the card, 348 MiB free). From the launcher: writing 243 code / 119 prose / 196 technical tok/s (DEFAULT preset 176 / 86 / 142); 15K prompt 208, 61K 197, 244K 174 tok/s writing, 2,000-2,380 t/s reading. Hard suite 94.4 reasoning on (coding 93.8: sudoku; instructions 91.7; search 87.5; vision 87.5: one clock picture; the rest 100), 181 tok/s avg in the suite. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-iq3-xxs-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-q4ks-v100-maxspeed-1m",
+                                           "name":  "strata-lab-dflash2-q4ks-v100-maxspeed-1m: V100 MAX SPEED Q4 - Score 92.6 (coding 81.2, search 75), 104-204 tok/s (code 204, prose 104, technical 164) - V100 16 GB, Q4 (ISTA GSQ-RCO Q4_K_S + BF16 table), NEW Strata + DFlash2, 1M, pictures on A4500, not deterministic",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Q4_K_S with the BF16 n-gram table, picture model on the A4500, --kv-resident 16384 --expert-cache 10240 --vram-reserve-mib 600 and no --deterministic: the 38% of experts that do not fit on the card are computed on the CPU instead of uploaded over PCIe (deterministic: 163 tok/s code). From the launcher: writing 204 code / 104 prose / 164 technical tok/s; 15K prompt 186, 61K 186, 244K 150 tok/s writing, 2,020-2,410 t/s reading. Hard suite 92.6 reasoning on (coding 81.2: bigmul, sudoku, rle; instructions 91.7; search 75; the rest 100), 166 tok/s avg. The same prompt can give slightly different wording between runs. See results/v100-kernel-20261217.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100-lab8860-dflash2-q4-k-s-bf16-maxspeed-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-v100only-1m",
+                                           "name":  "strata-lab-dflash2-v100only-1m: ALL ON V100 (old default) - Score 96.1 (coding 93.8), 95-194 tok/s (avg 178) - V100 16 GB alone, IQ3 (GSQ IQ3_XXS), NEW Strata + DFlash2, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Strata lab/best-qwen4-8860 (cobra91 #9141, our CUDA 12.9 build), DFlash2 drafter + KV int8, 1M YaRN off: hard suite 96.1 reasoning on (coding 93.8); writing 95-194 tok/s, 178 avg in the suite (old engine 143); 1M prompt reads at about 1,290 t/s. KV q4_0 dropped coding to 68.8.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100only-lab8860-dflash2-kvint8-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-q3kxxs-v100only-1m",
+                                           "name":  "strata-lab-dflash2-q3kxxs-v100only-1m: ALL ON V100 (old faster) - Score 94.4 (coding 93.8, search 75), 111-237 tok/s (avg 193) - V100 16 GB alone, Q3 (ISTA GSQ-RCO Q3_K_XXS), NEW Strata + DFlash2, 1M, pictures on V100",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Same lab engine and settings as the default, model ISTA GSQ-RCO Q3_K_XXS (rev fb2076cf): hard suite 94.4 reasoning on (coding 93.8, search 75 in 4 runs vs 87.5); writing 207-237 code, 111-118 prose, 193 avg in the suite (default 178). See results/strata-0181-20261215.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100only-lab8860-dflash2-q3-k-xxs-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       }
+                                   ],
+                       "setup":  {
+                                     "cmd":  [
+                                                 "{python}",
+                                                 "{cfg}/tools/qwen4-strata-setup.py",
+                                                 "--data",
+                                                 "{data}",
+                                                 "--model",
+                                                 "qwen4-35b-a3b"
+                                             ]
+                                 }
+                   },
+                   {
                        "id":  "surogate-3.7-35b",
                        "name":  "Surogate3.7-35B-A3B Q5_K_M (surogate, agentic fine-tune of Qwen3.5-35B-A3B, MoE, MTP built in, vision)",
                        "desc":  "surogate\u0027s Surogate 3.7: Qwen3.5-35B-A3B-Base with agentic post-training (tool use, multi-step work; their numbers: SWE-bench Verified 78.0, Terminal-Bench 2.1 76.4 with a retry / 61.8 single attempt, IFEval 94.1, GPQA 91.4). ~3B active, MTP head, vision, 1M context claimed. No GGUF was published: converted here from the BF16 weights (all 13 shards sha256-checked) and quantized to Q5_K_M without an imatrix. Same architecture as qwen3.6-35b-a3b, so the same launch settings. Sampling: generation_config (top_k 20, top_p 0.95) with temperature 0.7. ts = A4500,V100.",

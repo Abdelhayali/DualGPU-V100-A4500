@@ -1,0 +1,71 @@
+{
+ "exe": "D:/DualGPU/kernel/strata-q4lite-0183/strata.exe",
+ "args": [
+  "--pack",
+  "D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-q4-k-s/pack",
+  "--native",
+  "D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-q4-k-s/trunk40.gguf",
+  "--native-dense-gguf",
+  "D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-q4-k-s/trunk40.gguf",
+  "--ple-gguf",
+  "C:/ssd-models/qwen4-ple-bf16/Qwen4-35B-A3B-ngram-BF16.gguf",
+  "--ple-io",
+  "direct",
+  "--kv",
+  "int8",
+  "--max-context",
+  "1048576",
+  "--prefill",
+  "4096",
+  "--expert-cache",
+  "auto",
+  "--expert-profile",
+  "D:\\DualGPU\\models\\qwen4-35b-a3b\\strata\\expert-profile-40x256-uniform.bin",
+  "--prompt-cache",
+  "4",
+  "--kv-resident",
+  "32768",
+  "--conversation-cache-mib",
+  "12288",
+  "--conversation-cache-min-tokens",
+  "1024",
+  "--mtp-draft-vocab",
+  "D:/DualGPU/kernel/src-strata-lab8860/terminal/data/draft_vocab_en.bin",
+  "--spec",
+  "8",
+  "--draft-conf",
+  "0.7",
+  "--vision"
+ ],
+ "cwd": "D:/DualGPU/kernel/dl-strata-0233/control",
+ "tokenizer": "D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-q4-k-s/pack/tokenizer",
+ "model_name": "qwen4-35b-a3b",
+ "log": "D:/DualGPU/results/logs/qwen4-a4500-0233-dflash2-q4-k-s-bf16-maxspeed-1m.log",
+ "gpu": 1,
+ "cuda": 12,
+ "note": "Strata 0.2.33 (Qwen4 build 0.1.83) on the A4500 with STRATA_RTX30_Q4_EXACT=1, ISTA GSQ-RCO Q4_K_S + BF16 n-gram table, DFlash2 drafter at --draft-conf 0.7, no --deterministic (experts that miss the card run on the CPU), KV int8, 1M, pictures on the V100. 2026-12-17: 220-232 code / 108 prose / 182-201 technical tok/s; hard suite at xhigh, no cut-off: 93.7 (coding 81.2).",
+ "undeclared_tool_calls": "call",
+ "arch": "qwen4exp",
+ "drafting": "dflash2",
+ "dflash2": {
+  "pack": "D:/DualGPU/models/qwen4-35b-a3b/dflash2-radixark/qwen4-dflash2-q4_0.pack",
+  "tap": "block-input"
+ },
+ "user_args": [
+  "--draft-conf",
+  "0.7",
+  "--spec",
+  "8"
+ ],
+ "vision": {
+  "exe": "D:/DualGPU/kernel/strata-q4lite-0183/strata-vision.exe",
+  "mmproj": "D:/DualGPU/models/qwen4-35b-a3b/mmproj-F16.gguf",
+  "model": "D:/DualGPU/models/qwen4-35b-a3b/gsq-rco-q4-k-s/trunk40.gguf",
+  "max_tokens": 1024,
+  "gpu": true,
+  "cuda_device": 0
+ },
+ "env": {
+  "STRATA_RTX30_Q4_EXACT": "1"
+ }
+}

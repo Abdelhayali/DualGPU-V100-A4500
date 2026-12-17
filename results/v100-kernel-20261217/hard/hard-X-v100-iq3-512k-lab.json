@@ -1,0 +1,596 @@
+{
+ "label": "hard-X-v100-iq3-512k-lab",
+ "suite": "hard",
+ "scores": {
+  "coding": 75.0,
+  "reasoning": 100.0,
+  "ifeval": 75.0,
+  "search": 75.0,
+  "agent": 100.0,
+  "vision": 100.0,
+  "longctx": 100.0
+ },
+ "speed": {
+  "gen_tps": 195.5,
+  "prompt_tps": 1820.0
+ },
+ "log": [
+  {
+   "cat": "coding",
+   "task": "calc",
+   "ok": true,
+   "err": "",
+   "tokens": 2032,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 4917,
+   "reply": "```python\ndef evaluate(expr: str) -> float:\n    \"\"\"Evaluate an arithmetic expression (+ - * / and parentheses) without eval/exec/ast.\"\"\"\n    s = expr if isinstance(expr, str) else str(expr)\n    n = len(s)\n    i = 0\n\n    def skip_spaces():\n        nonlocal i\n        while i < n and s[i].isspace():\n            i += 1\n\n    def parse_number():\n        nonlocal i\n        start = i\n        while i < n and s[i].isdigit():\n            i += 1\n        if i < n and s[i] == '.':\n            i += 1\n            while i < n and s[i].isdigit():\n                i += 1\n        # optional scientific notation (e.g. 1e3, 2.5E-2)\n        if i < n and s[i] in 'eE':\n            j = i + 1\n            if j < n and s[j] in '+-':\n                j += 1\n            if j < n and s[j].isdigit():\n                i = j\n                while i < n and s[i].isdigit():\n                    i += 1\n        text = s[start:i]\n        if not text or text in ('.', '.e', '.E'):\n            raise ValueError(\"invalid number literal\")\n        try:\n            return float(text)\n        except ValueError:\n            raise ValueError(\"invalid number literal: %r\" % text)\n\n    def parse_atom():\n        nonlocal i\n        skip_spaces()\n        if i >= n:\n            raise ValueError(\"unexpected end of expression\")\n        c = s[i]\n        if c == '(':\n            i += 1\n            value = parse_expr()\n            skip_spaces()\n            if i >= n or s[i] != ')':\n                raise ValueError(\"missing closing parenthesis\")\n            i += 1\n            return value\n        if c == ')':\n            raise ValueError(\"unexpected ')'\")\n        if c in '+-':\n            i += 1\n            value = parse_atom()\n            return -value if c == '-' else value\n        if c.isdigit() or c == '.':\n            return parse_number()\n        raise ValueError(\"unexpected character %r at position %d\" % (c, i))\n\n    def parse_term():\n        nonlocal i\n        value = parse_atom()\n        while True:\n            skip_spaces()\n            if i < n and s[i] in '*/':\n                op = s[i]\n                i += 1\n                rhs = parse_atom()\n                if op == '*':\n                    value *= rhs\n                else:\n                    if rhs == 0:\n                        raise ZeroDivisionError(\"division by zero\")\n                    value /= rhs\n            else:\n                return value\n\n    def parse_expr():\n        nonlocal i\n        value = parse_term()\n        while True:\n            skip_spaces()\n            if i < n and s[i] in '+-':\n                op = s[i]\n                i += 1\n                rhs = parse_term()\n                value = value + rhs if op == '+' else value - rhs\n            else:\n                return value\n\n    result = parse_expr()\n    skip_spaces()\n    if i != n:\n        raise ValueError(\"unexpected trailing input at position %d\" % i)\n    return float(result)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "regex",
+   "ok": false,
+   "err": "AssertionError",
+   "tokens": 812,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1510,
+   "reply": "```python\ndef match(pattern: str, text: str) -> bool:\n    m, n = len(pattern), len(text)\n    # dp[i][j] = pattern[:i] matches text[:j]\n    dp = [[False] * (n + 1) for _ in range(m + 1)]\n    dp[0][0] = True\n\n    for i in range(1, m + 1):\n        pc = pattern[i - 1]\n        if pc == '*':\n            if i < 2:\n                continue  # malformed: '*' with no preceding element\n            x = pattern[i - 2]\n            for j in range(n + 1):\n                # zero occurrences of x\n                if dp[i - 2][j]:\n                    dp[i][j] = True\n                elif j > 0 and dp[i - 2][j - 1] and (x == '.' or x == text[j - 1]):\n                    dp[i][j] = True\n        else:\n            for j in range(1, n + 1):\n                if dp[i - 1][j - 1] and (pc == '.' or pc == text[j - 1]):\n                    dp[i][j] = True\n\n    return dp[m][n]\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "dijkstra_path",
+   "ok": false,
+   "err": "AssertionError",
+   "tokens": 2214,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 6393,
+   "reply": "```python\nimport heapq\n\n\ndef shortest(graph: dict, s, t) -> tuple[int, list]:\n    \"\"\"\n    Shortest path in a weighted directed graph {node: {neighbour: weight}}.\n    Returns (distance, path). Among equally short paths, the lexicographically\n    smallest node list is returned. Returns (-1, []) if t is unreachable.\n    \"\"\"\n    if s == t:\n        return (0, [s])\n\n    # --- Dijkstra from s (forward distances) ---\n    dist_s = {s: 0}\n    pq = [(0, s)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist_s.get(u, float('inf')):\n            continue\n        for v, w in graph.get(u, {}).items():\n            nd = d + w\n            if nd < dist_s.get(v, float('inf')):\n                dist_s[v] = nd\n                heapq.heappush(pq, (nd, v))\n\n    if t not in dist_s:\n        return (-1, [])\n    D = dist_s[t]\n\n    # --- Dijkstra from t on the reversed graph (distances to t) ---\n    rev = {}\n    for u, nbrs in graph.items():\n        for v, w in nbrs.items():\n            rev.setdefault(v, {})[u] = w\n\n    dist_t = {t: 0}\n    pq = [(0, t)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist_t.get(u, float('inf')):\n            continue\n        for v, w in rev.get(u, {}).items():\n            nd = d + w\n            if nd < dist_t.get(v, float('inf')):\n                dist_t[v] = nd\n                heapq.heappush(pq, (nd, v))\n\n    # --- Greedy reconstruction: always take the smallest usable neighbour ---\n    path = [s]\n    visited = {s}\n    cur = s\n    while cur != t:\n        nxt = None\n        for v in sorted(graph.get(cur, {})):\n            if v in visited:\n                continue\n            if v not in dist_s or v not in dist_t:\n                continue\n            if dist_s[v] + dist_t[v] == D:\n                nxt = v\n                break\n        if nxt is None:\n            return (-1, [])\n        path.append(nxt)\n        visited.add(nxt)\n        cur = nxt\n\n    return (D, path)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 614,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 2004,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    \"\"\"Return the maximum number of pairwise non-overlapping half-open intervals [start, end).\"\"\"\n    if not iv:\n        return 0\n\n    # Greedy: always take the interval that ends earliest.\n    intervals = sorted(iv, key=lambda p: (p[1], p[0]))\n\n    count = 0\n    last_end = None\n    for start, end in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": false,
+   "err": "IndexError: list index out of range",
+   "tokens": 1415,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3336,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    \"\"\"Multiply two non-negative decimal strings (no whole-string int conversion).\"\"\"\n    a = a.strip().lstrip('0') or '0'\n    b = b.strip().lstrip('0') or '0'\n    if a == '0' or b == '0':\n        return '0'\n\n    B = 10000  # base for chunked schoolbook multiplication\n\n    def chunks(s):\n        # little-endian list of base-B limbs\n        out = []\n        for i in range(len(s), 0, -B):\n            out.append(int(s[max(i - B, 0):i]))\n        return out\n\n    ca, cb = chunks(a), chunks(b)\n    res = [0] * (len(ca) + len(cb))\n\n    for i, x in enumerate(ca):\n        if x == 0:\n            continue\n        carry = 0\n        for j, y in enumerate(cb):\n            cur = res[i + j] + x * y + carry\n            res[i + j] = cur % B\n            carry = cur // B\n        k = i + len(cb)\n        while carry:\n            cur = res[k] + carry\n            res[k] = cur % B\n            carry = cur // B\n            k += 1\n\n    while len(res) > 1 and res[-1] == 0:\n        res.pop()\n\n    out = [str(res[-1])]\n    for i in range(len(res) - 2, -1, -1):\n        out.append(str(res[i]).zfill(4))\n    return ''.join(out)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "lru_ttl",
+   "ok": true,
+   "err": "",
+   "tokens": 1394,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3200,
+   "reply": "```python\nfrom collections import OrderedDict\nfrom typing import Any, Hashable, Optional, Tuple\n\n\nclass TTLCache:\n    \"\"\"Fixed-capacity cache with per-entry TTLs.\n\n    An entry stored at time ``t`` with ``ttl`` ``d`` is valid while ``now < t + d``.\n    Reads count as a use for LRU purposes.  When the cache is full, expired entries\n    are dropped first; if there is still no room, the least recently used entry is\n    evicted.\n    \"\"\"\n\n    __slots__ = (\"capacity\", \"_data\")\n\n    def __init__(self, capacity: int) -> None:\n        if capacity < 0:\n            raise ValueError(\"capacity must be non-negative\")\n        self.capacity = capacity\n        # key -> (value, expiry); ordered oldest -> newest, most recently used last\n        self._data: \"OrderedDict[Hashable, Tuple[Any, int]]\" = OrderedDict()\n\n    def put(self, key: Hashable, value: Any, now: int, ttl: int) -> None:\n        \"\"\"Insert or refresh ``key``; it expires at ``now + ttl``.\"\"\"\n        if self.capacity <= 0:\n            return\n\n        if key in self._data:\n            self._data[key] = (value, now + ttl)\n            self._data.move_to_end(key)\n            return\n\n        if len(self._data) >= self.capacity:\n            self._purge_expired(now)\n            while len(self._data) >= self.capacity:\n                self._data.popitem(last=False)\n\n        self._data[key] = (value, now + ttl)\n\n    def get(self, key: Hashable, now: int) -> Optional[Any]:\n        \"\"\"Return the value for ``key``, or None if absent/expired. Counts as a use.\"\"\"\n        entry = self._data.get(key)\n        if entry is None:\n            return None\n        value, expiry = entry\n        if now >= expiry:\n            del self._data[key]\n            return None\n        self._data.move_to_end(key)\n        return value\n\n    def _purge_expired(self, now: int) -> None:\n        for key in list(self._data):\n            if now >= self._data[key][1]:\n                del self._data[key]\n\n    def __len__(self) -> int:\n        return len(self._data)\n\n    def __repr__(self) -> str:\n        return f\"TTLCache(capacity={self.capacity}, size={len(self._data)})\"\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "topo",
+   "ok": true,
+   "err": "",
+   "tokens": 572,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1135,
+   "reply": "```python\nimport heapq\n\n\ndef course_order(n: int, prereq: list[tuple[int, int]]) -> list[int]:\n    if n <= 0:\n        return []\n\n    graph = [[] for _ in range(n)]\n    indeg = [0] * n\n\n    for a, b in prereq:\n        # (a, b) means b must come before a  ->  edge b -> a\n        if 0 <= a < n and 0 <= b < n:\n            graph[b].append(a)\n            indeg[a] += 1\n\n    heap = [i for i in range(n) if indeg[i] == 0]\n    heapq.heapify(heap)\n\n    order = []\n    while heap:\n        u = heapq.heappop(heap)\n        order.append(u)\n        for v in graph[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                heapq.heappush(heap, v)\n\n    return order if len(order) == n else []\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "edit",
+   "ok": true,
+   "err": "",
+   "tokens": 2800,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8759,
+   "reply": "```python\ndef edit_ops(a: str, b: str) -> int:\n    n, m = len(a), len(b)\n    if n == 0:\n        return m\n    if m == 0:\n        return n\n\n    d = [[0] * (m + 1) for _ in range(n + 1)]\n    for i in range(n + 1):\n        d[i][0] = i\n    for j in range(m + 1):\n        d[0][j] = j\n\n    for i in range(1, n + 1):\n        for j in range(1, m + 1):\n            cost = 0 if a[i - 1] == b[j - 1] else 1\n            best = min(\n                d[i - 1][j] + 1,        # deletion\n                d[i][j - 1] + 1,        # insertion\n                d[i - 1][j - 1] + cost  # substitution / match\n            )\n            if (i > 1 and j > 1\n                    and a[i - 1] == b[j - 2]\n                    and a[i - 2] == b[j - 1]):\n                best = min(best, d[i - 2][j - 2] + 1)  # adjacent transposition\n            d[i][j] = best\n\n    return d[n][m]\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "roman_parse",
+   "ok": true,
+   "err": "",
+   "tokens": 3060,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 9030,
+   "reply": "```python\nimport re\n\n_ROMAN_PATTERN = re.compile(\n    r\"^M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$\"\n)\n\n_VALUES = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n\n\ndef from_roman(s: str) -> int:\n    \"\"\"Convert a Roman numeral to an integer.\n\n    Only canonical (standard) numerals are accepted; anything else raises\n    ValueError (e.g. '', 'IIII', 'VV', 'IC', 'MMMM', 'iii', 'XIIY').\n    \"\"\"\n    if not isinstance(s, str):\n        raise ValueError(f\"expected str, got {type(s).__name__}\")\n\n    numeral = s.strip()\n    if not numeral:\n        raise ValueError(\"empty Roman numeral\")\n\n    if not _ROMAN_PATTERN.match(numeral):\n        raise ValueError(f\"invalid Roman numeral: {s!r}\")\n\n    total = 0\n    prev = 0\n    for ch in reversed(numeral):\n        value = _VALUES[ch]\n        if value < prev:          # subtractive pair, e.g. IV, IX, CM\n            total -= value\n        else:\n            total += value\n            prev = value\n    return total\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "days",
+   "ok": true,
+   "err": "",
+   "tokens": 4394,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 7401,
+   "reply": "```python\ndef _days_from_civil(y: int, m: int, d: int) -> int:\n    \"\"\"Days since 1970-01-01 for a Gregorian date (Howard Hinnant's algorithm).\"\"\"\n    if m <= 2:\n        y -= 1\n    era = y // 400\n    yoe = y - era * 400                      # [0, 399]\n    mp = m - 3 if m > 2 else m + 9           # March-based month index\n    doy = (153 * mp + 2) // 5 + d - 1        # [0, 365]\n    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy   # [0, 146096]\n    return era * 146097 + doe - 719468\n\n\ndef _parse(date_str: str) -> int:\n    parts = date_str.strip().split('-')\n    if len(parts) != 3:\n        raise ValueError(\"date must be in 'YYYY-MM-DD' format: %r\" % (date_str,))\n    y, m, d = int(parts[0]), int(parts[1]), int(parts[2])\n    if not (1 <= m <= 12):\n        raise ValueError(\"month out of range: %r\" % (date_str,))\n    return _days_from_civil(y, m, d)\n\n\ndef days_between(d1: str, d2: str) -> int:\n    \"\"\"Absolute number of days between two 'YYYY-MM-DD' Gregorian dates.\"\"\"\n    return abs(_parse(d1) - _parse(d2))\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "sudoku",
+   "ok": false,
+   "err": "ValueError: no solution",
+   "tokens": 1412,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 2909,
+   "reply": "```python\ndef solve(grid: list[list[int]]) -> list[list[int]]:\n    \"\"\"Solve a 9x9 sudoku (0 = empty) and return the solved grid.\"\"\"\n    g = [list(row) for row in grid]\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n    empties = []\n\n    for r in range(9):\n        for c in range(9):\n            v = g[r][c]\n            if v:\n                b = (r // 3) * 3 + c // 3\n                bit = 1 << v\n                if rows[r] & bit or cols[c] & bit or boxes[b] & bit:\n                    raise ValueError(\"invalid sudoku: duplicate in row/col/box\")\n                rows[r] |= bit\n                cols[c] |= bit\n                boxes[b] |= bit\n            else:\n                empties.append((r, c))\n\n    def candidates(r, c):\n        used = rows[r] | cols[c] | boxes[(r // 3) * 3 + c // 3]\n        return [v for v in range(1, 10) if not (used >> v) & 1]\n\n    def backtrack():\n        if not empties:\n            return True\n        best_i = -1\n        best_cands = None\n        for i, (r, c) in enumerate(empties):\n            cand = candidates(r, c)\n            if not cand:\n                return False\n            if best_cands is None or len(cand) < len(best_cands):\n                best_i, best_cands = i, cand\n                if len(cand) == 1:\n                    break\n        r, c = empties[best_i]\n        empties[best_i], empties[-1] = empties[-1], empties[best_i]\n        b = (r // 3) * 3 + c // 3\n        for v in best_cands:\n            bit = 1 << v\n            g[r][c] = v\n            rows[r] |= bit\n            cols[c] |= bit\n            boxes[b] |= bit\n            if backtrack():\n                return True\n            rows[r] &= ~bit\n            cols[c] &= ~bit\n            boxes[b] &= ~bit\n            g[r][c] = 0\n        empties[best_i], empties[-1] = empties[-1], empties[best_i]\n        return False\n\n    if not backtrack():\n        raise ValueError(\"no solution\")\n    return g\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "trie",
+   "ok": true,
+   "err": "",
+   "tokens": 667,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1570,
+   "reply": "```python\nfrom typing import Dict, List\n\n\nclass Autocomplete:\n    \"\"\"Prefix-based autocomplete ranking words by accumulated weight.\"\"\"\n\n    def __init__(self) -> None:\n        self._weights: Dict[str, int] = {}\n\n    def add(self, word: str, weight: int) -> None:\n        \"\"\"Add `weight` to `word` (re-adding accumulates).\"\"\"\n        self._weights[word] = self._weights.get(word, 0) + weight\n\n    def top(self, prefix: str, k: int) -> List[str]:\n        \"\"\"Up to k words starting with `prefix`, by weight desc, then alphabetically.\"\"\"\n        if k <= 0 or not prefix:\n            candidates = list(self._weights) if k > 0 else []\n        else:\n            candidates = [w for w in self._weights if w.startswith(prefix)]\n        candidates.sort(key=lambda w: (-self._weights[w], w))\n        return candidates[:k]\n\n    def __len__(self) -> int:\n        return len(self._weights)\n\n    def __contains__(self, word: str) -> bool:\n        return word in self._weights\n\n    def weight_of(self, word: str) -> int:\n        return self._weights.get(word, 0)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "knapsack",
+   "ok": true,
+   "err": "",
+   "tokens": 711,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1379,
+   "reply": "```python\ndef best_items(items: list[tuple[str, int, int]], cap: int) -> tuple[int, list[str]]:\n    if cap < 0:\n        return (0, [])\n    items = list(items)\n    n = len(items)\n    cap = int(cap)\n\n    # dp[i][c] = best value using the first i items with capacity c\n    dp = [[0] * (cap + 1) for _ in range(n + 1)]\n\n    for i in range(1, n + 1):\n        name, w, v = items[i - 1]\n        prev, cur = dp[i - 1], dp[i]\n        for c in range(cap + 1):\n            best = prev[c]\n            if 0 <= w <= c:\n                alt = prev[c - w] + v\n                if alt > best:\n                    best = alt\n            cur[c] = best\n\n    # Reconstruct one optimal subset\n    chosen: list[str] = []\n    c = cap\n    for i in range(n, 0, -1):\n        name, w, v = items[i - 1]\n        if dp[i][c] != dp[i - 1][c]:\n            chosen.append(name)\n            c -= w\n\n    return (dp[n][cap], sorted(chosen))\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "rle",
+   "ok": true,
+   "err": "",
+   "tokens": 725,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1513,
+   "reply": "```python\ndef encode(s: str) -> str:\n    \"\"\"Run-length encode: each run becomes <count><char>, count omitted if 1.\"\"\"\n    out = []\n    i = 0\n    n = len(s)\n    while i < n:\n        j = i\n        while j < n and s[j] == s[i]:\n            j += 1\n        count = j - i\n        if count > 1:\n            out.append(str(count))\n        out.append(s[i])\n        i = j\n    return ''.join(out)\n\n\ndef decode(s: str) -> str:\n    \"\"\"Decode a run-length encoded string of the form <count><char>.\"\"\"\n    out = []\n    i = 0\n    n = len(s)\n    while i < n:\n        j = i\n        while j < n and s[j].isdigit():\n            j += 1\n        if j == i:\n            count = 1\n        else:\n            count = int(s[i:j])\n        if j >= n:\n            raise ValueError(\"encoded string ends with a count but no character\")\n        out.append(s[j] * count)\n        i = j + 1\n    return ''.join(out)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "spiral_gen",
+   "ok": true,
+   "err": "",
+   "tokens": 731,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1266,
+   "reply": "```python\ndef spiral_matrix(n: int) -> list[list[int]]:\n    if n <= 0:\n        return []\n    matrix = [[0] * n for _ in range(n)]\n    top, bottom, left, right = 0, n - 1, 0, n - 1\n    value = 1\n    while top <= bottom and left <= right:\n        for c in range(left, right + 1):\n            matrix[top][c] = value\n            value += 1\n        top += 1\n        for r in range(top, bottom + 1):\n            matrix[r][right] = value\n            value += 1\n        right -= 1\n        if top <= bottom:\n            for c in range(right, left - 1, -1):\n                matrix[bottom][c] = value\n                value += 1\n            bottom -= 1\n        if left <= right:\n            for r in range(bottom, top - 1, -1):\n                matrix[r][left] = value\n                value += 1\n            left += 1\n    return matrix\n\n\ndef diag_sum(m: list[list[int]]) -> int:\n    n = len(m)\n    total = 0\n    for i in range(n):\n        total += m[i][i] + m[i][n - 1 - i]\n    if n % 2 == 1:\n        total -= m[n // 2][n // 2]\n    return total\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "json_min",
+   "ok": true,
+   "err": "",
+   "tokens": 2105,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3850,
+   "reply": "--------------------------------------\n    def _peek(self):\n        return self.s[self.i] if self.i < self.n else \"\"\n\n    def _skip_ws(self):\n        while self.i < self.n and self.s[self.i] in _WHITESPACE:\n            self.i += 1\n\n    def _fail(self, message):\n        raise JSONParseError(\"%s at position %d\" % (message, self.i))\n\n    def _expect(self, ch):\n        if self._peek() != ch:\n            self._fail(\"Expected %r\" % ch)\n        self.i += 1\n\n    # -- values ----------------------------------------------------------\n    def parse_document(self):\n        self._skip_ws()\n        value = self._parse_value()\n        self._skip_ws()\n        if self.i != self.n:\n            self._fail(\"Unexpected trailing data\")\n        return value\n\n    def _parse_value(self):\n        c = self._peek()\n        if c == \"\":\n            self._fail(\"Unexpected end of input\")\n        if c == \"{\":\n            return self._parse_object()\n        if c == \"[\":\n            return self._parse_array()\n        if c == '\"':\n            return self._parse_string()\n        if c == \"-\" or c in _DIGITS:\n            return self._parse_int()\n        if self.s.startswith(\"true\", self.i):\n            self.i += 4\n            return True\n        if self.s.startswith(\"false\", self.i):\n            self.i += 5\n            return False\n        if self.s.startswith(\"null\", self.i):\n            self.i += 4\n            return None\n        self._fail(\"Unexpected character %r\" % c)\n\n    def _parse_object(self):\n        self._expect(\"{\")\n        obj = {}\n        self._skip_ws()\n        if self._peek() == \"}\":\n            self.i += 1\n            return obj\n        while True:\n            self._skip_ws()\n            if self._peek() != '\"':\n                self._fail(\"Expected string key\")\n            key = self._parse_string()\n            self._skip_ws()\n            self._expect(\":\")\n            self._skip_ws()\n            obj[key] = self._parse_value()\n            self._skip_ws()\n            c = self._peek()\n            if c == \",\":\n                self.i += 1\n                continue\n            if c == \"}\":\n                self.i += 1\n                return obj\n            self._fail(\"Expected ',' or '}'\")\n\n    def _parse_array(self):\n        self._expect(\"[\")\n        arr = []\n        self._skip_ws()\n        if self._peek() == \"]\":\n            self.i += 1\n            return arr\n        while True:\n            self._skip_ws()\n            arr.append(self._parse_value())\n            self._skip_ws()\n            c = self._peek()\n            if c == \",\":\n                self.i += 1\n                continue\n            if c == \"]\":\n                self.i += 1\n                return arr\n            self._fail(\"Expected ',' or ']'\")\n\n    def _parse_string(self):\n        self._expect('\"')\n        out = []\n        while True:\n            if self.i >= self.n:\n                self._fail(\"Unterminated string\")\n            c = self.s[self.i]\n            if c == '\"':\n                self.i += 1\n                return \"\".join(out)\n            if c == \"\\\\\":\n                self.i += 1\n                if self.i >= self.n:\n                    self._fail(\"Unterminated escape sequence\")\n                e = self.s[self.i]\n                if e == '\"' or e == \"\\\\\":\n                    out.append(e)\n                    self.i += 1\n                else:\n                    self._fail(\"Invalid escape sequence '\\\\%s'\" % e)\n            else:\n                out.append(c)\n                self.i += 1\n\n    def _parse_int(self):\n        start = self.i\n        if self._peek() == \"-\":\n            self.i += 1\n        digits_start = self.i\n        while self.i < self.n and self.s[self.i] in _DIGITS:\n            self.i += 1\n        if self.i == digits_start:\n            self.i = start\n            self._fail(\"Invalid number\")\n        return int(self.s[start:self.i])\n\n\ndef parse(s: str):\n    \"\"\"Parse a JSON subset into Python objects (dict, list, str, int, bool, None).\"\"\"\n    return _Parser(s).parse_document()\n```"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A store raises a price by 20% and then lowers the new price ",
+   "ok": true,
+   "final": "50"
+  },
+  {
+   "cat": "reasoning",
+   "task": "Tom is twice as old as Ann. In 6 years Tom will be 1.5 times",
+   "ok": true,
+   "final": "6"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A tank fills in 6 hours with pipe A and in 4 hours with pipe",
+   "ok": true,
+   "final": "3"
+  },
+  {
+   "cat": "reasoning",
+   "task": "How many integers from 1 to 1000 are divisible by 3 or 5 but",
+   "ok": true,
+   "final": "401"
+  },
+  {
+   "cat": "reasoning",
+   "task": "What is the remainder when 7^2026 is divided by 10? Number o",
+   "ok": true,
+   "final": "answer:** 9"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A clock shows 3:40. What is the smaller angle between the ho",
+   "ok": true,
+   "final": "130"
+  },
+  {
+   "cat": "reasoning",
+   "task": "If 5 machines make 5 widgets in 5 minutes, how many minutes ",
+   "ok": true,
+   "final": "5"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A bag has 3 red and 5 blue balls. Two are drawn without repl",
+   "ok": true,
+   "final": "3/28"
+  },
+  {
+   "cat": "reasoning",
+   "task": "The sum of three consecutive odd integers is 159. What is th",
+   "ok": true,
+   "final": "55"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A car travels 120 km at 60 km/h and returns the same 120 km ",
+   "ok": true,
+   "final": "48"
+  },
+  {
+   "cat": "reasoning",
+   "task": "What day of the week was 1 January 2000? One word.",
+   "ok": true,
+   "final": "saturday"
+  },
+  {
+   "cat": "reasoning",
+   "task": "How many days are there from 15 March 2026 to 9 November 202",
+   "ok": true,
+   "final": "238"
+  },
+  {
+   "cat": "reasoning",
+   "task": "Five people A, B, C, D, E sit in a row. A is not at either e",
+   "ok": true,
+   "final": "a"
+  },
+  {
+   "cat": "reasoning",
+   "task": "I am a three-digit number. My digits sum to 13, my hundreds ",
+   "ok": true,
+   "final": "643"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A rectangle's length is 3 more than twice its width, and its",
+   "ok": true,
+   "final": "36"
+  },
+  {
+   "cat": "reasoning",
+   "task": "Each year a population grows by 10%. Starting from 10000, wh",
+   "ok": true,
+   "final": "13310"
+  },
+  {
+   "cat": "reasoning",
+   "task": "In a race, Ana finished ahead of Ben, Cara finished behind D",
+   "ok": true,
+   "final": "ben"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A sequence starts 2, 6, 12, 20, 30, ... What is the 10th ter",
+   "ok": true,
+   "final": "110"
+  },
+  {
+   "cat": "reasoning",
+   "task": "How many ways can the letters of the word LEVEL be arranged?",
+   "ok": true,
+   "final": "30"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A shirt costs $40 after a 20% discount. Sales tax of 10% is ",
+   "ok": true,
+   "final": "6"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write exactly 3 sentences about the ocean. Every sentence mu",
+   "ok": true,
+   "rules": {
+    "sentences": true,
+    "all_sentences_end": true,
+    "word_count_exact": true
+   },
+   "reply": "The ocean stretches past every horizon in wave after wave of endless blue! Salt wind races across its surface while hidden currents carve canyons that no map has ever recorded! Somewhere beneath that "
+  },
+  {
+   "cat": "ifeval",
+   "task": "List 5 programming languages as a JSON object whose keys are",
+   "ok": true,
+   "rules": {
+    "json_obj_len": true,
+    "json_values_int": true
+   },
+   "reply": "```json\n{\n  \"C\": 1972,\n  \"Python\": 1991,\n  \"Java\": 1995,\n  \"JavaScript\": 1995,\n  \"Rust\": 2015\n}\n```"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a haiku-like poem of exactly 3 lines about autumn, all",
+   "ok": false,
+   "rules": {
+    "lines": true,
+    "lowercase": true,
+    "no_char": false
+   },
+   "reply": "autumn wind blows cold\ngold and rust across dark hills\ncold frost comes at dawn"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Answer with exactly two paragraphs separated by a line conta",
+   "ok": true,
+   "rules": {
+    "paragraphs_sep": true,
+    "para_starts": true
+   },
+   "reply": "First, sleep is when the body and brain do work that cannot be postponed or outsourced. During slow-wave sleep, the brain replays the day's experiences, transferring information from short-term storag"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Give 4 tips for studying as a numbered list (1. 2. 3. 4.), e",
+   "ok": true,
+   "rules": {
+    "numbered": true,
+    "max_words_per_item": true,
+    "endswith": true
+   },
+   "reply": "1. Use active recall instead of passive rereading.\n2. Study in focused 25-minute blocks.\n3. Test yourself before you feel ready.\n4. Sleep well; memory consolidates overnight.\n\nGood luck!"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a title for an article about solar energy. It must be ",
+   "ok": true,
+   "rules": {
+    "regex_full": true,
+    "bracket_words": true,
+    "title_case": true
+   },
+   "reply": "[[Powering Tomorrow With Solar Energy]]"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Describe a cat in exactly 25 words. Do not use any commas.",
+   "ok": false,
+   "rules": {
+    "word_count": true,
+    "no_char": false
+   },
+   "reply": "A small predator wrapped in velvet fur. Amber eyes narrow. Whiskers twitch. Tail flicks like a question mark. She stretches, yawns, then sleeps in sunlight."
+  },
+  {
+   "cat": "ifeval",
+   "task": "Reply with a valid Python list of exactly 6 distinct prime n",
+   "ok": true,
+   "rules": {
+    "pylist_primes": true
+   },
+   "reply": "[53, 59, 61, 67, 71, 73]"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write three bullet points ('- ') about rain. The first must ",
+   "ok": true,
+   "rules": {
+    "bullet_word_counts": true
+   },
+   "reply": "- Rain falls softly tonight.\n- Drops patter against the tin roof.\n- After the storm, rain nourishes the thirsty earth."
+  },
+  {
+   "cat": "ifeval",
+   "task": "Spell the word 'strawberry' backwards in uppercase letters, ",
+   "ok": true,
+   "rules": {
+    "exact_lines": true
+   },
+   "reply": "YRREBWARTS\n3"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a sentence that contains the words 'river', 'silver' a",
+   "ok": true,
+   "rules": {
+    "ordered_words": true,
+    "word_range": true,
+    "endswith": true
+   },
+   "reply": "Does the river turn silver under the quiet, moonlit sky?"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Output the numbers from 1 to 20, separated by commas without",
+   "ok": false,
+   "rules": {
+    "exact": false
+   },
+   "reply": "1,2,X,4,5,X,Y,8,X,10,11,X,13,Y,X,16,17,X,19,20\n\nNote: no \"XY\" appears, since the smallest number that's a multiple of both 3 and 7 is 21, which is beyond 20."
+  },
+  {
+   "cat": "search",
+   "task": "Who won the 2026 Tour de Volta, and in which city was the wi",
+   "ok": true,
+   "searches": 7,
+   "reply": "**Marta Kessler, Freiburg**\n\n- The 2026 Tour de Volta was won by German rider **Marta Kessler** (Velo Nord), her second title there, ahead of runner-up Joel Ruiz.\n- Kessler was born 14 May 1997 in **F"
+  },
+  {
+   "cat": "search",
+   "task": "Which company makes the Aurora X9 drone, and in which countr",
+   "ok": true,
+   "searches": 3,
+   "reply": "**SkyForge Robotics** makes the Aurora X9 drone, and the company is headquartered in **Tallinn, Estonia**.\n\nA few additional details from the search results:\n- **Founded:** 2018\n- **CEO:** Priit Kask\n"
+  },
+  {
+   "cat": "search",
+   "task": "In which city is the band that released the album 'Glass Riv",
+   "ok": true,
+   "searches": 5,
+   "reply": "**Galway, Ireland.**\n\nThe album *Glass Rivers* (2019) was released by **Echo Harbor**, an indie band formed in 2014 in Galway, Ireland, fronted by singer Aoife Byrne. Its second single was \"Lantern.\""
+  },
+  {
+   "cat": "search",
+   "task": "By how many people did Norvale's population grow between 201",
+   "ok": true,
+   "searches": 3,
+   "reply": "27,300"
+  },
+  {
+   "cat": "search",
+   "task": "What is the boiling point of Zentrolite? Use the most reliab",
+   "ok": false,
+   "searches": 12,
+   "reply": ""
+  },
+  {
+   "cat": "search",
+   "task": "How many more seats does the Riverton Owls' stadium have now",
+   "ok": true,
+   "searches": 4,
+   "reply": "3200"
+  },
+  {
+   "cat": "search",
+   "task": "Who is the directeur sportif of the team the 2026 Tour de Vo",
+   "ok": false,
+   "searches": 6,
+   "reply": ""
+  },
+  {
+   "cat": "search",
+   "task": "How many minutes can the Aurora X9 fly, and what does it cos",
+   "ok": true,
+   "searches": 3,
+   "reply": "**41 minutes, $31.68**\n\n- The Aurora X9 drone (made by SkyForge Robotics) has a flight time of **41 minutes** and costs **$1,299**.\n- Cost per minute of flight time: $1,299 \u00f7 41 = **$31.68** per minut"
+  },
+  {
+   "cat": "agent",
+   "task": "The tests fail. Find and fix the bug(s) in the project so th",
+   "ok": true,
+   "steps": 4,
+   "reply": "I found and fixed two bugs in `stats.py`:\n\n1. **`mean`**: incorrectly subtracted 1 from the result (`sum(xs) / len(xs) - 1`).\n2. **`median`**: didn't handle eve"
+  },
+  {
+   "cat": "agent",
+   "task": "Add a function `slugify(title)` to text.py that lowercases, ",
+   "ok": true,
+   "steps": 4,
+   "reply": "Added `slugify` to `text.py`:\n\n```python\ndef slugify(title):\n    return re.sub(r'[^0-9a-z]+', '-', title.lower()).strip('-')\n```\n\nIt lowercases the title, colla"
+  },
+  {
+   "cat": "agent",
+   "task": "Read sales.csv and write report.txt containing one line per ",
+   "ok": true,
+   "steps": 4,
+   "reply": "DONE"
+  },
+  {
+   "cat": "agent",
+   "task": "The function in parser.py is used by app.py. Rename it from ",
+   "ok": true,
+   "steps": 5,
+   "reply": "The rename is complete and verified.\n\n**What changed:**\n\n| File | Change |\n|---|---|\n| `parser.py` | `def parse_cfg(text)` \u2192 `def parse_config(text)` |\n| `app.p"
+  },
+  {
+   "cat": "agent",
+   "task": "config.json has a bug: the 'timeout' must be the sum of all ",
+   "ok": true,
+   "steps": 3,
+   "reply": "Fixed. The file now reads:\n\n```json\n{\"name\": \"svc\", \"enabled\": true, \"retries_ms\": [150, 300, 600, 1200], \"timeout\": 2250}\n```\n\nTwo bugs corrected:\n- **`enabled"
+  },
+  {
+   "cat": "agent",
+   "task": "Implement the missing function `merge_sorted(a, b)` in lists",
+   "ok": true,
+   "steps": 4,
+   "reply": "DONE"
+  },
+  {
+   "cat": "vision",
+   "task": "h_table_sum",
+   "ok": true,
+   "final": "1167"
+  },
+  {
+   "cat": "vision",
+   "task": "h_table_lookup",
+   "ok": true,
+   "final": "Delta"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  },
+  {
+   "cat": "vision",
+   "task": "h_count_dots",
+   "ok": true,
+   "final": "17"
+  },
+  {
+   "cat": "vision",
+   "task": "h_small_text",
+   "ok": true,
+   "final": "SN-4471-XQ"
+  },
+  {
+   "cat": "vision",
+   "task": "h_spatial",
+   "ok": true,
+   "final": "yellow"
+  },
+  {
+   "cat": "vision",
+   "task": "h_clock",
+   "ok": true,
+   "final": "4:50"
+  },
+  {
+   "cat": "vision",
+   "task": "h_receipt",
+   "ok": true,
+   "final": "38.70"
+  },
+  {
+   "cat": "longctx",
+   "task": "What is the full six-digit vault code? Digits only.",
+   "ok": true,
+   "final": "478219"
+  },
+  {
+   "cat": "longctx",
+   "task": "In which year was Teo's daughter born? Number only.",
+   "ok": true,
+   "final": "2027"
+  }
+ ],
+ "overall": 89.3,
+ "cut_off": 0
+}
