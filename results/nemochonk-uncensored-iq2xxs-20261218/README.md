@@ -27,3 +27,17 @@ token limit). Comparison: Qwen4 Q3_K_XXS on the V100 alone (Strata lab) 297 tok/
 - MTP drafter `unsloth/.../mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` (3.5 GB, from the original model) with
   `-md <mtp> --spec-type draft-mtp`: does not fit at 262K (out of VRAM on the A4500); at 131K it loaded but wrote only
   ~14 tok/s (A4500 at 20.05 of 20.47 GB). Stopped by the user before a better split was tried.
+
+## Update 2: MTP with a 16,18 split, and the benchmark resumed
+
+MTP drafter (unsloth Q8_0, made for the original model), 131K context, `-ts 16,18` (V100 14.7 GB, A4500 19.3 GB):
+
+| Test | Without MTP | With MTP | Draft accepted |
+|---|---|---|---|
+| Code 1,500 tok | 54.7 tok/s | 13.4 / 15.2 tok/s | 50% |
+| Prose 1,500 tok | 55.4 tok/s | 11.9 / 13.7 tok/s | 43% |
+| Short answer | ~55 tok/s | 16.3 / 16.7 tok/s | 55% |
+
+MTP is about 4x slower even with free VRAM; left out.
+
+The benchmark was resumed without MTP (262K). Question 5 ran past 87K tokens (about 35 min, likely looping) and the run was stopped by request at 4/40 (3 right, 53-56 tok/s).
