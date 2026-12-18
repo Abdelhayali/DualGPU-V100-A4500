@@ -1,0 +1,47 @@
+basalt-bench: starting D:\DualGPU\kernel\lapilli-0.14.0\lapilli-v100-v0.14.0-v100.1-windows-x64\bin\basalt.exe (log: D:/DualGPU/results/lapilli-20261218/logs2\engine.log)
+basalt-bench: engine: warning: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+basalt-bench: loading 19.7 GiB
+basalt-bench: loading 1.0 / 19.7 GiB (4%)
+basalt-bench: loading 2.1 / 19.7 GiB (10%)
+basalt-bench: loading 2.9 / 19.7 GiB (14%)
+basalt-bench: loading 3.5 / 19.7 GiB (17%)
+basalt-bench: loading 4.0 / 19.7 GiB (20%)
+basalt-bench: loading 4.7 / 19.7 GiB (23%)
+basalt-bench: loading 5.4 / 19.7 GiB (27%)
+basalt-bench: loading 6.2 / 19.7 GiB (31%)
+basalt-bench: loading 7.0 / 19.7 GiB (35%)
+basalt-bench: loading 7.8 / 19.7 GiB (39%)
+basalt-bench: loading 8.6 / 19.7 GiB (43%)
+basalt-bench: loading 9.4 / 19.7 GiB (47%)
+basalt-bench: loading 10.2 / 19.7 GiB (51%)
+basalt-bench: loading 11.0 / 19.7 GiB (55%)
+basalt-bench: loading 11.8 / 19.7 GiB (59%)
+basalt-bench: loading 12.5 / 19.7 GiB (63%)
+basalt-bench: loading 13.3 / 19.7 GiB (67%)
+basalt-bench: loading 14.0 / 19.7 GiB (71%)
+basalt-bench: loading 14.9 / 19.7 GiB (75%)
+basalt-bench: loading 15.8 / 19.7 GiB (80%)
+basalt-bench: loading 16.8 / 19.7 GiB (85%)
+basalt-bench: loading 17.6 / 19.7 GiB (89%)
+basalt-bench: loading 18.3 / 19.7 GiB (93%)
+basalt-bench: loading 19.3 / 19.7 GiB (98%)
+basalt-bench: engine: warning: mid_chain: device not covered (80 SMs, 98304 B optin smem; need 16, 101376): the unfused kernels run
+basalt-bench: engine: warning: mid_chain: device not covered (80 SMs, 98304 B optin smem; need 16, 101376): the unfused kernels run
+basalt-bench: engine: warning: fallback: GDN qkv + z without dense_tc_pair (types 14 / 14)
+basalt-bench: engine: warning: fallback: dense_tc projection on native_mmvq (types 2 / 14)
+basalt-bench: engine: warning: fallback: dense_tc projection on native_mmvq (types 32 / 14)
+basalt-bench: loading weights 19.7 / 19.7 GiB done (248 s)
+basalt-bench: engine ready in 257 s
+  run 1 conv    10.4 tok/s, 1200 tokens
+  run 1 struct  62.7 tok/s, 7230 tokens
+  run 1 prose   8.5 tok/s, 1200 tokens
+  run 2 conv    11.8 tok/s, 1026 tokens
+  run 2 struct  141.7 tok/s, 7230 tokens
+  run 2 prose   9.9 tok/s, 1200 tokens
+basalt-bench  build ef26df5b9f  power limit 230 W
+
+| test      |      t/s | accept % | draft len |
+| --------- | -------: | -------: | --------: |
+| tg conv   |   11 ± 1 |     62.9 |      1.79 |
+| tg struct | 102 ± 56 |     81.1 |      2.48 |
+| tg prose  |    9 ± 1 |     56.5 |      1.46 |
