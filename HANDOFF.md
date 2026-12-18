@@ -40,7 +40,7 @@ Read this first, then `README.md` (all results), `docs/HISTORY.md` (older measur
 | repo | local folder | branch | what |
 |---|---|---|---|
 | `Abdelhayali/DualGPU-V100-A4500` | `D:\DualGPU` | `master` | launcher, configs, benchmarks, results, README tables. Release `engines-20261212` holds engine zips for new PCs; `kernel-da8fd08` the llama.cpp bin zip. |
-| `Abdelhayali/rafiq` (renamed from openagentd-fork) | `D:\openagentd-fork` | `main` | **Rafiq** agent app (Windows MSI + Android APK). Releases = auto-update feed. Latest **v3.68.11**. |
+| `Abdelhayali/homeai` (was rafiq, before that openagentd-fork; old links redirect) | `D:\openagentd-fork` | `main` | **Rafiq** agent app (Windows MSI + Android APK). Releases = auto-update feed. Latest **v3.68.11**. |
 | `Abdelhayali/V100-LLM` | `D:\V100-LLM` | | older single-V100 project; DualGPU borrows its Python runtime and eval tasks |
 
 Never commit: `models/`, `kernel/src*`, `kernel/build*`, `kernel/bin*`, raw logs, `hf-token.txt`, `user-params.json`,
@@ -150,7 +150,7 @@ Speed reference (Qwen4 GSQ IQ3_XXS, 1M): V100 lab+DFlash2 code 163-194 / prose 9
 
 **2026-12-18: the app is now called HomeAI (3.68.15).** Product name, program file (`HomeAI.exe`), install folder
 (`C:\Program Files\HomeAI`), release files (`HomeAI_<ver>_x64.msi`, `HomeAI_<ver>_Android.apk`) and icons
-(`tools/homeai_icons.py`) changed. Unchanged on purpose: the GitHub repo `Abdelhayali/rafiq`, the app IDs, the data
+(`tools/homeai_icons.py`) changed. Unchanged on purpose: the app IDs, the data
 folders (`~/.config/openagentd-fork`, `~/.local/share/openagentd-fork`), the MSI upgrade code, the Worker address,
 existing `D:\Rafiq Projects` / `RafiqData` folders. "Rafiq" below means HomeAI. Also new in 3.68.15: the system prompt
 keeps the chat's first date (a hidden `<date>` note tells later days) so the prompt cache survives midnight; daily chat
@@ -158,7 +158,7 @@ database copies in `D:\HomeAI Backups`; the launcher refuses a second `--ple-io 
 Publish with `tools/publish-release.sh <ver> release/notes-<ver>.md` (after `build-desktop.bat`, `build-apk.bat`,
 zipalign + apksigner, and `app_name` in `mobile/src-tauri/gen/android/app/src/main/res/values/strings.xml`).
 
-## 8. Rafiq app (`D:\openagentd-fork`, repo `Abdelhayali/rafiq`, public, Apache-2.0 fork of lthoangg/openagentd)
+## 8. Rafiq app (`D:\openagentd-fork`, repo `Abdelhayali/homeai`, public, Apache-2.0 fork of lthoangg/openagentd)
 
 Rust backend `appv3` (`agentd`), Tauri desktop (MSI) + Android (APK), React/TS web UI `web/`. App IDs
 `dev.abdelhay.openagentd.fork` / `...forkmobile`; data in `~/.config/openagentd-fork`. Installed: **3.68.11** at
@@ -188,7 +188,7 @@ Features added by us (beyond approvals/folder lock/web-access switch from earlie
 - APK: zipalign + apksigner (build-tools 36.0.0, keystore **`C:\Users\Abdelhay_\AppData\Roaming\SPB_Data\.android\debug.keystore`**, pass `android`; NOT `C:\Users\Abdelhay_\.android\debug.keystore`: other key, phone refuses the update "package conflicts"; cert SHA-256 starts 306e957d); keep R8/minify off in the
   generated `build.gradle.kts`. Check the APK really contains new web code before releasing (once it shipped stale).
 - Outputs: `D:\openagentd-fork\release\Rafiq_<ver>_x64.msi` (+ `.sig`) and `Rafiq_<ver>_Android.apk`.
-- Release: `gh release create v<ver> -R Abdelhayali/rafiq --notes-file release/notes-<ver>.md <msi> <msi>.sig <apk>`
+- Release: `gh release create v<ver> -R Abdelhayali/homeai --notes-file release/notes-<ver>.md <msi> <msi>.sig <apk>`
   plus the update feed files the updater reads (see the v3.68.11 release for the exact asset set). Verify both feeds
   report the new version. Send the APK to the user.
 - Web typecheck: `bun x tsc --noEmit -p .` in `web/`. Stop leftover Gradle/Java daemons after APK builds.
