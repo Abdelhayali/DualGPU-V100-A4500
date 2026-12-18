@@ -1,0 +1,74 @@
+[
+ {
+  "q": "What is 17*23? Answer with the number only.",
+  "expect": "391",
+  "finish": "stop",
+  "tokens": 40,
+  "tps": 50.5,
+  "found_in_tail": true,
+  "tail": "I need to compute 17*23 = 391. I'll respond with the number only. Ensure 17*20=340 +51=391. Respond 391.391"
+ },
+ {
+  "q": "What is the capital of Australia? One word.",
+  "expect": "canberra",
+  "finish": "stop",
+  "tokens": 65,
+  "tps": 53.5,
+  "found_in_tail": true,
+  "tail": " likely capital city? Australia capital = Canberra. One word. I'll respond Canberra. Should be careful capital of Australia could mean capital city Canberra. One word only. Respond \"Canberra\".Canberra"
+ },
+ {
+  "q": "Translate to Spanish: 'The cat is sleeping on the chair.'",
+  "expect": "gato",
+  "finish": "stop",
+  "tokens": 243,
+  "tps": 55.4,
+  "found_in_tail": true,
+  "tail": " \"El gato est\u00e1 durmiendo en la silla\" is okay. Alternative \"El gato est\u00e1 dormido en la silla.\" Since sleeping on chair = durmiendo en la silla. I'd respond with one.El gato est\u00e1 durmiendo en la silla."
+ },
+ {
+  "q": "Which planet is known as the Red Planet? One word.",
+  "expect": "mars",
+  "finish": "stop",
+  "tokens": 34,
+  "tps": 50.1,
+  "found_in_tail": true,
+  "tail": "I'll respond one word. Which planet known as Red Planet? Mars. I'll respond one word. Could be \"Mars\". Ensure no extra.Mars"
+ },
+ {
+  "q": "If a train travels 120 km in 1.5 hours, what is its average speed in km/h? Number only.",
+  "expect": "80",
+  "finish": "stop",
+  "tokens": 41,
+  "tps": 50.6,
+  "found_in_tail": true,
+  "tail": "I'll answer average speed = distance/time 120/1.5=80 km/h. User asks number only. I'll output 80. Ensure no units perhaps \"80\".80"
+ },
+ {
+  "q": "Write a Python one-liner that reverses a string s.",
+  "expect": "[::-1]",
+  "finish": "stop",
+  "tokens": 251,
+  "tps": 55.6,
+  "found_in_tail": true,
+  "tail": "(s[::-1])` if one-liner. User likely expects `s[::-1]`. I'll respond concise with code and perhaps example. \"Use slicing: `reversed_s = s[::-1]`.\" That is sufficient.```python reversed_s = s[::-1] ```"
+ },
+ {
+  "q": "A farmer has 17 sheep; all but 9 run away. How many are left? Number only.",
+  "expect": "9",
+  "finish": "stop",
+  "tokens": 144,
+  "tps": 55.9,
+  "found_in_tail": true,
+  "tail": " analyze. User wants number only. Likely 9. I should output 9. Make sure: all but 9 run away means 9 remain. So 9. Could be trick: 17 sheep, all but 9 run away, how many left? 9. Respond number only.9"
+ },
+ {
+  "q": "What is the chemical symbol for gold?",
+  "expect": "au",
+  "finish": "stop",
+  "tokens": 80,
+  "tps": 54.4,
+  "found_in_tail": true,
+  "tail": "e chemical symbol for gold is **Au** (from the Latin word *aurum*).\" Ensure no confusion with element symbol. I can respond.The chemical symbol for gold is **Au**, derived from the Latin word *aurum*."
+ }
+]

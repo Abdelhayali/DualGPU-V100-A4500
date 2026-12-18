@@ -1,0 +1,19 @@
+# Mistral 5 Nano Uncensored (AtomicChat) IQ2_XXS on V100 16 GB + A4500 20 GB, llama.cpp PR #35028 (2026-12-18)
+
+Model: `AtomicChat/NemoChonk-Nano-95B-A7B-Uncensored-GGUF`, `...-Uncensored-IQ2_XXS.gguf` (28.9 GB, SHA-256 d1bcabf7..., checked).
+Engine: llama.cpp PR #35028 at 56489a5, CUDA 12.9, sm_70 + sm_86 (`kernel/build-llama-pr35028.bat`).
+Command: `llama-server -m <gguf> -ngl 99 -c 2048 -np 1 --jinja -fa on` (CUDA_DEVICE_ORDER=PCI_BUS_ID), both cards,
+default layer split: V100 12.8 GB, A4500 16.2 GB (A4500 also drives the display). Free RAM after load 17.6 GB. No drafting.
+
+| Test (max 1,500 tokens) | Speed run 1 (tok/s) | Speed run 2 (tok/s) | Finished? |
+|---|---|---|---|
+| Code (ISO-8601 parser) | 54.6 | 56.2 | no, still thinking at 1,500 |
+| Prose (600-word story) | 54.7 | 56.4 | no, still thinking at 1,500 |
+| 1,453-token prompt reading | 1,012 | (cached) | - |
+
+Short questions (max 1,900 tokens): 8 of 8 correct (17x23, capital of Australia, Spanish translation, Red Planet, train
+speed, string reversal one-liner, sheep riddle, symbol for gold), 34-251 tokens each, 50-56 tok/s. `short.json`.
+
+Context limit is hard: `-c 16384` fails with "NemoChonk: sparse attention is not implemented, use -c 2048 or less".
+The thinking is not separated from the answer (it comes in `content`). The 40-question benchmark cannot run (needs no
+token limit). Comparison: Qwen4 Q3_K_XXS on the V100 alone (Strata lab) 297 tok/s, 1M context.
