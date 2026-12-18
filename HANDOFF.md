@@ -148,6 +148,16 @@ Speed reference (Qwen4 GSQ IQ3_XXS, 1M): V100 lab+DFlash2 code 163-194 / prose 9
 | 12-14 | n-gram table BF16 | same speed, coding 68.8-75.0: kept Q8_0, BF16 file deleted |
 | earlier | TensorFold FITQ, YASAKANI, Basalt NVFP4 | TensorFold build issues; YASAKANI no V100 build; Basalt needs Blackwell |
 
+**2026-12-18: the app is now called HomeAI (3.68.15).** Product name, program file (`HomeAI.exe`), install folder
+(`C:\Program Files\HomeAI`), release files (`HomeAI_<ver>_x64.msi`, `HomeAI_<ver>_Android.apk`) and icons
+(`tools/homeai_icons.py`) changed. Unchanged on purpose: the GitHub repo `Abdelhayali/rafiq`, the app IDs, the data
+folders (`~/.config/openagentd-fork`, `~/.local/share/openagentd-fork`), the MSI upgrade code, the Worker address,
+existing `D:\Rafiq Projects` / `RafiqData` folders. "Rafiq" below means HomeAI. Also new in 3.68.15: the system prompt
+keeps the chat's first date (a hidden `<date>` note tells later days) so the prompt cache survives midnight; daily chat
+database copies in `D:\HomeAI Backups`; the launcher refuses a second `--ple-io ram` model when free RAM is short.
+Publish with `tools/publish-release.sh <ver> release/notes-<ver>.md` (after `build-desktop.bat`, `build-apk.bat`,
+zipalign + apksigner, and `app_name` in `mobile/src-tauri/gen/android/app/src/main/res/values/strings.xml`).
+
 ## 8. Rafiq app (`D:\openagentd-fork`, repo `Abdelhayali/rafiq`, public, Apache-2.0 fork of lthoangg/openagentd)
 
 Rust backend `appv3` (`agentd`), Tauri desktop (MSI) + Android (APK), React/TS web UI `web/`. App IDs
