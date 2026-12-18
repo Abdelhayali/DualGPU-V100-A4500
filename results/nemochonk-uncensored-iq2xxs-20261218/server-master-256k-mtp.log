@@ -1,0 +1,14 @@
+0.00.528.067 I srv  llama_server: initializing ...
+0.00.528.125 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.530.620 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.563.304 I srv    load_model: loading model 'D:/DualGPU/models/nemochonk-uncensored-iq2xxs/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_XXS/NemoChonk-Nano-95B-A7B-Preview-Uncensored-IQ2_XXS.gguf'
+0.05.248.726 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 99, abort
+0.51.305.206 I cmn          init: llama threadpool init, n_threads = 14
+0.52.498.689 I common_speculative_init_result: loading draft model 'D:/DualGPU/models/nemochonk-uncensored-iq2xxs/mtp/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf'
+1.00.622.798 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 256.00 MiB on device 1: cudaMalloc failed: out of memory
+1.00.622.817 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 268435456
+1.00.625.168 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+1.00.625.186 E common_speculative_init_result: failed to create MTP context
+1.00.625.206 E srv    load_model: failed to create MTP context
+1.00.625.259 I srv   operator (): operator (): cleaning up before exit...
+1.00.629.908 E srv  server_run_i: exiting due to model loading error

@@ -17,3 +17,13 @@ speed, string reversal one-liner, sheep riddle, symbol for gold), 34-251 tokens 
 Context limit is hard: `-c 16384` fails with "NemoChonk: sparse attention is not implemented, use -c 2048 or less".
 The thinking is not separated from the answer (it comes in `content`). The 40-question benchmark cannot run (needs no
 token limit). Comparison: Qwen4 Q3_K_XXS on the V100 alone (Strata lab) 297 tok/s, 1M context.
+
+## Update: llama.cpp master 630552e (sparse attention + MTP), same day
+
+- The context limit is gone: `-c 262144 -ctk q8_0 -ctv q8_0` loads (V100 14.9 GB, A4500 18.5 GB). Code task finished in
+  4,941 tokens at 54.7 tok/s, story in 4,036 at 55.4, a word hidden in a 25,628-token prompt was found (reading 1,080 tok/s).
+- 40-question benchmark (effort max, the model's highest; no limit), stopped by the user after 4 items: 3 right
+  (copy L2 wrong, chars L2, state L2, one more right), about 55 tok/s. File `T40-a4500v100-nemochonk-unc-iq2xxs-llama.jsonl`.
+- MTP drafter `unsloth/.../mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf` (3.5 GB, from the original model) with
+  `-md <mtp> --spec-type draft-mtp`: does not fit at 262K (out of VRAM on the A4500); at 131K it loaded but wrote only
+  ~14 tok/s (A4500 at 20.05 of 20.47 GB). Stopped by the user before a better split was tried.
