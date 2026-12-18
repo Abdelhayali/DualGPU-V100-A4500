@@ -583,7 +583,55 @@ def stop_server(s=state):
         s.update(proc=None, model=None, preset=None, kernel=None, started=None, cmd=None)
 
 
-def start_server(mid, preset, k, params, recovering=False, slot=0):
+def ram_free():
+    """Free system RAM in bytes, or None when it cannot be read."""
+    info = sys_info() or {}
+    if "ram_total" in info and "ram_used" in info:
+        return info["ram_total"] - info["ram_used"]
+    return None
+
+
+def ple_ram_need(args):
+    """Bytes of RAM a setup with --ple-io ram loads for its n-gram table (the file's size); 0 for any other setup."""
+    try:
+        if args[args.index("--ple-io") + 1] != "ram":
+            return 0
+        return Path(args[args.index("--ple-gguf") + 1]).stat().st_size
+    except (ValueError, IndexError, OSError):
+        return 0
+
+
+RAM_FLOOR = 6 * 2 ** 30   # what Windows and the other model keep needing
+
+
+def ram_guard_reason(need, others, free):
+    """Why a model must not be loaded now, or None. Loading a second model that takes its n-gram table into RAM
+    once filled the RAM, froze the PC and reset it."""
+    if not need or not others or free is None or free >= need + RAM_FLOOR:
+        return None
+    gb = lambda b: f"{b / 2 ** 30:.0f} GB"
+    return (f"Not loaded: this setup takes {gb(need)} of RAM (--ple-io ram) and only {gb(free)} are free while "
+            f"{', '.join(others)} is loaded. That has frozen the PC before. Stop the other model first, or pick a "
+            f"setup that reads the table from the SSD (--ple-io direct).")
+
+
+def ram_guard(params, slot, force=False):
+    if force:
+        return
+    try:
+        rel = next(p["value"] for p in params if p.get("flag") == "--strata-config")
+        need = ple_ram_need([str(a) for a in strata_cfg(rel).get("args", [])])
+    except Exception:
+        return
+    others = [x.get("model") or "another model" for i, x in enumerate(slots)
+              if i != slot and x.get("proc") is not None and x["proc"].poll() is None]
+    reason = ram_guard_reason(need, others, ram_free())
+    if reason:
+        log.append("[launcher] " + reason)
+        raise RuntimeError(reason)
+
+
+def start_server(mid, preset, k, params, recovering=False, slot=0, force=False):
     s = slots[slot]
     m = model_entry(mid)
     if not params:   # no settings sent (an API client): the preset's own
@@ -598,6 +646,8 @@ def start_server(mid, preset, k, params, recovering=False, slot=0):
     if not kernel_exe(mid, k).exists():
         if not kernel_exe(mid, k).exists():
             raise FileNotFoundError(f"kernel '{k}' not installed - press Download")
+    if is_strata_cfg(k) and not recovering:
+        ram_guard(params, slot, force)
     stop_server(s)   # only this slot's server: the other model keeps running
     port = slot_port(slot)
     free_port(port)
@@ -970,7 +1020,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if self.path == "/api/start":
                 b = self.body()
-                start_server(b["id"], b["preset"], b["kernel"], b["params"], slot=int(b.get("slot") or 0))
+                start_server(b["id"], b["preset"], b["kernel"], b["params"], slot=int(b.get("slot") or 0),
+                             force=bool(b.get("force")))
                 self.send_json({"ok": True})
             elif self.path == "/api/stop":
                 b = self.body() if int(self.headers.get("Content-Length", 0)) else {}
