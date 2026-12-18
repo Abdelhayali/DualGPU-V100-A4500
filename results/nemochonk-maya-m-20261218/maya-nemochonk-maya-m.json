@@ -1,0 +1,40 @@
+{
+ "exe": "D:/DualGPU/kernel/build-maya8/maya-nemochonk.exe",
+ "backend": "cuda",
+ "gpu": [
+  0,
+  1
+ ],
+ "args": [
+  "--serve",
+  "--backend",
+  "cuda",
+  "--model",
+  "D:/DualGPU/models/nemochonk-nano-95b-maya/Maya-M/NemoChonk-Nano-95B-A7B-Preview-Maya-M-IQ3_S-00001-of-00002.gguf",
+  "--max-context",
+  "262144",
+  "--kv",
+  "q8",
+  "--gpus",
+  "0,1",
+  "--drafting",
+  "auto"
+ ],
+ "cwd": "D:/DualGPU/kernel/src-maya8",
+ "tokenizer": "D:/DualGPU/models/nemochonk-nano-95b-maya/tokenizer",
+ "chat_template": "D:/DualGPU/models/nemochonk-nano-95b-maya/tokenizer/chat_template.jinja",
+ "model_name": "mistral-5-nano-maya-m",
+ "port": 8900,
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "min_p": 0.005
+ },
+ "reasoning_effort": "high",
+ "env": {
+  "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
+  "MAYA_NC_MMAP_EXPERTS": "1",
+  "MAYA_NC_CPU_MOE": "1"
+ },
+ "log": "D:/DualGPU/results/nemochonk-maya-m-20261218/engine.log"
+}
