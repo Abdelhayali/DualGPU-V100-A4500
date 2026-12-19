@@ -1,0 +1,45 @@
+{
+  "id": "muse-glimmer-1.5",
+  "name": "Muse Glimmer 1.5 30B INT4 (Meta, dense, DFlash drafter, vision on the V100)",
+  "gguf": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+  "mmproj": "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+  "files": [
+    { "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF", "file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf", "gb": 15.69 },
+    { "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF", "file": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf", "gb": 1.88, "note": "DFlash-2 drafter" },
+    { "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF", "file": "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf", "gb": 1.66 }
+  ],
+  "notes": "Meta's Muse Glimmer 1.5 30B: dense, 52 layers (13 full attention, 39 sliding 2048), 1M native context, reasoning_effort low/medium/high/xhigh. Text model and DFlash drafter on the A4500, picture reader on the V100. Needs llama.cpp master 79513e8fb (kernel\\llama-master2, build-llama-master2.bat). Hard suite 98.2 (vision 100). See results/muse-glimmer-1.5-20261219.",
+  "configs": [],
+  "sets": {},
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "glimmer15-a4500-dflash-f16-192k",
+      "kernel": "dualgpu-glimmer",
+      "params": [
+        ["-dev", "CUDA0", ""], ["-devd", "CUDA0", ""], ["-mmdev", "CUDA1", ""],
+        ["--model-draft", "{model:dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf}", ""],
+        ["--spec-type", "draft-dflash", ""], ["--spec-draft-n-max", "15", ""],
+        ["-ngl", "999", ""], ["-ngld", "999", ""], ["-fa", "on", ""], ["-np", "1", ""], ["--jinja", "", ""],
+        ["-c", "196608", ""], ["--image-max-tokens", "4096", ""],
+        ["--temp", "1.0", ""], ["--top-p", "0.95", ""], ["--top-k", "64", ""], ["--min-p", "0", ""]
+      ],
+      "summary": "DEFAULT FAST - code 65-69 / prose 84 tok/s at temperature 0 (52-57 / 74 at Meta's temperature 1.0), hard suite 98.2 - A4500 model + DFlash 15, f16 cache, 192K, pictures on V100",
+      "bench": "Fastest setup found: f16 KV cache, DFlash draft 15. 192K is the largest f16 context that fits on the A4500. Hard suite at xhigh 98.2 (vision 100, all sections 100 with full answer room). Reasoning in the 40-question benchmark averaged 122 tok/s. See results/muse-glimmer-1.5-20261219."
+    },
+    {
+      "name": "glimmer15-a4500-dflash-q4-512k",
+      "kernel": "dualgpu-glimmer",
+      "params": [
+        ["-dev", "CUDA0", ""], ["-devd", "CUDA0", ""], ["-mmdev", "CUDA1", ""],
+        ["--model-draft", "{model:dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf}", ""],
+        ["--spec-type", "draft-dflash", ""], ["--spec-draft-n-max", "15", ""],
+        ["-ngl", "999", ""], ["-ngld", "999", ""], ["-fa", "on", ""], ["-np", "1", ""], ["--jinja", "", ""],
+        ["-c", "524288", ""], ["-ctk", "q4_0", ""], ["-ctv", "q4_0", ""], ["--image-max-tokens", "4096", ""],
+        ["--temp", "1.0", ""], ["--top-p", "0.95", ""], ["--top-k", "64", ""], ["--min-p", "0", ""]
+      ],
+      "summary": "LONG 512K - code 53-59 / prose 37-65 tok/s - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
+      "bench": "Largest context at full speed (768K needs the drafter on the V100 and is slower; 1M does not fit). 4-bit KV cache. See results/muse-glimmer-1.5-20261219."
+    }
+  ]
+}

@@ -185,6 +185,10 @@ $cat = [ordered]@{
         desc = 'kernel\src-qwen4 built with tools\build-kernel.bat (variant qwen4, sm 70 + 86) into kernel\bin-qwen4.'
         exe = 'llama-server.exe'; dir = 'bin-qwen4'
         download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/bin-qwen4.zip' }) }
+      'dualgpu-glimmer' = [ordered]@{
+        name = 'llama.cpp master 79513e8fb (Muse Glimmer 1.5 text + vision, DFlash 2)'
+        desc = 'Upstream llama.cpp 79513e8fb (with the Glimmer 1.5 vision PR #35153) built by kernel\build-llama-master2.bat (CUDA 12.9, sm_70 + sm_86). kernel\llama-master2\build\bin.'
+        exe = 'llama-server.exe'; dir = 'llama-master2/build/bin' }
       'dualgpu-qsa' = [ordered]@{
         name = 'PrismML llama.cpp ce40e81 + bonsai-qsa-engine.patch (Qwen Sparse Attention)'
         desc = 'kernel\src-qsa built with tools\build-kernel.bat (variant qsa, sm 70 + 86) into kernel\bin-qsa.'
