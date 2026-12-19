@@ -24,7 +24,7 @@
         ["-c", "196608", ""], ["--image-max-tokens", "4096", ""],
         ["--temp", "1.0", ""], ["--top-p", "0.95", ""], ["--top-k", "64", ""], ["--min-p", "0", ""]
       ],
-      "summary": "DEFAULT FAST - code 65-69 / prose 84 tok/s at temperature 0 (52-57 / 74 at Meta's temperature 1.0), hard suite 100 - A4500 model + DFlash 15, f16 cache, 192K, pictures on V100",
+      "summary": "DEFAULT FAST - 122 tok/s with reasoning (40-question benchmark avg, peaks 165-181; 102 on a code question), plain code 65-69 / prose 84, hard suite 100 - A4500 model + DFlash 15, f16 cache, 192K, pictures on V100",
       "bench": "Fastest setup found: f16 KV cache, DFlash draft 15. 192K is the largest f16 context that fits on the A4500. Hard suite at xhigh 100 (every section 100, coding with full answer room; 87.5 at the 10K room, where it is still thinking on 2 tasks). Reasoning in the 40-question benchmark averaged 122 tok/s. See results/muse-glimmer-1.5-20261219."
     },
     {
@@ -38,7 +38,7 @@
         ["-c", "524288", ""], ["-ctk", "q4_0", ""], ["-ctv", "q4_0", ""], ["--image-max-tokens", "4096", ""],
         ["--temp", "1.0", ""], ["--top-p", "0.95", ""], ["--top-k", "64", ""], ["--min-p", "0", ""]
       ],
-      "summary": "LONG 512K - code 53-59 / prose 37-65 tok/s - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
+      "summary": "LONG 512K - plain code 53-59 / prose 37-65 tok/s - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
       "bench": "Largest context at full speed (768K needs the drafter on the V100 and is slower; 1M does not fit). 4-bit KV cache. See results/muse-glimmer-1.5-20261219."
     }
   ]
