@@ -170,3 +170,22 @@ Context with margin 3 (speed only): 300K q8 code 115 / prose 73 / reasoning 195;
 Did not help: model on the V100 (UD-Q3_K_XL without drafter 25-30 tok/s, same as the A4500); `-sm tensor` with DFlash (crash fixed with `LLAMA_META_MIRROR_OUTPUT=1`, but 7-11 tok/s and prefill 88 tok/s); f16 at 300K with 1/6 of the layers on the V100 (step 75 ms vs 59); `--prio 2 --poll 100`; `--spec-draft-p-min 0.5` (reasoning 91); q8 cache costs 14% with exact drafting (acceptance 8.1 vs 9.1 per step) and about 5% with lenient.
 
 150+ tok/s is reached on reasoning and copy text, not on code (105-108) or prose (45-85): each step reads all 15.7 GB (34 ms minimum) and the drafter gets 4-7 tokens accepted per step on code.
+
+## Update 6: loop guard, 1M context, the poem task, SAFE entry
+
+Engine guards for lenient acceptance (same patch file): repeat guard (no lenient token that completes a 4-token sequence of the recent output), cooldown (6 best-token steps after a kept token that was not the model's best), length fallback (margin 1 after 3,000 tokens of an answer, exact after 10,000), loop breaker (a pattern of up to 512 tokens repeated 4+ times over 800+ tokens starts a 4,000-token loop mode: exact acceptance and no token may complete a 6-token sequence already written).
+
+Hard suite, xhigh, 102K room, temperature 0 (the suite always sends temperature 0):
+
+| Setup | Coding | Reasoning | Ifeval | Search | Agent | Vision | Longctx | Overall | Speed |
+|---|---|---|---|---|---|---|---|---|---|
+| 300K q8, margin 3 + 8-token repeat guard | 100 | 100 | 100 | 100 | 100 | 100 | 100 | **100** | 140.9 tok/s |
+| 1M q4 (1/6 layers + drafter on V100), margin 3 + guard | 93.8 (bigmul) | 100 | 100 | 100 | 100 | 100 | 100 | 99.1 | 123.9 tok/s |
+| 1M q8 (1/4 layers + drafter on V100), margin 3 + guard | 100 | 100 | 91.7 (poem never answered) | 100 | 100 | 100 | 100 | 98.8 | 114.0 tok/s |
+| 1M q4, margin 1, no guard | looped on roman_parse, stopped | | | | | | | | |
+
+1M loads with `-dev A4500,V100 -ts 5,1` (q4) or `-ts 3,1` (q8: A4500 18.6 GB, V100 13.5 GB), drafter and vision on the V100. Speed at 1M q8 margin 3: code 105, prose 51, reasoning 151, copy 194 tok/s. bigmul re-run 3 times: q4 fail/pass/pass, q8 3/3.
+
+The poem task ("3 lines about autumn, lowercase, no letter e") is the weak spot of lenient acceptance: the model lists words to check, the drafter keeps proposing one more list item, and the list never ends (film, movie, ... dinosaur names). Runs differ at temperature 0 because the guards keep state between answers. With every guard: 1M 4 of 5 pass (one ran on past 13K tokens), 300K 6 of 8 quick, 1 long (6,446 tokens), 1 over 8,000. The guards stop repeats, not a list of new words.
+
+Launcher entries: lenient margin 3 + guards at 300K (default) and 1M, and SAFE 300K with exact acceptance (through the launcher: code 70, prose 37, reasoning 130, copy 215 tok/s; hard suite 100 in the earlier exact run).

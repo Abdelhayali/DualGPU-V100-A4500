@@ -21,7 +21,7 @@
       "gb": 1.66
     }
   ],
-  "notes": "Meta's Muse Glimmer 1.5 30B: dense, 52 layers (13 full attention, 39 sliding 2048), 1M native context, reasoning_effort low/medium/high/xhigh. Text model and DFlash drafter on the A4500, picture reader on the V100. Needs llama.cpp master 79513e8fb (kernel\\llama-master2, build-llama-master2.bat). Hard suite 100 (every section 100, coding with full answer room). See results/muse-glimmer-1.5-20261219.",
+  "notes": "Meta's Muse Glimmer 1.5 30B: dense, 52 layers (13 full attention, 39 sliding 2048), 1M native context, reasoning_effort low/medium/high/xhigh. Text model and DFlash drafter on the A4500, picture reader on the V100. Needs llama.cpp master 79513e8fb (kernel\\llama-master2, build-llama-master2.bat). Hard suite 100 at 300K with lenient drafting margin 3 + loop guard (140.9 tok/s). See results/muse-glimmer-1.5-20261219.",
   "configs": [],
   "sets": {},
   "only_strata": true,
@@ -133,7 +133,118 @@
       }
     },
     {
-      "name": "glimmer15-a4500-dflash-lenient1-guard-q4-512k",
+      "name": "glimmer15-both-dflash-lenient3-guard-q8-1m",
+      "kernel": "dualgpu-glimmer",
+      "params": [
+        [
+          "-dev",
+          "CUDA0,CUDA1",
+          ""
+        ],
+        [
+          "-ts",
+          "3,1",
+          ""
+        ],
+        [
+          "-devd",
+          "CUDA1",
+          ""
+        ],
+        [
+          "-mmdev",
+          "CUDA1",
+          ""
+        ],
+        [
+          "--model-draft",
+          "{model:dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf}",
+          ""
+        ],
+        [
+          "--spec-type",
+          "draft-dflash",
+          ""
+        ],
+        [
+          "--spec-draft-n-max",
+          "15",
+          ""
+        ],
+        [
+          "-ngl",
+          "999",
+          ""
+        ],
+        [
+          "-ngld",
+          "999",
+          ""
+        ],
+        [
+          "-fa",
+          "on",
+          ""
+        ],
+        [
+          "-np",
+          "1",
+          ""
+        ],
+        [
+          "--jinja",
+          "",
+          ""
+        ],
+        [
+          "-c",
+          "1048576",
+          ""
+        ],
+        [
+          "-ctk",
+          "q8_0",
+          ""
+        ],
+        [
+          "-ctv",
+          "q8_0",
+          ""
+        ],
+        [
+          "--image-max-tokens",
+          "4096",
+          ""
+        ],
+        [
+          "--temp",
+          "1.0",
+          ""
+        ],
+        [
+          "--top-p",
+          "0.95",
+          ""
+        ],
+        [
+          "--top-k",
+          "64",
+          ""
+        ],
+        [
+          "--min-p",
+          "0",
+          ""
+        ]
+      ],
+      "summary": "LONG 1M - lenient drafting margin 3 + loop guard: code 105 tok/s, reasoning 151, prose 51, copy 194 - 3/4 of the model on the A4500, 1/4 + DFlash drafter + pictures on the V100, q8 cache, 1M",
+      "bench": "1M context with the 8-bit cache: A4500 18.6 GB, V100 13.5 GB. bigmul passed 3 of 3 here (2 of 3 with the 4-bit cache, whose full suite scored 99.1). Lenient acceptance LLAMA_SPEC_LENIENT=3.0 with the loop guard. See results/muse-glimmer-1.5-20261219.",
+      "env": {
+        "LLAMA_SPEC_LENIENT": "3.0"
+      }
+    },
+    {
+      "name": "glimmer15-a4500-dflash-safe-q8-300k",
       "kernel": "dualgpu-glimmer",
       "params": [
         [
@@ -193,17 +304,17 @@
         ],
         [
           "-c",
-          "524288",
+          "307200",
           ""
         ],
         [
           "-ctk",
-          "q4_0",
+          "q8_0",
           ""
         ],
         [
           "-ctv",
-          "q4_0",
+          "q8_0",
           ""
         ],
         [
@@ -232,11 +343,8 @@
           ""
         ]
       ],
-      "summary": "LONG 512K - lenient drafting margin 1 + loop guard (hard suite not run at this size) - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
-      "bench": "Largest context at full speed (768K needs the drafter on the V100 and is slower; 1M does not fit). 4-bit KV cache. See results/muse-glimmer-1.5-20261219.",
-      "env": {
-        "LLAMA_SPEC_LENIENT": "1.0"
-      }
+      "summary": "SAFE 300K - exact drafting, no margin: hard suite 100, 108 tok/s in the suite; code 55-75 tok/s, reasoning 120-150 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+      "bench": "Exact draft acceptance (no LLAMA_SPEC_LENIENT): a drafted token is kept only when it is the model's own choice, so answers are what the model alone would write. Hard suite 100 on every section (262K run, vision 100). Slower than the lenient entries but no drafter-driven rambles. See results/muse-glimmer-1.5-20261219."
     }
   ]
 }
