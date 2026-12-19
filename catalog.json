@@ -9595,13 +9595,13 @@
                        "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                        "presets":  [
                                        {
-                                           "id":  "glimmer15-a4500-dflash-lenient1-q8-300k",
-                                           "name":  "glimmer15-a4500-dflash-lenient1-q8-300k: DEFAULT 300K FAST - lenient drafting margin 1: hard suite 100 on all 7 sections with no loops, 124.6 tok/s in the suite (exact 108); code 108 tok/s (exact 73-76), reasoning 150-200, copy 266 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+                                           "id":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k",
+                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: DEFAULT 300K FAST - lenient drafting margin 3 + loop guard: hard suite 100 on all 7 sections, no loops, 140.9 tok/s in the suite (exact 108); code 115-122 tok/s, reasoning about 195, prose 64-73 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
                                                        ],
-                                           "bench":  "Lenient acceptance (LLAMA_SPEC_LENIENT=1.0, kernel/patches): a drafted token is kept when the model rates it within 1 logit of its best token (about 37% as likely). Margin 2 passed coding and reasoning (100) but looped on an instructions task; margin 3 looped on a coding task. See results/muse-glimmer-1.5-20261219.",
+                                           "bench":  "Lenient acceptance (LLAMA_SPEC_LENIENT=3.0, kernel/patches): a drafted token is kept when its logit is within 3 of the model\u0027s best token, unless it would repeat an 8-token sequence from the recent output (loop guard: then only an exact match is kept). Without the guard margin 3 looped on a coding task. See results/muse-glimmer-1.5-20261219.",
                                            "params":  [
                                                           [
                                                               "-dev",
@@ -9700,12 +9700,12 @@
                                                           ]
                                                       ],
                                            "env":  {
-                                                       "LLAMA_SPEC_LENIENT":  "1.0"
+                                                       "LLAMA_SPEC_LENIENT":  "3.0"
                                                    }
                                        },
                                        {
-                                           "id":  "glimmer15-a4500-dflash-lenient1-q4-512k",
-                                           "name":  "glimmer15-a4500-dflash-lenient1-q4-512k: LONG 512K - lenient drafting margin 1 - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
+                                           "id":  "glimmer15-a4500-dflash-lenient1-guard-q4-512k",
+                                           "name":  "glimmer15-a4500-dflash-lenient1-guard-q4-512k: LONG 512K - lenient drafting margin 1 + loop guard (hard suite not run at this size) - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"

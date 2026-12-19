@@ -1,18 +1,55 @@
 diff --git a/common/sampling.cpp b/common/sampling.cpp
-index 078bfd984..46dfdd7aa 100644
+index 078bfd984..5e25954f2 100644
 --- a/common/sampling.cpp
 +++ b/common/sampling.cpp
-@@ -703,8 +703,25 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+@@ -695,6 +695,34 @@ llama_token common_sampler_sample(struct common_sampler * gsmpl, struct llama_co
+     return id;
+ }
+ 
++// recent output of the lenient acceptance, used to refuse lenient tokens that continue a repeat (one slot only)
++static std::vector<llama_token> lenient_hist;
++
++// true if the last n - 1 tokens of the history followed by next already occur earlier in the history
++static bool lenient_would_repeat(llama_token next, size_t n) {
++    const auto & h = lenient_hist;
++    if (h.size() < n) {
++        return false;
++    }
++    const size_t tail = h.size() - (n - 1);
++    for (size_t pos = 0; pos + n <= h.size(); pos++) {
++        if (h[pos + n - 1] != next) {
++            continue;
++        }
++        if (std::equal(h.begin() + pos, h.begin() + pos + n - 1, h.begin() + tail)) {
++            return true;
++        }
++    }
++    return false;
++}
++
++static void lenient_hist_push(llama_token id) {
++    lenient_hist.push_back(id);
++    if (lenient_hist.size() > 8192) {
++        lenient_hist.erase(lenient_hist.begin(), lenient_hist.begin() + 4096);
++    }
++}
++
+ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sampler * gsmpl, struct llama_context * ctx, const std::vector<int> & idxs, const llama_tokens & draft, bool grammar_first) {
+     GGML_ASSERT(idxs.size() == draft.size() + 1 && "idxs.size() must be draft.size() + 1");
+ 
+@@ -703,13 +731,34 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
  
      const llama_vocab * vocab = llama_model_get_vocab(llama_get_model(ctx));
  
 +    // lenient acceptance: a draft token within this logit margin of the best token is taken as is
 +    static const float lenient_margin = getenv("LLAMA_SPEC_LENIENT") ? (float) atof(getenv("LLAMA_SPEC_LENIENT")) : 0.0f;
++    static const size_t lenient_guard_n = getenv("LLAMA_SPEC_LENIENT_GUARD") ? (size_t) atoi(getenv("LLAMA_SPEC_LENIENT_GUARD")) : 8;
 +    const int32_t n_vocab = llama_vocab_n_tokens(vocab);
 +
      size_t i = 0;
      for (; i < draft.size(); i++) {
-+        if (lenient_margin > 0.0f && !gsmpl->grmr && !gsmpl->rbudget && !llama_vocab_is_eog(vocab, draft[i])) {
++        if (lenient_margin > 0.0f && !gsmpl->grmr && !gsmpl->rbudget && !llama_vocab_is_eog(vocab, draft[i]) &&
++                !lenient_would_repeat(draft[i], lenient_guard_n)) {
 +            llama_synchronize(ctx);
 +            const float * logits = llama_get_logits_ith(ctx, idxs[i]);
 +            if (logits != nullptr) {
@@ -20,6 +57,7 @@ index 078bfd984..46dfdd7aa 100644
 +                if (logits[draft[i]] >= l_max - lenient_margin) {
 +                    common_sampler_accept(gsmpl, draft[i], true);
 +                    result.push_back(draft[i]);
++                    lenient_hist_push(draft[i]);
 +                    continue;
 +                }
 +            }
@@ -28,6 +66,20 @@ index 078bfd984..46dfdd7aa 100644
          const llama_token id = common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first);
  
          common_sampler_accept(gsmpl, id, true);
+ 
+         result.push_back(id);
++        lenient_hist_push(id);
+ 
+         // do not accept draft tokens after an EOG - they are not output but would stay in the context
+         // on replay the last token is from the target and can be EOG, so a trailing EOG is still accepted
+@@ -724,6 +773,7 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+         common_sampler_accept(gsmpl, id, true);
+ 
+         result.push_back(id);
++        lenient_hist_push(id);
+     }
+ 
+     return result;
 diff --git a/common/speculative.cpp b/common/speculative.cpp
 index 79ca8d56b..6b264f383 100644
 --- a/common/speculative.cpp
