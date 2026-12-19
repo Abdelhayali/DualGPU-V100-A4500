@@ -174,6 +174,10 @@ $cat = [ordered]@{
         desc = 'Official Windows Qwen4 engine and Control, with a CUDA 12.9 vision worker for the V100.'
         type = 'strata-cfg'; exe = 'strata.exe'; dir = 'strata-q4lite-0177'
         download = @([ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/strata-0177-a4500.zip'; root = $true }, [ordered]@{ url = 'https://github.com/Abdelhayali/DualGPU-V100-A4500/releases/download/engines-20261212/strata-0177-v100.zip'; root = $true }) }
+      'strata-nemochonk' = [ordered]@{
+        name = 'Strata 0.2.35 NemoChonk engine 0.1.85, our hybrid two-card build (CUDA 12.9, sm_70 + sm_86)'
+        desc = 'Niko1221/Strata v0.2.35 engine/src/nemochonk built by kernel\build-nemochonk-hybrid.bat with kernel\patches\strata-0235-nemochonk-peer-hybrid.patch (experts on both cards, the least-used ones in host RAM); runs through the Strata Control 0.1.85 server (kernel\strata-control-0185).'
+        type = 'strata-cfg'; exe = 'strata-nemochonk.exe'; dir = 'strata-nemochonk-0185-hybrid' }
       'strata-q4' = [ordered]@{
         name = 'Strata 0.2.26 official (strata-q4-lite 0.1.74, CUDA 12.9, sm_60-sm_120 incl. V100 sm_70 + A4500 sm_86) + strata-vision'
         desc = 'Official Niko1221/Strata v0.2.26 package strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda12.tar.gz (commit a4b1540cf8b0) unpacked into kernel\strata-q4lite-0174, unmodified; its strata.exe runs a configs\strata\*.json setup through the Strata 0.2.25 OpenAI server (kernel\src-strata-q4\terminal).'

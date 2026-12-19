@@ -1,0 +1,27 @@
+{
+  "id": "nemochonk-nano-95b",
+  "name": "NemoChonk-Nano-95B-A7B Compact (Strata 0.2.35 pack, both cards, hybrid engine)",
+  "files": [],
+  "notes": "Mistral NemoChonk-Nano-95B-A7B, Strata Compact pack (35.5 GiB). Our build of the Strata 0.2.35 NemoChonk engine loads it on the A4500 and the V100 together and keeps the least-used experts in RAM. See results/nemochonk-strata-20261219.",
+  "configs": [],
+  "sets": {},
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "nemochonk-compact-hybrid-both-64k",
+      "kernel": "strata-nemochonk",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/nemochonk-hybrid-64k.json",
+          ""
+        ]
+      ],
+      "env": {
+        "NCX_PEER_HEAT": "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
+      },
+      "summary": "Hybrid two-card engine, no draft layer - code 69-77 tok/s, prose 70-73, reasoning 87-96 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, 64K",
+      "bench": "Strata 0.2.35 NemoChonk engine rebuilt with a hybrid two-card plan: 27.5 GiB of experts on the two cards, 3.3 GiB of the least-used ones in RAM (about 1.4 picks per token go to the CPU), chosen from real use counts. Exact decoding, no draft layer. Hard suite not run yet. See results/nemochonk-strata-20261219."
+    }
+  ]
+}

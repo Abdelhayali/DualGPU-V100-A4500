@@ -1,0 +1,19 @@
+{
+ "exe": "D:/DualGPU/kernel/strata-nemochonk-0185-hybrid/strata-nemochonk.exe",
+ "args": [
+  "--model",
+  "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Compact.strata",
+  "--ctx",
+  "65536",
+  "--peer-device",
+  "1",
+  "--tmax",
+  "128"
+ ],
+ "cwd": "D:/DualGPU/kernel/strata-control-0185",
+ "tokenizer": "D:/DualGPU/models/nemochonk-strata/serve-tokenizer",
+ "model_name": "nemochonk-nano-95b-a7b",
+ "log": "D:/DualGPU/results/logs/nemochonk-hybrid-64k.log",
+ "cuda": 12,
+ "note": "Strata 0.2.35 NemoChonk engine built from source with the hybrid two-card plan (kernel/patches/strata-0235-nemochonk-peer-hybrid.patch, build-nemochonk-hybrid.bat): A4500 leads, V100 holds experts, the least-used experts stay in host RAM and are computed by the CPU. NCX_PEER_HEAT names the real-use profile that picks them."
+}

@@ -1,0 +1,34 @@
+# NemoChonk-Nano-95B-A7B on Strata 0.2.35 — both cards with our hybrid engine build
+
+- Model: `strata-engine/NemoChonk-Nano-95B-A7B-Preview-Strata` → Compact pack (35.53 GiB), DMTP-5 draft layer (1.0 GiB), Vision (1.6 GiB, not used yet).
+- Official engines: `strata-nemochonk-0.1.85` CUDA 13 (A4500) and CUDA 12 (V100 + A4500), Control 0.1.85 server (`kernel/strata-control-0185`).
+- Our engine: Strata v0.2.35 `engine/src/nemochonk` built with CUDA 12.9 for sm_70 + sm_86 (`kernel/build-nemochonk-hybrid.bat`) with `kernel/patches/strata-0235-nemochonk-peer-hybrid.patch`.
+
+## The engine change
+
+The official two-card mode (`--peer-device 1`) refuses to start when the experts (30.72 GiB) do not fit on both cards (room 26 GiB). The patch:
+
+1. **Hybrid plan**: the coldest experts stay in host RAM (owner 2) until the rest fits; the two-card planner places the rest by heat.
+2. **CPU experts on the direct path**: a host thread reads the cards' pinned mailbox, computes the RAM experts' pairs with the engine's own CPU kernels (AVX2) and publishes them; the combine kernel waits for it. The graph-captured two-card decode stays on.
+3. **Real-use profile** (`NCX_PEER_HEAT=<file>`): the engine counts every routed pick and saves it; the next start ranks coldness by these counts instead of the pack's prior (CPU picks per token 20-28 → 1.4).
+4. Room for `--dmtp5` in the hybrid memory plan; draft counters in the log; an optional acceptance margin for DMTP-5 drafts (`NCX_SPEC_LENIENT`, with a cooldown and a 4-token repeat guard).
+
+## Speed (64K context, temperature 0, nc_speed.py, tok/s)
+
+| Setup | Code | Prose | Reasoning | Short |
+|---|---|---|---|---|
+| Official engine, A4500 alone (69% of experts in RAM) | 20.0 | 20.2-20.7 | 21.9-22.4 | 20.2-20.8 |
+| Official engine, both cards | does not start (experts 30.72 GiB, room 26.0) | | | |
+| Hybrid v1, both cards, slow path | 18.7-21.4 | 14.3-21.6 | 15.1-23.3 | 17.0-27.6 |
+| Hybrid v3, fast path, pack's prior | 56.7-57.8 | 49.0-49.7 | 61.5-62.7 | 71.7-73.6 |
+| + real-use profile | 63.6-69.5 | 66.2-68.9 | 81.7-87.8 | 77.3-81.1 |
+| **+ `--tmax 128` and 1.5% margin (launcher entry)** | **69-77** | **70-73** | **87-96** | **80-84** |
+| + DMTP-5, exact (forced on every cycle) | 71.5-74.5 | 69.2-70.1 | 88.6-90.3 | 86.8-92.5 |
+| + DMTP-5, margin 2 + guards | 80.5-81.5 | 76.4-76.9 | 94.1-95.6 | 96.4-103.4 |
+| + DMTP-5, margin 3 + guards | 79.3-80.6 | 77.8-78.7 | 97.8-104.6 | 95.3-98.0 |
+
+Split of the hot experts between the cards (`--peer-share0`, A4500 share): 0.15 → code 76.5-76.9 / reasoning 87.5-88.1; 0.25 (default) → 73 / 87-88; 0.5 → 73.5 / 81.5; 0.7 → 74.2 / 91.9. No clear winner; the default is kept.
+
+DMTP-5 drafts one token per cycle here; exact acceptance 48-69%, margin 3 lets 45-87% through. The official engine leaves DMTP-5 off on this card class and drafts only at temperature 0.
+
+Hard suite: not run yet (planned at 300K: no draft layer, and DMTP-5 with a margin).

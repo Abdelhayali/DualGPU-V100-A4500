@@ -117,6 +117,13 @@
                                                             }
                                                         ]
                                        },
+                    "strata-nemochonk":  {
+                                             "name":  "Strata 0.2.35 NemoChonk engine 0.1.85, our hybrid two-card build (CUDA 12.9, sm_70 + sm_86)",
+                                             "desc":  "Niko1221/Strata v0.2.35 engine/src/nemochonk built by kernel\\build-nemochonk-hybrid.bat with kernel\\patches\\strata-0235-nemochonk-peer-hybrid.patch (experts on both cards, the least-used ones in host RAM); runs through the Strata Control 0.1.85 server (kernel\\strata-control-0185).",
+                                             "type":  "strata-cfg",
+                                             "exe":  "strata-nemochonk.exe",
+                                             "dir":  "strata-nemochonk-0185-hybrid"
+                                         },
                     "strata-q4":  {
                                       "name":  "Strata 0.2.26 official (strata-q4-lite 0.1.74, CUDA 12.9, sm_60-sm_120 incl. V100 sm_70 + A4500 sm_86) + strata-vision",
                                       "desc":  "Official Niko1221/Strata v0.2.26 package strata-q4-lite-0.1.74-windows-x86_64-cuda-cuda12.tar.gz (commit a4b1540cf8b0) unpacked into kernel\\strata-q4lite-0174, unmodified; its strata.exe runs a configs\\strata\\*.json setup through the Strata 0.2.25 OpenAI server (kernel\\src-strata-q4\\terminal).",
@@ -10655,6 +10662,36 @@
                                                           ]
                                                       ],
                                            "gpu":  "A4500"
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  "nemochonk-nano-95b",
+                       "name":  "NemoChonk-Nano-95B-A7B Compact (Strata 0.2.35 pack, both cards, hybrid engine)",
+                       "desc":  "Mistral NemoChonk-Nano-95B-A7B, Strata Compact pack (35.5 GiB). Our build of the Strata 0.2.35 NemoChonk engine loads it on the A4500 and the V100 together and keeps the least-used experts in RAM. See results/nemochonk-strata-20261219.",
+                       "files":  [
+
+                                 ],
+                       "model":  null,
+                       "presets":  [
+                                       {
+                                           "id":  "nemochonk-compact-hybrid-both-64k",
+                                           "name":  "nemochonk-compact-hybrid-both-64k: Hybrid two-card engine, no draft layer - code 69-77 tok/s, prose 70-73, reasoning 87-96 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, 64K",
+                                           "kernel":  "strata-nemochonk",
+                                           "kernels":  [
+                                                           "strata-nemochonk"
+                                                       ],
+                                           "bench":  "Strata 0.2.35 NemoChonk engine rebuilt with a hybrid two-card plan: 27.5 GiB of experts on the two cards, 3.3 GiB of the least-used ones in RAM (about 1.4 picks per token go to the CPU), chosen from real use counts. Exact decoding, no draft layer. Hard suite not run yet. See results/nemochonk-strata-20261219.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/nemochonk-hybrid-64k.json",
+                                                              ""
+                                                          ]
+                                                      ],
+                                           "env":  {
+                                                       "NCX_PEER_HEAT":  "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
+                                                   }
                                        }
                                    ]
                    },

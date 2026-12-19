@@ -1,0 +1,590 @@
+diff --git a/engine/src/nemochonk/ncx/ncx_dmtp.inc b/engine/src/nemochonk/ncx/ncx_dmtp.inc
+index b34820e..b5a1911 100644
+--- a/engine/src/nemochonk/ncx/ncx_dmtp.inc
++++ b/engine/src/nemochonk/ncx/ncx_dmtp.inc
+@@ -200,6 +200,12 @@ void Engine::argmax_rows(int n, int* out) {
+     for (int i = 0; i < n; ++i) out[i] = (int)r[i];
+ }
+ 
++void Engine::row_vals(int n, const int* ids, float* lg, float* mx) {
++    for (int i = 0; i < n; ++i) CK(cudaMemcpyAsync(lg + i, d_logits + (size_t)i * VOCAB + (size_t)ids[i], 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaMemcpyAsync(mx, d_amax_val, (size_t)n * 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaStreamSynchronize(st));
++}
++
+ // greedy generation; use_spec=false is the plain T=1 path (same entry point so the two can be compared)
+ int Engine::spec_generate(const std::vector<int>& prompt, int max_new, std::vector<int>& out, bool use_spec) {
+     Mtp& m = mtp;
+diff --git a/engine/src/nemochonk/ncx/ncx_main.cu b/engine/src/nemochonk/ncx/ncx_main.cu
+index 7096034..b600966 100644
+--- a/engine/src/nemochonk/ncx/ncx_main.cu
++++ b/engine/src/nemochonk/ncx/ncx_main.cu
+@@ -882,6 +882,7 @@ struct Engine {
+     bool load_dmtp(const std::string& path);
+     void mtp_forward(const int* tok, const bf16* hidden, int N, const bf16* slot_off, bool commit);
+     void argmax_rows(int n, int* out);
++    void row_vals(int n, const int* ids, float* lg, float* mx);  // after argmax_rows: the logit of ids[i] and the best logit of row i
+     int spec_generate(const std::vector<int>& prompt, int max_new, std::vector<int>& out, bool use_spec);
+ 
+     bool load(const std::string& path, int ctx, int tmax);
+@@ -2228,6 +2229,7 @@ void Engine::forward(const int* ids, int T) {
+             if (peer) {
+                 peer->dispatch(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, st);  // GPU1 starts now, finish() below joins it
+                 peer->run_local(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, d_e8p, xs, st);
++                if (peer->has_cpu()) peer->run_cpu(l.moe_slot, T, d_topk_ids, d_latent, xs, st);  // hybrid plan: the experts left in host RAM
+             } else if (tier.full) {
+                 static const int dbg_skip = std::getenv("NCX_DBG_SKIP") ? std::atoi(std::getenv("NCX_DBG_SKIP")) : 0;  // timing probes only (wrong tokens): 1 = no routed experts, 2 = no LM head
+                 if (!(dbg_skip & 1))
+diff --git a/engine/src/nemochonk/ncx/ncx_peer.cu b/engine/src/nemochonk/ncx/ncx_peer.cu
+index f47103e..bd82168 100644
+--- a/engine/src/nemochonk/ncx/ncx_peer.cu
++++ b/engine/src/nemochonk/ncx/ncx_peer.cu
+@@ -1,5 +1,6 @@
+ // ncx_peer.cu - two-GPU routed experts for ncx (see ncx_peer.hpp)
+ #include "ncx_peer.hpp"
++#include "ncx_cpu_expert.hpp"
+ 
+ #include <algorithm>
+ #include <atomic>
+@@ -10,6 +11,8 @@
+ #include <numeric>
+ #include <vector>
+ #include <thread>
++#include <chrono>
++#include <immintrin.h>
+ 
+ namespace ncx {
+ 
+@@ -59,6 +62,10 @@ struct Mailbox {
+     uint16_t lat[8 * 768];
+     float y[8 * 10 * 768];
+     unsigned long long dbg[64][8];  // NCX_PEER_TIME: globaltimer stamps per call (seq % 64), see the kernels below
++    // hybrid plan: a host thread computes the pairs of the experts left in host RAM for the same call
++    uint32_t cpu_flag; uint32_t pad2[31];   // written by the host thread: call number whose CPU rows are ready
++    int32_t t_cur, slot;                    // written by the primary with the inputs: rows of this call, MoE slot
++    float ycpu[8 * 10 * 768];
+ };
+ __device__ __forceinline__ unsigned long long gtimer() {
+     unsigned long long t;
+@@ -85,7 +92,7 @@ __device__ __forceinline__ void st_rel(uint32_t* p, uint32_t v) {
+ #endif
+ }
+ // primary: publish ids + latent of this call
+-__global__ void k_pm_send(Mailbox* mb, const uint32_t* c0, const int32_t* ids, const uint16_t* lat, int T) {
++__global__ void k_pm_send(Mailbox* mb, const uint32_t* c0, const int32_t* ids, const uint16_t* lat, int T, int slot) {
+     volatile int32_t* mi = mb->ids;
+     volatile uint16_t* ml = mb->lat;
+     const unsigned long long t0 = gtimer();
+@@ -93,6 +100,8 @@ __global__ void k_pm_send(Mailbox* mb, const uint32_t* c0, const int32_t* ids, c
+     for (int i = threadIdx.x; i < T * 768; i += blockDim.x) ml[i] = lat[i];
+     __syncthreads();
+     if (threadIdx.x == 0) {
++        *(volatile int32_t*)&mb->t_cur = T;
++        *(volatile int32_t*)&mb->slot = slot;
+         __threadfence_system();
+         st_rel(&mb->in_flag, *c0 + 1);
+         const unsigned s = (*c0 + 1) & 63;
+@@ -136,22 +145,25 @@ __global__ void k_pm_store(Mailbox* mb, uint32_t* c1, const ExpDesc* tab, const
+ }
+ // primary: wait for the peer rows of this call, combine in k order exactly like k_expert_combine
+ __global__ void k_pm_combine(Mailbox* mb, const uint32_t* c0, const float* __restrict__ y0, const int32_t* __restrict__ ids,
+-                             const float* __restrict__ wts, const uint8_t* __restrict__ own1, int K10, __nv_bfloat16* __restrict__ out) {
++                             const float* __restrict__ wts, const uint8_t* __restrict__ own1, int K10, __nv_bfloat16* __restrict__ out, int hybrid) {
+     if (threadIdx.x == 0) {
+         const uint32_t want = *c0 + 1;
+         const unsigned long long ts = gtimer();
+         while (ld_acq(&mb->out_flag) < want) {}
++        if (hybrid) { while (ld_acq(&mb->cpu_flag) < want) {} }
+         __threadfence_system();
+         if (blockIdx.x == 0) { mb->dbg[want & 63][2] = ts; mb->dbg[want & 63][3] = gtimer(); }
+     }
+     __syncthreads();
+     const volatile float* my = mb->y;
++    const volatile float* mc = mb->ycpu;
+     const int t = blockIdx.x;
+     for (int j = threadIdx.x; j < 768; j += blockDim.x) {
+         float acc = 0.f;
+         for (int k = 0; k < K10; ++k) {
+             const size_t p = (size_t)t * K10 + k;
+-            const float v = own1[ids[p]] ? my[p * 768 + j] : y0[p * 768 + j];
++            const uint8_t o = own1[ids[p]];  // 0 this card, 1 the peer, 2 the host thread
++            const float v = o == 1 ? my[p * 768 + j] : (o == 2 ? mc[p * 768 + j] : y0[p * 768 + j]);
+             acc = fmaf(v, wts[p], acc);
+         }
+         out[(size_t)t * 768 + j] = __float2bfloat16_rn(acc);
+@@ -172,8 +184,40 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+     if (!(s0 > 0.0 && s0 < 1.0)) { err = "peer plan: share must be in (0,1)"; return false; }
+     double total = 0;
+     for (const auto& x : pack.experts) total += (double)x.bytes;
+-    if ((double)cap[0] + (double)cap[1] < total) { err = "peer plan: the two cards cannot hold all experts"; return false; }
+     out.owner.assign((size_t)n_moe * n_exp, 0);
++    out.cpu_bytes = 0;
++    out.n_cpu = 0;
++    if ((double)cap[0] + (double)cap[1] < total) {
++        // hybrid: the coldest experts stay in host RAM (owner 2) until the rest fits with a 3% margin; the CPU computes their pairs
++        if ((double)cap[0] + (double)cap[1] < 0.25 * total) { err = "peer plan: the two cards hold less than a quarter of the experts"; return false; }
++        const double room = 0.985 * ((double)cap[0] + (double)cap[1]);
++        std::vector<int> cold(pack.experts.size());
++        std::iota(cold.begin(), cold.end(), 0);
++        std::vector<uint32_t> use;
++        if (const char* hp = std::getenv("NCX_PEER_HEAT")) {
++            if (FILE* f = std::fopen(hp, "rb")) {
++                use.resize(pack.experts.size());
++                if (std::fread(use.data(), 4, use.size(), f) != use.size()) use.clear();
++                std::fclose(f);
++            }
++        }
++        uint64_t use_sum = 0;
++        for (uint32_t u : use) use_sum += u;
++        if (use_sum < 200000) use.clear();  // too few counts to trust: the pack's prior decides
++        std::fprintf(stderr, "[ncx] peer hybrid: coldness from %s\n", use.empty() ? "the pack's prior" : "the real use counts (NCX_PEER_HEAT)");
++        std::sort(cold.begin(), cold.end(), [&](int x, int y) {
++            if (!use.empty() && use[(size_t)x] != use[(size_t)y]) return use[(size_t)x] < use[(size_t)y];
++            if (pack.experts[(size_t)x].p_hit != pack.experts[(size_t)y].p_hit) return pack.experts[(size_t)x].p_hit < pack.experts[(size_t)y].p_hit;
++            return x < y;
++        });
++        for (int g : cold) {
++            if (total <= room) break;
++            out.owner[(size_t)g] = 2;
++            total -= (double)pack.experts[(size_t)g].bytes;
++            out.cpu_bytes += pack.experts[(size_t)g].bytes;
++            ++out.n_cpu;
++        }
++    }
+     const double w[2] = {s0, 1.0 - s0};
+     double used[2] = {0, 0}, heat_sum[2] = {0, 0}, share_acc = 0, worst = 0;
+     std::vector<int> order((size_t)n_exp);
+@@ -181,8 +225,12 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+         const Expert* ex = &pack.experts[(size_t)m * (size_t)n_exp];
+         double B = 0, H = 0;
+         std::vector<double> heat((size_t)n_exp);
+-        for (int e = 0; e < n_exp; ++e) { B += ex[e].bytes; heat[(size_t)e] = ex[e].p_hit > 0.f ? (double)ex[e].p_hit : 0.0; H += heat[(size_t)e]; }
+-        if (H <= 0.0) { for (auto& h : heat) h = 1.0; H = (double)n_exp; }
++        const uint8_t* own_l = &out.owner[(size_t)m * (size_t)n_exp];
++        for (int e = 0; e < n_exp; ++e) {
++            if (own_l[e] == 2) continue;
++            B += ex[e].bytes; heat[(size_t)e] = ex[e].p_hit > 0.f ? (double)ex[e].p_hit : 0.0; H += heat[(size_t)e];
++        }
++        if (H <= 0.0) { H = 0.0; for (int e = 0; e < n_exp; ++e) if (own_l[e] != 2) { heat[(size_t)e] = 1.0; H += 1.0; } if (H <= 0.0) H = 1.0; }
+         const double quota[2] = {(double)cap[0] * B / total, (double)cap[1] * B / total};
+         std::iota(order.begin(), order.end(), 0);
+         std::sort(order.begin(), order.end(), [&](int a, int b) {
+@@ -192,6 +240,7 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+         });
+         double lh[2] = {0, 0}, lb[2] = {0, 0};
+         for (int e : order) {
++            if (own_l[e] == 2) continue;
+             const double b = ex[e].bytes, h = heat[(size_t)e];
+             int best = -1;
+             double bs = 1e300;
+@@ -238,6 +287,8 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+ // PeerExperts
+ // ---------------------------------------------------------------------------------------------
+ PeerExperts::~PeerExperts() {
++    if (cpu_thread_.joinable()) { cpu_stop_ = true; cpu_thread_.join(); }
++    save_use();
+     if (!inited_) return;
+     if (timing_) {  // NCX_PEER_TIME=1 (needs NCX_NO_GRAPH=1): send -> combine time of each layer of the last step
+         cudaSetDevice(dev0_);
+@@ -399,6 +450,7 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
+     uint64_t bytes[2] = {0, 0};
+     for (size_t g = 0; g < total; ++g) {
+         const int r = plan.owner[g];
++        if (r > 1) continue;  // in host RAM
+         loff[g] = (int64_t)bytes[r];
+         bytes[r] += (pack.experts[g].bytes + 255u) & ~255u;  // 256-byte aligned slabs
+     }
+@@ -474,6 +526,7 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
+     for (size_t g = 0; g < total; ++g) {
+         const Expert& x = pack.experts[g];
+         const int r = plan.owner[g];
++        if (r > 1) continue;  // in host RAM: no descriptor on either card
+         ExpDesc d;
+         d.base = d_sec[r] + loff[g];
+         d.w2off = x.w2off;
+@@ -486,7 +539,62 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
+     PCK(cudaMalloc(&d_tab0_, total * sizeof(ExpDesc)));
+     PCK(cudaMemcpy(d_tab0_, tab[0].data(), total * sizeof(ExpDesc), cudaMemcpyHostToDevice));
+     PCK(cudaMalloc(&d_own1_, total));
+-    PCK(cudaMemcpy(d_own1_, plan.owner.data(), total, cudaMemcpyHostToDevice));
++    {
++        std::vector<uint8_t> own1(total);
++        for (size_t g = 0; g < total; ++g) own1[g] = plan.owner[g] == 1 ? 1 : 0;  // a CPU pair lands in this card's rows
++        PCK(cudaMemcpy(d_own1_, own1.data(), total, cudaMemcpyHostToDevice));
++    }
++    if (plan.n_cpu > 0) {
++        has_cpu_ = true;
++        pack_ = &pack;
++        h_owner_ = plan.owner;
++        int thr = (int)std::thread::hardware_concurrency() / 2;
++        if (const char* v = std::getenv("NCX_PEER_CPU_THREADS")) thr = std::atoi(v);
++        thr = std::max(2, std::min(thr, 32));
++        cpool_ = new NcxCpuExpertPool(thr, pack.e8p);
++        const size_t np = (size_t)tmax_ * 10;
++        PCK(cudaHostAlloc((void**)&h_ids_, np * 4, cudaHostAllocPortable));
++        PCK(cudaHostAlloc((void**)&h_lat_, (size_t)tmax_ * 768 * 2, cudaHostAllocPortable));
++        PCK(cudaHostAlloc((void**)&h_ycpu_, np * 768 * 4, cudaHostAllocPortable));
++        PCK(cudaHostAlloc((void**)&h_cpidx_, np * 4, cudaHostAllocPortable));
++        PCK(cudaMalloc(&d_ycpu_, np * 768 * 4));
++        PCK(cudaMalloc(&d_cpidx_, np * 4));
++        h_zf_.assign((size_t)tmax_ * 768, 0.f);
++        h_use_.assign(total, 0u);
++        if (const char* hp = std::getenv("NCX_PEER_HEAT")) {  // keep counting on top of the saved counts
++            if (FILE* f = std::fopen(hp, "rb")) {
++                std::vector<uint32_t> old(total);
++                if (std::fread(old.data(), 4, total, f) == total) h_use_ = old;
++                std::fclose(f);
++            }
++        }
++        PCK(cudaMalloc(&d_own2_, total));
++        PCK(cudaMemcpy(d_own2_, plan.owner.data(), total, cudaMemcpyHostToDevice));
++        {   // read the host-RAM slabs once so that they are in the file cache before the first token
++            std::atomic<size_t> nx{0};
++            std::vector<std::thread> wt;
++            for (int t = 0; t < 4; ++t)
++                wt.emplace_back([&]() {
++                    volatile uint64_t sink = 0;
++                    for (;;) {
++                        const size_t g = nx.fetch_add(1);
++                        if (g >= total) break;
++                        if (plan.owner[g] != 2) continue;
++                        const uint8_t* q = pack.map + pack.experts[g].off;
++                        uint64_t acc = 0;
++                        for (uint64_t i = 0; i < pack.experts[g].bytes; i += 4096) acc += q[i];
++                        sink += acc;
++                    }
++                });
++            for (auto& x : wt) x.join();
++        }
++        if (direct_ && mb_) {
++            cpu_stop_ = false;
++            cpu_thread_ = std::thread([this]() { cpu_loop(); });
++        }
++        std::fprintf(stderr, "[ncx] peer hybrid: %zu coldest experts (%.2f GiB) stay in host RAM, computed by %d CPU threads (%s)\n", (size_t)plan.n_cpu,
++                     plan.cpu_bytes / 1073741824.0, thr, ((NcxCpuExpertPool*)cpool_)->isa());
++    }
+     PCK(cudaSetDevice(dev1_));
+     PCK(cudaMalloc(&d_tab1_, total * sizeof(ExpDesc)));
+     PCK(cudaMemcpy(d_tab1_, tab[1].data(), total * sizeof(ExpDesc), cudaMemcpyHostToDevice));
+@@ -500,7 +608,7 @@ void PeerExperts::dispatch(int slot, int T, const int32_t* d_ids0, const __nv_bf
+     if (use_direct(T)) {
+         Mailbox* mb0 = nullptr;
+         PCK_FATAL(cudaHostGetDevicePointer((void**)&mb0, mb_, 0));
+-        k_pm_send<<<1, 256, 0, st0>>>(mb0, d_c0_, d_ids0, (const uint16_t*)d_lat0, T);
++        k_pm_send<<<1, 256, 0, st0>>>(mb0, d_c0_, d_ids0, (const uint16_t*)d_lat0, T, slot);
+         if (timing_) { if (!tev_[0][slot]) { cudaEventCreate(&tev_[0][slot]); cudaEventCreate(&tev_[1][slot]); } cudaEventRecord(tev_[0][slot], st0); }
+         return;
+     }
+@@ -551,12 +659,157 @@ void PeerExperts::run_local(int slot, int T, const int32_t* d_ids0, const __nv_b
+     launch_expert_pairs(d_tab0_ + (size_t)slot * n_exp_, d_ids0, nullptr, T * 10, 10, clamp, d_e8p0, xs0, st0);
+ }
+ 
++namespace {
++inline float bf16_to_float(uint16_t b) {
++    const uint32_t u = (uint32_t)b << 16;
++    float f;
++    std::memcpy(&f, &u, 4);
++    return f;
++}
++}  // namespace
++
++// real use counts of the routed experts (NCX_PEER_HEAT=<file>): written here, read by peer_plan_owner at the next start
++void PeerExperts::save_use() {
++    const char* path = std::getenv("NCX_PEER_HEAT");
++    if (!path || h_use_.empty()) return;
++    const std::string tmp = std::string(path) + ".tmp";
++    if (FILE* f = std::fopen(tmp.c_str(), "wb")) {
++        const size_t n = std::fwrite(h_use_.data(), 4, h_use_.size(), f);
++        std::fclose(f);
++        if (n == h_use_.size()) { std::remove(path); std::rename(tmp.c_str(), path); }
++    }
++}
++
++// direct mode: the host thread serves every call from the mailbox (ids and latent are in pinned host memory), no CUDA call
++void PeerExperts::cpu_loop() {
++    Mailbox* mb = (Mailbox*)mb_;
++    volatile uint32_t* in_flag = &mb->in_flag;
++    volatile uint32_t* cpu_flag = &mb->cpu_flag;
++    uint32_t done = *cpu_flag;
++    std::vector<NcxCpuExpertJob> jobs;
++    std::vector<float> zf((size_t)kDirectMaxT * 768);
++    unsigned idle = 0;
++    auto last = std::chrono::steady_clock::now();
++    while (!cpu_stop_) {
++        if (*in_flag == done) {
++            _mm_pause();
++            if ((++idle & 4095u) == 0 && std::chrono::steady_clock::now() - last > std::chrono::milliseconds(200))
++                std::this_thread::sleep_for(std::chrono::milliseconds(1));  // no token is running
++            continue;
++        }
++        idle = 0;
++        last = std::chrono::steady_clock::now();
++        const uint32_t want = done + 1;
++        const int T = *(volatile int32_t*)&mb->t_cur, slot = *(volatile int32_t*)&mb->slot;
++        jobs.clear();
++        if (T >= 1 && T <= kDirectMaxT && slot >= 0 && slot < n_moe_) {
++            const uint8_t* own = h_owner_.data() + (size_t)slot * (size_t)n_exp_;
++            char row_done[kDirectMaxT] = {};
++            for (int p = 0; p < T * 10; ++p) {
++                const int e = mb->ids[p];
++                if (e < 0 || e >= n_exp_) continue;
++                if (!h_use_.empty()) ++h_use_[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++                if (own[e] != 2) continue;
++                const int t = p / 10;
++                if (!row_done[t]) {
++                    for (int j = 0; j < 768; ++j) zf[(size_t)t * 768 + (size_t)j] = bf16_to_float(mb->lat[t * 768 + j]);
++                    row_done[t] = 1;
++                }
++                const Expert& x = pack_->experts[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++                uint16_t fl = x.flags;
++                if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++                if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++                NcxCpuExpertJob j;
++                j.slab = pack_->map + x.off;
++                j.w2off = x.w2off;
++                j.c1 = x.c1;
++                j.c2 = x.c2;
++                j.flags = fl;
++                j.z = zf.data() + (size_t)t * 768;
++                j.zh = nullptr;
++                j.y = mb->ycpu + (size_t)p * 768;
++                jobs.push_back(j);
++            }
++            if (!jobs.empty()) {
++                ((NcxCpuExpertPool*)cpool_)->run(jobs.data(), (int)jobs.size());
++                cpu_calls_ += jobs.size();
++            }
++        }
++        ++cpu_steps_;
++        _mm_sfence();
++        *cpu_flag = want;
++        _mm_mfence();
++        done = want;
++        if (cpu_steps_ % (uint64_t)(n_moe_ * 400) == 0) {
++            std::fprintf(stderr, "[ncx] peer hybrid direct: %.2f CPU pairs per token\n", (double)cpu_calls_ * n_moe_ / (double)cpu_steps_);
++            save_use();
++        }
++    }
++}
++
++void PeerExperts::run_cpu(int slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0) {
++    if (!has_cpu_ || use_direct(T)) return;  // direct mode: served by cpu_loop()
++    const size_t np = (size_t)T * 10;
++    PCK_FATAL(cudaMemcpyAsync(h_ids_, d_ids0, np * 4, cudaMemcpyDeviceToHost, st0));
++    PCK_FATAL(cudaMemcpyAsync(h_lat_, d_lat0, (size_t)T * 768 * 2, cudaMemcpyDeviceToHost, st0));
++    static double t_sync = 0, t_cpu = 0;
++    static uint64_t n_layers = 0, n_hit_layers = 0;
++    const auto tp0 = std::chrono::steady_clock::now();
++    PCK_FATAL(cudaStreamSynchronize(st0));
++    const auto tp1 = std::chrono::steady_clock::now();
++    t_sync += std::chrono::duration<double, std::milli>(tp1 - tp0).count();
++    ++n_layers;
++    if (n_layers % (uint64_t)(n_moe_ * 200) == 0)
++        std::fprintf(stderr, "[ncx] peer hybrid stats: per token (T=%d) %.2f CPU pairs in %.2f layers, wait %.2f ms, CPU %.2f ms\n", T,
++                     (double)cpu_calls_ * n_moe_ / (double)n_layers, (double)n_hit_layers * n_moe_ / (double)n_layers, t_sync * n_moe_ / (double)n_layers,
++                     t_cpu * n_moe_ / (double)n_layers);
++    ++cpu_steps_;
++    const uint8_t* own = h_owner_.data() + (size_t)slot * (size_t)n_exp_;
++    std::vector<NcxCpuExpertJob> jobs;
++    std::vector<char> row_done((size_t)T, 0);
++    int n = 0;
++    for (size_t p = 0; p < np; ++p) {
++        const int e = h_ids_[p];
++        if (e < 0 || e >= n_exp_ || own[e] != 2) continue;
++        const size_t t = p / 10;
++        if (!row_done[t]) {
++            for (int j = 0; j < 768; ++j) h_zf_[t * 768 + (size_t)j] = bf16_to_float(h_lat_[t * 768 + (size_t)j]);
++            row_done[t] = 1;
++        }
++        const Expert& x = pack_->experts[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++        uint16_t fl = x.flags;
++        if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++        if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++        NcxCpuExpertJob j;
++        j.slab = pack_->map + x.off;
++        j.w2off = x.w2off;
++        j.c1 = x.c1;
++        j.c2 = x.c2;
++        j.flags = fl;
++        j.z = h_zf_.data() + t * 768;
++        j.zh = nullptr;
++        j.y = h_ycpu_ + (size_t)n * 768;
++        jobs.push_back(j);
++        h_cpidx_[n] = (int32_t)p;
++        ++n;
++    }
++    if (n == 0) return;
++    cpu_calls_ += (uint64_t)n;
++    ++n_hit_layers;
++    const auto tc0 = std::chrono::steady_clock::now();
++    ((NcxCpuExpertPool*)cpool_)->run(jobs.data(), n);
++    t_cpu += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tc0).count();
++    PCK_FATAL(cudaMemcpyAsync(d_ycpu_, h_ycpu_, (size_t)n * 768 * 4, cudaMemcpyHostToDevice, st0));
++    PCK_FATAL(cudaMemcpyAsync(d_cpidx_, h_cpidx_, (size_t)n * 4, cudaMemcpyHostToDevice, st0));
++    launch_scatter_rows(d_ycpu_, d_cpidx_, n, xs0.y, st0);
++}
++
+ void PeerExperts::finish(int slot, int T, const int32_t* d_ids0, const float* d_wts0, const ExpertScratch& xs0, __nv_bfloat16* d_z_out,
+                          cudaStream_t st0) {
+     if (use_direct(T)) {
+         Mailbox* mb0 = nullptr;
+         PCK_FATAL(cudaHostGetDevicePointer((void**)&mb0, mb_, 0));
+-        k_pm_combine<<<T, 256, 0, st0>>>(mb0, d_c0_, xs0.y, d_ids0, d_wts0, d_own1_ + (size_t)slot * n_exp_, 10, d_z_out);
++        k_pm_combine<<<T, 256, 0, st0>>>(mb0, d_c0_, xs0.y, d_ids0, d_wts0, (has_cpu_ ? d_own2_ : d_own1_) + (size_t)slot * n_exp_, 10, d_z_out, has_cpu_ ? 1 : 0);
+         k_pm_inc<<<1, 1, 0, st0>>>(d_c0_);
+         if (timing_ && tev_[1][slot]) cudaEventRecord(tev_[1][slot], st0);
+         return;
+diff --git a/engine/src/nemochonk/ncx/ncx_peer.hpp b/engine/src/nemochonk/ncx/ncx_peer.hpp
+index 75cb6f9..264ece3 100644
+--- a/engine/src/nemochonk/ncx/ncx_peer.hpp
++++ b/engine/src/nemochonk/ncx/ncx_peer.hpp
+@@ -17,8 +17,10 @@
+ #include <cuda_bf16.h>
+ #include <cuda_runtime.h>
+ 
++#include <atomic>
+ #include <cstdint>
+ #include <string>
++#include <thread>
+ #include <vector>
+ 
+ #include "ncx_kernels.hpp"
+@@ -27,8 +29,10 @@
+ namespace ncx {
+ 
+ struct PeerPlan {
+-    std::vector<uint8_t> owner;  // [n_moe * n_experts] -> 0 primary, 1 peer
++    std::vector<uint8_t> owner;  // [n_moe * n_experts] -> 0 primary, 1 peer, 2 host RAM (computed by the CPU)
+     uint64_t bytes[2] = {0, 0};
++    uint64_t cpu_bytes = 0;      // bytes of the experts left in host RAM (the coldest ones, when the two cards cannot hold all)
++    size_t n_cpu = 0;
+     double heat[2] = {0, 0};     // summed prior heat of each card (mean over layers of the per-layer share)
+     double share0 = 0;           // achieved heat share of the primary, mean over layers
+     double worst_layer_share0_err = 0;
+@@ -59,6 +63,9 @@ public:
+     // 2) on st0: this card's own pairs (the engine passes its scratch / e8p table)
+     void run_local(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, float clamp, const uint8_t* d_e8p0,
+                    ExpertScratch& xs0, cudaStream_t st0);
++    // 2b) hybrid plan only: pairs of the experts left in host RAM are computed by the CPU and written into this card's rows
++    bool has_cpu() const { return has_cpu_; }
++    void run_cpu(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0);
+     // 3) on st0 when the routed output is needed: wait for the peer rows and combine (bit-identical order to the single GPU path)
+     void finish(int moe_slot, int T, const int32_t* d_ids0, const float* d_wts0, const ExpertScratch& xs0, __nv_bfloat16* d_z_out,
+                 cudaStream_t st0);
+@@ -102,6 +109,25 @@ private:
+     bool merge_recorded_ = false;
+     bool inited_ = false;
+     size_t sz_ids_ = 0, sz_lat_ = 0, sz_y_ = 0;
++    // hybrid plan: experts in host RAM
++    bool has_cpu_ = false;
++    const Pack* pack_ = nullptr;
++    std::vector<uint8_t> h_owner_;
++    void* cpool_ = nullptr;       // NcxCpuExpertPool
++    int32_t* h_ids_ = nullptr;    // pinned [T*10]
++    uint16_t* h_lat_ = nullptr;   // pinned [T*768] bf16
++    float* h_ycpu_ = nullptr;     // pinned [T*10, 768]
++    int32_t* h_cpidx_ = nullptr;  // pinned [T*10]
++    float* d_ycpu_ = nullptr;
++    int32_t* d_cpidx_ = nullptr;
++    std::vector<float> h_zf_;
++    uint64_t cpu_calls_ = 0, cpu_steps_ = 0;
++    uint8_t* d_own2_ = nullptr;   // [n_moe * n_exp] 0 primary, 1 peer, 2 host RAM (direct-mode combine)
++    std::thread cpu_thread_;
++    std::atomic<bool> cpu_stop_{false};
++    void cpu_loop();
++    std::vector<uint32_t> h_use_;  // [n_moe * n_exp] picks seen in direct mode
++    void save_use();
+ };
+ 
+ }  // namespace ncx
+diff --git a/engine/src/nemochonk/ncx/ncx_peer_engine.inc b/engine/src/nemochonk/ncx/ncx_peer_engine.inc
+index 70e97d1..3ee9eaa 100644
+--- a/engine/src/nemochonk/ncx/ncx_peer_engine.inc
++++ b/engine/src/nemochonk/ncx/ncx_peer_engine.inc
+@@ -14,7 +14,7 @@ void Engine::setup_experts_peer() {
+     const size_t used_now = tb - fb;
+     size_t budget_total = tb;
+     if (vram_cap_gib > 0) budget_total = std::min<size_t>(tb, (size_t)(vram_cap_gib * 1073741824.0));
+-    const size_t reserve0 = (size_t)(acfg.reserve_gib * 1073741824.0) + (size_t)(vision_gib_plan * 1073741824.0) + (96ull << 20);
++    const size_t reserve0 = (size_t)(acfg.reserve_gib * 1073741824.0) + (size_t)(vision_gib_plan * 1073741824.0) + (size_t)(mtp_gib_plan * 1073741824.0) + (96ull << 20);  // room for --dmtp5, loaded after the experts
+     uint64_t cap[2];
+     cap[0] = budget_total > used_now + reserve0 ? budget_total - used_now - reserve0 : 0;
+     {
+diff --git a/engine/src/nemochonk/ncx/ncx_serve.inc b/engine/src/nemochonk/ncx/ncx_serve.inc
+index acc5522..49f8741 100644
+--- a/engine/src/nemochonk/ncx/ncx_serve.inc
++++ b/engine/src/nemochonk/ncx/ncx_serve.inc
+@@ -349,6 +349,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+         const char* finish = "length";
+         const double tg0 = now_s();
+         unsigned long long pred_drafted = 0, pred_accepted = 0, look_drafted = 0, look_accepted = 0;
++        unsigned long long mtp_drafted = 0, mtp_accepted = 0, mtp_used = 0, spec_cycles = 0, spec_plain = 0;
+         // Speculative decode (greedy only): drafts from the client's predicted output and from the history, verified in one window.
+         // Lossless: the output is what plain decoding gives (row-invariant kernels; CPU experts are off while this runs).
+         if (temp <= 0.f && g_serve_spec) {
+@@ -398,6 +399,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             if (std::getenv("NCX_SPEC_DEBUG")) std::fprintf(stderr, "[ncx] spec end: live %zu pos %d gen %d finish %s mpos %d\n", live.size(), e.pos, gen_cnt, finish, e.mtp.mpos);
+             pred_drafted = S.st.drafted[0]; pred_accepted = S.st.accepted[0];
+             look_drafted = S.st.drafted[1]; look_accepted = S.st.accepted[1];
++            mtp_drafted = S.st.drafted[2]; mtp_accepted = S.st.accepted[2]; mtp_used = S.st.used[2]; spec_cycles = S.st.cycles; spec_plain = S.st.plain;
+             next = -1;
+             if (gen_cnt >= max_new && std::strcmp(finish, "stop") != 0 && std::strcmp(finish, "stopped") != 0) finish = "length";
+         }
+@@ -422,6 +424,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+         if (look_drafted || pred_drafted)
+             std::fprintf(stderr, "[ncx] spec: pred %llu/%llu accepted, lookup %llu/%llu accepted, %d tokens in %.0f ms\n", pred_accepted, pred_drafted, look_accepted, look_drafted,
+                          gen_cnt, tg_ms);
++        if (spec_cycles)
++            std::fprintf(stderr, "[ncx] spec mtp: %llu/%llu accepted in %llu draft cycles; %llu cycles in all, %llu plain\n", mtp_accepted, mtp_drafted, mtp_used, spec_cycles, spec_plain);
+         std::fflush(stdout);
+     }
+     rd.detach();
+diff --git a/engine/src/nemochonk/ncx/ncx_spec2.inc b/engine/src/nemochonk/ncx/ncx_spec2.inc
+index 0ead839..eac9e0a 100644
+--- a/engine/src/nemochonk/ncx/ncx_spec2.inc
++++ b/engine/src/nemochonk/ncx/ncx_spec2.inc
+@@ -426,7 +426,43 @@ static int spec2_cycle(Spec2& S, int y_cur, int budget, std::vector<int>& emitte
+         e.argmax_rows(K + 1, am);
+     }
+     int n_acc = 0;
+-    while (n_acc < K && am[n_acc] == chain[(size_t)n_acc]) ++n_acc;
++    {
++        // lenient acceptance (NCX_SPEC_LENIENT=<logit margin>): a draft within the margin of the row's best token is kept. Guards: after a kept
++        // draft that was not the best token the next NCX_SPEC_LENIENT_COOLDOWN tokens must be the best one, and no lenient draft may complete a
++        // 4-token sequence already written in this answer.
++        static const float len_margin = std::getenv("NCX_SPEC_LENIENT") ? (float)std::atof(std::getenv("NCX_SPEC_LENIENT")) : 0.f;
++        static const int len_cool = std::getenv("NCX_SPEC_LENIENT_COOLDOWN") ? std::atoi(std::getenv("NCX_SPEC_LENIENT_COOLDOWN")) : 2;
++        static std::vector<int> len_hist;
++        static int len_since = 1000;
++        static uint64_t len_kept = 0, len_seen = 0;
++        if (S.st.cycles <= 1) { len_hist.clear(); len_since = 1000; }
++        auto would_repeat = [&](int tok) {
++            const size_t n = 4;
++            if (len_hist.size() < n) return false;
++            const size_t tail = len_hist.size() - (n - 1);
++            for (size_t p = 0; p + n <= len_hist.size(); ++p)
++                if (len_hist[p + n - 1] == tok && std::equal(len_hist.begin() + p, len_hist.begin() + p + n - 1, len_hist.begin() + tail)) return true;
++            return false;
++        };
++        float lg[8] = {}, mx[8] = {};
++        const bool lenient = len_margin > 0.f && K > 0 && src == 2;
++        if (lenient) e.row_vals(K, chain.data(), lg, mx);
++        while (n_acc < K) {
++            const int tok = chain[(size_t)n_acc];
++            const bool best = am[n_acc] == tok;
++            bool keep = best;
++            if (!best && lenient && tok != EOS && len_since >= len_cool && lg[n_acc] >= mx[n_acc] - len_margin && !would_repeat(tok)) keep = true;
++            if (!keep) break;
++            if (lenient) { ++len_seen; if (!best) ++len_kept; }
++            len_since = best ? len_since + 1 : 0;
++            len_hist.push_back(tok);
++            ++n_acc;
++        }
++        len_hist.push_back(am[n_acc]);  // the bonus token of this cycle
++        ++len_since;
++        if (len_hist.size() > 4096) len_hist.erase(len_hist.begin(), len_hist.begin() + 2048);
++        if (lenient && (S.st.cycles % 200) == 0) std::fprintf(stderr, "[ncx] spec lenient: %llu of %llu kept drafts were not the best token\n", (unsigned long long)len_kept, (unsigned long long)len_seen);
++    }
+     // an accepted draft that is an EOS ends the answer there; and no more than the budget may be committed: roll the state back to that row, so the engine state
+     // (position, recurrent state) is exactly what a plain run has at the end (the EOS is never fed). The bonus is am[n_acc] == that draft.
+     for (int j = 0; j < n_acc; ++j) if (chain[(size_t)j] == EOS) { n_acc = j; break; }
