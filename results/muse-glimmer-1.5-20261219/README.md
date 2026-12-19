@@ -102,3 +102,28 @@ Speed tests above use the server's default sampling unless "temperature 0". Benc
 150+ tok/s on code/prose is not reached on this hardware: plain decode is 29 tok/s (15.7 GB of weights per token on the A4500), and DFlash gives about 2–3x.
 
 Loaded at the end: max-speed preset — A4500, KV f16, 192K context (A4500 20.0 GB), DFlash 15, vision on V100.
+
+## Update 3: 300K context, other quants, model on the V100, why 122 vs 55-60 tok/s
+
+All with DFlash 15, temperature 1.0, reasoning on (the 1,500-token code/prose tests are all thinking text). tok/s.
+
+| Setup | Code | Prose | Short | Reasoning |
+|---|---|---|---|---|
+| Meta INT4, A4500, vision V100, **300K q8** (launcher) | 54.1-60.1 | 39.5-58.6 | 104-105 | 69-81 (2 puzzles, xhigh) |
+| Exact 122 setup: old engine 630552e, A4500 alone, 262K q8, no vision | 51.9-59.0 | 62.5-73.6 | 106-124 | 122 avg (40-question benchmark) |
+| Unsloth UD-IQ4_XS, A4500, vision V100, 128K f16 | 49.9-61.1 | 34.7-78.1 | 82-85 | — |
+| Unsloth UD-Q3_K_XL, A4500, vision V100, 128K f16 | 48.4-49.0 | 37.8-45.6 | 63-70 | — |
+| Unsloth UD-IQ3_XXS **on the V100**, drafter + vision A4500, 128K q8 | 17.3-20.6 | 16.8-22.3 | 29-38 | — |
+
+40-question benchmark, first 5 questions, 300K q8 with vision on the V100 vs the old 122 run (same answers, same token counts):
+
+| Question | 300K + vision | Old 122 run | Tokens |
+|---|---|---|---|
+| copy-2 | ✓ 170.7 | ✓ 168.4 | 2,126 |
+| chars-2 | ✓ 110.7 | ✓ 109.6 | 917 |
+| state-2 | ✓ 165.9 | ✓ 164.4 | 4,849 |
+| trace-2 | ✓ 130.0 | ✓ 128.0 | 7,888 |
+| arith-2 | ✓ 111.2 | ✓ 109.2 | 6,751 |
+| Average | **128.4** | 126.2 | |
+
+Why: the model alone writes 29 tok/s; DFlash adds the drafted tokens the model accepts. Benchmark reasoning (copying, step-by-step tracking) is predictable: about 8-10 tokens per step, 110-170 tok/s. Free code and prose at temperature 1.0: 2-4 tokens per step (acceptance 8-22%), 40-74 tok/s. Vision on the V100 and 300K context cost nothing. Meta's INT4 stays the fastest file; the model on the V100 is about 3x slower (slow IQ3 kernels on sm_70, drafter on the other card).
