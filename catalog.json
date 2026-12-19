@@ -9595,13 +9595,13 @@
                        "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                        "presets":  [
                                        {
-                                           "id":  "glimmer15-a4500-dflash-f16-192k",
-                                           "name":  "glimmer15-a4500-dflash-f16-192k: DEFAULT FAST - 122 tok/s with reasoning (40-question benchmark avg, peaks 165-181; 102 on a code question), plain code 65-69 / prose 84, hard suite 100 - A4500 model + DFlash 15, f16 cache, 192K, pictures on V100",
+                                           "id":  "glimmer15-a4500-dflash-q8-300k",
+                                           "name":  "glimmer15-a4500-dflash-q8-300k: DEFAULT 300K - 122-128 tok/s on benchmark reasoning (same as the 262K run), plain code 54-60 / prose 40-59 / short 104, prefill 794 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100, hard suite 100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
                                                        ],
-                                           "bench":  "Fastest setup found: f16 KV cache, DFlash draft 15. 192K is the largest f16 context that fits on the A4500. Hard suite at xhigh 100 (every section 100, coding with full answer room; 87.5 at the 10K room, where it is still thinking on 2 tasks). Reasoning in the 40-question benchmark averaged 122 tok/s. See results/muse-glimmer-1.5-20261219.",
+                                           "bench":  "300K q8 with pictures on the V100: on 5 benchmark questions 128.4 tok/s vs 126.2 for the 262K run without vision (same answers). At temperature 1.0 it is as fast as or faster than 192K f16 (code 50-59, prose 38-45). Hard suite at xhigh 100. See results/muse-glimmer-1.5-20261219.",
                                            "params":  [
                                                           [
                                                               "-dev",
@@ -9660,7 +9660,17 @@
                                                           ],
                                                           [
                                                               "-c",
-                                                              "196608",
+                                                              "307200",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ctk",
+                                                              "q8_0",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ctv",
+                                                              "q8_0",
                                                               ""
                                                           ],
                                                           [

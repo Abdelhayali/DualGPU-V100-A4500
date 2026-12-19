@@ -127,3 +127,12 @@ All with DFlash 15, temperature 1.0, reasoning on (the 1,500-token code/prose te
 | Average | **128.4** | 126.2 | |
 
 Why: the model alone writes 29 tok/s; DFlash adds the drafted tokens the model accepts. Benchmark reasoning (copying, step-by-step tracking) is predictable: about 8-10 tokens per step, 110-170 tok/s. Free code and prose at temperature 1.0: 2-4 tokens per step (acceptance 8-22%), 40-74 tok/s. Vision on the V100 and 300K context cost nothing. Meta's INT4 stays the fastest file; the model on the V100 is about 3x slower (slow IQ3 kernels on sm_70, drafter on the other card).
+
+## Update 4: 192K f16 vs 300K q8 at temperature 1.0, prefill; 300K q8 is now the launcher default
+
+| Setup (Meta INT4, A4500, vision V100, DFlash 15) | Code | Prose | Short | Prefill 1.5K | Prefill 30K | Prefill 122K |
+|---|---|---|---|---|---|---|
+| **300K q8 (launcher default)** | 54.1-60.1 | 39.5-58.6 | 104-105 | 794 | 841 (36 s) | 721 (169 s) |
+| 192K f16 | 50.0-59.4 | 37.7-45.2 | 92-133 | 728 | 771 (40 s) | 666 (183 s) |
+
+tok/s. The f16 cache was faster only at temperature 0 (128K test); at the launcher's temperature 1.0 the 300K q8 cache is as fast or faster and has more room, so it replaced 192K as the default entry (prefill.py).
