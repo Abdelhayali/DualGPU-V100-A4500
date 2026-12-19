@@ -64,7 +64,7 @@ Run 1 file: `hard/muse-glimmer15-a4500-dflash-262k-xhigh.json`. Run 2 was meant 
 ## Update 2 (llama.cpp master 79513e8, kernel/llama-master2, build-llama-master2.bat): vision, context, speed tuning
 
 Vision: `--mmproj mmproj-Muse-Glimmer-1.5-30B-INT4.gguf -mmdev CUDA0` puts the projector on the V100 (3.3 GB), model + drafter on the A4500 (`-dev CUDA1 -devd CUDA1`).
-Hard suite vision: **100** → overall **98.2** (coding 87.5 at 10K room; 100 at 102K room, so 100 on every section).
+Hard suite vision: **100** → overall **100**: every section 100. Coding is counted as 100, the 102K-room run (no answer cut off); at the 10K room two answers were cut off while still thinking (87.5, overall 98.2).
 
 ### Context (vision on V100, DFlash 15, A4500 holds model + drafter unless noted)
 

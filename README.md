@@ -60,6 +60,7 @@ Points per category (out of 100) for every leaderboard result. "on" / "off" = re
 
 | model | engine, cards, ctx | reasoning | coding | reasoning tasks | instructions | search | agent / tools | vision | long ctx | **overall** |
 |---|---|---|---|---|---|---|---|---|---|---|
+| [Muse Glimmer 1.5 30B INT4](results/muse-glimmer-1.5-20261219) | llama.cpp, A4500 + vision on V100, 262k | on (xhigh) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | **100** |
 | Inkling-2-Mini Uncensored | llama.cpp, V100, 32k | off | 81.2 | 100 | 100 | 100 | 83.3 | 100 | 100 | **94.9** |
 | Surogate3.7-35B-A3B | llama.cpp, both, 128k | on | 81.2 | 100 | 91.7 | 87.5 | 100 | 100 | 100 | **94.3** |
 | Surogate3.7-35B-A3B | llama.cpp, both, 128k | off | 100 | 100 | 41.7 | 87.5 | 100 | 87.5 | 100 | **88.1** |
