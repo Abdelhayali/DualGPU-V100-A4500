@@ -126,8 +126,8 @@
           ""
         ]
       ],
-      "summary": "DEFAULT 300K FAST - lenient drafting margin 1: code 108 tok/s (exact 73-76), reasoning 150-200, copy 266; hard suite coding 100 with no loops - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
-      "bench": "Lenient acceptance (LLAMA_SPEC_LENIENT=1.0, kernel/patches): a drafted token is kept when the model rates it within 1 logit of its best token (about 37% as likely). Margin 3 looped on a coding task and is not used. See results/muse-glimmer-1.5-20261219.",
+      "summary": "DEFAULT 300K FAST - lenient drafting margin 1: hard suite 100 on all 7 sections with no loops, 124.6 tok/s in the suite (exact 108); code 108 tok/s (exact 73-76), reasoning 150-200, copy 266 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+      "bench": "Lenient acceptance (LLAMA_SPEC_LENIENT=1.0, kernel/patches): a drafted token is kept when the model rates it within 1 logit of its best token (about 37% as likely). Margin 2 passed coding and reasoning (100) but looped on an instructions task; margin 3 looped on a coding task. See results/muse-glimmer-1.5-20261219.",
       "env": {
         "LLAMA_SPEC_LENIENT": "1.0"
       }

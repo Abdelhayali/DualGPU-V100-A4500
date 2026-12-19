@@ -136,3 +136,37 @@ Why: the model alone writes 29 tok/s; DFlash adds the drafted tokens the model a
 | 192K f16 | 50.0-59.4 | 37.7-45.2 | 92-133 | 728 | 771 (40 s) | 666 (183 s) |
 
 tok/s. The f16 cache was faster only at temperature 0 (128K test); at the launcher's temperature 1.0 the 300K q8 cache is as fast or faster and has more room, so it replaced 192K as the default entry (prefill.py).
+
+## Update 5: engine changes for speed (kernel/patches/llama-79513e8-lenient-accept-mirror-output.patch)
+
+Step time on the A4500 (draft 15): about 47 ms to verify the batch on the model + 11 ms drafter + about 1 ms CPU sampling per accepted token; one plain token is 34 ms. Speed = accepted tokens per step / step time.
+
+32K, f16, temperature 0, tok/s (steptime.py):
+
+| Setting | Code | Prose | Reasoning | Copy |
+|---|---|---|---|---|
+| Exact drafting | 73 | — | 148 | 224 |
+| `--backend-sampling` (exact) | 76 | — | 165 | 260 |
+| Lenient margin 1 (`LLAMA_SPEC_LENIENT=1.0`) | 108 | — | 154 | 266 |
+| Lenient margin 2 | 114 | — | 204 | 274 |
+| Lenient margin 3 | 122 | 63 | 204 | 268 |
+| Lenient margin 4 | 121 | 85 | 220 | 269 |
+
+Lenient acceptance keeps a drafted token when its logit is within the margin of the model's best token (margin 1 = about 37% as likely).
+
+Hard suite, 300K q8, vision on the V100, xhigh, 102K room:
+
+| Setup | Coding | Reasoning | Ifeval | Search | Agent | Vision | Longctx | Overall | Speed |
+|---|---|---|---|---|---|---|---|---|---|
+| Exact (262K, earlier) | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 100 | 108 tok/s |
+| **Lenient margin 1 (launcher default)** | 100 | 100 | 100 | 100 | 100 | 100 | 100 | **100** | **124.6 tok/s**, 0 cut off |
+| Lenient margin 2 | 100 | 100 | looped (28K+ tokens at 232 tok/s, stopped) | — | — | — | — | fail | 122 |
+| Lenient margin 3 | task 2 looped to the 102,400 limit, stopped | | | | | | | fail | |
+
+Launcher default (margin 1, 300K q8, vision V100), temperature 0: code 105, prose 45, reasoning 168, copy 253 tok/s. Exact drafting with `--backend-sampling` on 5 benchmark questions at 300K: 142.9 tok/s (128.4 without).
+
+Context with margin 3 (speed only): 300K q8 code 115 / prose 73 / reasoning 195; 400K q8 does not fit; 512K q4 110 / 59 / 188; 768K q4 with the drafter on the V100 103 / 51 / 182.
+
+Did not help: model on the V100 (UD-Q3_K_XL without drafter 25-30 tok/s, same as the A4500); `-sm tensor` with DFlash (crash fixed with `LLAMA_META_MIRROR_OUTPUT=1`, but 7-11 tok/s and prefill 88 tok/s); f16 at 300K with 1/6 of the layers on the V100 (step 75 ms vs 59); `--prio 2 --poll 100`; `--spec-draft-p-min 0.5` (reasoning 91); q8 cache costs 14% with exact drafting (acceptance 8.1 vs 9.1 per step) and about 5% with lenient.
+
+150+ tok/s is reached on reasoning and copy text, not on code (105-108) or prose (45-85): each step reads all 15.7 GB (34 ms minimum) and the drafter gets 4-7 tokens accepted per step on code.
