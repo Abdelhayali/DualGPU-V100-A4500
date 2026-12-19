@@ -19,3 +19,18 @@ llama-server -m Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --model-draft dflash-Muse-Gl
 Draft acceptance 18–33% on long answers (84% on the short one). Both draft lengths are about 2x the plain speed.
 
 Files: speed.py / short.py (port 8910), speed-*.json, short-*.json, server-*.log.
+
+## 40-question benchmark (bench3 T40, effort xhigh, 262K context, DFlash draft 15, A4500 alone) — stopped at 25/40
+
+Stopped by request while question 26 (chars-4-000, delete every 4th character) was looping past 211K tokens; Qwen4 answered it in 3.6K–11.3K tokens (5 of 8 runs right).
+
+| Setup | Right on the same 25 | Avg speed | Avg tokens | Full T40 |
+|---|---|---|---|---|
+| **Muse Glimmer 1.5 INT4 + DFlash, A4500** | **23** | **122 tok/s** | 3,808 | stopped at 25 |
+| Qwen4 V100 IQ3 lab 1M (best) | 19 | 207 tok/s | 2,983 | 31/40 |
+| Qwen4 V100 Q3_K_XXS 0.2.33 | 18 | 232 tok/s | 3,105 | 29/40 |
+| Qwen4 A4500 IQ3 MTP 0.2.33 | 18 | 255 tok/s | 2,600 | 30/40 |
+| Qwen4 A4500 Q4_K_S DFlash2 c70 | 16 | 233 tok/s | 2,816 | 28/40 |
+| Qwen4 A4500 IQ3 DFlash2 c70 | 15 | 293 tok/s | 3,204 | 26/40 |
+
+Muse misses: copy-1 and copy-4. All other families 3/3.
