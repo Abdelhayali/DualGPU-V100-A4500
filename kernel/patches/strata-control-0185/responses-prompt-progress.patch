@@ -1,0 +1,16 @@
+--- a/serve/server.py	2026-12-20 01:45:48.525459600 +0300
++++ b/serve/server.py
+@@ -9191,10 +9191,12 @@
+                 yield from asm.start()
+                 done = None
+                 quiet = time.monotonic()                     # #7132: the last time a byte went out
++                want_progress = bool(req.get("return_progress"))    # DualGPU: llama.cpp's flag, on the Responses stream too
+                 for kind, x in svc.run(ids, thinking, tools, max_new, req, cancel, force):
+                     if kind == "ping":
+                         quiet = time.monotonic()
+-                        yield None
++                        pp = prompt_progress(svc) if want_progress else None
++                        yield None if pp is None else {"type": "response.prompt_progress", "prompt_progress": pp}
+                     elif kind == "event":
+                         out = asm.feed(x)
+                         if out:
