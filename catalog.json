@@ -9595,13 +9595,13 @@
                        "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                        "presets":  [
                                        {
-                                           "id":  "glimmer15-a4500-dflash-q8-300k",
-                                           "name":  "glimmer15-a4500-dflash-q8-300k: DEFAULT 300K - 122-128 tok/s on benchmark reasoning (same as the 262K run), plain code 54-60 / prose 40-59 / short 104, prefill 794 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100, hard suite 100",
+                                           "id":  "glimmer15-a4500-dflash-lenient1-q8-300k",
+                                           "name":  "glimmer15-a4500-dflash-lenient1-q8-300k: DEFAULT 300K FAST - lenient drafting margin 1: code 108 tok/s (exact 73-76), reasoning 150-200, copy 266; hard suite coding 100 with no loops - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
                                                        ],
-                                           "bench":  "300K q8 with pictures on the V100: on 5 benchmark questions 128.4 tok/s vs 126.2 for the 262K run without vision (same answers). At temperature 1.0 it is as fast as or faster than 192K f16 (code 50-59, prose 38-45). Hard suite at xhigh 100. See results/muse-glimmer-1.5-20261219.",
+                                           "bench":  "Lenient acceptance (LLAMA_SPEC_LENIENT=1.0, kernel/patches): a drafted token is kept when the model rates it within 1 logit of its best token (about 37% as likely). Margin 3 looped on a coding task and is not used. See results/muse-glimmer-1.5-20261219.",
                                            "params":  [
                                                           [
                                                               "-dev",
@@ -9698,11 +9698,14 @@
                                                               "0",
                                                               ""
                                                           ]
-                                                      ]
+                                                      ],
+                                           "env":  {
+                                                       "LLAMA_SPEC_LENIENT":  "1.0"
+                                                   }
                                        },
                                        {
-                                           "id":  "glimmer15-a4500-dflash-q4-512k",
-                                           "name":  "glimmer15-a4500-dflash-q4-512k: LONG 512K - plain code 53-59 / prose 37-65 tok/s - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
+                                           "id":  "glimmer15-a4500-dflash-lenient1-q4-512k",
+                                           "name":  "glimmer15-a4500-dflash-lenient1-q4-512k: LONG 512K - lenient drafting margin 1 - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
@@ -9804,7 +9807,10 @@
                                                               "0",
                                                               ""
                                                           ]
-                                                      ]
+                                                      ],
+                                           "env":  {
+                                                       "LLAMA_SPEC_LENIENT":  "1.0"
+                                                   }
                                        }
                                    ],
                        "mmproj":  "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"

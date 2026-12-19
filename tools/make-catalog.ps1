@@ -80,8 +80,10 @@ foreach ($f in Get-ChildItem "$Root\configs\*.json" -Exclude files.json) {
     foreach ($p in @($m.strata_presets)) {   # tested Strata setups (configs\strata\*.json), started by the launcher's strata-cfg type
         if (-not $p) { continue }
         if ($p.kernel) {   # another engine's preset in the same list (e.g. YASAKANI): its kernel and params as given
-            $list += [ordered]@{ id = $p.name; name = "$($p.name): $($p.summary)"; kernel = $p.kernel; kernels = @($p.kernel)
-                                 bench = $p.bench; params = @($p.params | ForEach-Object { , @($_) }) }
+            $e2 = [ordered]@{ id = $p.name; name = "$($p.name): $($p.summary)"; kernel = $p.kernel; kernels = @($p.kernel)
+                              bench = $p.bench; params = @($p.params | ForEach-Object { , @($_) }) }
+            if ($p.env) { $e2.env = $p.env }   # the preset's own environment (e.g. LLAMA_SPEC_LENIENT)
+            $list += $e2
             continue
         }
         $list += [ordered]@{ id = $p.name; name = "$($p.name): $($p.summary)"; kernel = 'strata-q4'; kernels = @('strata-q4')

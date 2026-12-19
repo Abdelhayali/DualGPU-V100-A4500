@@ -1,0 +1,72 @@
+diff --git a/common/sampling.cpp b/common/sampling.cpp
+index 078bfd984..46dfdd7aa 100644
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
+@@ -703,8 +703,25 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+ 
+     const llama_vocab * vocab = llama_model_get_vocab(llama_get_model(ctx));
+ 
++    // lenient acceptance: a draft token within this logit margin of the best token is taken as is
++    static const float lenient_margin = getenv("LLAMA_SPEC_LENIENT") ? (float) atof(getenv("LLAMA_SPEC_LENIENT")) : 0.0f;
++    const int32_t n_vocab = llama_vocab_n_tokens(vocab);
++
+     size_t i = 0;
+     for (; i < draft.size(); i++) {
++        if (lenient_margin > 0.0f && !gsmpl->grmr && !gsmpl->rbudget && !llama_vocab_is_eog(vocab, draft[i])) {
++            llama_synchronize(ctx);
++            const float * logits = llama_get_logits_ith(ctx, idxs[i]);
++            if (logits != nullptr) {
++                const float l_max = *std::max_element(logits, logits + n_vocab);
++                if (logits[draft[i]] >= l_max - lenient_margin) {
++                    common_sampler_accept(gsmpl, draft[i], true);
++                    result.push_back(draft[i]);
++                    continue;
++                }
++            }
++        }
++
+         const llama_token id = common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first);
+ 
+         common_sampler_accept(gsmpl, id, true);
+diff --git a/common/speculative.cpp b/common/speculative.cpp
+index 79ca8d56b..6b264f383 100644
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -3804,7 +3804,7 @@ void common_speculative_print_stats(const common_speculative * spec) {
+             str_stats = ", #mean acc len = " + oss.str() + ", #acc rate/pos = (" + tmp.str() + ")";
+         }
+ 
+-        SPC_TRC("statistics %16s: #calls(b,g,a) = %4zu %6zu %6zu, #gen drafts = %6zu, #acc drafts = %5zu, #gen tokens = %6zu, #acc tokens = %5zu%s%s\n",
++        SPC_INF("statistics %16s: #calls(b,g,a) = %4zu %6zu %6zu, #gen drafts = %6zu, #acc drafts = %5zu, #gen tokens = %6zu, #acc tokens = %5zu%s%s\n",
+                 common_speculative_type_to_str(impl->type).c_str(),
+                 impl->n_call_begin, impl->n_call_draft, impl->n_call_accept,
+                 impl->n_gen_drafts,
+diff --git a/ggml/src/ggml-backend-meta.cpp b/ggml/src/ggml-backend-meta.cpp
+index 09c210020..7865e86e2 100644
+--- a/ggml/src/ggml-backend-meta.cpp
++++ b/ggml/src/ggml-backend-meta.cpp
+@@ -584,6 +584,9 @@ static struct ggml_backend_meta_split_state ggml_backend_meta_get_split_state(
+ 
+     // Some ops process data on a per-row bases:
+     auto handle_per_row = [&](const std::vector<ggml_backend_meta_split_state> & src_ss) -> ggml_backend_meta_split_state {
++        if (src_ss[0].axis == GGML_BACKEND_SPLIT_AXIS_0) {
++            GGML_LOG_ERROR("meta: per-row op %s '%s' src '%s' (op %s) split on axis 0, ne = %lld %lld %lld %lld\n", ggml_op_name(tensor->op), tensor->name, tensor->src[0]->name, ggml_op_name(tensor->src[0]->op), (long long) tensor->ne[0], (long long) tensor->ne[1], (long long) tensor->ne[2], (long long) tensor->ne[3]);
++        }
+         GGML_ASSERT(src_ss[0].axis != GGML_BACKEND_SPLIT_AXIS_0);
+         return src_ss[0];
+     };
+diff --git a/src/llama-model.cpp b/src/llama-model.cpp
+index 74a1036b3..00b6104e7 100644
+--- a/src/llama-model.cpp
++++ b/src/llama-model.cpp
+@@ -734,7 +734,9 @@ struct ggml_backend_meta_split_state llama_meta_device_get_split_state(const str
+ 
+         // output
+         if (std::regex_match(tensor_name, pattern_output_weight)) {
+-            if (is_dsv4) {
++            // a device sampler (TOP_K of a DFlash draft) needs logits that are not split
++            static const bool mirror_output = getenv("LLAMA_META_MIRROR_OUTPUT") != nullptr;
++            if (is_dsv4 || mirror_output) {
+                 return get_tensor_config_impl(GGML_BACKEND_SPLIT_AXIS_MIRRORED);
+             }
+             return get_tensor_config_impl(GGML_BACKEND_SPLIT_AXIS_1);

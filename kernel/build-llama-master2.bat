@@ -5,6 +5,8 @@ set CUDA=D:\pxa\cuda-12.9
 set PATH=%CUDA%\bin;%PATH%
 rem HomeAI follow-up messages: accept Responses input items llama.cpp rejects (assistant without type, reasoning without text)
 git -C D:\DualGPU\kernel\llama-master2 apply --check D:\DualGPU\kernel\patches\llama-79513e8-responses-lenient-input.patch 2>nul && git -C D:\DualGPU\kernel\llama-master2 apply D:\DualGPU\kernel\patches\llama-79513e8-responses-lenient-input.patch
+rem lenient draft acceptance (LLAMA_SPEC_LENIENT=<logit margin>), unsplit output layer for -sm tensor + DFlash (LLAMA_META_MIRROR_OUTPUT=1), draft statistics in the log
+git -C D:\DualGPU\kernel\llama-master2 apply --check D:\DualGPU\kernel\patches\llama-79513e8-lenient-accept-mirror-output.patch 2>nul && git -C D:\DualGPU\kernel\llama-master2 apply D:\DualGPU\kernel\patches\llama-79513e8-lenient-accept-mirror-output.patch
 cmake -S D:\DualGPU\kernel\llama-master2 -B D:\DualGPU\kernel\llama-master2\build -G Ninja -DCMAKE_BUILD_TYPE=Release ^
   -DGGML_CUDA=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_CURL=OFF -DGGML_CUDA_FA_QUANTS="q4_0-q4_0;q8_0-q8_0;f16-f16;bf16-bf16;f8_e4m3-f8_e4m3;q4_1-q4_1;q8_0-f16;q4_1-f16" -DCMAKE_CUDA_ARCHITECTURES="70-real;86-real" ^
   -DCUDAToolkit_ROOT="%CUDA%" -DCMAKE_CUDA_COMPILER="%CUDA%\bin\nvcc.exe" || exit /b 1

@@ -27,7 +27,7 @@
   "only_strata": true,
   "strata_presets": [
     {
-      "name": "glimmer15-a4500-dflash-q8-300k",
+      "name": "glimmer15-a4500-dflash-lenient1-q8-300k",
       "kernel": "dualgpu-glimmer",
       "params": [
         [
@@ -126,11 +126,14 @@
           ""
         ]
       ],
-      "summary": "DEFAULT 300K - 122-128 tok/s on benchmark reasoning (same as the 262K run), plain code 54-60 / prose 40-59 / short 104, prefill 794 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100, hard suite 100",
-      "bench": "300K q8 with pictures on the V100: on 5 benchmark questions 128.4 tok/s vs 126.2 for the 262K run without vision (same answers). At temperature 1.0 it is as fast as or faster than 192K f16 (code 50-59, prose 38-45). Hard suite at xhigh 100. See results/muse-glimmer-1.5-20261219."
+      "summary": "DEFAULT 300K FAST - lenient drafting margin 1: code 108 tok/s (exact 73-76), reasoning 150-200, copy 266; hard suite coding 100 with no loops - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+      "bench": "Lenient acceptance (LLAMA_SPEC_LENIENT=1.0, kernel/patches): a drafted token is kept when the model rates it within 1 logit of its best token (about 37% as likely). Margin 3 looped on a coding task and is not used. See results/muse-glimmer-1.5-20261219.",
+      "env": {
+        "LLAMA_SPEC_LENIENT": "1.0"
+      }
     },
     {
-      "name": "glimmer15-a4500-dflash-q4-512k",
+      "name": "glimmer15-a4500-dflash-lenient1-q4-512k",
       "kernel": "dualgpu-glimmer",
       "params": [
         [
@@ -229,8 +232,11 @@
           ""
         ]
       ],
-      "summary": "LONG 512K - plain code 53-59 / prose 37-65 tok/s - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
-      "bench": "Largest context at full speed (768K needs the drafter on the V100 and is slower; 1M does not fit). 4-bit KV cache. See results/muse-glimmer-1.5-20261219."
+      "summary": "LONG 512K - lenient drafting margin 1 - A4500 model + DFlash 15, 4-bit cache, 512K, pictures on V100",
+      "bench": "Largest context at full speed (768K needs the drafter on the V100 and is slower; 1M does not fit). 4-bit KV cache. See results/muse-glimmer-1.5-20261219.",
+      "env": {
+        "LLAMA_SPEC_LENIENT": "1.0"
+      }
     }
   ]
 }
