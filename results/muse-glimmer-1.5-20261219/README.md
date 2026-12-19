@@ -34,3 +34,29 @@ Stopped by request while question 26 (chars-4-000, delete every 4th character) w
 | Qwen4 A4500 IQ3 DFlash2 c70 | 15 | 293 tok/s | 3,204 | 26/40 |
 
 Muse misses: copy-1 and copy-4. All other families 3/3.
+
+## Speed on 512K context (DFlash draft 15)
+
+| Setup | Code | Prose | Short |
+|---|---|---|---|
+| A4500 alone, 262K, KV q8_0 | 53–56 tok/s | 47–79 tok/s | 87–130 tok/s |
+| Both cards (layer split), 512K, KV q8_0 | 42–44 tok/s | 27–51 tok/s | 89–91 tok/s |
+| Model A4500 (`-dev CUDA1`), drafter V100 (`-devd CUDA0`), 512K, KV q4_0 | 49–51 tok/s | 38–63 tok/s | 73–83 tok/s |
+
+Splitting is slower; A4500 alone kept for the hard suite.
+
+## Hard suite (tools/eval/run_eval_hard.py, `EVAL_THINKING=1 EVAL_EFFORT=xhigh`), A4500 alone, 262K, DFlash
+
+| Section | Run 1 (`EVAL_TOKEN_SCALE=5`, 10K room) | Run 2 (`EVAL_TOKEN_SCALE=50`, 102K room) | Qwen4 best (V100 lab DFlash2 1M) | Qwen4 A4500 MTP4 Q4 xhigh |
+|---|---|---|---|---|
+| Coding | 87.5 (dijkstra_path, knapsack cut off at 10,240) | **100** | 93.8 | 87.5 |
+| Reasoning | 100 | 100 | — | 100 |
+| Ifeval | 100 | 100 | 91.7 | 83.3 |
+| Search | 100 | 100 | — | 87.5 |
+| Agent | 100 | 100 | — | 100 |
+| Longctx | 100 | 100 | — | 100 |
+| Vision | not run (llama.cpp 630552e has no Glimmer 1.5 projector) | not run | — | 100 |
+| Overall (vision = 0) | 83.9 | 85.7 | 96.1 | 94.0 |
+| Speed | 107.7 tok/s gen, 864 tok/s prompt | — | 163–194 code | — |
+
+Run 1 file: `hard/muse-glimmer15-a4500-dflash-262k-xhigh.json`. Run 2 was meant as a coding-only re-run but ran every section; its result file was not written (relative out-dir), the scores are in `hard-coding50.log` (cut off 0).
