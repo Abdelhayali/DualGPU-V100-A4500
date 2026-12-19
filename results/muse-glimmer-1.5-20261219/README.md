@@ -195,3 +195,14 @@ Launcher entries: lenient margin 3 + guards at 300K (default) and 1M, and SAFE 3
 A repeat-heavy answer switched the loop breaker's loop mode on, the mode carried over into the next request, and there it replaced tokens of a tool call (grammar-constrained output): `Unexpected empty grammar stack after accepting piece`, 6 of 8 tool requests failed (tooltest.py). Fix: the loop breaker is off when the sampler has a grammar or a reasoning budget, the guard memory and loop mode reset at the start of every answer, and the trigger is 2,000 repeated tokens instead of 800. After the fix: 8 of 8 tool calls on the lenient entry right after the repeat-heavy speed test; the SAFE entry was 8 of 8 before and after.
 
 Lenient default entry with every guard (launcher, 300K q8, temperature 0): code 87.5, prose 48.1, reasoning 166.7, copy 227.2 tok/s (SAFE entry: 69.8 / 37.4 / 129.7 / 214.8). The cooldown guard costs part of the earlier margin-3 gain (code was 115-122 without it).
+
+## Update 8: cooldown sweep (300K q8, margin 3 + guards)
+
+| Cooldown | Code | Prose | Reasoning | Copy | Poem task at temperature 1.0 (8 runs, 6,000-token cap) |
+|---|---|---|---|---|---|
+| 0 | 112.0 | 55.4 | 184.3 | 224.2 | 1 ramble, median 2,310 tokens |
+| **2 (launcher)** | **104.1** | **50.9** | **157.9** | **225.9** | **0 rambles, median 1,566 tokens** |
+| 4 | 92.0 | 45.6 | 177.0 | 223.6 | 0 rambles, median 1,445 tokens |
+| 6 | 87.5 | 48.1 | 166.7 | 227.2 | not measured |
+
+tok/s at temperature 0 (steptime.py), rambles from ramble.py (cooldown-sweep.log). Meta's `-assistant` repos are the same DFlash-2 drafter in BF16 (5.54 GB) and INT4 (1.75 GB); there is no MTP head for Muse Glimmer 1.5.

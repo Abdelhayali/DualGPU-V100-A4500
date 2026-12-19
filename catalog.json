@@ -9596,12 +9596,12 @@
                        "presets":  [
                                        {
                                            "id":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k",
-                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: DEFAULT 300K FAST - lenient drafting margin 3 + loop guard: hard suite 100 on all 7 sections, no loops, 140.9 tok/s in the suite (exact 108); code 115-122 tok/s, reasoning about 195, prose 64-73 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: DEFAULT 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
                                                        ],
-                                           "bench":  "Lenient acceptance (LLAMA_SPEC_LENIENT=3.0, kernel/patches): a drafted token is kept when its logit is within 3 of the model\u0027s best token, unless it would repeat an 8-token sequence from the recent output (loop guard: then only an exact match is kept). Without the guard margin 3 looped on a coding task. See results/muse-glimmer-1.5-20261219.",
+                                           "bench":  "Lenient acceptance (LLAMA_SPEC_LENIENT=3.0, LLAMA_SPEC_LENIENT_COOLDOWN=2, kernel/patches) with the repeat guard, cooldown, length fallback and loop breaker. Cooldown sweep at 300K: 0 -\u003e code 112, 1 of 8 poem rambles; 2 -\u003e code 104, 0 of 8; 4 -\u003e code 92, 0 of 8; 6 -\u003e code 87.5. Hard suite 100 with margin 3 before the cooldown existed (140.9 tok/s); not re-run with it. Exact entry: SAFE. See results/muse-glimmer-1.5-20261219.",
                                            "params":  [
                                                           [
                                                               "-dev",
@@ -9700,7 +9700,8 @@
                                                           ]
                                                       ],
                                            "env":  {
-                                                       "LLAMA_SPEC_LENIENT":  "3.0"
+                                                       "LLAMA_SPEC_LENIENT":  "3.0",
+                                                       "LLAMA_SPEC_LENIENT_COOLDOWN":  "2"
                                                    }
                                        },
                                        {
@@ -9814,7 +9815,8 @@
                                                           ]
                                                       ],
                                            "env":  {
-                                                       "LLAMA_SPEC_LENIENT":  "3.0"
+                                                       "LLAMA_SPEC_LENIENT":  "3.0",
+                                                       "LLAMA_SPEC_LENIENT_COOLDOWN":  "2"
                                                    }
                                        },
                                        {

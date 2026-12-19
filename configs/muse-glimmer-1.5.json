@@ -126,10 +126,11 @@
           ""
         ]
       ],
-      "summary": "DEFAULT 300K FAST - lenient drafting margin 3 + loop guard: hard suite 100 on all 7 sections, no loops, 140.9 tok/s in the suite (exact 108); code 115-122 tok/s, reasoning about 195, prose 64-73 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
-      "bench": "Lenient acceptance (LLAMA_SPEC_LENIENT=3.0, kernel/patches): a drafted token is kept when its logit is within 3 of the model's best token, unless it would repeat an 8-token sequence from the recent output (loop guard: then only an exact match is kept). Without the guard margin 3 looped on a coding task. See results/muse-glimmer-1.5-20261219.",
+      "summary": "DEFAULT 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+      "bench": "Lenient acceptance (LLAMA_SPEC_LENIENT=3.0, LLAMA_SPEC_LENIENT_COOLDOWN=2, kernel/patches) with the repeat guard, cooldown, length fallback and loop breaker. Cooldown sweep at 300K: 0 -> code 112, 1 of 8 poem rambles; 2 -> code 104, 0 of 8; 4 -> code 92, 0 of 8; 6 -> code 87.5. Hard suite 100 with margin 3 before the cooldown existed (140.9 tok/s); not re-run with it. Exact entry: SAFE. See results/muse-glimmer-1.5-20261219.",
       "env": {
-        "LLAMA_SPEC_LENIENT": "3.0"
+        "LLAMA_SPEC_LENIENT": "3.0",
+        "LLAMA_SPEC_LENIENT_COOLDOWN": "2"
       }
     },
     {
@@ -240,7 +241,8 @@
       "summary": "LONG 1M - lenient drafting margin 3 + loop guard: code 105 tok/s, reasoning 151, prose 51, copy 194 - 3/4 of the model on the A4500, 1/4 + DFlash drafter + pictures on the V100, q8 cache, 1M",
       "bench": "1M context with the 8-bit cache: A4500 18.6 GB, V100 13.5 GB. bigmul passed 3 of 3 here (2 of 3 with the 4-bit cache, whose full suite scored 99.1). Lenient acceptance LLAMA_SPEC_LENIENT=3.0 with the loop guard. See results/muse-glimmer-1.5-20261219.",
       "env": {
-        "LLAMA_SPEC_LENIENT": "3.0"
+        "LLAMA_SPEC_LENIENT": "3.0",
+        "LLAMA_SPEC_LENIENT_COOLDOWN": "2"
       }
     },
     {
