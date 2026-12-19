@@ -1,0 +1,26 @@
+== 512K, prefill batch 128
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 5.24 + scratch 0.35 + experts 8.92 (pool 2865) = 19.61 GiB of budget 19.99 GiB
+[ncx] peer hybrid: prefill chunks of >= 16 rows copy their RAM experts to GPU0 (192 MiB staging)
+[ncx] peer hybrid: 3818 coldest experts (7.62 GiB) stay in host RAM, computed by 14 CPU threads (avx2)
+[ncx] READY: trunk 4.33 GiB + experts 8.06 GiB (full) + state 5.03 GiB; GPU used 19.64 GiB of 19.99 GiB (plan 19.61 GiB, delta 28 MiB); load 417.1s
+   1463 prompt tokens: first token after    8.9 s ->    164 tok/s
+   7638 prompt tokens: first token after   40.3 s ->    189 tok/s
+  30438 prompt tokens: first token after  184.7 s ->    165 tok/s
+code 2: 28.8 tok/s (400 tokens, first token after 0.6s)
+prose 2: 35.4 tok/s (400 tokens, first token after 0.6s)
+reason 2: 39.2 tok/s (400 tokens, first token after 0.8s)
+short 2: 23.2 tok/s (45 tokens, first token after 1.2s)
+[ncx] peer hybrid prefill: 17.5 RAM experts staged per chunk layer, 36.1 MiB
+== 512K, prefill batch 512
+[ncx] PLAN: context 0.78 + trunk 4.33 + state 5.24 + scratch 0.69 + experts 8.58 (pool 2755) = 19.61 GiB of budget 19.99 GiB
+[ncx] peer hybrid: prefill chunks of >= 16 rows copy their RAM experts to GPU0 (192 MiB staging)
+[ncx] peer hybrid: 4041 coldest experts (8.09 GiB) stay in host RAM, computed by 14 CPU threads (avx2)
+[ncx] READY: trunk 4.33 GiB + experts 7.66 GiB (full) + state 5.03 GiB; GPU used 19.66 GiB of 19.99 GiB (plan 19.61 GiB, delta 48 MiB); load 444.6s
+   1463 prompt tokens: first token after    7.0 s ->    208 tok/s
+   7638 prompt tokens: first token after   29.8 s ->    256 tok/s
+  30437 prompt tokens: first token after  127.7 s ->    238 tok/s
+code 2: 61.1 tok/s (400 tokens, first token after 0.6s)
+prose 2: 60.2 tok/s (400 tokens, first token after 0.6s)
+reason 2: 75.1 tok/s (400 tokens, first token after 0.8s)
+short 2: 62.1 tok/s (45 tokens, first token after 0.6s)
+[ncx] peer hybrid prefill: 27.7 RAM experts staged per chunk layer, 57.2 MiB

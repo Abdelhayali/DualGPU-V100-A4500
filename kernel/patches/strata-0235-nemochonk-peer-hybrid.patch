@@ -16,7 +16,7 @@ index b34820e..b5a1911 100644
  int Engine::spec_generate(const std::vector<int>& prompt, int max_new, std::vector<int>& out, bool use_spec) {
      Mtp& m = mtp;
 diff --git a/engine/src/nemochonk/ncx/ncx_main.cu b/engine/src/nemochonk/ncx/ncx_main.cu
-index 7096034..b600966 100644
+index 7096034..1c40292 100644
 --- a/engine/src/nemochonk/ncx/ncx_main.cu
 +++ b/engine/src/nemochonk/ncx/ncx_main.cu
 @@ -882,6 +882,7 @@ struct Engine {
@@ -31,12 +31,12 @@ index 7096034..b600966 100644
              if (peer) {
                  peer->dispatch(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, st);  // GPU1 starts now, finish() below joins it
                  peer->run_local(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, d_e8p, xs, st);
-+                if (peer->has_cpu()) peer->run_cpu(l.moe_slot, T, d_topk_ids, d_latent, xs, st);  // hybrid plan: the experts left in host RAM
++                if (peer->has_cpu()) peer->run_cpu(l.moe_slot, T, d_topk_ids, d_latent, xs, st, CLAMP, d_e8p);  // hybrid plan: the experts left in host RAM
              } else if (tier.full) {
                  static const int dbg_skip = std::getenv("NCX_DBG_SKIP") ? std::atoi(std::getenv("NCX_DBG_SKIP")) : 0;  // timing probes only (wrong tokens): 1 = no routed experts, 2 = no LM head
                  if (!(dbg_skip & 1))
 diff --git a/engine/src/nemochonk/ncx/ncx_peer.cu b/engine/src/nemochonk/ncx/ncx_peer.cu
-index f47103e..bd82168 100644
+index f47103e..cc0e481 100644
 --- a/engine/src/nemochonk/ncx/ncx_peer.cu
 +++ b/engine/src/nemochonk/ncx/ncx_peer.cu
 @@ -1,5 +1,6 @@
@@ -177,16 +177,19 @@ index f47103e..bd82168 100644
              const double b = ex[e].bytes, h = heat[(size_t)e];
              int best = -1;
              double bs = 1e300;
-@@ -238,6 +287,8 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+@@ -238,6 +287,11 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
  // PeerExperts
  // ---------------------------------------------------------------------------------------------
  PeerExperts::~PeerExperts() {
 +    if (cpu_thread_.joinable()) { cpu_stop_ = true; cpu_thread_.join(); }
 +    save_use();
++    if (d_stage_) cudaFree(d_stage_);
++    if (h_stage_) cudaFreeHost(h_stage_);
++    if (d_tabh_) cudaFree(d_tabh_);
      if (!inited_) return;
      if (timing_) {  // NCX_PEER_TIME=1 (needs NCX_NO_GRAPH=1): send -> combine time of each layer of the last step
          cudaSetDevice(dev0_);
-@@ -399,6 +450,7 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
+@@ -399,6 +453,7 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
      uint64_t bytes[2] = {0, 0};
      for (size_t g = 0; g < total; ++g) {
          const int r = plan.owner[g];
@@ -194,7 +197,7 @@ index f47103e..bd82168 100644
          loff[g] = (int64_t)bytes[r];
          bytes[r] += (pack.experts[g].bytes + 255u) & ~255u;  // 256-byte aligned slabs
      }
-@@ -474,6 +526,7 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
+@@ -474,6 +529,7 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
      for (size_t g = 0; g < total; ++g) {
          const Expert& x = pack.experts[g];
          const int r = plan.owner[g];
@@ -202,7 +205,7 @@ index f47103e..bd82168 100644
          ExpDesc d;
          d.base = d_sec[r] + loff[g];
          d.w2off = x.w2off;
-@@ -486,7 +539,62 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
+@@ -486,7 +542,82 @@ bool PeerExperts::load_shards(const Pack& pack, const PeerPlan& plan, ExpDesc*&
      PCK(cudaMalloc(&d_tab0_, total * sizeof(ExpDesc)));
      PCK(cudaMemcpy(d_tab0_, tab[0].data(), total * sizeof(ExpDesc), cudaMemcpyHostToDevice));
      PCK(cudaMalloc(&d_own1_, total));
@@ -236,6 +239,26 @@ index f47103e..bd82168 100644
 +                std::fclose(f);
 +            }
 +        }
++        {   // prefill staging (NCX_PEER_STAGE_MIB, default 192; 0 = the CPU computes prefill pairs too)
++            const char* sv = std::getenv("NCX_PEER_STAGE_MIB");
++            const size_t mib = sv ? (size_t)std::max(0, std::atoi(sv)) : 192;
++            if (const char* mt = std::getenv("NCX_PEER_STAGE_MIN_T")) stage_min_t_ = std::max(2, std::atoi(mt));
++            if (mib > 0) {
++                stage_cap_ = mib << 20;
++                PCK(cudaSetDevice(dev0_));
++                if (cudaMalloc(&d_stage_, stage_cap_) != cudaSuccess || cudaHostAlloc((void**)&h_stage_, stage_cap_, cudaHostAllocPortable) != cudaSuccess ||
++                    cudaMalloc(&d_tabh_, (size_t)n_exp_ * sizeof(ExpDesc)) != cudaSuccess) {
++                    (void)cudaGetLastError();
++                    if (d_stage_) cudaFree(d_stage_);
++                    if (h_stage_) cudaFreeHost(h_stage_);
++                    d_stage_ = nullptr; h_stage_ = nullptr; stage_cap_ = 0;
++                    std::fprintf(stderr, "[ncx] peer hybrid: no room for the prefill staging buffer, the CPU computes prefill pairs\n");
++                } else {
++                    h_tabh_.assign((size_t)n_exp_, ExpDesc{nullptr, 0, 0, 0, 0});
++                    std::fprintf(stderr, "[ncx] peer hybrid: prefill chunks of >= %d rows copy their RAM experts to GPU0 (%zu MiB staging)\n", stage_min_t_, mib);
++                }
++            }
++        }
 +        PCK(cudaMalloc(&d_own2_, total));
 +        PCK(cudaMemcpy(d_own2_, plan.owner.data(), total, cudaMemcpyHostToDevice));
 +        {   // read the host-RAM slabs once so that they are in the file cache before the first token
@@ -266,7 +289,7 @@ index f47103e..bd82168 100644
      PCK(cudaSetDevice(dev1_));
      PCK(cudaMalloc(&d_tab1_, total * sizeof(ExpDesc)));
      PCK(cudaMemcpy(d_tab1_, tab[1].data(), total * sizeof(ExpDesc), cudaMemcpyHostToDevice));
-@@ -500,7 +608,7 @@ void PeerExperts::dispatch(int slot, int T, const int32_t* d_ids0, const __nv_bf
+@@ -500,7 +631,7 @@ void PeerExperts::dispatch(int slot, int T, const int32_t* d_ids0, const __nv_bf
      if (use_direct(T)) {
          Mailbox* mb0 = nullptr;
          PCK_FATAL(cudaHostGetDevicePointer((void**)&mb0, mb_, 0));
@@ -275,7 +298,7 @@ index f47103e..bd82168 100644
          if (timing_) { if (!tev_[0][slot]) { cudaEventCreate(&tev_[0][slot]); cudaEventCreate(&tev_[1][slot]); } cudaEventRecord(tev_[0][slot], st0); }
          return;
      }
-@@ -551,12 +659,157 @@ void PeerExperts::run_local(int slot, int T, const int32_t* d_ids0, const __nv_b
+@@ -551,12 +682,216 @@ void PeerExperts::run_local(int slot, int T, const int32_t* d_ids0, const __nv_b
      launch_expert_pairs(d_tab0_ + (size_t)slot * n_exp_, d_ids0, nullptr, T * 10, 10, clamp, d_e8p0, xs0, st0);
  }
  
@@ -367,8 +390,67 @@ index f47103e..bd82168 100644
 +    }
 +}
 +
-+void PeerExperts::run_cpu(int slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0) {
++// prefill: the RAM experts this chunk routes to are copied (pinned staging, rounds of stage_cap_ bytes) to GPU0 and computed by the
++// same expert kernels as the resident ones; their rows land in xs0.y, where finish() reads every pair this card answers
++bool PeerExperts::run_staged(int slot, int T, const int32_t* d_ids0, ExpertScratch& xs0, cudaStream_t st0, float clamp, const uint8_t* d_e8p0) {
++    if (!d_stage_ || !d_e8p0 || T < stage_min_t_) return false;
++    const size_t np = (size_t)T * 10;
++    PCK_FATAL(cudaMemcpyAsync(h_ids_, d_ids0, np * 4, cudaMemcpyDeviceToHost, st0));
++    PCK_FATAL(cudaStreamSynchronize(st0));
++    const uint8_t* own = h_owner_.data() + (size_t)slot * (size_t)n_exp_;
++    std::vector<char> want((size_t)n_exp_, 0);
++    std::vector<int> list;
++    for (size_t p = 0; p < np; ++p) {
++        const int e = h_ids_[p];
++        if (e < 0 || e >= n_exp_ || own[e] != 2 || want[(size_t)e]) continue;
++        want[(size_t)e] = 1;
++        list.push_back(e);
++    }
++    if (list.empty()) return true;
++    static uint64_t staged_n = 0, staged_bytes = 0, chunks = 0;
++    ++chunks;
++    size_t i = 0;
++    while (i < list.size()) {
++        std::fill(h_tabh_.begin(), h_tabh_.end(), ExpDesc{nullptr, 0, 0, 0, 0});
++        size_t used = 0;
++        size_t j = i;
++        for (; j < list.size(); ++j) {
++            const Expert& x = pack_->experts[(size_t)slot * (size_t)n_exp_ + (size_t)list[j]];
++            const size_t sz = ((size_t)x.bytes + 255u) & ~(size_t)255u;
++            if (used + sz > stage_cap_) break;
++            std::memcpy(h_stage_ + used, pack_->map + x.off, x.bytes);
++            uint16_t fl = x.flags;
++            if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++            if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++            ExpDesc d;
++            d.base = d_stage_ + used;
++            d.w2off = x.w2off;
++            d.c1 = x.c1;
++            d.c2 = x.c2;
++            d.flags = fl;
++            h_tabh_[(size_t)list[j]] = d;
++            used += sz;
++            ++staged_n;
++            staged_bytes += x.bytes;
++        }
++        if (j == i) { std::fprintf(stderr, "[ncx] peer hybrid: an expert slab does not fit the staging buffer\n"); std::exit(9); }
++        PCK_FATAL(cudaMemcpyAsync(d_stage_, h_stage_, used, cudaMemcpyHostToDevice, st0));
++        PCK_FATAL(cudaMemcpyAsync(d_tabh_, h_tabh_.data(), (size_t)n_exp_ * sizeof(ExpDesc), cudaMemcpyHostToDevice, st0));
++        set_expert_rows(T);
++        launch_expert_pairs(d_tabh_, d_ids0, nullptr, T * 10, 10, clamp, d_e8p0, xs0, st0);
++        PCK_FATAL(cudaStreamSynchronize(st0));  // the staging buffers are reused by the next round
++        i = j;
++    }
++    if (chunks % (uint64_t)(n_moe_ * 64) == 0)
++        std::fprintf(stderr, "[ncx] peer hybrid prefill: %.1f RAM experts staged per chunk layer, %.1f MiB\n", (double)staged_n / (double)chunks,
++                     staged_bytes / 1048576.0 / (double)chunks);
++    return true;
++}
++
++void PeerExperts::run_cpu(int slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0,
++                          float clamp, const uint8_t* d_e8p0) {
 +    if (!has_cpu_ || use_direct(T)) return;  // direct mode: served by cpu_loop()
++    if (run_staged(slot, T, d_ids0, xs0, st0, clamp, d_e8p0)) return;
 +    const size_t np = (size_t)T * 10;
 +    PCK_FATAL(cudaMemcpyAsync(h_ids_, d_ids0, np * 4, cudaMemcpyDeviceToHost, st0));
 +    PCK_FATAL(cudaMemcpyAsync(h_lat_, d_lat0, (size_t)T * 768 * 2, cudaMemcpyDeviceToHost, st0));
@@ -435,7 +517,7 @@ index f47103e..bd82168 100644
          if (timing_ && tev_[1][slot]) cudaEventRecord(tev_[1][slot], st0);
          return;
 diff --git a/engine/src/nemochonk/ncx/ncx_peer.hpp b/engine/src/nemochonk/ncx/ncx_peer.hpp
-index 75cb6f9..264ece3 100644
+index 75cb6f9..fa53372 100644
 --- a/engine/src/nemochonk/ncx/ncx_peer.hpp
 +++ b/engine/src/nemochonk/ncx/ncx_peer.hpp
 @@ -17,8 +17,10 @@
@@ -461,17 +543,18 @@ index 75cb6f9..264ece3 100644
      double heat[2] = {0, 0};     // summed prior heat of each card (mean over layers of the per-layer share)
      double share0 = 0;           // achieved heat share of the primary, mean over layers
      double worst_layer_share0_err = 0;
-@@ -59,6 +63,9 @@ public:
+@@ -59,6 +63,10 @@ public:
      // 2) on st0: this card's own pairs (the engine passes its scratch / e8p table)
      void run_local(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, float clamp, const uint8_t* d_e8p0,
                     ExpertScratch& xs0, cudaStream_t st0);
 +    // 2b) hybrid plan only: pairs of the experts left in host RAM are computed by the CPU and written into this card's rows
 +    bool has_cpu() const { return has_cpu_; }
-+    void run_cpu(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0);
++    void run_cpu(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0,
++                 float clamp = 0.f, const uint8_t* d_e8p0 = nullptr);
      // 3) on st0 when the routed output is needed: wait for the peer rows and combine (bit-identical order to the single GPU path)
      void finish(int moe_slot, int T, const int32_t* d_ids0, const float* d_wts0, const ExpertScratch& xs0, __nv_bfloat16* d_z_out,
                  cudaStream_t st0);
-@@ -102,6 +109,25 @@ private:
+@@ -102,6 +110,33 @@ private:
      bool merge_recorded_ = false;
      bool inited_ = false;
      size_t sz_ids_ = 0, sz_lat_ = 0, sz_y_ = 0;
@@ -493,6 +576,14 @@ index 75cb6f9..264ece3 100644
 +    std::atomic<bool> cpu_stop_{false};
 +    void cpu_loop();
 +    std::vector<uint32_t> h_use_;  // [n_moe * n_exp] picks seen in direct mode
++    // prefill of the hybrid plan: the RAM experts a chunk uses are copied to this card in rounds and computed there
++    uint8_t* d_stage_ = nullptr;   // device staging, stage_cap_ bytes
++    uint8_t* h_stage_ = nullptr;   // pinned host staging, same size
++    size_t stage_cap_ = 0;
++    ExpDesc* d_tabh_ = nullptr;    // [n_exp] descriptors of the staged experts of one layer (nullptr = not staged)
++    std::vector<ExpDesc> h_tabh_;
++    int stage_min_t_ = 16;         // chunks of at least this many rows use the staging path
++    bool run_staged(int slot, int T, const int32_t* d_ids0, ExpertScratch& xs0, cudaStream_t st0, float clamp, const uint8_t* d_e8p0);
 +    void save_use();
  };
  

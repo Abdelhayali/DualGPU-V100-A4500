@@ -48,3 +48,16 @@ At 512K the draft layer's 1.25 GiB pushes another 1.2 GiB of experts to RAM and 
 Hard suite at 512K (no draft layer, vision on the CPU): stopped. At `xhigh` (the server maps it to NemoChonk's `max`) the coding answers took 6,941 / 13,577 / 31,139+ tokens at 57 / 58 / 49 tok/s; a rerun at `medium` (mapped to `high`) was stopped before its first answer.
 
 Launcher: `nemochonk-compact-hybrid-both-512k` (default, pictures on the CPU) and `nemochonk-compact-hybrid-both-64k`.
+
+## Prompt reading (prefill) and pictures in tool results
+
+The hybrid engine computed the RAM experts on the CPU for prompt chunks too; in a HomeAI agent chat it read prompts at 76-128 tok/s. Now chunks of >= 16 rows copy the RAM experts they route to into a 192 MiB staging buffer on the A4500 (`NCX_PEER_STAGE_MIB`) and run them with the same expert kernels. 512K, tok/s (nc_prefill.py, nc_speed.py, pf-test-512k.txt):
+
+| Prefill batch (`--tmax`) | 1.5K prompt | 8K prompt | 30K prompt | Code | Prose | Reasoning | Short |
+|---|---|---|---|---|---|---|---|
+| 128 | 164 | 189 | 165 | 28.8 | 35.4 | 39.2 | 23.2 |
+| **512 (launcher)** | **208** | **256** | **238** | **61.1** | **60.2** | **75.1** | **62.1** |
+
+Writing is lower than the earlier 512K test (code 71.9) and much lower with batch 128; not explained yet (the A4500 has about 0.3 GiB free with the staging buffer).
+
+A picture a tool returned (HomeAI reading a screenshot) failed with HTTP 400 "prompt (833,439 tokens) leaves no room": the NemoChonk template wrote a tool result with parts as `tojson`, base64 included. The template (`serve-tokenizer/chat_template.jinja` and the Control's bundled `data/nemochonk-chat_template.jinja`, copy in `kernel/patches/strata-control-0185/`) now writes text and one `[IMG]` per picture, as for a user message.
