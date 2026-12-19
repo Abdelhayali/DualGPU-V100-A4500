@@ -1,5 +1,5 @@
 diff --git a/common/sampling.cpp b/common/sampling.cpp
-index 078bfd984..bcdafb08e 100644
+index 078bfd984..50e96a7f8 100644
 --- a/common/sampling.cpp
 +++ b/common/sampling.cpp
 @@ -125,6 +125,9 @@ struct common_sampler {
@@ -102,7 +102,7 @@ index 078bfd984..bcdafb08e 100644
  std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sampler * gsmpl, struct llama_context * ctx, const std::vector<int> & idxs, const llama_tokens & draft, bool grammar_first) {
      GGML_ASSERT(idxs.size() == draft.size() + 1 && "idxs.size() must be draft.size() + 1");
  
-@@ -703,13 +789,56 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+@@ -703,13 +789,65 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
  
      const llama_vocab * vocab = llama_model_get_vocab(llama_get_model(ctx));
  
@@ -111,7 +111,7 @@ index 078bfd984..bcdafb08e 100644
 +    // a long answer falls back to margin 1 after soft tokens and to exact acceptance after hard tokens
 +    static const size_t lenient_len_soft = getenv("LLAMA_SPEC_LENIENT_SOFT") ? (size_t) atoll(getenv("LLAMA_SPEC_LENIENT_SOFT")) : 3000;
 +    static const size_t lenient_len_hard = getenv("LLAMA_SPEC_LENIENT_HARD") ? (size_t) atoll(getenv("LLAMA_SPEC_LENIENT_HARD")) : 10000;
-+    static const size_t loop_break_reps = getenv("LLAMA_SPEC_LOOP_BREAK") ? (size_t) atoi(getenv("LLAMA_SPEC_LOOP_BREAK")) : 800;
++    static const size_t loop_break_reps = getenv("LLAMA_SPEC_LOOP_BREAK") ? (size_t) atoi(getenv("LLAMA_SPEC_LOOP_BREAK")) : 2000;
 +    // after a kept draft token that was not the best token, the next tokens must be the best token
 +    static const size_t lenient_cooldown = getenv("LLAMA_SPEC_LENIENT_COOLDOWN") ? (size_t) atoi(getenv("LLAMA_SPEC_LENIENT_COOLDOWN")) : 6;
 +    static size_t lenient_since = 1000;
@@ -120,13 +120,22 @@ index 078bfd984..bcdafb08e 100644
 +    static const size_t lenient_guard_n = getenv("LLAMA_SPEC_LENIENT_GUARD") ? (size_t) atoi(getenv("LLAMA_SPEC_LENIENT_GUARD")) : 4;
 +    const int32_t n_vocab = llama_vocab_n_tokens(vocab);
 +
++    // a new answer starts with no memory of the last one
++    if (gsmpl->n_gen_lenient == 0) {
++        lenient_hist.clear();
++        lenient_since = 1000;
++        loop_mode_left = 0;
++    }
++    // a grammar (tool call, JSON schema) fixes the format: the loop breaker must not replace its tokens
++    const bool has_grammar = gsmpl->grmr != nullptr || gsmpl->rbudget != nullptr;
++
      size_t i = 0;
      for (; i < draft.size(); i++) {
 -        const llama_token id = common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first);
-+        if (loop_next_token(loop_break_reps) != LLAMA_TOKEN_NULL) {
++        if (!has_grammar && loop_next_token(loop_break_reps) != LLAMA_TOKEN_NULL) {
 +            loop_mode_left = 4000;
 +        }
-+        const bool banned = loop_mode_left > 0;
++        const bool banned = !has_grammar && loop_mode_left > 0;
 +        if (loop_mode_left > 0) {
 +            loop_mode_left--;
 +        }
@@ -160,12 +169,12 @@ index 078bfd984..bcdafb08e 100644
  
          // do not accept draft tokens after an EOG - they are not output but would stay in the context
          // on replay the last token is from the target and can be EOG, so a trailing EOG is still accepted
-@@ -719,11 +848,12 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+@@ -719,11 +857,12 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
      }
  
      if (i == draft.size()) {
 -        const llama_token id = common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first);
-+        const llama_token id = loop_break(ctx, idxs[i], common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first), loop_mode_left > 0, n_vocab);
++        const llama_token id = loop_break(ctx, idxs[i], common_sampler_sample(gsmpl, ctx, idxs[i], grammar_first), !has_grammar && loop_mode_left > 0, n_vocab);
  
          common_sampler_accept(gsmpl, id, true);
  

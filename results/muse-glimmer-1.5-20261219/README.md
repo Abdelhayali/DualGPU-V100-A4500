@@ -189,3 +189,9 @@ Hard suite, xhigh, 102K room, temperature 0 (the suite always sends temperature 
 The poem task ("3 lines about autumn, lowercase, no letter e") is the weak spot of lenient acceptance: the model lists words to check, the drafter keeps proposing one more list item, and the list never ends (film, movie, ... dinosaur names). Runs differ at temperature 0 because the guards keep state between answers. With every guard: 1M 4 of 5 pass (one ran on past 13K tokens), 300K 6 of 8 quick, 1 long (6,446 tokens), 1 over 8,000. The guards stop repeats, not a list of new words.
 
 Launcher entries: lenient margin 3 + guards at 300K (default) and 1M, and SAFE 300K with exact acceptance (through the launcher: code 70, prose 37, reasoning 130, copy 215 tok/s; hard suite 100 in the earlier exact run).
+
+## Update 7: tool calls failed in HomeAI (loop breaker) - fixed
+
+A repeat-heavy answer switched the loop breaker's loop mode on, the mode carried over into the next request, and there it replaced tokens of a tool call (grammar-constrained output): `Unexpected empty grammar stack after accepting piece`, 6 of 8 tool requests failed (tooltest.py). Fix: the loop breaker is off when the sampler has a grammar or a reasoning budget, the guard memory and loop mode reset at the start of every answer, and the trigger is 2,000 repeated tokens instead of 800. After the fix: 8 of 8 tool calls on the lenient entry right after the repeat-heavy speed test; the SAFE entry was 8 of 8 before and after.
+
+Lenient default entry with every guard (launcher, 300K q8, temperature 0): code 87.5, prose 48.1, reasoning 166.7, copy 227.2 tok/s (SAFE entry: 69.8 / 37.4 / 129.7 / 214.8). The cooldown guard costs part of the earlier margin-3 gain (code was 115-122 without it).
