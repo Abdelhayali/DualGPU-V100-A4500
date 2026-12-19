@@ -10675,8 +10675,27 @@
                        "model":  null,
                        "presets":  [
                                        {
+                                           "id":  "nemochonk-compact-hybrid-both-512k",
+                                           "name":  "nemochonk-compact-hybrid-both-512k: DEFAULT 512K - hybrid two-card engine, no draft layer, pictures on the CPU - code 72 tok/s, prose 71, reasoning 85, short 75 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM",
+                                           "kernel":  "strata-nemochonk",
+                                           "kernels":  [
+                                                           "strata-nemochonk"
+                                                       ],
+                                           "bench":  "512K context with the Strata 0.2.35 NemoChonk engine rebuilt for both cards: 26 GiB of experts on the two cards, 7.6 GiB of the least-used ones in RAM, chosen from real use counts. Exact decoding. Long answers run at about 50-58 tok/s. Hard suite not finished. See results/nemochonk-strata-20261219.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/nemochonk-hybrid-512k.json",
+                                                              ""
+                                                          ]
+                                                      ],
+                                           "env":  {
+                                                       "NCX_PEER_HEAT":  "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
+                                                   }
+                                       },
+                                       {
                                            "id":  "nemochonk-compact-hybrid-both-64k",
-                                           "name":  "nemochonk-compact-hybrid-both-64k: Hybrid two-card engine, no draft layer - code 69-77 tok/s, prose 70-73, reasoning 87-96 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, 64K",
+                                           "name":  "nemochonk-compact-hybrid-both-64k: 64K - hybrid two-card engine, no draft layer - code 69-77 tok/s, prose 70-73, reasoning 87-96 - A4500 + V100, least-used experts in RAM",
                                            "kernel":  "strata-nemochonk",
                                            "kernels":  [
                                                            "strata-nemochonk"

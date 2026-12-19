@@ -32,3 +32,19 @@ Split of the hot experts between the cards (`--peer-share0`, A4500 share): 0.15 
 DMTP-5 drafts one token per cycle here; exact acceptance 48-69%, margin 3 lets 45-87% through. The official engine leaves DMTP-5 off on this card class and drafts only at temperature 0.
 
 Hard suite: not run yet (planned at 300K: no draft layer, and DMTP-5 with a margin).
+
+## Context: 300K and 512K (temperature 0, tok/s)
+
+| Setup | Context | Code | Prose | Reasoning | Short | Experts in RAM |
+|---|---|---|---|---|---|---|
+| No draft layer | 64K | 69-77 | 70-73 | 87-96 | 80-84 | 3.3 GiB |
+| No draft layer | 300K | 75.0 | 71.3 | 86.6 | 84.1 | 5.6 GiB |
+| **No draft layer (launcher default)** | **512K** | **71.9** | **70.7** | **84.9** | **75.4** | 7.6 GiB |
+| DMTP-5, margin 3 + guards | 300K | 78.3 | 77.2 | 98.4 | 71.1 | 6.8 GiB |
+| DMTP-5, margin 3 + guards | 512K | 71.1 | 65.2 | 87.9 | 83.1 | 8.9 GiB |
+
+At 512K the draft layer's 1.25 GiB pushes another 1.2 GiB of experts to RAM and cancels its gain, so the launcher entries have no draft layer.
+
+Hard suite at 512K (no draft layer, vision on the CPU): stopped. At `xhigh` (the server maps it to NemoChonk's `max`) the coding answers took 6,941 / 13,577 / 31,139+ tokens at 57 / 58 / 49 tok/s; a rerun at `medium` (mapped to `high`) was stopped before its first answer.
+
+Launcher: `nemochonk-compact-hybrid-both-512k` (default, pictures on the CPU) and `nemochonk-compact-hybrid-both-64k`.

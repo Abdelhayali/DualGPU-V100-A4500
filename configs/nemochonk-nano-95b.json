@@ -8,6 +8,22 @@
   "only_strata": true,
   "strata_presets": [
     {
+      "name": "nemochonk-compact-hybrid-both-512k",
+      "kernel": "strata-nemochonk",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/nemochonk-hybrid-512k.json",
+          ""
+        ]
+      ],
+      "env": {
+        "NCX_PEER_HEAT": "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
+      },
+      "summary": "DEFAULT 512K - hybrid two-card engine, no draft layer, pictures on the CPU - code 72 tok/s, prose 71, reasoning 85, short 75 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM",
+      "bench": "512K context with the Strata 0.2.35 NemoChonk engine rebuilt for both cards: 26 GiB of experts on the two cards, 7.6 GiB of the least-used ones in RAM, chosen from real use counts. Exact decoding. Long answers run at about 50-58 tok/s. Hard suite not finished. See results/nemochonk-strata-20261219."
+    },
+    {
       "name": "nemochonk-compact-hybrid-both-64k",
       "kernel": "strata-nemochonk",
       "params": [
@@ -20,7 +36,7 @@
       "env": {
         "NCX_PEER_HEAT": "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
       },
-      "summary": "Hybrid two-card engine, no draft layer - code 69-77 tok/s, prose 70-73, reasoning 87-96 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, 64K",
+      "summary": "64K - hybrid two-card engine, no draft layer - code 69-77 tok/s, prose 70-73, reasoning 87-96 - A4500 + V100, least-used experts in RAM",
       "bench": "Strata 0.2.35 NemoChonk engine rebuilt with a hybrid two-card plan: 27.5 GiB of experts on the two cards, 3.3 GiB of the least-used ones in RAM (about 1.4 picks per token go to the CPU), chosen from real use counts. Exact decoding, no draft layer. Hard suite not run yet. See results/nemochonk-strata-20261219."
     }
   ]
