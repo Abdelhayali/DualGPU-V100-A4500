@@ -232,3 +232,28 @@ Lenient margin 3 with the repeat guard and the cooldown off (`LLAMA_SPEC_LENIENT
 | Q4_K with the guards on (cooldown 2, drafter on the A4500) | 0 of 8 | 1,566 | 121.0 |
 
 The BF16 drafter rambles less but still rambles, is slower and needs the V100; the guards stay.
+
+## Update 11: tensor split with the drafter (kuraneko1 patch), drafter on the V100, EXL3
+
+262K, q8 cache, DFlash 15, temperature 0, tok/s (steptime.py, tp-dflash-test.txt). Build: llama-master2 + `kernel/patches/kuraneko1-dflash2-tp/0001-dflash2-tensor-parallel.patch` ([kuraneko1/llama-cpp-dflash2-tp-patch](https://github.com/kuraneko1/llama-cpp-dflash2-tp-patch): the drafter pinned to one GPU under `-sm tensor`, logits gathered before top-k, hidden states read through host copies).
+
+| Setup | Code | Prose | Reasoning | Copy |
+|---|---|---|---|---|
+| **A4500 alone, drafter on A4500, exact** | **71.5** | **39.4** | **133.0** | **216.0** |
+| Model on A4500, drafter + vision on V100, exact | 67.9 | 36.6 | 124.1 | 203.0 |
+| Model on A4500, drafter + vision on V100, margin 3 | 84.5 | 41.0 | 156.3 | 212.3 |
+| Tensor split, drafter on A4500, exact | 38.1 | 25.3 | 101.7 | 131.9 |
+| Tensor split, drafter on V100, exact | 40.0 | 24.4 | 99.5 | 142.0 |
+| Tensor split, drafter on A4500, margin 3 | 56.4 | 29.6 | 109.7 | 149.6 |
+
+The patch starts and generates (no assert), but on this pair (no NVLink, PCIe through host memory) the per-layer exchange costs more than the second card gives; the patch author measured 67-94 tok/s on two NVLink V100s. The drafter on the V100 costs 5-7 % and frees 1.4 GB on the A4500.
+
+EXL3 ([aktor-lab/Muse-Glimmer-1.5-30B-EXL3-4.0bpw](https://huggingface.co/aktor-lab/Muse-Glimmer-1.5-30B-EXL3-4.0bpw) + its DFlash-2 assistant 4.0 bpw), ExLlamaV3 1.7.4 Windows wheel (cu128, torch 2.10, `tokenizers<0.23`), A4500 alone, 16K, 8-bit cache (exl3_speed.py):
+
+| Setup | Code | Prose | Reasoning | Copy |
+|---|---|---|---|---|
+| EXL3 4.0 bpw, no drafter | 15.3 | 15.2 | 15.1 | 15.3 |
+| EXL3 4.0 bpw + DFlash-2 (15) | 30.5 | 14.1 | 47.8 | 91.2 |
+| llama.cpp INT4 Q4_K, no drafter (128K, for reference) | 28-29 | | | |
+
+EXL3 runs at half of llama.cpp's speed on this Ampere card and its cache holds every layer in full (64K fp16 did not fit), so it replaces nothing here.

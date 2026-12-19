@@ -1,0 +1,68 @@
+== tp-draftA4500 (-sm tensor -devd CUDA1)
+Tesla V100-SXM2-16GB, 9449 MiB NVIDIA RTX A4500, 12404 MiB 
+code: 38.1 tok/s, len 3.62
+prose: 25.3 tok/s, len 2.15
+reason: 101.7 tok/s, len 9.55
+copy: 131.9 tok/s, len 15.41
+== tp-draftV100 (-sm tensor -devd CUDA0)
+Tesla V100-SXM2-16GB, 12145 MiB NVIDIA RTX A4500, 9706 MiB 
+code: 40.0 tok/s, len 3.64
+prose: 24.4 tok/s, len 2.15
+reason: 99.5 tok/s, len 9.55
+copy: 142.0 tok/s, len 15.41
+== tp-draftA4500-lenient3 (-sm tensor -devd CUDA1)
+Tesla V100-SXM2-16GB, 9449 MiB NVIDIA RTX A4500, 12404 MiB 
+code: 56.4 tok/s, len 5.09
+prose: 29.6 tok/s, len 2.55
+reason: 109.7 tok/s, len 10.13
+copy: 149.6 tok/s, len 16.00
+== a4500-alone (-dev CUDA1 -devd CUDA1)
+Tesla V100-SXM2-16GB, 319 MiB NVIDIA RTX A4500, 19344 MiB 
+code: 71.5 tok/s, len 4.30
+prose: 39.4 tok/s, len 2.25
+reason: 133.0 tok/s, len 8.52
+copy: 216.0 tok/s, len 15.41
+== a4500-draftV100 (model A4500, drafter + vision V100)
+Tesla V100-SXM2-16GB, 4513 MiB NVIDIA RTX A4500, 17914 MiB 
+code: 67.9 tok/s, len 4.34
+prose: 36.6 tok/s, len 2.25
+reason: 124.1 tok/s, len 8.52
+copy: 203.0 tok/s, len 15.41
+== a4500-draftV100-lenient3 (model A4500, drafter + vision V100)
+Tesla V100-SXM2-16GB, 4513 MiB NVIDIA RTX A4500, 17914 MiB 
+code: 84.5 tok/s, len 5.37
+prose: 41.0 tok/s, len 2.51
+reason: 156.3 tok/s, len 10.41
+copy: 212.3 tok/s, len 16.00
+== EXL3 4.0 bpw, A4500 alone, DFlash-2 drafter 15, fp16 cache 64K
+           ^^^^^^^^^^^^^^^^^
+  File "D:\venvs\exl3\Lib\site-packages\exllamav3\tokenizer\tokenizer.py", line 163, in __init__
+    self.tokenizer.no_truncation()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'tokenizers.Tokenizer' object has no attribute 'no_truncation'. Did you mean: 'truncation'?
+== EXL3 4.0 bpw, A4500 alone, DFlash-2 drafter 15, fp16 cache 64K (rerun)
+    yield from self._load_autosplit_body(
+  File "D:\venvs\exl3\Lib\site-packages\exllamav3\model\model_ls.py", line 550, in _load_autosplit_body
+    raise RuntimeError("Insufficient VRAM in split for model and cache")
+RuntimeError: Insufficient VRAM in split for model and cache
+== EXL3 4.0 bpw, A4500 alone, no drafter, fp16 cache 64K
+loaded in 14 s (drafter: no, context 65536, cache fp16)
+  File "D:\venvs\exl3\Lib\site-packages\jinja2\environment.py", line 942, in handle_exception
+    raise rewrite_traceback_stack(source=source)
+  File "<unknown>", line 255, in template
+jinja2.exceptions.TemplateSyntaxError: Encountered unknown tag 'generation'. Jinja was looking for the following tags: 'elif' or 'else' or 'endif'. The innermost block that needs to be closed is 'if'.
+== EXL3 4.0 bpw, A4500 alone, drafter, 8-bit cache 16K
+    raise ValueError(
+ValueError: Speculative passes of up to 15 draft tokens need a cache with max_history >= 15 on a recurrent model (this cache has max_history = 0)
+== EXL3 4.0 bpw, A4500 alone, nodraft, 8-bit cache 16K
+loaded in 15 s (drafter: no, context 16384, cache q8)
+code: 15.3 tok/s (500 tokens, prompt 168 tokens, first token after 0.42 s)
+prose: 15.2 tok/s (600 tokens, prompt 160 tokens, first token after 0.41 s)
+reason: 15.1 tok/s (1500 tokens, prompt 201 tokens, first token after 0.41 s)
+copy: 15.3 tok/s (426 tokens, prompt 168 tokens, first token after 0.44 s)
+== EXL3 4.0 bpw, A4500 alone, drafter 15, 8-bit cache 16K (max_history 16)
+loaded in 15 s (drafter: yes, 15 tokens, context 16384, cache q8)
+code: 30.5 tok/s (500 tokens, prompt 168 tokens, first token after 0.47 s)
+prose: 14.1 tok/s (600 tokens, prompt 160 tokens, first token after 0.46 s)
+reason: 47.8 tok/s (1500 tokens, prompt 201 tokens, first token after 0.49 s)
+copy: 91.2 tok/s (426 tokens, prompt 168 tokens, first token after 0.49 s)
