@@ -220,3 +220,15 @@ Exact drafting, draft 15, temperature 0, tok/s (steptime.py, drafter-precision.l
 | Q8_0 | A4500 | 128K | 63.3 | 31.0 | 79.8 | 150.5 | 3.99 | 63 |
 
 A more precise drafter gets no more tokens accepted and BF16 is slower per step; the Q4_K drafter stays.
+
+## Update 10: does a full-precision drafter replace the lenient guards? No
+
+Lenient margin 3 with the repeat guard and the cooldown off (`LLAMA_SPEC_LENIENT_GUARD=100000 LLAMA_SPEC_LENIENT_COOLDOWN=0`), drafter on the V100, 300K q8, poem task 8 runs at temperature 1.0, 6,000-token cap (ramble.py, drafter-ramble.log):
+
+| Drafter | Rambles | Median tokens | tok/s on the task |
+|---|---|---|---|
+| Q4_K | 5 of 8 | 6,000 | 115.1 |
+| BF16 | 2 of 8 | 2,449 | 83.8 |
+| Q4_K with the guards on (cooldown 2, drafter on the A4500) | 0 of 8 | 1,566 | 121.0 |
+
+The BF16 drafter rambles less but still rambles, is slower and needs the V100; the guards stay.
