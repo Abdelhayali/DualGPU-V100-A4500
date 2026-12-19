@@ -1,0 +1,21 @@
+0.00.569.578 I srv  llama_server: initializing ...
+0.00.569.632 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.572.090 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.606.640 I srv    load_model: loading model 'D:/DualGPU/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.03.799.196 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.04.023.106 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.04.023.208 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 999, abort
+0.05.015.148 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.05.018.534 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.30.298.402 I cmn          init: llama threadpool init, n_threads = 14
+0.30.627.475 I common_speculative_init_result: loading draft model 'D:/DualGPU/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.31.540.180 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.31.542.595 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.32.791.876 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 1784.23 MiB on device 1: cudaMalloc failed: out of memory
+0.32.791.891 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 1870902272
+0.33.084.713 E llama_model_load: error loading model: unable to allocate CUDA1 buffer
+0.33.084.735 E llama_model_load_from_file_impl: failed to load model
+0.33.084.741 E common_speculative_init_result: failed to load draft model, 'D:/DualGPU/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.33.084.754 E srv    load_model: failed to load draft model, 'D:/DualGPU/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.33.084.872 I srv   operator (): operator (): cleaning up before exit...
+0.33.090.353 E srv  server_run_i: exiting due to model loading error

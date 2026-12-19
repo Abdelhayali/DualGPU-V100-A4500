@@ -60,3 +60,45 @@ Splitting is slower; A4500 alone kept for the hard suite.
 | Speed | 107.7 tok/s gen, 864 tok/s prompt | — | 163–194 code | — |
 
 Run 1 file: `hard/muse-glimmer15-a4500-dflash-262k-xhigh.json`. Run 2 was meant as a coding-only re-run but ran every section; its result file was not written (relative out-dir), the scores are in `hard-coding50.log` (cut off 0).
+
+## Update 2 (llama.cpp master 79513e8, kernel/llama-master2, build-llama-master2.bat): vision, context, speed tuning
+
+Vision: `--mmproj mmproj-Muse-Glimmer-1.5-30B-INT4.gguf -mmdev CUDA0` puts the projector on the V100 (3.3 GB), model + drafter on the A4500 (`-dev CUDA1 -devd CUDA1`).
+Hard suite vision: **100** → overall **98.2** (coding 87.5 at 10K room; 100 at 102K room, so 100 on every section).
+
+### Context (vision on V100, DFlash 15, A4500 holds model + drafter unless noted)
+
+| Context | KV | Drafter | Code | Prose | Short |
+|---|---|---|---|---|---|
+| 262K | q8_0 | A4500 | 52–57 | 74 | 82–91 |
+| **512K (max at full speed)** | q4_0 | A4500 | 53–59 | 37–65 | 88–101 |
+| 768K | q4_0 | V100 | 47–49 | 64–72 | 80–102 |
+| 768K | q4_0 | A4500 | does not load | | |
+| 1M | q4_0 | V100 (also -ub 256) | does not load | | |
+
+### Speed tuning (128K, A4500)
+
+| Setup | Code | Prose | Short | Avg |
+|---|---|---|---|---|
+| No drafter | 28–29 | 29 | 28 | 28 |
+| Both cards `-sm tensor -ts 9,7`, no drafter | 35–42 | 34–37 | 32–37 | 36 |
+| `-sm tensor` + DFlash | crash (GGML_ASSERT in ggml-backend-meta.cpp:587) | | | |
+| `-sm row` | not supported on V100 ("does not support split buffers") | | | |
+| DFlash 15, KV q8_0 | 50–55 | 38–39 | 23–79 | 47 |
+| DFlash 15, KV f16 | 57–63 | 75 | 68–92 | 72 |
+| draft-dflash2 15, KV q8_0 | 54–55 | 63–65 | 71–95 | 67 |
+| DFlash 15, p-min 0.3 | 36 | 35–45 | 48–50 | 42 |
+| DFlash 24, KV q8_0 | 54–63 | 69–79 | 93–97 | 76 |
+| DFlash 24, KV f16 | 54–55 | 55–67 | 63–66 | 60 |
+| DFlash 32, KV f16 | 57–58 | 43–79 | 66–89 | 65 |
+| unsloth UD-IQ3_XXS + unsloth drafter, 24, f16 | 44–46 | 45–69 | 68–78 | 58 |
+| unsloth UD-IQ2_M + unsloth drafter, 24, f16 | 47 | 53 | 68–87 | 59 |
+| unsloth UD-IQ3_XXS + Meta drafter, 24 | 48–49 | 35–62 | 60–84 | 56 |
+| **Temperature 0**, DFlash 15, KV f16 | **65–69** | **84** | **93–94** | **82** |
+| Temperature 0, DFlash 24, KV f16 | 66–69 | 83–85 | 91–94 | 81 |
+| Temperature 0, DFlash 15, KV q8_0 | 58–66 | 88 | 77 | 76 |
+
+Speed tests above use the server's default sampling unless "temperature 0". Benchmark answers (temperature 0, reasoning text) averaged 122 tok/s with peaks 165–181.
+150+ tok/s on code/prose is not reached on this hardware: plain decode is 29 tok/s (15.7 GB of weights per token on the A4500), and DFlash gives about 2–3x.
+
+Loaded at the end: max-speed preset — A4500, KV f16, 192K context (A4500 20.0 GB), DFlash 15, vision on V100.

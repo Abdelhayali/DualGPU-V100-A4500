@@ -1,0 +1,17 @@
+0.00.577.053 I srv  llama_server: initializing ...
+0.00.577.105 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.579.533 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.606.289 I srv    load_model: loading model 'D:/DualGPU/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.00.607.374 W common_fit_params: failed to fit params to free device memory: llama_params_fit is not implemented for SPLIT_MODE_TENSOR, abort
+0.02.088.131 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.02.090.484 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.25.781.622 I cmn          init: llama threadpool init, n_threads = 14
+0.26.464.443 I common_speculative_init_result: loading draft model 'D:/DualGPU/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.27.356.632 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.27.358.969 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.30.979.153 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.30.979.249 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+0.30.979.259 I common_speculative_impl_draft_dflash: - n_max=15, n_min=0, p_min=0.00
+0.30.979.261 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=201818, n_extract=5
+0.30.983.459 I init: DFlash target features via device buffer
+D:\DualGPU\kernel\llama-master2\ggml\src\ggml-backend-meta.cpp:587: GGML_ASSERT(src_ss[0].axis != GGML_BACKEND_SPLIT_AXIS_0) failed

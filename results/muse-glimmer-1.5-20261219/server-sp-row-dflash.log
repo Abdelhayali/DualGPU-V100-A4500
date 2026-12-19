@@ -1,0 +1,15 @@
+0.00.557.084 I srv  llama_server: initializing ...
+0.00.557.138 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.559.544 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.585.935 I srv    load_model: loading model 'D:/DualGPU/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.02.457.850 E llama_model_load: error loading model: device CUDA0 does not support split buffers
+0.02.457.872 E llama_model_load_from_file_impl: failed to load model
+0.02.457.991 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to load model
+0.03.446.323 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.03.449.740 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.03.820.135 E llama_model_load: error loading model: device CUDA0 does not support split buffers
+0.03.820.280 E llama_model_load_from_file_impl: failed to load model
+0.03.820.286 E cmn  common_init_: failed to load model 'D:/DualGPU/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.03.820.290 E srv    load_model: failed to load model, 'D:/DualGPU/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf'
+0.03.820.368 I srv   operator (): operator (): cleaning up before exit...
+0.03.825.546 E srv  server_run_i: exiting due to model loading error
