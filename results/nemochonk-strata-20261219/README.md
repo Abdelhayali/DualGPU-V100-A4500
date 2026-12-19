@@ -61,3 +61,17 @@ The hybrid engine computed the RAM experts on the CPU for prompt chunks too; in 
 Writing is lower than the earlier 512K test (code 71.9) and much lower with batch 128; not explained yet (the A4500 has about 0.3 GiB free with the staging buffer).
 
 A picture a tool returned (HomeAI reading a screenshot) failed with HTTP 400 "prompt (833,439 tokens) leaves no room": the NemoChonk template wrote a tool result with parts as `tojson`, base64 included. The template (`serve-tokenizer/chat_template.jinja` and the Control's bundled `data/nemochonk-chat_template.jinja`, copy in `kernel/patches/strata-control-0185/`) now writes text and one `[IMG]` per picture, as for a user message.
+
+## Pictures in chats (2026-12-20)
+
+The engine now expands the one `[IMG]` per picture that the server writes into the picture's full layout (rows of `[IMG]`, `[IMG_BREAK]`, `[IMG_END]`), and it keeps the prompt cache for chats with pictures: each picture token is keyed by the picture's bytes and its place, so a cached prefix only matches the same pictures in the same places. Encoded pictures are kept too (32, by file bytes), so a later step does not encode them again on the CPU.
+
+`pic_cache_test.py` (picture in a tool result, then two follow-ups, 512K launcher entry, temperature 0):
+
+| Step | Time | Writing tok/s | Answer |
+|---|---|---|---|
+| 1 (picture encoded on the CPU) | 14.2 s | 46.4 | red square left, blue circle right |
+| 2 | 1.0 s | 50.0 | red square |
+| 3 | 1.2 s | 49.0 | blue |
+
+Before: the picture failed (`image_token_count 2 placeholders vs 2668`), and every step of a chat with a picture read the whole chat again.

@@ -602,10 +602,167 @@ index 70e97d1..3ee9eaa 100644
      cap[0] = budget_total > used_now + reserve0 ? budget_total - used_now - reserve0 : 0;
      {
 diff --git a/engine/src/nemochonk/ncx/ncx_serve.inc b/engine/src/nemochonk/ncx/ncx_serve.inc
-index acc5522..49f8741 100644
+index acc5522..c0f1da1 100644
 --- a/engine/src/nemochonk/ncx/ncx_serve.inc
 +++ b/engine/src/nemochonk/ncx/ncx_serve.inc
-@@ -349,6 +349,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+@@ -153,9 +153,10 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             if (ncx_lcp(cks[i].toks, live, cks[i].toks.size()) < cks[i].toks.size()) cks.erase(cks.begin() + (long)i); else ++i;
+         }
+     };
+-    bool cur_img = false;  // the running request carries images: no checkpoints (token ids do not describe its KV)
++    // DualGPU: pictures keep the prefix cache. live/checkpoint tokens carry a key per picture token (a negative id made from the
++    // picture's bytes and the token's place in it), so a checkpoint matches only the same pictures in the same places.
+     auto add_ckpt = [&]() {
+-        if (!prefix_cache || cur_img || e.pos < 16 || live.size() < (size_t)e.pos) return;
++        if (!prefix_cache || e.pos < 16 || live.size() < (size_t)e.pos) return;
+         for (auto& c : cks) if (c.toks.size() == (size_t)e.pos && ncx_lcp(c.toks, live, c.toks.size()) == c.toks.size()) { c.used = ++clock; return; }
+         if ((int)cks.size() >= max_ckpts) {
+             size_t v = 0;
+@@ -169,6 +170,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+         cks.push_back(std::move(c));
+     };
+ 
++    struct VisEnt { uint64_t h; std::vector<uint16_t> emb; int gh, gw; uint64_t used; };
++    std::vector<VisEnt> vcache;  // encoded pictures by file bytes (the server writes a new file per request)
+     uint64_t gen_seq = 0;
+     for (;;) {
+         std::string line;
+@@ -234,43 +237,98 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+         int reused = 0;
+         const NcxCkpt* best = nullptr;
+         const bool has_img = !image_paths.empty();
+-        cur_img = has_img;
+         e.img_active = false;
++        std::vector<int> key(ids);
+         if (has_img) {
+             // vision: every image -> merged-grid embeddings, concatenated in the order of the [IMG] (id 10) placeholders of the prompt
+             if (!vis) { std::printf("ERR images_not_enabled (start with --vision PACK)\n"); std::fflush(stdout); continue; }
+             std::vector<uint16_t> all;
++            std::vector<size_t> per_img;
++            std::vector<std::pair<int, int>> grids;
++            std::vector<uint64_t> hashes;
+             size_t total = 0;
+             bool bad = false;
+             for (auto& pth : image_paths) {
+-                std::vector<float> chw;
+-                int ih = 0, iw = 0, gh = 0, gw = 0;
+-                std::string verr;
+-                std::vector<uint16_t> emb;
+-                if (!ncx_load_image_rgb(pth, 0, 0, chw, &ih, &iw) || !vis->encode(chw.data(), ih, iw, emb, gh, gw, verr)) {
+-                    std::printf("ERR image_failed %s\n", verr.c_str());
+-                    bad = true;
+-                    break;
++                uint64_t h = 1469598103934665603ull;
++                {
++                    FILE* f = std::fopen(pth.c_str(), "rb");
++                    if (!f) { std::printf("ERR image_failed cannot open\n"); bad = true; break; }
++                    unsigned char buf[65536];
++                    size_t r;
++                    while ((r = std::fread(buf, 1, sizeof buf, f)) > 0)
++                        for (size_t i = 0; i < r; ++i) { h ^= buf[i]; h *= 1099511628211ull; }
++                    std::fclose(f);
+                 }
+-                total += (size_t)gh * (size_t)gw;
+-                all.insert(all.end(), emb.begin(), emb.end());
++                VisEnt* hit = nullptr;
++                for (auto& v : vcache) if (v.h == h) { hit = &v; break; }
++                if (!hit) {
++                    std::vector<float> chw;
++                    int ih = 0, iw = 0, gh = 0, gw = 0;
++                    std::string verr;
++                    std::vector<uint16_t> emb;
++                    if (!ncx_load_image_rgb(pth, 0, 0, chw, &ih, &iw) || !vis->encode(chw.data(), ih, iw, emb, gh, gw, verr)) {
++                        std::printf("ERR image_failed %s\n", verr.c_str());
++                        bad = true;
++                        break;
++                    }
++                    if (vcache.size() >= 32) {
++                        size_t v = 0;
++                        for (size_t i = 1; i < vcache.size(); ++i) if (vcache[i].used < vcache[v].used) v = i;
++                        vcache.erase(vcache.begin() + (long)v);
++                    }
++                    vcache.push_back(VisEnt{h, std::move(emb), gh, gw, 0});
++                    hit = &vcache.back();
++                }
++                hit->used = ++clock;
++                total += (size_t)hit->gh * (size_t)hit->gw;
++                per_img.push_back((size_t)hit->gh * (size_t)hit->gw);
++                grids.push_back({hit->gh, hit->gw});
++                hashes.push_back(h);
++                all.insert(all.end(), hit->emb.begin(), hit->emb.end());
+             }
+             if (bad) { std::fflush(stdout); continue; }
+-            size_t n10 = 0;
+-            for (int t : ids) n10 += (t == 10);
++            size_t n10 = 0, n13 = 0;
++            for (int t : ids) { n10 += (t == 10); n13 += (t == 13); }
++            if (n13 == 0 && n10 == per_img.size()) {
++                // the server writes one [IMG] per picture: each becomes its picture's own layout (rows of [IMG], [IMG_BREAK], [IMG_END])
++                std::vector<int> grown;
++                grown.reserve(ids.size() + total + 64);
++                size_t k = 0;
++                for (int t : ids) {
++                    if (t == 10) {
++                        std::vector<int> lay, er;
++                        ncx_vision_image_tokens(grids[k].first, grids[k].second, lay, er);
++                        grown.insert(grown.end(), lay.begin(), lay.end());
++                        ++k;
++                    } else grown.push_back(t);
++                }
++                if ((int)grown.size() >= e.max_ctx) { std::printf("ERR prompt_exceeds_ctx\n"); std::fflush(stdout); continue; }
++                ids.swap(grown);
++                n10 = 0;
++                for (int t : ids) n10 += (t == 10);
++            }
+             if (n10 != total) { std::printf("ERR image_token_count %zu placeholders vs %zu image tokens\n", n10, total); std::fflush(stdout); continue; }
++            key = ids;
++            {
++                size_t k = 0, j = 0;
++                for (auto& t : key) {
++                    if (t != 10) continue;
++                    while (k < per_img.size() && j >= per_img[k]) { ++k; j = 0; }
++                    const uint64_t m = (hashes[k] ^ ((uint64_t)k << 48)) + 0x9E3779B97F4A7C15ull * (uint64_t)(j + 1);
++                    t = -1 - (int)((m ^ (m >> 29)) & 0x3fffffff);
++                    ++j;
++                }
++            }
+             e.img_emb.swap(all);
+             e.img_count = total;
+             e.img_next = 0;
+             e.img_active = true;
+-            cks.clear();   // the KV of an image prompt is not described by token ids alone
+-            live.clear();
+         }
+-        if (prefix_cache && !has_img) {
++        if (prefix_cache) {
+             for (auto& c : cks) {
+                 const size_t pc = c.toks.size();
+-                if (pc >= ids.size()) continue;
+-                if (ncx_lcp(c.toks, ids, pc) < pc) continue;
++                if (pc >= key.size()) continue;
++                if (ncx_lcp(c.toks, key, pc) < pc) continue;
+                 if (!best || pc > best->toks.size()) best = &c;
+             }
+         }
+@@ -285,6 +343,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             const_cast<NcxCkpt*>(best)->used = ++clock;
+             live.resize((size_t)reused);  // KV beyond the resume point is about to be overwritten
+             prune();
++            if (has_img) { size_t s10 = 0; for (int i = 0; i < reused; ++i) s10 += (ids[(size_t)i] == 10); e.img_next = s10; }
+             std::printf("RESUME %d\n", reused);
+         } else {
+             e.reset();
+@@ -292,7 +351,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             live.clear();
+             cks.clear();
+         }
+-        live.insert(live.end(), ids.begin() + reused, ids.end());
++        if (has_img) e.mtp.mpos = -1;  // the MTP cells do not follow a picture request
++        live.insert(live.end(), key.begin() + reused, key.end());
+         // ---- prefill ----
+         const int n = (int)ids.size();
+         int o = reused;
+@@ -349,6 +409,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
          const char* finish = "length";
          const double tg0 = now_s();
          unsigned long long pred_drafted = 0, pred_accepted = 0, look_drafted = 0, look_accepted = 0;
@@ -613,7 +770,7 @@ index acc5522..49f8741 100644
          // Speculative decode (greedy only): drafts from the client's predicted output and from the history, verified in one window.
          // Lossless: the output is what plain decoding gives (row-invariant kernels; CPU experts are off while this runs).
          if (temp <= 0.f && g_serve_spec) {
-@@ -398,6 +399,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+@@ -398,6 +459,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
              if (std::getenv("NCX_SPEC_DEBUG")) std::fprintf(stderr, "[ncx] spec end: live %zu pos %d gen %d finish %s mpos %d\n", live.size(), e.pos, gen_cnt, finish, e.mtp.mpos);
              pred_drafted = S.st.drafted[0]; pred_accepted = S.st.accepted[0];
              look_drafted = S.st.drafted[1]; look_accepted = S.st.accepted[1];
@@ -621,7 +778,7 @@ index acc5522..49f8741 100644
              next = -1;
              if (gen_cnt >= max_new && std::strcmp(finish, "stop") != 0 && std::strcmp(finish, "stopped") != 0) finish = "length";
          }
-@@ -422,6 +424,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+@@ -422,6 +484,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
          if (look_drafted || pred_drafted)
              std::fprintf(stderr, "[ncx] spec: pred %llu/%llu accepted, lookup %llu/%llu accepted, %d tokens in %.0f ms\n", pred_accepted, pred_drafted, look_accepted, look_drafted,
                           gen_cnt, tg_ms);
