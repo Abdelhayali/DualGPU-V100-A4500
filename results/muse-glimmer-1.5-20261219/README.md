@@ -206,3 +206,17 @@ Lenient default entry with every guard (launcher, 300K q8, temperature 0): code 
 | 6 | 87.5 | 48.1 | 166.7 | 227.2 | not measured |
 
 tok/s at temperature 0 (steptime.py), rambles from ramble.py (cooldown-sweep.log). Meta's `-assistant` repos are the same DFlash-2 drafter in BF16 (5.54 GB) and INT4 (1.75 GB); there is no MTP head for Muse Glimmer 1.5.
+
+## Update 9: drafter precision (Meta's `-assistant` BF16 drafter converted to GGUF)
+
+Exact drafting, draft 15, temperature 0, tok/s (steptime.py, drafter-precision.log). Converted with `convert_hf_to_gguf.py <assistant dir> --target-model-dir <Muse-Glimmer-1.5-30B config + tokenizer> --outtype q8_0|bf16`.
+
+| Drafter | On | Context | Code | Prose | Reasoning | Copy | Accepted per step (code) | ms/step |
+|---|---|---|---|---|---|---|---|---|
+| Q4_K (Meta's GGUF, used) | V100 | 300K | 65.3 | 33.9 | 118.7 | 204.0 | 4.19 | 64 |
+| Q8_0 | V100 | 300K | 63.6 | 33.3 | 107.9 | 204.8 | 4.02 | 63 |
+| BF16 | V100 | 300K | 44.5 | 23.1 | 77.2 | 147.2 | 4.06 | 91 |
+| Q4_K | A4500 | 128K | 68.8 | 37.0 | 128.7 | 215.1 | 4.16 | 60 |
+| Q8_0 | A4500 | 128K | 63.3 | 31.0 | 79.8 | 150.5 | 3.99 | 63 |
+
+A more precise drafter gets no more tokens accepted and BF16 is slower per step; the Q4_K drafter stays.
