@@ -10791,12 +10791,12 @@
                        "presets":  [
                                        {
                                            "id":  "nemochonk-compact-hybrid-both-512k",
-                                           "name":  "nemochonk-compact-hybrid-both-512k: DEFAULT 512K - hybrid two-card engine, no draft layer, pictures on the CPU - prompt reading 208-256 tok/s, code 61 tok/s, prose 60, reasoning 75 (official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM",
+                                           "name":  "nemochonk-compact-hybrid-both-512k: DEFAULT 512K - hybrid two-card engine, no draft layer, pictures on the CPU - prompt reading 890-1,210 tok/s, code 72 tok/s, prose 69, reasoning 82 (temperature 0.7: 67-70 / 62-64 / 80-91; official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, the ones a chat uses are cached on the A4500",
                                            "kernel":  "strata-nemochonk",
                                            "kernels":  [
                                                            "strata-nemochonk"
                                                        ],
-                                           "bench":  "512K context, prefill batch 512: during prompt reading the RAM experts a chunk uses are copied to the A4500 and computed there (1.5K / 8K / 30K prompts at 208 / 256 / 238 tok/s; the CPU path read 76-128). Writing 60-75 tok/s on short prompts, slower in long chats. Pictures in tool results work (template fix). See results/nemochonk-strata-20261219.",
+                                           "bench":  "512K context, prefill batch 512: during prompt reading the RAM experts a chunk uses are copied to the A4500 and computed there (1.5K / 8K / 30K prompts at 208 / 256 / 238 tok/s; the CPU path read 76-128). Writing 60-75 tok/s on short prompts, slower in long chats. Pictures in tool results work (template fix). See results/nemochonk-strata-20261219. 2026-12-20: V100 prefill experts on the FP16 grouped kernels, RAM experts in use cached in the unused part of the context memory (reading 208-256 -\u003e 890-1,210 tok/s; CPU pairs per token 9.3 -\u003e 1.8), sampling picks candidates on the GPU and lookup drafts are verified at any temperature. See results/nemochonk-speed-20261220.",
                                            "params":  [
                                                           [
                                                               "--strata-config",

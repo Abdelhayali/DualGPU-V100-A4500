@@ -1,0 +1,24 @@
+   1463 prompt tokens: first token after    3.8 s ->    388 tok/s
+   7638 prompt tokens: first token after   12.7 s ->    601 tok/s
+  30438 prompt tokens: first token after   55.7 s ->    546 tok/s
+-- temperature 0
+code 1: 63.3 tok/s (400 tokens, first token after 0.6s)
+prose 1: 56.5 tok/s (400 tokens, first token after 0.6s)
+reason 1: 80.1 tok/s (400 tokens, first token after 0.7s)
+short 1: 60.1 tok/s (45 tokens, first token after 0.6s)
+-- temperature 0.7
+code 1: 62.9 tok/s (400 tokens, first token after 0.6s)
+prose 1: 59.2 tok/s (400 tokens, first token after 0.5s)
+reason 1: 76.5 tok/s (400 tokens, first token after 0.7s)
+short 1: 60.1 tok/s (24 tokens, first token after 0.6s)
+code 2: 59.1 tok/s (400 tokens, first token after 0.6s)
+prose 2: 59.0 tok/s (400 tokens, first token after 0.6s)
+reason 2: 72.7 tok/s (400 tokens, first token after 0.7s)
+short 2: 57.4 tok/s (24 tokens, first token after 0.6s)
+[ncx] spec cost: window ms T1 23.59 T2 23.41 T3 22.79 T4 34.33 T5 38.15, mtp draft 1.50 ms, draft 1 ms + verify 6802 ms in all (temp 0.70)
+[ncx] spec mtp: 0/0 accepted in 0 draft cycles; 385 cycles in all, 356 plain
+[ncx] spec cost: window ms T1 16.85 T2 23.41 T3 22.18 T4 34.33 T5 38.15, mtp draft 1.50 ms, draft 1 ms + verify 5530 ms in all (temp 0.70)
+[ncx] spec mtp: 0/0 accepted in 0 draft cycles; 299 cycles in all, 214 plain
+[peer-time] per layer, us (n=64): GPU0 send 4.3, own work before combine 328.8, wait in combine 255.0 | GPU1 idle 479.0, recv 5.6, experts+store 243.2 | layer period 11309.8
+[ncx] spec cost: window ms T1 20.49 T2 23.41 T3 22.18 T4 34.33 T5 38.15, mtp draft 1.50 ms, draft 0 ms + verify 465 ms in all (temp 0.70)
+[ncx] spec mtp: 0/0 accepted in 0 draft cycles; 23 cycles in all, 23 plain

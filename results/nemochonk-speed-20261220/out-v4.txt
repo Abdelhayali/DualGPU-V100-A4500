@@ -1,0 +1,38 @@
+FAIL capital temp 0: ''
+FAIL arith temp 0: ''
+PASS code temp 0: fib(10)==55
+PASS needle 3000 tokens temp 0: wanted 230968, got '230968'
+FAIL needle 12000 tokens temp 0: wanted 326534, got '326'
+FAIL capital temp 0.7: ''
+FAIL arith temp 0.7: ''
+PASS code temp 0.7: fib(10)==55
+PASS needle 3000 tokens temp 0.7: wanted 658784, got '658784'
+PASS needle 12000 tokens temp 0.7: wanted 126721, got '126721'
+FAIL chat recall: ''
+SOME FAILED
+   1463 prompt tokens: first token after    1.8 s ->    820 tok/s
+   7638 prompt tokens: first token after    7.1 s ->   1075 tok/s
+  30438 prompt tokens: first token after   28.6 s ->   1063 tok/s
+-- temperature 0
+code 1: 62.0 tok/s (400 tokens, first token after 0.5s)
+prose 1: 60.5 tok/s (400 tokens, first token after 0.3s)
+reason 1: 85.0 tok/s (400 tokens, first token after 0.5s)
+short 1: 83.1 tok/s (45 tokens, first token after 0.3s)
+-- temperature 0.7
+code 1: 64.2 tok/s (400 tokens, first token after 0.4s)
+prose 1: 58.9 tok/s (400 tokens, first token after 0.3s)
+reason 1: 82.0 tok/s (400 tokens, first token after 0.5s)
+short 1: 65.3 tok/s (26 tokens, first token after 0.3s)
+code 2: 62.6 tok/s (400 tokens, first token after 0.3s)
+prose 2: 62.2 tok/s (400 tokens, first token after 0.3s)
+reason 2: 78.6 tok/s (400 tokens, first token after 0.5s)
+short 2: 68.4 tok/s (24 tokens, first token after 0.3s)
+[ncx] spec mtp: 128/408 accepted in 205 draft cycles; 240 cycles in all, 16 plain
+[ncx] spec cost: window ms T1 18.42 T2 20.49 T3 23.84 T4 0.00 T5 25.79, mtp draft 6.55 ms, draft 1503 ms + verify 4908 ms in all (temp 0.70)
+[ncx] spec mtp: 130/270 accepted in 214 draft cycles; 255 cycles in all, 22 plain
+[ncx] peer hybrid direct: 8.27 CPU pairs per token (last 400 tokens: 7.41; cache 1600 of 1600 slots, promoted 4921 + 7246 in prefill, given back 296, kept on the CPU 161)
+[peer-time] per layer, us (n=64): GPU0 send 4.4, own work before combine 385.8, wait in combine 26.1 | GPU1 idle 328.5, recv 5.3, experts+store 233.8 | layer period 845.2
+[ncx] spec cost: window ms T1 18.61 T2 22.62 T3 20.03 T4 0.00 T5 27.29, mtp draft 6.24 ms, draft 962 ms + verify 4064 ms in all (temp 0.70)
+[ncx] spec mtp: 100/207 accepted in 126 draft cycles; 193 cycles in all, 1 plain
+[ncx] spec cost: window ms T1 18.61 T2 22.62 T3 20.36 T4 0.00 T5 27.29, mtp draft 6.31 ms, draft 96 ms + verify 309 ms in all (temp 0.70)
+[ncx] spec mtp: 8/30 accepted in 15 draft cycles; 15 cycles in all, 0 plain

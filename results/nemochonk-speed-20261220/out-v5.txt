@@ -1,0 +1,38 @@
+PASS capital temp 0: 'Paris'
+PASS arith temp 0: '396'
+PASS code temp 0: fib(10)==55
+PASS needle 3000 tokens temp 0: wanted 230968, got '230968'
+PASS needle 12000 tokens temp 0: wanted 326534, got '326534'
+PASS capital temp 0.7: 'Paris'
+PASS arith temp 0.7: '396'
+PASS code temp 0.7: fib(10)==55
+PASS needle 3000 tokens temp 0.7: wanted 658784, got '658784'
+PASS needle 12000 tokens temp 0.7: wanted 126721, got '126721'
+PASS chat recall: 'Your cat is called Zorbix, and your bike is green.'
+ALL PASS
+   1463 prompt tokens: first token after    1.7 s ->    887 tok/s
+   7638 prompt tokens: first token after    6.3 s ->   1214 tok/s
+  30438 prompt tokens: first token after   26.0 s ->   1171 tok/s
+-- temperature 0
+code 1: 71.6 tok/s (400 tokens, first token after 0.4s)
+prose 1: 68.7 tok/s (400 tokens, first token after 0.3s)
+reason 1: 82.3 tok/s (400 tokens, first token after 0.3s)
+short 1: 79.0 tok/s (45 tokens, first token after 0.3s)
+-- temperature 0.7
+code 1: 69.9 tok/s (400 tokens, first token after 0.2s)
+prose 1: 61.7 tok/s (400 tokens, first token after 0.2s)
+reason 1: 79.6 tok/s (400 tokens, first token after 0.3s)
+short 1: 74.8 tok/s (24 tokens, first token after 0.3s)
+code 2: 67.4 tok/s (400 tokens, first token after 0.3s)
+prose 2: 63.9 tok/s (400 tokens, first token after 0.2s)
+reason 2: 90.7 tok/s (400 tokens, first token after 0.3s)
+short 2: 72.6 tok/s (24 tokens, first token after 0.3s)
+[peer-time] per layer, us (n=64): GPU0 send 3.7, own work before combine 273.9, wait in combine 2.8 | GPU1 idle 288.2, recv 3.2, experts+store 134.3 | layer period 514.5
+[ncx] spec cost: window ms T1 15.34 T2 16.98 T3 19.00 T4 23.48 T5 26.39, mtp draft 1.50 ms, draft 1 ms + verify 6266 ms in all (temp 0.70)
+[ncx] spec mtp: 0/0 accepted in 0 draft cycles; 388 cycles in all, 376 plain
+[ncx] peer hybrid direct: 1.79 CPU pairs per token (last 400 tokens: 1.96; cache 1600 of 1600 slots, promoted 5133 + 6042 in prefill, given back 296, kept on the CPU 78)
+[peer-time] per layer, us (n=64): GPU0 send 4.6, own work before combine 301.9, wait in combine 57.4 | GPU1 idle 253.6, recv 6.1, experts+store 258.0 | layer period 619.7
+[ncx] spec cost: window ms T1 14.91 T2 16.72 T3 18.90 T4 20.84 T5 26.39, mtp draft 1.50 ms, draft 1 ms + verify 4431 ms in all (temp 0.70)
+[ncx] spec mtp: 0/0 accepted in 0 draft cycles; 269 cycles in all, 203 plain
+[ncx] spec cost: window ms T1 15.41 T2 16.72 T3 18.90 T4 20.84 T5 26.39, mtp draft 1.50 ms, draft 0 ms + verify 360 ms in all (temp 0.70)
+[ncx] spec mtp: 0/0 accepted in 0 draft cycles; 23 cycles in all, 23 plain
