@@ -22,3 +22,18 @@ An OpenCode story request (13.7K-token prompt) measured 33.0 tok/s with 7% of dr
 Per-request `speculative.n_max` is ignored by this build (draft counts stayed at 15 per step).
 
 Script: `drafttest.py` (needs the Launcher service on 7860 and the model on 8900).
+
+## Fix: tools in the request turned off lenient acceptance (OpenCode 33 -> 55 tok/s)
+
+OpenCode sends tool definitions with every request, so the server sets up a lazy tool-call grammar. The lenient
+acceptance skipped every request with a grammar, also while the lazy grammar still waits for its trigger (plain
+text), so the drafts were checked exactly: 7% kept. Patch `kernel/patches/llama-79513e8-lenient-lazy-grammar.patch`
+(new `llama_sampler_grammar_is_waiting()`): lenient stays on until a tool call starts, then exact acceptance.
+Same 13K-token system prompt, "hi, write a story", 900 tokens, 9 OpenCode-like tools:
+
+| Request | Before | After |
+|---|---|---|
+| story, no tools | 61.8 / 55.7 tok/s (19% / 17% kept) | 54.0 / 53.1 tok/s (16% / 15%) |
+| **story + tools** | **33.2 / 34.8 tok/s (7% / 8%)** | **55.2 / 54.3 tok/s (16% / 16%)** |
+| code + tools | 72.9 tok/s (earlier, shorter prompt) | 97.3 tok/s (34%) |
+| tool calls (5 different asks) | - | 5/5 valid JSON, 116-165 tok/s |

@@ -1,0 +1,48 @@
+diff --git a/include/llama.h b/include/llama.h
+index a827f525c..b93005192 100644
+--- a/include/llama.h
++++ b/include/llama.h
+@@ -1593,6 +1593,9 @@ extern "C" {
+                             size_t num_trigger_tokens);
+ 
+ 
++    /// @details True while a lazy grammar sampler has not seen its trigger yet (the output is still free text)
++    LLAMA_API bool llama_sampler_grammar_is_waiting(const struct llama_sampler * smpl);
++
+     /// NOTE: Avoid using on the full vocabulary as searching for repeated tokens can become slow. For example, apply top-k or top-p sampling first.
+     LLAMA_API struct llama_sampler * llama_sampler_init_penalties(
+                              int32_t   n_vocab,
+diff --git a/src/llama-sampler.cpp b/src/llama-sampler.cpp
+index d8cd441a5..789c7a0e3 100644
+--- a/src/llama-sampler.cpp
++++ b/src/llama-sampler.cpp
+@@ -2768,6 +2768,14 @@ static struct llama_sampler_i llama_sampler_grammar_i = {
+     /* .copy_state        = */ nullptr,
+ };
+ 
++bool llama_sampler_grammar_is_waiting(const struct llama_sampler * smpl) {
++    if (smpl == nullptr || smpl->iface != &llama_sampler_grammar_i) {
++        return false;
++    }
++    const auto * ctx = (const llama_sampler_grammar *) smpl->ctx;
++    return ctx->grammar != nullptr && ctx->grammar->awaiting_trigger;
++}
++
+ static struct llama_sampler * llama_sampler_init_grammar_impl(
+         const struct llama_vocab * vocab,
+                       const char * grammar_str,
+diff --git a/a/common/sampling.cpp b/b/common/sampling.cpp
+index 50e96a7..f91d184 100644
+--- a/a/common/sampling.cpp
++++ b/b/common/sampling.cpp
+@@ -824,7 +824,9 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
+         const float margin = banned || gsmpl->n_gen_lenient >= lenient_len_hard ? 0.0f :
+                              gsmpl->n_gen_lenient >= lenient_len_soft ? std::min(lenient_margin, 1.0f) : lenient_margin;
+         gsmpl->n_gen_lenient++;
+-        if (margin > 0.0f && !gsmpl->grmr && !gsmpl->rbudget && !llama_vocab_is_eog(vocab, draft[i]) &&
++        // a lazy grammar (tools) that has not seen its trigger does not limit the output yet
++        const bool free_text = (!gsmpl->grmr || llama_sampler_grammar_is_waiting(gsmpl->grmr)) && !gsmpl->rbudget;
++        if (margin > 0.0f && free_text && !llama_vocab_is_eog(vocab, draft[i]) &&
+                 !lenient_would_repeat(draft[i], lenient_guard_n)) {
+             llama_synchronize(ctx);
+             const float * logits = llama_get_logits_ith(ctx, idxs[i]);
