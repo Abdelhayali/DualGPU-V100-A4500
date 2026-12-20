@@ -68,3 +68,23 @@ ax.set_xlabel("Hard suite score (72 questions: coding, reasoning, instructions, 
 ax.set_title("Hard suite leaderboard - best run of each model on the A4500 + V100 PC\nscore and writing speed of that run", loc="left", fontsize=11.5, color=TXT)
 fig.tight_layout(); fig.savefig(ROOT + "/leaderboard/hard-leaderboard.png", facecolor="white")
 print(n, "models")
+
+# top 10, landscape, for the README
+top = rows[:10]
+fig, ax = plt.subplots(figsize=(13, 5.2), dpi=150)
+labels = [NAMES.get(f, f) for f, _ in top]; vals = [r[1][0][0] for r in top]; sps = [r[1][0][1] for r in top]
+y = list(range(len(top)))[::-1]
+cols = [ORANGE if f == "nemochonk" else BLUE for f, _ in top]
+ax.barh(y, vals, color=cols, height=0.64, edgecolor="white", linewidth=1)
+for yi, v, s_, (f, _) in zip(y, vals, sps, top):
+    ax.text(v + 1.0, yi, f"{v:.1f}   {s_:.0f} tok/s", va="center", fontsize=10, color=TXT, fontweight="bold" if f == "nemochonk" else "normal")
+ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=10.5, color=TXT)
+for t, (f, _) in zip(ax.get_yticklabels(), top):
+    if f == "nemochonk": t.set_fontweight("bold")
+ax.set_xlim(0, 113); ax.set_xticks(range(0, 101, 20)); ax.tick_params(axis="x", colors=SUB, labelsize=9); ax.tick_params(axis="y", length=0)
+ax.xaxis.grid(True, color=GRID, linewidth=0.8); ax.set_axisbelow(True)
+for s_ in ("top", "right", "left"): ax.spines[s_].set_visible(False)
+ax.spines["bottom"].set_color(GRID)
+ax.set_xlabel("Hard suite score - 72 questions: coding, reasoning, instructions, search, agent, pictures, long context", fontsize=9, color=SUB)
+ax.set_title("Top 10 models on the hard suite - RTX A4500 + Tesla V100, best run of each model, with its writing speed", loc="left", fontsize=12.5, color=TXT)
+fig.tight_layout(); fig.savefig(ROOT + "/leaderboard/hard-leaderboard-top10.png", facecolor="white")

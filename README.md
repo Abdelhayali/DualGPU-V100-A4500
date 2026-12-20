@@ -1,5 +1,9 @@
 # DualGPU: local LLMs on an RTX A4500 + Tesla V100
 
+![Top 10 models on the hard suite](results/leaderboard/hard-leaderboard-top10.png)
+
+Hard suite (72 questions: coding, reasoning, instructions, search, agent, pictures, long context), best run of each model on this PC, with its writing speed. All 30 models: [figure](results/leaderboard/hard-leaderboard.png), [table](results/leaderboard/hard-leaderboard.md).
+
 Run, tune and benchmark local LLMs on two different NVIDIA cards. Every model is served as an OpenAI-compatible API on
 `http://127.0.0.1:8899/v1`, picked from a web launcher (also used by the phone / desktop app).
 
