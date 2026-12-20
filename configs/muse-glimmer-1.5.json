@@ -238,8 +238,8 @@
           ""
         ]
       ],
-      "summary": "LONG 1M - lenient drafting margin 3 + loop guard: code 105 tok/s, reasoning 151, prose 51, copy 194 - 3/4 of the model on the A4500, 1/4 + DFlash drafter + pictures on the V100, q8 cache, 1M",
-      "bench": "1M context with the 8-bit cache: A4500 18.6 GB, V100 13.5 GB. bigmul passed 3 of 3 here (2 of 3 with the 4-bit cache, whose full suite scored 99.1). Lenient acceptance LLAMA_SPEC_LENIENT=3.0 with the loop guard. See results/muse-glimmer-1.5-20261219.",
+      "summary": "LONG 1M - lenient drafting margin 3 + guards (cooldown 2): code 105 tok/s, reasoning 151, prose 51, copy 194 - 3/4 of the model on the A4500, 1/4 + DFlash drafter + pictures on the V100, q8 cache, 1M",
+      "bench": "1M context with the 8-bit cache: A4500 18.6 GB, V100 13.5 GB. bigmul passed 3 of 3 here (2 of 3 with the 4-bit cache, whose full suite scored 99.1). Lenient acceptance LLAMA_SPEC_LENIENT=3.0 with the loop guard, cooldown 2 (LLAMA_SPEC_LENIENT_COOLDOWN=2, same as the 300K default). Speeds were measured before the cooldown setting; not re-measured at 1M with cooldown 2. See results/muse-glimmer-1.5-20261219.",
       "env": {
         "LLAMA_SPEC_LENIENT": "3.0",
         "LLAMA_SPEC_LENIENT_COOLDOWN": "2"
