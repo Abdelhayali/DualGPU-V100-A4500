@@ -20,7 +20,7 @@
       "env": {
         "NCX_PEER_HEAT": "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
       },
-      "summary": "DEFAULT 512K - hybrid two-card engine, no draft layer, pictures on the CPU - prompt reading 890-1,210 tok/s, code 72 tok/s, prose 69, reasoning 82 (temperature 0.7: 67-70 / 62-64 / 80-91; official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, the ones a chat uses are cached on the A4500",
+      "summary": "DEFAULT 512K - Hard suite 100 (72/72, reasoning medium, 71.4 tok/s) - hybrid two-card engine, no draft layer, pictures on the CPU - prompt reading 890-1,210 tok/s, code 72 tok/s, prose 69, reasoning 82 (temperature 0.7: 67-70 / 62-64 / 80-91; official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, the ones a chat uses are cached on the A4500",
       "bench": "512K context, prefill batch 512: during prompt reading the RAM experts a chunk uses are copied to the A4500 and computed there (1.5K / 8K / 30K prompts at 208 / 256 / 238 tok/s; the CPU path read 76-128). Writing 60-75 tok/s on short prompts, slower in long chats. Pictures in tool results work (template fix). See results/nemochonk-strata-20261219. 2026-12-20: V100 prefill experts on the FP16 grouped kernels, RAM experts in use cached in the unused part of the context memory (reading 208-256 -> 890-1,210 tok/s; CPU pairs per token 9.3 -> 1.8), sampling picks candidates on the GPU and lookup drafts are verified at any temperature. See results/nemochonk-speed-20261220."
     },
     {

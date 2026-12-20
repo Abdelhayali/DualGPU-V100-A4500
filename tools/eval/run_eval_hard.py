@@ -20,6 +20,13 @@ sys.path.insert(0, str(HERE))
 import run_eval as R  # noqa: E402  (chat, tool_calls, text_of, words_match)
 import tasks_hard as H  # noqa: E402
 
+_chat = R.chat
+def _chat_speed(*a, **k):  # keep the speed of the last answer for the progress line
+    msg, sp = _chat(*a, **k)
+    R.LAST_SPEED = sp
+    return msg, sp
+R.chat = _chat_speed
+
 PY = sys.executable
 FINAL = " Think step by step if needed, then give the final answer alone on the last line."
 
@@ -356,6 +363,22 @@ CATS = {"coding": run_coding, "reasoning": run_reasoning, "ifeval": run_ifeval, 
         "agent": run_agent, "vision": run_vision, "longctx": run_longctx}
 
 
+class ProgressLog(list):
+    """Prints one line per answered question as the suite runs (right / wrong, tokens)."""
+    def append(self, x):
+        super().append(x)
+        if "ok" in x:
+            n = sum(1 for y in self if "ok" in y)
+            right = sum(1 for y in self if y.get("ok"))
+            task = x.get("task") or x.get("q") or x.get("id") or ""
+            extra = f", {x['tokens']} tokens" if x.get("tokens") else ""
+            sp = getattr(R, "LAST_SPEED", None)
+            if sp and sp.get("gen_tps"): extra += f", {sp['gen_tps']:.1f} tok/s"
+            print(f"  [{n}] {x.get('cat', '?'):9} {str(task)[:40]:40} {'RIGHT' if x['ok'] else 'WRONG'}{extra}  ({right}/{n} right so far)", flush=True)
+        elif "error" in x:
+            print(f"  [error] {x.get('cat', '?')}: {str(x['error'])[:120]}", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", required=True)
@@ -368,7 +391,7 @@ def main():
     if a.only and out.exists():
         old = json.loads(out.read_text(encoding="utf-8-sig"))
         for cat in a.only:
-            s, sp = CATS[cat](a.port, log := [])
+            s, sp = CATS[cat](a.port, log := ProgressLog())
             old["scores"][cat] = round(s, 1)
             old["log"] = [x for x in old["log"] if x.get("cat") != cat] + log
             print(f"  {cat:9} {s:5.1f}  (re-run)", flush=True)
@@ -376,7 +399,7 @@ def main():
         out.write_text(json.dumps(old, indent=1), encoding="utf-8")
         print(f"  overall {old['overall']}  -> {out}")
         return
-    res = {"label": a.label, "suite": "hard", "scores": {}, "speed": {}, "log": []}
+    res = {"label": a.label, "suite": "hard", "scores": {}, "speed": {}, "log": ProgressLog()}
     all_sp = []
     for cat, fn in CATS.items():
         if cat in a.skip:

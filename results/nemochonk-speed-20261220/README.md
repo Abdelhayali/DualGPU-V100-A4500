@@ -33,3 +33,18 @@ Engine: Strata v0.2.35 `engine/src/nemochonk/ncx` + `kernel/patches/strata-0235-
 Per layer (us): A4500 own work 274-386, V100 experts 117-258 then idle; the A4500 trunk is the limit. Verify windows cost T1 15.3, T2 17.0, T3 19.0, T4 23.5 ms.
 
 Others' numbers for this model (web, 2026-12-20): 2x V100 32 GB 70-74 tok/s plain, 108-117 with MTP depth 2; 2x RTX 3090 100-108 plain, 141-156 with MTP depth 2 (all experts in VRAM, another engine branch).
+
+## Hard suite (2026-12-20, launcher entry, reasoning medium, no token limit)
+
+| Section | Questions | Score |
+|---|---|---|
+| Coding | 16 | 100 |
+| Reasoning | 20 | 100 |
+| Instructions | 12 | 100 |
+| Search | 8 | 100 |
+| Agent | 6 | 100 |
+| Pictures (CPU) | 8 | 100 |
+| Long context | 2 | 100 |
+| **Overall** | **72** | **100**, writing 71.4 tok/s, 0 cut off |
+
+Answers ran from 590 to 48,408 tokens (coding `dijkstra_path`: 48K tokens of thinking on the tie-break rule, then right). Coding section 25 min, whole suite about 35 min. Result: `hard/nemochonk-compact-512k-v2-medium.json`, log `hard-512k-medium.log`. Leaderboard of all models: `results/leaderboard/`.
