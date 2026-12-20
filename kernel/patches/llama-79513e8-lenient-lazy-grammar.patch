@@ -31,10 +31,10 @@ index d8cd441a5..789c7a0e3 100644
  static struct llama_sampler * llama_sampler_init_grammar_impl(
          const struct llama_vocab * vocab,
                        const char * grammar_str,
-diff --git a/a/common/sampling.cpp b/b/common/sampling.cpp
+diff --git a/common/sampling.cpp b/common/sampling.cpp
 index 50e96a7..f91d184 100644
---- a/a/common/sampling.cpp
-+++ b/b/common/sampling.cpp
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
 @@ -824,7 +824,9 @@ std::vector<llama_token> common_sampler_sample_and_accept_n(struct common_sample
          const float margin = banned || gsmpl->n_gen_lenient >= lenient_len_hard ? 0.0f :
                               gsmpl->n_gen_lenient >= lenient_len_soft ? std::min(lenient_margin, 1.0f) : lenient_margin;
