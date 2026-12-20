@@ -1,0 +1,82 @@
+{
+ "label": "expert8-nemochonk-512k-medium",
+ "suite": "hard",
+ "scores": {},
+ "speed": {
+  "gen_tps": 70.4,
+  "prompt_tps": 371.0
+ },
+ "log": [
+  {
+   "cat": "expert",
+   "task": "pal_distinct",
+   "ok": true,
+   "err": "",
+   "tokens": 12564,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 43543,
+   "reply": "```python\ndef count_distinct_palindromes(s: str) -> int:\n    lengths = [-1, 0]\n    links = [0, 0]\n    transitions = [{}, {}]\n    last = 1\n\n    for i, ch in enumerate(s):\n        cur = last\n        while True:\n            pos = i - 1 - lengths[cur]\n            if pos >= 0 and s[pos] == ch:\n                break\n            cur = links[cur]\n\n        trans = transitions[cur]\n        existing = trans.get(ch)\n        if existing is not None:\n            last = existing\n            continue\n\n        new = len(lengths)\n        lengths.append(lengths[cur] + 2)\n        links.append(0)\n        transitions.append({})\n\n        if lengths[new] == 1:\n            links[new] = 1\n        else:\n            other = links[cur]\n            while True:\n                pos = i - 1 - lengths[other]\n                if pos >= 0 and s[pos] == ch:\n                    break\n                other = links[other]\n            links[new] = transitions[other][ch]\n\n        trans[ch] = new\n        last = new\n\n    return len(lengths) - 2\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "regex_full",
+   "ok": true,
+   "err": "",
+   "tokens": 9602,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 36718,
+   "reply": "```python\ndef fullmatch(pattern: str, text: str) -> bool:\n    n = len(pattern)\n    i = 0\n\n    def parse_atom():\n        nonlocal i\n        ch = pattern[i]\n        if ch == '(':\n            i += 1\n            node = parse_expression()\n            i += 1\n            return node\n        i += 1\n        return ('dot',) if ch == '.' else ('lit', ch)\n\n    def parse_repeat():\n        nonlocal i\n        node = parse_atom()\n        while i < n and pattern[i] in '*+?':\n            op = pattern[i]\n            i += 1\n            node = ({'*': 'star', '+': 'plus', '?': 'quest'}[op], node)\n        return node\n\n    def parse_sequence():\n        nonlocal i\n        parts = []\n        while i < n and pattern[i] not in '|)':\n            parts.append(parse_repeat())\n        if not parts:\n            return ('empty',)\n        node = parts[0]\n        for part in parts[1:]:\n            node = ('cat', node, part)\n        return node\n\n    def parse_expression():\n        nonlocal i\n        node = parse_sequence()\n        while i < n and pattern[i] == '|':\n            i += 1\n            node = ('alt', node, parse_sequence())\n        return node\n\n    ast = parse_expression()\n\n    eps = []\n    char_trans = []\n\n    def new_state():\n        eps.append([])\n        char_trans.append([])\n        return len(eps) - 1\n\n    def build(node):\n        kind = node[0]\n\n        if kind == 'empty':\n            s = new_state()\n            e = new_state()\n            eps[s].append(e)\n            return s, e\n\n        if kind in ('lit', 'dot'):\n            s = new_state()\n            e = new_state()\n            expected = node[1] if kind == 'lit' else None\n            char_trans[s].append((e, expected))\n            return s, e\n\n        if kind == 'cat':\n            ls, le = build(node[1])\n            rs, re = build(node[2])\n            eps[le].append(rs)\n            return ls, re\n\n        if kind == 'alt':\n            s = new_state()\n            e = new_state()\n            ls, le = build(node[1])\n            rs, re = build(node[2])\n            eps[s].extend((ls, rs))\n            eps[le].append(e)\n            eps[re].append(e)\n            return s, e\n\n        if kind == 'star':\n            s = new_state()\n            e = new_state()\n            cs, ce = build(node[1])\n            eps[s].extend((cs, e))\n            eps[ce].extend((cs, e))\n            return s, e\n\n        if kind == 'plus':\n            s = new_state()\n            e = new_state()\n            cs, ce = build(node[1])\n            eps[s].append(cs)\n            eps[ce].extend((cs, e))\n            return s, e\n\n        if kind == 'quest':\n            s = new_state()\n            e = new_state()\n            cs, ce = build(node[1])\n            eps[s].extend((cs, e))\n            eps[ce].append(e)\n            return s, e\n\n    start, accept = build(ast)\n\n    def epsilon_closure(states):\n        seen = set(states)\n        stack = list(states)\n        while stack:\n            state = stack.pop()\n            for target in eps[state]:\n                if target not in seen:\n                    seen.add(target)\n                    stack.append(target)\n        return seen\n\n    current = epsilon_closure((start,))\n\n    for ch in text:\n        next_states = set()\n        for state in current:\n            for target, expected in char_trans[state]:\n                if expected is None or expected == ch:\n                    next_states.add(target)\n        if not next_states:\n            return False\n        current = epsilon_closure(next_states)\n\n    return accept in current\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "avoid_count",
+   "ok": true,
+   "err": "",
+   "tokens": 25946,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 78427,
+   "reply": "```python\ndef count_avoiding(n: int, banned: list[str]) -> int:\n    MOD = 1_000_000_007\n    if n < 0:\n        return 0\n    if any(w == \"\" for w in banned):\n        return 0\n\n    nxt = [[-1, -1, -1]]\n    fail = [0]\n    out = [False]\n\n    for w in banned:\n        u = 0\n        for ch in w:\n            c = ord(ch) - 97\n            v = nxt[u][c]\n            if v == -1:\n                v = len(nxt)\n                nxt.append([-1, -1, -1])\n                fail.append(0)\n                out.append(False)\n                nxt[u][c] = v\n            u = v\n        out[u] = True\n\n    q = []\n    for c in range(3):\n        v = nxt[0][c]\n        if v == -1:\n            nxt[0][c] = 0\n        else:\n            fail[v] = 0\n            q.append(v)\n\n    head = 0\n    while head < len(q):\n        u = q[head]\n        head += 1\n        if out[fail[u]]:\n            out[u] = True\n        fu = fail[u]\n        for c in range(3):\n            v = nxt[u][c]\n            if v == -1:\n                nxt[u][c] = nxt[fu][c]\n            else:\n                fail[v] = nxt[fu][c]\n                q.append(v)\n\n    safe = [u for u in range(len(nxt)) if not out[u]]\n    idx = [-1] * len(nxt)\n    for i, u in enumerate(safe):\n        idx[u] = i\n\n    m = len(safe)\n    trans = []\n    for u in safe:\n        row = []\n        for c in range(3):\n            v = nxt[u][c]\n            row.append(idx[v] if not out[v] else -1)\n        trans.append(row)\n\n    vec = [0] * m\n    vec[idx[0]] = 1\n    seq = [1]\n\n    for _ in range(2 * m + 4):\n        nv = [0] * m\n        for i, val in enumerate(vec):\n            if val:\n                for j in trans[i]:\n                    if j >= 0:\n                        nv[j] = (nv[j] + val) % MOD\n        vec = nv\n        seq.append(sum(vec) % MOD)\n\n    if n < len(seq):\n        return seq[n]\n\n    C = [1]\n    B = [1]\n    L = 0\n    shift = 1\n    b = 1\n\n    for N in range(len(seq)):\n        d = seq[N]\n        for i in range(1, L + 1):\n            d = (d + C[i] * seq[N - i]) % MOD\n        if d == 0:\n            shift += 1\n        else:\n            T = C[:]\n            coef = d * pow(b, MOD - 2, MOD) % MOD\n            need = len(B) + shift\n            if len(C) < need:\n                C.extend([0] * (need - len(C)))\n            for i in range(len(B)):\n                C[i + shift] = (C[i + shift] - coef * B[i]) % MOD\n            if 2 * L <= N:\n                L = N + 1 - L\n                B = T\n                b = d\n                shift = 1\n            else:\n                shift += 1\n\n    if len(C) < L + 1:\n        C.extend([0] * (L + 1 - len(C)))\n    rec = [(-C[i]) % MOD for i in range(1, L + 1)]\n    k = len(rec)\n    if k == 0:\n        return 0\n\n    def mul(a, b):\n        tmp = [0] * (2 * k - 1)\n        for i in range(k):\n            ai = a[i]\n            if ai:\n                for j in range(k):\n                    bj = b[j]\n                    if bj:\n                        tmp[i + j] = (tmp[i + j] + ai * bj) % MOD\n        for d in range(2 * k - 2, k - 1, -1):\n            coeff = tmp[d]\n            if coeff:\n                for j in range(k):\n                    tmp[d - 1 - j] = (tmp[d - 1 - j] + coeff * rec[j]) % MOD\n        return tmp[:k]\n\n    res = [1] + [0] * (k - 1)\n    if k == 1:\n        base = [rec[0]]\n    else:\n        base = [0, 1] + [0] * (k - 2)\n\n    e = n\n    while e:\n        if e & 1:\n            res = mul(res, base)\n        e >>= 1\n        if e:\n            base = mul(base, base)\n\n    return sum(res[i] * seq[i] for i in range(k)) % MOD\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "lcs3",
+   "ok": true,
+   "err": "",
+   "tokens": 19504,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 72729,
+   "reply": "```python\ndef longest_common_substring3(a: str, b: str, c: str) -> int:\n    if not a or not b or not c:\n        return 0\n\n    def build(s):\n        nxt = [{}]\n        link = [-1]\n        length = [0]\n        last = 0\n\n        for ch in s:\n            cur = len(nxt)\n            nxt.append({})\n            length.append(length[last] + 1)\n            link.append(0)\n\n            p = last\n            while p != -1 and ch not in nxt[p]:\n                nxt[p][ch] = cur\n                p = link[p]\n\n            if p == -1:\n                link[cur] = 0\n            else:\n                q = nxt[p][ch]\n                if length[p] + 1 == length[q]:\n                    link[cur] = q\n                else:\n                    clone = len(nxt)\n                    nxt.append(nxt[q].copy())\n                    length.append(length[p] + 1)\n                    link.append(link[q])\n\n                    while p != -1 and nxt[p].get(ch) == q:\n                        nxt[p][ch] = clone\n                        p = link[p]\n\n                    link[q] = clone\n                    link[cur] = clone\n\n            last = cur\n\n        return nxt, link, length\n\n    def advance(sam, ch, v, l):\n        nxt, link, length = sam\n\n        while v:\n            u = nxt[v].get(ch)\n            if u is not None:\n                return u, l + 1\n            v = link[v]\n            l = length[v]\n\n        u = nxt[0].get(ch)\n        if u is None:\n            return 0, 0\n        return u, 1\n\n    sa = build(a)\n    sc = build(c)\n\n    va = vc = 0\n    la = lc = 0\n    ans = 0\n\n    for ch in b:\n        va, la = advance(sa, ch, va, la)\n        vc, lc = advance(sc, ch, vc, lc)\n\n        m = la if la < lc else lc\n        if m > ans:\n            ans = m\n\n    return ans\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 300 have the property tha",
+   "ok": true,
+   "final": "28"
+  },
+  {
+   "cat": "expert",
+   "task": "Six people A, B, C, D, E, F are each a knight (always tells ",
+   "ok": true,
+   "final": "abf"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 2026 make n^2 + n + 1 div",
+   "ok": true,
+   "final": "719"
+  },
+  {
+   "cat": "expert",
+   "task": "Eight people A, B, C, D, E, F, G, H are each a knight (alway",
+   "ok": true,
+   "final": "ceh"
+  }
+ ],
+ "overall": null,
+ "expert": 100.0,
+ "cut_off": 0
+}

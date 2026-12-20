@@ -359,6 +359,25 @@ def run_longctx(port, log, paragraphs=330):
     return 100 * ok_n / len(H.LONGCTX), speeds
 
 
+def run_expert(port, log):
+    """The expert questions (tasks_hard.EXPERT_*): coding with tests and reasoning with exact answers; one score over all of them."""
+    oc, orr = H.CODING, H.REASONING
+    try:
+        H.CODING, H.REASONING = H.EXPERT_CODING, H.EXPERT_REASONING
+        n0 = len(log)
+        _, sp1 = run_coding(port, log)
+        _, sp2 = run_reasoning(port, log)
+    finally:
+        H.CODING, H.REASONING = oc, orr
+    for x in log[n0:]:
+        x["cat"] = "expert"
+    got = [x for x in log[n0:] if "ok" in x]
+    return 100 * sum(1 for x in got if x["ok"]) / max(1, len(got)), sp1 + sp2
+
+
+EXTRA = {"expert": run_expert}   # reported on their own; `overall` keeps the seven original sections so old results compare
+
+
 CATS = {"coding": run_coding, "reasoning": run_reasoning, "ifeval": run_ifeval, "search": run_search,
         "agent": run_agent, "vision": run_vision, "longctx": run_longctx}
 
@@ -385,6 +404,8 @@ def main():
     ap.add_argument("--port", type=int, default=8899)
     ap.add_argument("--skip", nargs="*", default=[])
     ap.add_argument("--only", nargs="*", default=[], help="re-run just these categories and merge into the existing result")
+    ap.add_argument("--sections", nargs="*", default=[], help="run only these sections (any of the seven or 'expert') into a new result")
+    ap.add_argument("--no-expert", action="store_true", help="a full run without the expert section")
     ap.add_argument("--out-dir", default="results_hard", help="where the result goes (the phone app uses results_phone)")
     a = ap.parse_args()
     out = HERE / a.out_dir / f"{a.label}.json"
@@ -401,7 +422,10 @@ def main():
         return
     res = {"label": a.label, "suite": "hard", "scores": {}, "speed": {}, "log": ProgressLog()}
     all_sp = []
-    for cat, fn in CATS.items():
+    run = {**CATS, **({} if a.no_expert else EXTRA)}
+    if a.sections:
+        run = {c: f for c, f in {**CATS, **EXTRA}.items() if c in a.sections}
+    for cat, fn in run.items():
         if cat in a.skip:
             res["scores"][cat] = 0.0          # a skipped capability (e.g. no vision) scores 0 in the overall
             continue
@@ -418,11 +442,15 @@ def main():
     res["speed"]["gen_tps"] = round(sum(x["gen_tps"] for x in long) / len(long), 1) if long else None
     pp = [x["prompt_tps"] for x in all_sp if x.get("prompt_tps")]
     res["speed"]["prompt_tps"] = round(max(pp), 0) if pp else None
-    res["overall"] = round(sum(res["scores"].values()) / len(CATS), 1)
+    base = [res["scores"][c] for c in CATS if c in res["scores"]]
+    res["overall"] = round(sum(base) / len(CATS), 1) if not a.sections else (round(sum(base) / len(base), 1) if base else None)
+    if "expert" in res["scores"]:
+        res["expert"] = res["scores"].pop("expert")
     res["cut_off"] = len(R.CUT_OFF)   # answers that ended at the token limit (0 is the aim)
     print(f"  cut off {len(R.CUT_OFF)} answers", flush=True)
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, indent=1), encoding="utf-8")
+    if "expert" in res: print(f"  expert {res['expert']} ({len(H.EXPERT_CODING) + len(H.EXPERT_REASONING)} questions, not in overall)", flush=True)
     print(f"  overall {res['overall']}  gen {res['speed']['gen_tps']} tok/s  -> {out}")
 
 

@@ -1,0 +1,42 @@
+{
+ "label": "normal",
+ "tasks": [
+  "intervals"
+ ],
+ "reps": 3,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1765,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 6839,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    empty = 0\n    intervals = []\n    for start, end in iv:\n        if start >= end:\n            empty += 1\n        else:\n            intervals.append((start, end))\n    intervals.sort(key=lambda x: (x[1], x[0]))\n    count = empty\n    last_end = None\n    for start, end in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 4240,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 15750,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    empty = 0\n    non_empty = []\n    for s, e in iv:\n        if s < e:\n            non_empty.append((s, e))\n        else:\n            empty += 1\n    non_empty.sort(key=lambda x: (x[1], x[0]))\n    count = empty\n    last_end = None\n    for s, e in non_empty:\n        if last_end is None or s >= last_end:\n            count += 1\n            last_end = e\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 4240,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 15750,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    empty = 0\n    non_empty = []\n    for s, e in iv:\n        if s < e:\n            non_empty.append((s, e))\n        else:\n            empty += 1\n    non_empty.sort(key=lambda x: (x[1], x[0]))\n    count = empty\n    last_end = None\n    for s, e in non_empty:\n        if last_end is None or s >= last_end:\n            count += 1\n            last_end = e\n    return count\n```"
+  }
+ ]
+}

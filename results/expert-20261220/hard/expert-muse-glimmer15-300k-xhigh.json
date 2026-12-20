@@ -1,0 +1,48 @@
+{
+ "label": "expert-muse-glimmer15-300k-xhigh",
+ "suite": "hard",
+ "scores": {},
+ "speed": {
+  "gen_tps": 130.4,
+  "prompt_tps": 382.0
+ },
+ "log": [
+  {
+   "cat": "expert",
+   "task": "pal_distinct",
+   "ok": true,
+   "err": "",
+   "tokens": 5451,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 19237,
+   "reply": "```python\ndef count_distinct_palindromes(s: str) -> int:\n    if not s:\n        return 0\n    length = [-1, 0]\n    link = [0, 0]\n    nxt = [dict(), dict()]\n    last = 1\n    for pos, ch in enumerate(s):\n        cur = last\n        cur_len = length[cur]\n        while cur_len >= pos or s[pos - 1 - cur_len] != ch:\n            cur = link[cur]\n            cur_len = length[cur]\n        d = nxt[cur]\n        nxt_node = d.get(ch)\n        if nxt_node is not None:\n            last = nxt_node\n            continue\n        new_len = cur_len + 2\n        new_node = len(length)\n        length.append(new_len)\n        link.append(0)\n        nxt.append({})\n        d[ch] = new_node\n        if new_len == 1:\n            link[new_node] = 1\n        else:\n            temp = link[cur]\n            temp_len = length[temp]\n            while temp_len >= pos or s[pos - 1 - temp_len] != ch:\n                temp = link[temp]\n                temp_len = length[temp]\n            link[new_node] = nxt[temp][ch]\n        last = new_node\n    return len(length) - 2\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "regex_full",
+   "ok": true,
+   "err": "",
+   "tokens": 4321,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 14456,
+   "reply": "```python\ndef fullmatch(pattern: str, text: str) -> bool:\n    trans = []\n    pos = 0\n    n = len(pattern)\n\n    def new_state():\n        trans.append([])\n        return len(trans) - 1\n\n    def peek():\n        return pattern[pos] if pos < n else None\n\n    def consume():\n        nonlocal pos\n        c = pattern[pos]\n        pos += 1\n        return c\n\n    def parse_alternation():\n        first = parse_concat()\n        while peek() == '|':\n            consume()\n            second = parse_concat()\n            new_start = new_state()\n            new_accept = new_state()\n            trans[new_start].append((0, None, first[0]))\n            trans[new_start].append((0, None, second[0]))\n            trans[first[1]].append((0, None, new_accept))\n            trans[second[1]].append((0, None, new_accept))\n            first = (new_start, new_accept)\n        return first\n\n    def parse_concat():\n        fragments = []\n        while peek() is not None and peek() not in '|)':\n            fragments.append(parse_repeat())\n        if not fragments:\n            s = new_state()\n            a = new_state()\n            trans[s].append((0, None, a))\n            return (s, a)\n        cur = fragments[0]\n        for nxt in fragments[1:]:\n            trans[cur[1]].append((0, None, nxt[0]))\n            cur = (cur[0], nxt[1])\n        return cur\n\n    def parse_repeat():\n        atom = parse_atom()\n        while peek() in ('*', '+', '?'):\n            op = consume()\n            if op == '*':\n                s = new_state()\n                a = new_state()\n                trans[s].append((0, None, atom[0]))\n                trans[s].append((0, None, a))\n                trans[atom[1]].append((0, None, atom[0]))\n                trans[atom[1]].append((0, None, a))\n                atom = (s, a)\n            elif op == '+':\n                s = new_state()\n                a = new_state()\n                trans[s].append((0, None, atom[0]))\n                trans[atom[1]].append((0, None, atom[0]))\n                trans[atom[1]].append((0, None, a))\n                atom = (s, a)\n            else:\n                s = new_state()\n                a = new_state()\n                trans[s].append((0, None, atom[0]))\n                trans[s].append((0, None, a))\n                trans[atom[1]].append((0, None, a))\n                atom = (s, a)\n        return atom\n\n    def parse_atom():\n        c = peek()\n        if c == '(':\n            consume()\n            frag = parse_alternation()\n            if peek() == ')':\n                consume()\n            return frag\n        elif c == '.':\n            consume()\n            s = new_state()\n            a = new_state()\n            trans[s].append((2, None, a))\n            return (s, a)\n        else:\n            consume()\n            s = new_state()\n            a = new_state()\n            trans[s].append((1, c, a))\n            return (s, a)\n\n    def epsilon_closure(states):\n        closure = set(states)\n        stack = list(states)\n        while stack:\n            s = stack.pop()\n            for kind, _, dest in trans[s]:\n                if kind == 0 and dest not in closure:\n                    closure.add(dest)\n                    stack.append(dest)\n        return closure\n\n    start, accept = parse_alternation()\n    current = epsilon_closure({start})\n    for ch in text:\n        nxt = set()\n        for s in current:\n            for kind, val, dest in trans[s]:\n                if kind == 1:\n                    if val == ch:\n                        nxt.add(dest)\n                elif kind == 2:\n                    nxt.add(dest)\n        if not nxt:\n            return False\n        current = epsilon_closure(nxt)\n    return accept in current\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 300 have the property tha",
+   "ok": true,
+   "final": "28"
+  },
+  {
+   "cat": "expert",
+   "task": "Six people A, B, C, D, E, F are each a knight (always tells ",
+   "ok": true,
+   "final": "abf"
+  }
+ ],
+ "overall": null,
+ "expert": 100.0,
+ "cut_off": 0
+}

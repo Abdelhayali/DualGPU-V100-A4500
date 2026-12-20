@@ -1,0 +1,82 @@
+{
+ "label": "expert8-qwen4-v100-maxspeed-iq3xxs-1m-xhigh",
+ "suite": "hard",
+ "scores": {},
+ "speed": {
+  "gen_tps": 170.1,
+  "prompt_tps": 224.0
+ },
+ "log": [
+  {
+   "cat": "expert",
+   "task": "pal_distinct",
+   "ok": true,
+   "err": "",
+   "tokens": 18661,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 54396,
+   "reply": "```python\ndef count_distinct_palindromes(s: str) -> int:\n    n = len(s)\n    if n == 0:\n        return 0\n\n    # Compress alphabet to small ints (keys stay cheap to hash).\n    idx = {}\n    for ch in dict.fromkeys(s):\n        idx[ch] = len(idx)\n    m = len(idx)\n    shift = m.bit_length() or 1\n\n    # codes[0] is a sentinel that can never match a real character,\n    # so the \"index >= 0\" boundary test disappears.\n    codes = [-1]\n    codes.extend(map(idx.__getitem__, s))\n\n    size = n + 2\n    length = [0] * size      # node 0: root of length -1, node 1: root of length 0\n    link = [0] * size\n    length[0] = -1\n\n    nxt = {}                 # (node << shift) | char -> node\n    get = nxt.get\n    suf = 1                  # longest palindromic suffix node\n    cnt = 2                  # number of nodes\n\n    for i in range(n):\n        c = codes[i + 1]\n        v = suf\n        while codes[i - length[v]] != c:\n            v = link[v]\n        key = (v << shift) | c\n        nv = get(key, -1)\n        if nv >= 0:\n            suf = nv\n            continue\n\n        cur = cnt\n        cnt += 1\n        length[cur] = length[v] + 2\n\n        u = link[v]\n        while codes[i - length[u]] != c:\n            u = link[u]\n        link[cur] = get((u << shift) | c, 1)\n\n        nxt[key] = cur\n        suf = cur\n\n    return cnt - 2\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "regex_full",
+   "ok": false,
+   "err": "AssertionError: ('((ab)+|c)?x', 'ababx', True)",
+   "tokens": 12130,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 40668,
+   "reply": "```python\ndef fullmatch(pattern: str, text: str) -> bool:\n    \"\"\"Full-string regex match without the re module.\n\n    Supports: literals, '.', '*', '+', '?', '|', and nested groups.\n    Implemented by compiling the pattern into a Thompson NFA and simulating\n    the (implicitly determinised) state set over the text, so the running time\n    is O(len(text) * states) -- never exponential in the pattern size.\n    \"\"\"\n    n = len(pattern)\n    pos = 0\n\n    ch = []    # character consumed by a state, or None\n    nxt = []   # state reached after consuming that character\n    eps = []   # epsilon (free) transitions\n\n    def new_state():\n        ch.append(None)\n        nxt.append(None)\n        eps.append([])\n        return len(ch) - 1\n\n    def parse_alt():\n        nonlocal pos\n        start, accept = parse_seq()\n        while pos < n and pattern[pos] == '|':\n            pos += 1\n            s2, a2 = parse_seq()\n            s = new_state()\n            eps[s] = [start, s2]\n            a = new_state()\n            eps[accept].append(a)\n            eps[a2].append(a)\n            start, accept = s, a\n        return start, accept\n\n    def parse_seq():\n        nonlocal pos\n        start = -1\n        accept = -1\n        while pos < n and pattern[pos] != '|' and pattern[pos] != ')':\n            s, a = parse_item()\n            if start < 0:\n                start, accept = s, a\n            else:\n                eps[accept].append(s)\n                accept = a\n        if start < 0:                      # empty sequence / empty alternative\n            t = new_state()\n            start = t\n            accept = t\n        return start, accept\n\n    def parse_item():\n        nonlocal pos\n        if pattern[pos] == '(':\n            pos += 1\n            start, accept = parse_alt()\n            if pos < n and pattern[pos] == ')':\n                pos += 1\n        else:\n            c = pattern[pos]\n            pos += 1\n            s = new_state()\n            ch[s] = c                      # literal or '.'\n            t = new_state()\n            nxt[s] = t\n            start, accept = s, t\n        while pos < n and pattern[pos] in ('*', '+', '?'):\n            q = pattern[pos]\n            pos += 1\n            s = new_state()\n            a = new_state()\n            if q == '?':\n                eps[s] = [start, a]\n            elif q == '*':\n                eps[s] = [start, a]\n                j = new_state()\n                eps[accept].append(j)\n                eps[j] = [start, a]\n            else:                          # '+'\n                eps[s] = [start]\n                j = new_state()\n                eps[accept].append(j)\n                eps[j] = [start, a]\n            start, accept = s, a\n        return start, accept\n\n    start, accept = parse_alt()\n\n    def closure(mask):\n        seen = mask\n        stack = []\n        m = mask\n        while m:\n            b = m & -m\n            stack.append(b.bit_length() - 1)\n            m ^= b\n        while stack:\n            i = stack.pop()\n            for j in eps[i]:\n                b = 1 << j\n                if not (seen & b):\n                    seen |= b\n                    stack.append(j)\n        return seen\n\n    cur = closure(1 << start)\n    for c in text:\n        consume = 0\n        m = cur\n        while m:\n            b = m & -m\n            i = b.bit_length() - 1\n            m ^= b\n            ci = ch[i]\n            if ci is not None and (ci == '.' or ci == c):\n                consume |= 1 << nxt[i]\n        if not consume:\n            return False\n        cur = closure(consume)\n    return bool((cur >> accept) & 1)\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "avoid_count",
+   "ok": true,
+   "err": "",
+   "tokens": 15403,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 40476,
+   "reply": "def count_avoiding(n: int, banned: list) -> int:\n    if n < 0:\n        return 0\n    words = []\n    for w in banned:\n        if not w:\n            return 0\n        if any(ch not in 'abc' for ch in w):\n            continue\n        words.append(w)\n    uniq = sorted(set(words))\n    ws = [w for w in uniq if not any(o != w and o in w for o in uniq)]\n    if not ws:\n        return pow(3, n, MOD)\n\n    idx = {'a': 0, 'b': 1, 'c': 2}\n    children = [{}]\n    term = [False]\n    for w in ws:\n        cur = 0\n        for ch in w:\n            i = idx[ch]\n            nxt = children[cur].get(i)\n            if nxt is None:\n                children.append({})\n                term.append(False)\n                nxt = len(children) - 1\n                children[cur][i] = nxt\n            cur = nxt\n        term[cur] = True\n\n    m = len(children)\n    goto = [[0, 0, 0] for _ in range(m)]\n    fail = [0] * m\n    queue = []\n    head = 0\n    for i in range(3):\n        v = children[0].get(i)\n        if v is None:\n            goto[0][i] = 0\n        else:\n            goto[0][i] = v\n            fail[v] = 0\n            queue.append(v)\n    while head < len(queue):\n        u = queue[head]\n        head += 1\n        if term[fail[u]]:\n            term[u] = True\n        gu = goto[u]\n        gf = goto[fail[u]]\n        cu = children[u]\n        for i in range(3):\n            v = cu.get(i)\n            if v is None:\n                gu[i] = gf[i]\n            else:\n                fail[v] = gf[i]\n                gu[i] = v\n                queue.append(v)\n\n    keep = [s for s in range(m) if not term[s]]\n    k = len(keep)\n    remap = [-1] * m\n    for i, s in enumerate(keep):\n        remap[s] = i\n    M = [[0] * k for _ in range(k)]\n    for s in keep:\n        row = M[remap[s]]\n        for i in range(3):\n            t = remap[goto[s][i]]\n            if t >= 0:\n                row[t] += 1\n\n    need = 2 * k + 2\n    S = []\n    v = [0] * k\n    v[0] = 1\n    for _ in range(need):\n        S.append(sum(v) % MOD)\n        nv = [0] * k\n        for i in range(k):\n            vi = v[i]\n            if vi:\n                row = M[i]\n                for j in range(k):\n                    nv[j] += vi * row[j]\n        v = [x % MOD for x in nv]\n\n    if n < need:\n        return S[n] % MOD\n\n    C = [1]\n    B = [1]\n    L = 0\n    shift = 1\n    b = 1\n    for t in range(len(S)):\n        if len(C) < L + 1:\n            C.extend([0] * (L + 1 - len(C)))\n        d = S[t]\n        for i in range(1, L + 1):\n            d = (d + C[i] * S[t - i]) % MOD\n        if d == 0:\n            shift += 1\n            continue\n        T = C[:]\n        coef = d * pow(b, MOD - 2, MOD) % MOD\n        needlen = shift + len(B)\n        if len(C) < needlen:\n            C.extend([0] * (needlen - len(C)))\n        for i in range(len(B)):\n            C[shift + i] = (C[shift + i] - coef * B[i]) % MOD\n        if 2 * L <= t:\n            L = t + 1 - L\n            B = T\n            b = d\n            shift = 1\n        else:\n            shift += 1\n    if L == 0:\n        return 0\n    c = [(-C[i]) % MOD for i in range(1, L + 1)]\n\n    def mul(A, Bp):\n        la = len(A)\n        lb = len(Bp)\n        res = [0] * (la + lb - 1)\n        for i in range(la):\n            a = A[i]\n            if a:\n                for j in range(lb):\n                    res[i + j] += a * Bp[j]\n        for i in range(len(res)):\n            res[i] %= MOD\n        for i in range(len(res) - 1, L - 1, -1):\n            vv = res[i]\n            if vv:\n                for j in range(L):\n                    res[i - 1 - j] += vv * c[j]\n        for i in range(L):\n            res[i] %= MOD\n        return res[:L]\n\n    if L == 1:\n        base = [c[0] % MOD]\n    else:\n        base = [0] * L\n        base[1] = 1\n    result = [0] * L\n    result[0] = 1\n    e = n\n    while e:\n        if e & 1:\n            result = mul(result, base)\n        e >>= 1\n        if e:\n            base = mul(base, base)\n    ans = 0\n    for i in range(L):\n        ans = (ans + result[i] * S[i]) % MOD\n    return ans % MOD\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "lcs3",
+   "ok": true,
+   "err": "",
+   "tokens": 14228,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 42690,
+   "reply": "```python\ndef longest_common_substring3(a: str, b: str, c: str) -> int:\n    if not a or not b or not c:\n        return 0\n    if len(a) <= len(b) and len(a) <= len(c):\n        base, s1, s2 = a, b, c\n    elif len(b) <= len(c):\n        base, s1, s2 = b, a, c\n    else:\n        base, s1, s2 = c, a, b\n\n    # Suffix automaton of the shortest string\n    trans = [{}]\n    slen = [0]\n    slink = [-1]\n    last = 0\n    for ch in base:\n        cur = len(slen)\n        slen.append(slen[last] + 1)\n        slink.append(-1)\n        trans.append({})\n        p = last\n        while p >= 0:\n            tp = trans[p]\n            if ch in tp:\n                break\n            tp[ch] = cur\n            p = slink[p]\n        if p < 0:\n            slink[cur] = 0\n        else:\n            q = trans[p][ch]\n            if slen[p] + 1 == slen[q]:\n                slink[cur] = q\n            else:\n                clone = len(slen)\n                slen.append(slen[p] + 1)\n                slink.append(slink[q])\n                trans.append(trans[q].copy())\n                while p >= 0:\n                    tp = trans[p]\n                    if tp.get(ch) != q:\n                        break\n                    tp[ch] = clone\n                    p = slink[p]\n                slink[q] = clone\n                slink[cur] = clone\n        last = cur\n\n    m = len(slen)\n    n = len(base)\n\n    # counting sort of states by len (ascending)\n    cnt = [0] * (n + 2)\n    for i in range(1, m):\n        cnt[slen[i]] += 1\n    for i in range(1, n + 1):\n        cnt[i] += cnt[i - 1]\n    order = [0] * (m - 1)\n    for i in range(1, m):\n        L = slen[i]\n        cnt[L] -= 1\n        order[cnt[L]] = i\n\n    def scan(s):\n        # g[v] = longest suffix of longest(v) occurring in s\n        g = [0] * m\n        v = 0\n        l = 0\n        for ch in s:\n            nxt = trans[v].get(ch)\n            while nxt is None and v:\n                v = slink[v]\n                l = slen[v]\n                nxt = trans[v].get(ch)\n            if nxt is None:\n                l = 0\n            else:\n                v = nxt\n                l += 1\n            if l > g[v]:\n                g[v] = l\n        for i in reversed(order):\n            gv = g[i]\n            if gv:\n                u = slink[i]\n                lu = slen[u]\n                if gv > lu:\n                    gv = lu\n                if gv > g[u]:\n                    g[u] = gv\n        return g\n\n    gb = scan(s1)\n    gc = scan(s2)\n\n    best = 0\n    for i in range(1, m):\n        li = slen[i]\n        x = gb[i]\n        if x > li:\n            x = li\n        y = gc[i]\n        if y > x:\n            y = x\n        if y > best:\n            best = y\n    return best\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 300 have the property tha",
+   "ok": true,
+   "final": "28"
+  },
+  {
+   "cat": "expert",
+   "task": "Six people A, B, C, D, E, F are each a knight (always tells ",
+   "ok": true,
+   "final": "abf"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 2026 make n^2 + n + 1 div",
+   "ok": true,
+   "final": "719"
+  },
+  {
+   "cat": "expert",
+   "task": "Eight people A, B, C, D, E, F, G, H are each a knight (alway",
+   "ok": true,
+   "final": "ceh"
+  }
+ ],
+ "overall": null,
+ "expert": 87.5,
+ "cut_off": 0
+}

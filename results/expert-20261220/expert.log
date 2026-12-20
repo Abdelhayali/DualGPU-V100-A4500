@@ -1,0 +1,63 @@
+== muse-glimmer-1.5 / glimmer15-a4500-dflash-lenient3-guard-q8-300k: ready
+  [1] coding    pal_distinct                             RIGHT, 5451 tokens, 100.8 tok/s  (1/1 right so far)
+  [2] coding    regex_full                               RIGHT, 4321 tokens, 133.0 tok/s  (2/2 right so far)
+  [3] reasoning How many integers n with 1 <= n <= 300 h RIGHT, 134.8 tok/s  (3/3 right so far)
+  [4] reasoning Six people A, B, C, D, E, F are each a k RIGHT, 153.2 tok/s  (4/4 right so far)
+  expert    100.0   (164s)
+  cut off 0 answers
+  expert 100.0 (4 questions, not in overall)
+  overall None  gen 130.4 tok/s  -> D:\DualGPU\results\expert-20261220\hard\expert-muse-glimmer15-300k-xhigh.json
+
+===== 8 expert questions =====
+== qwen4-v100 / strata-lab-dflash2-q3kxxs-v100-maxspeed-1m: ready
+  [1] coding    pal_distinct                             WRONG, 1952 tokens, 232.9 tok/s  (0/1 right so far)
+  [2] coding    regex_full                               WRONG, 4175 tokens, 216.4 tok/s  (0/2 right so far)
+  [3] coding    avoid_count                              WRONG, 20949 tokens, 187.7 tok/s  (0/3 right so far)
+===== restart: Muse, Qwen4 IQ3_XXS 1M, NemoChonk =====
+== muse-glimmer-1.5 / glimmer15-a4500-dflash-lenient3-guard-q8-300k: ready
+  [error] expert: HTTP Error 503: Service Unavailable
+  expert      0.0   (1s)
+  cut off 0 answers
+  expert 0.0 (4 questions, not in overall)
+  overall None  gen None tok/s  -> D:\DualGPU\results\expert-20261220\hard\expert8-muse-glimmer15-300k-xhigh.json
+===== restart 2: Muse, Qwen4 IQ3_XXS 1M, NemoChonk =====
+== muse-glimmer-1.5 / glimmer15-a4500-dflash-lenient3-guard-q8-300k: ready
+  [1] coding    pal_distinct                             RIGHT, 8144 tokens, 89.8 tok/s  (1/1 right so far)
+  [2] coding    regex_full                               RIGHT, 4910 tokens, 140.8 tok/s  (2/2 right so far)
+  [3] coding    avoid_count                              RIGHT, 24983 tokens, 89.6 tok/s  (3/3 right so far)
+  [4] coding    lcs3                                     RIGHT, 10847 tokens, 100.6 tok/s  (4/4 right so far)
+  [5] reasoning How many integers n with 1 <= n <= 300 h RIGHT, 132.8 tok/s  (5/5 right so far)
+  [6] reasoning Six people A, B, C, D, E, F are each a k RIGHT, 151.6 tok/s  (6/6 right so far)
+  [7] reasoning How many integers n with 1 <= n <= 2026  RIGHT, 133.8 tok/s  (7/7 right so far)
+  [8] reasoning Eight people A, B, C, D, E, F, G, H are  RIGHT, 125.5 tok/s  (8/8 right so far)
+  expert    100.0   (661s)
+  cut off 0 answers
+  expert 100.0 (4 questions, not in overall)
+  overall None  gen 120.5 tok/s  -> D:\DualGPU\results\expert-20261220\hard\expert8-muse-glimmer15-300k-xhigh.json
+== qwen4-v100 / strata-lab-dflash2-iq3xxs-v100-maxspeed-1m: ready
+  [1] coding    pal_distinct                             RIGHT, 18661 tokens, 160.6 tok/s  (1/1 right so far)
+  [2] coding    regex_full                               WRONG, 12130 tokens, 148.5 tok/s  (1/2 right so far)
+  [3] coding    avoid_count                              RIGHT, 15403 tokens, 164.2 tok/s  (2/3 right so far)
+  [4] coding    lcs3                                     RIGHT, 14228 tokens, 162.6 tok/s  (3/4 right so far)
+  [5] reasoning How many integers n with 1 <= n <= 300 h RIGHT, 214.1 tok/s  (4/5 right so far)
+  [6] reasoning Six people A, B, C, D, E, F are each a k RIGHT, 163.1 tok/s  (5/6 right so far)
+  [7] reasoning How many integers n with 1 <= n <= 2026  RIGHT, 197.1 tok/s  (6/7 right so far)
+  [8] reasoning Eight people A, B, C, D, E, F, G, H are  RIGHT, 150.5 tok/s  (7/8 right so far)
+  expert     87.5   (492s)
+  cut off 0 answers
+  expert 87.5 (8 questions, not in overall)
+  overall None  gen 170.1 tok/s  -> D:\DualGPU\results\expert-20261220\hard\expert8-qwen4-v100-maxspeed-iq3xxs-1m-xhigh.json
+== nemochonk-nano-95b / nemochonk-compact-hybrid-both-512k: ready
+  [1] coding    pal_distinct                             RIGHT, 12564 tokens, 71.1 tok/s  (1/1 right so far)
+  [2] coding    regex_full                               RIGHT, 9602 tokens, 74.9 tok/s  (2/2 right so far)
+  [3] coding    avoid_count                              RIGHT, 25946 tokens, 69.1 tok/s  (3/3 right so far)
+  [4] coding    lcs3                                     RIGHT, 19504 tokens, 69.0 tok/s  (4/4 right so far)
+  [5] reasoning How many integers n with 1 <= n <= 300 h RIGHT, 69.8 tok/s  (5/5 right so far)
+  [6] reasoning Six people A, B, C, D, E, F are each a k RIGHT, 72.4 tok/s  (6/6 right so far)
+  [7] reasoning How many integers n with 1 <= n <= 2026  RIGHT, 68.9 tok/s  (7/7 right so far)
+  [8] reasoning Eight people A, B, C, D, E, F, G, H are  RIGHT, 68.3 tok/s  (8/8 right so far)
+  expert    100.0   (1256s)
+  cut off 0 answers
+  expert 100.0 (8 questions, not in overall)
+  overall None  gen 70.4 tok/s  -> D:\DualGPU\results\expert-20261220\hard\expert8-nemochonk-512k-medium.json
+== ALL DONE

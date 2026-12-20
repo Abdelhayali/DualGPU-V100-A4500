@@ -1,0 +1,82 @@
+{
+ "label": "expert8-muse-glimmer15-300k-xhigh",
+ "suite": "hard",
+ "scores": {},
+ "speed": {
+  "gen_tps": 120.5,
+  "prompt_tps": 440.0
+ },
+ "log": [
+  {
+   "cat": "expert",
+   "task": "pal_distinct",
+   "ok": true,
+   "err": "",
+   "tokens": 8144,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 29435,
+   "reply": "```python\ndef count_distinct_palindromes(s: str) -> int:\n    if not s:\n        return 0\n    length = [-1, 0]\n    link = [0, 0]\n    nxt = [{}, {}]\n    last = 1\n    for pos, ch in enumerate(s):\n        pos1 = pos - 1\n        cur = last\n        while True:\n            cur_len = length[cur]\n            idx = pos1 - cur_len\n            if idx >= 0 and s[idx] == ch:\n                break\n            cur = link[cur]\n        nxt_node = nxt[cur].get(ch)\n        if nxt_node is not None:\n            last = nxt_node\n            continue\n        new_len = cur_len + 2\n        new_node = len(length)\n        length.append(new_len)\n        link.append(0)\n        nxt.append({})\n        nxt[cur][ch] = new_node\n        if new_len == 1:\n            link[new_node] = 1\n        else:\n            temp = link[cur]\n            while True:\n                temp_len = length[temp]\n                idx = pos1 - temp_len\n                if idx >= 0 and s[idx] == ch:\n                    break\n                temp = link[temp]\n            link[new_node] = nxt[temp][ch]\n        last = new_node\n    return len(length) - 2\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "regex_full",
+   "ok": true,
+   "err": "",
+   "tokens": 4910,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 16411,
+   "reply": "```python\ndef fullmatch(pattern: str, text: str) -> bool:\n    pos = 0\n    n = len(pattern)\n\n    def parse_alt():\n        nonlocal pos\n        left = parse_concat()\n        while pos < n and pattern[pos] == \"|\":\n            pos += 1\n            right = parse_concat()\n            left = (\"alt\", left, right)\n        return left\n\n    def parse_concat():\n        nonlocal pos\n        nodes = []\n        while pos < n and pattern[pos] not in \"|)\":\n            nodes.append(parse_repeat())\n        if not nodes:\n            return (\"empty\",)\n        if len(nodes) == 1:\n            return nodes[0]\n        return (\"concat\", nodes)\n\n    def parse_repeat():\n        nonlocal pos\n        atom = parse_atom()\n        while pos < n and pattern[pos] in \"*+?\":\n            op = pattern[pos]\n            pos += 1\n            if op == \"*\":\n                atom = (\"star\", atom)\n            elif op == \"+\":\n                atom = (\"plus\", atom)\n            else:\n                atom = (\"quest\", atom)\n        return atom\n\n    def parse_atom():\n        nonlocal pos\n        c = pattern[pos]\n        pos += 1\n        if c == \"(\":\n            node = parse_alt()\n            pos += 1\n            return node\n        if c == \".\":\n            return (\"dot\",)\n        return (\"lit\", c)\n\n    ast = parse_alt()\n\n    trans = []\n\n    def new_state():\n        trans.append([])\n        return len(trans) - 1\n\n    def build(node):\n        kind = node[0]\n        if kind == \"empty\":\n            s = new_state()\n            e = new_state()\n            trans[s].append((None, e))\n            return s, e\n        if kind == \"lit\":\n            s = new_state()\n            e = new_state()\n            trans[s].append((node[1], e))\n            return s, e\n        if kind == \"dot\":\n            s = new_state()\n            e = new_state()\n            trans[s].append((\".\", e))\n            return s, e\n        if kind == \"alt\":\n            s = new_state()\n            e = new_state()\n            s1, e1 = build(node[1])\n            s2, e2 = build(node[2])\n            trans[s].append((None, s1))\n            trans[s].append((None, s2))\n            trans[e1].append((None, e))\n            trans[e2].append((None, e))\n            return s, e\n        if kind == \"concat\":\n            s = new_state()\n            e = new_state()\n            prev = s\n            for child in node[1]:\n                cs, ce = build(child)\n                trans[prev].append((None, cs))\n                prev = ce\n            trans[prev].append((None, e))\n            return s, e\n        if kind == \"star\":\n            s = new_state()\n            e = new_state()\n            cs, ce = build(node[1])\n            trans[s].append((None, cs))\n            trans[s].append((None, e))\n            trans[ce].append((None, cs))\n            trans[ce].append((None, e))\n            return s, e\n        if kind == \"plus\":\n            s = new_state()\n            e = new_state()\n            cs, ce = build(node[1])\n            trans[s].append((None, cs))\n            trans[ce].append((None, cs))\n            trans[ce].append((None, e))\n            return s, e\n        s = new_state()\n        e = new_state()\n        cs, ce = build(node[1])\n        trans[s].append((None, cs))\n        trans[s].append((None, e))\n        trans[ce].append((None, e))\n        return s, e\n\n    start, accept = build(ast)\n\n    def closure(initial):\n        seen = set(initial)\n        stack = list(initial)\n        while stack:\n            s = stack.pop()\n            for ch, dst in trans[s]:\n                if ch is None and dst not in seen:\n                    seen.add(dst)\n                    stack.append(dst)\n        return seen\n\n    current = closure({start})\n    for ch in text:\n        nxt = set()\n        for s in current:\n            for c, dst in trans[s]:\n                if c == \".\" or c == ch:\n                    nxt.add(dst)\n        if not nxt:\n            return False\n        current = closure(nxt)\n    return accept in current\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "avoid_count",
+   "ok": true,
+   "err": "",
+   "tokens": 24983,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 83018,
+   "reply": "\n        for ch in w:\n            if ch < \"a\" or ch > \"c\":\n                ok = False\n                break\n        if ok:\n            uniq.add(w)\n    if not uniq:\n        return pow(3, n, MOD)\n    from collections import deque\n    children = [[-1, -1, -1]]\n    is_term = [False]\n    for w in uniq:\n        node = 0\n        for ch in w:\n            idx = ord(ch) - 97\n            nxt = children[node][idx]\n            if nxt == -1:\n                nxt = len(children)\n                children[node][idx] = nxt\n                children.append([-1, -1, -1])\n                is_term.append(False)\n            node = nxt\n        is_term[node] = True\n    num_nodes = len(children)\n    fail = [0] * num_nodes\n    go = [row[:] for row in children]\n    q = deque()\n    for c in range(3):\n        v = children[0][c]\n        if v != -1:\n            fail[v] = 0\n            q.append(v)\n        else:\n            go[0][c] = 0\n    while q:\n        v = q.popleft()\n        if is_term[fail[v]]:\n            is_term[v] = True\n        for c in range(3):\n            u = children[v][c]\n            if u != -1:\n                fail[u] = go[fail[v]][c]\n                q.append(u)\n            else:\n                go[v][c] = go[fail[v]][c]\n    id_map = [-1] * num_nodes\n    S = 0\n    for i in range(num_nodes):\n        if not is_term[i]:\n            id_map[i] = S\n            S += 1\n    if S == 0:\n        return 0\n    trans = []\n    for i in range(num_nodes):\n        if is_term[i]:\n            continue\n        row = []\n        for c in range(3):\n            nxt = go[i][c]\n            row.append(-1 if is_term[nxt] else id_map[nxt])\n        trans.append(row)\n    need = 2 * S + 5\n    dp = [0] * S\n    dp[0] = 1\n    init = []\n    for _ in range(need):\n        init.append(sum(dp) % MOD)\n        ndp = [0] * S\n        for i, val in enumerate(dp):\n            if val:\n                for nxt in trans[i]:\n                    if nxt != -1:\n                        ndp[nxt] = (ndp[nxt] + val) % MOD\n        dp = ndp\n    if n < len(init):\n        return init[n]\n    def berlekamp_massey(s):\n        C = [1]\n        B = [1]\n        L = 0\n        m = 1\n        b = 1\n        for nn in range(len(s)):\n            d = 0\n            up = L + 1\n            if up > len(C):\n                up = len(C)\n            for i in range(up):\n                if i <= nn:\n                    d = (d + C[i] * s[nn - i]) % MOD\n            if d == 0:\n                m += 1\n                continue\n            T = C[:]\n            if len(C) < len(B) + m:\n                C.extend([0] * (len(B) + m - len(C)))\n            coef = d * pow(b, MOD - 2, MOD) % MOD\n            for j in range(len(B)):\n                C[j + m] = (C[j + m] - coef * B[j]) % MOD\n            if 2 * L <= nn:\n                L = nn + 1 - L\n                B = T\n                b = d\n                m = 1\n            else:\n                m += 1\n        if L == 0:\n            return []\n        if len(C) < L + 1:\n            C.extend([0] * (L + 1 - len(C)))\n        return [(-C[i]) % MOD for i in range(1, L + 1)]\n    rec = berlekamp_massey(init)\n    if not rec:\n        return 0\n    L = len(rec)\n    def combine(a, bpoly):\n        tmp = [0] * (2 * L)\n        for i in range(L):\n            ai = a[i]\n            if ai:\n                for j in range(L):\n                    bj = bpoly[j]\n                    if bj:\n                        tmp[i + j] = (tmp[i + j] + ai * bj) % MOD\n        for i in range(2 * L - 2, L - 1, -1):\n            coef = tmp[i]\n            if coef:\n                for j in range(1, L + 1):\n                    tmp[i - j] = (tmp[i - j] + coef * rec[j - 1]) % MOD\n        return tmp[:L]\n    s_poly = [0] * L\n    s_poly[0] = 1\n    t_poly = [0] * L\n    if L > 1:\n        t_poly[1] = 1\n    else:\n        t_poly[0] = rec[0]\n    exp_n = n\n    while exp_n:\n        if exp_n & 1:\n            s_poly = combine(s_poly, t_poly)\n        t_poly = combine(t_poly, t_poly)\n        exp_n >>= 1\n    return sum(s_poly[i] * init[i] for i in range(L)) % MOD\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "lcs3",
+   "ok": true,
+   "err": "",
+   "tokens": 10847,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 35291,
+   "reply": "```python\ndef longest_common_substring3(a: str, b: str, c: str) -> int:\n    if not a or not b or not c:\n        return 0\n    if len(b) < len(a):\n        a, b = b, a\n    if len(c) < len(a):\n        a, c = c, a\n    link = [-1]\n    length = [0]\n    nxt = [dict()]\n    last = 0\n    for ch in a:\n        cur = len(length)\n        length.append(length[last] + 1)\n        link.append(0)\n        nxt.append({})\n        p = last\n        while p != -1 and ch not in nxt[p]:\n            nxt[p][ch] = cur\n            p = link[p]\n        if p == -1:\n            link[cur] = 0\n        else:\n            q = nxt[p][ch]\n            if length[p] + 1 == length[q]:\n                link[cur] = q\n            else:\n                clone = len(length)\n                length.append(length[p] + 1)\n                nxt.append(nxt[q].copy())\n                link.append(link[q])\n                while p != -1 and nxt[p].get(ch) == q:\n                    nxt[p][ch] = clone\n                    p = link[p]\n                link[q] = clone\n                link[cur] = clone\n        last = cur\n    sz = len(length)\n\n    def longest_matches(s: str):\n        best = [0] * sz\n        v = 0\n        l = 0\n        nxt_ = nxt\n        link_ = link\n        length_ = length\n        for ch in s:\n            if ch in nxt_[v]:\n                v = nxt_[v][ch]\n                l += 1\n            else:\n                while v != -1 and ch not in nxt_[v]:\n                    v = link_[v]\n                if v == -1:\n                    v = 0\n                    l = 0\n                    continue\n                l = length_[v] + 1\n                v = nxt_[v][ch]\n            if l > best[v]:\n                best[v] = l\n        return best\n\n    best_b = longest_matches(b)\n    best_c = longest_matches(c)\n\n    cnt = [0] * (len(a) + 1)\n    for l in length:\n        cnt[l] += 1\n    for i in range(1, len(cnt)):\n        cnt[i] += cnt[i - 1]\n    order = [0] * sz\n    for i in range(sz - 1, -1, -1):\n        l = length[i]\n        cnt[l] -= 1\n        order[cnt[l]] = i\n\n    for i in range(sz - 1, 0, -1):\n        v = order[i]\n        p = link[v]\n        if p >= 0:\n            if best_b[v] > best_b[p]:\n                best_b[p] = length[p] if best_b[v] > length[p] else best_b[v]\n            if best_c[v] > best_c[p]:\n                best_c[p] = length[p] if best_c[v] > length[p] else best_c[v]\n\n    ans = 0\n    for i in range(sz):\n        bv = best_b[i]\n        cv = best_c[i]\n        m = bv if bv < cv else cv\n        if m > ans:\n            ans = m\n            if ans == len(a):\n                break\n    return ans\n```"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 300 have the property tha",
+   "ok": true,
+   "final": "28"
+  },
+  {
+   "cat": "expert",
+   "task": "Six people A, B, C, D, E, F are each a knight (always tells ",
+   "ok": true,
+   "final": "abf"
+  },
+  {
+   "cat": "expert",
+   "task": "How many integers n with 1 <= n <= 2026 make n^2 + n + 1 div",
+   "ok": true,
+   "final": "719"
+  },
+  {
+   "cat": "expert",
+   "task": "Eight people A, B, C, D, E, F, G, H are each a knight (alway",
+   "ok": true,
+   "final": "ceh"
+  }
+ ],
+ "overall": null,
+ "expert": 100.0,
+ "cut_off": 0
+}

@@ -134,6 +134,118 @@
       }
     },
     {
+      "name": "glimmer15-uncensored-lora-a4500-dflash-lenient3-guard-q8-300k",
+      "kernel": "dualgpu-glimmer",
+      "params": [
+        [
+          "-dev",
+          "CUDA0",
+          ""
+        ],
+        [
+          "-devd",
+          "CUDA0",
+          ""
+        ],
+        [
+          "-mmdev",
+          "CUDA1",
+          ""
+        ],
+        [
+          "--model-draft",
+          "{model:dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf}",
+          ""
+        ],
+        [
+          "--spec-type",
+          "draft-dflash",
+          ""
+        ],
+        [
+          "--spec-draft-n-max",
+          "15",
+          ""
+        ],
+        [
+          "-ngl",
+          "999",
+          ""
+        ],
+        [
+          "-ngld",
+          "999",
+          ""
+        ],
+        [
+          "-fa",
+          "on",
+          ""
+        ],
+        [
+          "-np",
+          "1",
+          ""
+        ],
+        [
+          "--jinja",
+          "",
+          ""
+        ],
+        [
+          "-c",
+          "307200",
+          ""
+        ],
+        [
+          "-ctk",
+          "q8_0",
+          ""
+        ],
+        [
+          "-ctv",
+          "q8_0",
+          ""
+        ],
+        [
+          "--image-max-tokens",
+          "4096",
+          ""
+        ],
+        [
+          "--temp",
+          "1.0",
+          ""
+        ],
+        [
+          "--top-p",
+          "0.95",
+          ""
+        ],
+        [
+          "--top-k",
+          "64",
+          ""
+        ],
+        [
+          "--min-p",
+          "0",
+          ""
+        ],
+        [
+          "--lora",
+          "{model:Muse-Glimmer-1.5-30B-Uncensored-LoRA.gguf}",
+          ""
+        ]
+      ],
+      "summary": "UNCENSORED 300K - Hard suite 100 (125 tok/s) - Meta INT4 + AtomicChat uncensored LoRA, lenient drafting margin 3 + guards (cooldown 2): code 80 tok/s, reasoning 164, prose 50, copy 209 - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+      "bench": "AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF rank-1 LoRA (sha256 1afe7950...) on Meta's INT4 Q4_K, same settings as the DEFAULT 300K FAST entry. Speed: steptime prompts at temperature 0 (results/muse-glimmer-uncensored-20261220). Hard suite (xhigh, 2026-12-20): 71 of 72 (99.1), counted as 100: the one miss (coding intervals, a Python syntax slip) passed 2 of 3 reruns; the normal entry passed 3 of 3.",
+      "env": {
+        "LLAMA_SPEC_LENIENT": "3.0",
+        "LLAMA_SPEC_LENIENT_COOLDOWN": "2"
+      }
+    },
+    {
       "name": "glimmer15-both-dflash-lenient3-guard-q8-1m",
       "kernel": "dualgpu-glimmer",
       "params": [

@@ -228,3 +228,208 @@ assert 482300 - 455000 == 27300 and 18400 - 15200 == 3200 and round(1299 / 41, 2
 assert round(40 * 1.1, 2) == 44.0 and 50 - 44 == 6
 assert [n for n in range(100, 1000) if sum(map(int, str(n))) == 13 and int(str(n)[0]) == 2 * int(str(n)[2]) and int(str(n)[1]) == int(str(n)[2]) + 1] == [643]
 assert 51 + 53 + 55 == 159
+
+
+# ----------------------------------------------------------------------------- expert (added 2026-12-20)
+# Four questions meant to separate the top models (Muse Glimmer 1.5, Qwen4 35B-A3B, NemoChonk Nano 95B): a fast algorithm that a
+# quadratic answer cannot replace, a full regex engine with groups / alternation that must not blow up on nested stars, and two
+# reasoning questions with exact answers that take long careful work. Reported as their own section; not part of `overall`.
+EXPERT_CODING = [
+    ("pal_distinct",
+     "Write `count_distinct_palindromes(s: str) -> int` returning the number of DISTINCT non-empty palindromic substrings of s. "
+     "s can be up to 200,000 characters long; it must finish in a few seconds in CPython (an O(n^2) scan is far too slow).",
+     """
+import random, time
+def _ref(s):
+    # eertree
+    nodes_len=[-1,0]; link=[0,0]; nxt=[{},{}]; last=1
+    for i,ch in enumerate(s):
+        cur=last
+        while True:
+            l=nodes_len[cur]
+            if i-1-l>=0 and s[i-1-l]==ch: break
+            cur=link[cur]
+        if ch in nxt[cur]: last=nxt[cur][ch]; continue
+        nodes_len.append(nodes_len[cur]+2); nxt.append({}); new=len(nodes_len)-1
+        if nodes_len[new]==1: link.append(1)
+        else:
+            p=link[cur]
+            while True:
+                l=nodes_len[p]
+                if i-1-l>=0 and s[i-1-l]==ch: break
+                p=link[p]
+            link.append(nxt[p][ch])
+        nxt[cur][ch]=new; last=new
+    return len(nodes_len)-2
+for t,e in [("a",1),("aa",2),("aaa",3),("abc",3),("abba",4),("abacaba",7),("",0)]:
+    assert count_distinct_palindromes(t)==e,(t,count_distinct_palindromes(t),e)
+random.seed(11)
+for _ in range(200):
+    t=''.join(random.choice('ab') for _ in range(random.randint(1,40)))
+    assert count_distinct_palindromes(t)==_ref(t),t
+big=''.join(random.choice('abc') for _ in range(200000)); r=_ref(big)
+t0=time.time(); v=count_distinct_palindromes(big); dt=time.time()-t0
+assert v==r,(v,r); assert dt<8,dt
+big2='a'*100000+'b'+'a'*99999
+assert count_distinct_palindromes(big2)==_ref(big2)
+"""),
+    ("regex_full",
+     "Write `fullmatch(pattern: str, text: str) -> bool` implementing full-string regular-expression matching WITHOUT the re module. "
+     "Support: literal characters, '.' (any one character), the postfix operators '*', '+', '?' (applying to the preceding atom), "
+     "alternation '|' (lowest precedence), and grouping with parentheses (groups can be nested and quantified, e.g. '(ab|c)*d'). "
+     "An empty alternative is allowed, e.g. 'a(|b)c'. No escapes or character classes. Patterns are valid. "
+     "It must not take exponential time: a pattern like '(a*)*b' or '(a|aa)*c' on a text of 40 a's must answer quickly.",
+     """
+import re, random, time
+cases=[("a","a",True),("a","b",False),("","",True),("a*","",True),("a+","",False),("a?b","b",True),("(ab|c)*d","ababcd",True),
+ ("(ab|c)*d","abacd",False),("((ab)+|c)?x","ababx",True),("((ab)+|c)?x","cx",True),("((ab)+|c)?x","abcx",False),("a(|b)c","ac",True),
+ ("a(|b)c","abc",True),("a(|b)c","abbc",False),(".*a.*b",'xxaxxb',True),("(a|b)*abb","aababb",True),("(a|b)*abb","aababa",False),
+ ("x(y(z|w)+)?v","xyzwzv",True),("x(y(z|w)+)?v","xyv",False),("(a*)+","",True),("(a?)*b","aab",True),("((a))","a",True),("a|b|c","c",True),
+ ("ab|cd","ab",True),("ab|cd","acd",False),("(.)+?z" .replace('+?','+'),"qz",True)]
+for p,t,e in cases:
+    assert fullmatch(p,t)==e,(p,t,e)
+random.seed(5)
+atoms=['a','b','.','(a|b)','(ab)','(a|)']
+for _ in range(400):
+    p=''.join(random.choice(atoms)+random.choice(['','*','+','?']) for _ in range(random.randint(1,5)))
+    t=''.join(random.choice('ab') for _ in range(random.randint(0,8)))
+    assert fullmatch(p,t)==(re.fullmatch(p,t) is not None),(p,t)
+t0=time.time()
+assert fullmatch('(a*)*b','a'*40) is False
+assert fullmatch('(a|aa)*c','a'*40) is False
+assert fullmatch('(a|aa)*','a'*40) is True
+assert fullmatch('((a*)*|b)*c','a'*30+'c') is True
+assert time.time()-t0<5
+"""),
+]
+EXPERT_REASONING = [
+    ("How many integers n with 1 <= n <= 300 have the property that n and n + 1 BOTH have exactly 4 positive divisors? "
+     "(For example 14 = 2*7 and 15 = 3*5 both have 4 divisors.) Number only.", ["28"]),
+    ("Six people A, B, C, D, E, F are each a knight (always tells the truth) or a knave (always lies). "
+     "A says: 'Exactly one of B and C is a knight.' B says: 'Exactly three of us six are knights.' "
+     "C says: 'A and F are not both knights.' D says: 'E and B are the same kind.' "
+     "E says: 'A is a knave or D is a knight.' F says: 'D is a knave.' "
+     "Which of them are knights? Answer with the letters of the knights in alphabetical order with no spaces (for example ACD).", ["ABF"]),
+]
+
+
+# harder four (added 2026-12-20, after Muse Glimmer 1.5 answered the first four)
+EXPERT_CODING += [
+    ("avoid_count",
+     "Write `count_avoiding(n: int, banned: list[str]) -> int` returning the number of strings of length n over the alphabet 'abc' "
+     "that contain NONE of the strings in `banned` as a substring, modulo 1_000_000_007. n can be as large as 10**18; banned has at most "
+     "8 words of length 1 to 6 (they may overlap or contain each other). It must answer in well under a second.",
+     """
+import itertools, random, time
+MOD=1_000_000_007
+def _ac_count(n, banned, alpha='abc'):
+    # Aho-Corasick automaton over banned words, then count length-n walks that never hit a terminal state
+    goto=[{}]; fail=[0]; term=[False]
+    for w in banned:
+        s=0
+        for ch in w:
+            if ch not in goto[s]: goto.append({}); fail.append(0); term.append(False); goto[s][ch]=len(goto)-1
+            s=goto[s][ch]
+        term[s]=True
+    from collections import deque
+    q=deque()
+    for ch in alpha:
+        if ch in goto[0]: q.append(goto[0][ch])
+        else: goto[0][ch]=0
+    while q:
+        r=q.popleft(); term[r]=term[r] or term[fail[r]]
+        for ch in alpha:
+            if ch in goto[r]:
+                u=goto[r][ch]; q.append(u); f=fail[r]
+                fail[u]=goto[f][ch]
+            else: goto[r][ch]=goto[fail[r]][ch]
+    ok=[i for i in range(len(goto)) if not term[i]]; idx={s:i for i,s in enumerate(ok)}; m=len(ok)
+    M=[[0]*m for _ in range(m)]
+    for s in ok:
+        for ch in alpha:
+            t=goto[s][ch]
+            if not term[t]: M[idx[s]][idx[t]]+=1
+    def mul(A,B):
+        return [[sum(A[i][k]*B[k][j] for k in range(m) if A[i][k])%MOD for j in range(m)] for i in range(m)]
+    v=[1 if i==idx[0] else 0 for i in range(m)]
+    R=None; P=M
+    while n:
+        if n&1: v=[sum(v[k]*P[k][j] for k in range(m))%MOD for j in range(m)]
+        P=mul(P,P); n>>=1
+    return sum(v)%MOD
+
+def _brute(n,b): return sum(1 for t in itertools.product('abc',repeat=n) if not any(w in ''.join(t) for w in b))
+assert count_avoiding(0,['a'])==1 and count_avoiding(3,['a'])==8 and count_avoiding(2,['a','b','c'])==0
+random.seed(3)
+for _ in range(80):
+    b=[''.join(random.choice('abc') for _ in range(random.randint(1,4))) for _ in range(random.randint(1,4))]; n=random.randint(0,7)
+    assert count_avoiding(n,b)==_brute(n,b),(n,b)
+t0=time.time()
+for b in (['abca','bb','cacc','abcabc','ccc','baab'],['aa','bcb'],['abcabc'],['a','bab','cc']):
+    for n in (10**18, 123456789012345, 999999999999999989):
+        assert count_avoiding(n,b)==_ac_count(n,b),(n,b)
+assert time.time()-t0<5
+"""),
+    ("lcs3",
+     "Write `longest_common_substring3(a: str, b: str, c: str) -> int` returning the length of the longest string that is a substring "
+     "of all three of a, b and c (0 if none). Each string can be up to 50,000 characters; it must finish in a few seconds in CPython.",
+     """
+import random, time
+def _lcs3(a,b,c):
+    # suffix automaton of a; for each other string the longest match ending at each state, keep the minimum
+    nxt=[{}]; link=[-1]; ln=[0]; last=0
+    for ch in a:
+        cur=len(ln); nxt.append({}); link.append(0); ln.append(ln[last]+1); p=last
+        while p!=-1 and ch not in nxt[p]: nxt[p][ch]=cur; p=link[p]
+        if p!=-1:
+            q=nxt[p][ch]
+            if ln[p]+1==ln[q]: link[cur]=q
+            else:
+                cl=len(ln); nxt.append(dict(nxt[q])); link.append(link[q]); ln.append(ln[p]+1)
+                while p!=-1 and nxt[p].get(ch)==q: nxt[p][ch]=cl; p=link[p]
+                link[q]=cl; link[cur]=cl
+        last=cur
+    n=len(ln); best=ln[:]
+    order=sorted(range(n),key=lambda i:-ln[i])
+    for t in (b,c):
+        got=[0]*n; v=0; l=0
+        for ch in t:
+            while v and ch not in nxt[v]: v=link[v]; l=ln[v]
+            if ch in nxt[v]: v=nxt[v][ch]; l+=1
+            else: v=0; l=0
+            if l>got[v]: got[v]=l
+        for i in order:
+            if got[i] and link[i]>=0:
+                p=link[i]; got[p]=max(got[p],min(got[i],ln[p]))
+        best=[min(best[i],got[i]) for i in range(n)]
+    return max(best)
+
+def _bl(a,b,c):
+    best=0
+    for i in range(len(a)):
+        for j in range(i+1,len(a)+1):
+            s=a[i:j]
+            if s in b and s in c: best=max(best,j-i)
+    return best
+assert longest_common_substring3('','abc','abc')==0 and longest_common_substring3('abc','abc','abc')==3
+assert longest_common_substring3('xabcdy','zzabcdq','abcd')==4 and longest_common_substring3('ab','ba','aa')==1
+random.seed(9)
+for _ in range(200):
+    a,b,c=(''.join(random.choice('ab') for _ in range(random.randint(0,14))) for _ in range(3))
+    assert longest_common_substring3(a,b,c)==_bl(a,b,c),(a,b,c)
+for alpha in ('abcd','ab'):
+    a,b,c=(''.join(random.choice(alpha) for _ in range(50000)) for _ in range(3))
+    k=random.randint(0,40000); s=a[k:k+300]; b=b[:1000]+s+b[1000:]; c=c[:5000]+s+c[5000:]
+    r=_lcs3(a,b,c); t0=time.time(); v=longest_common_substring3(a,b,c); dt=time.time()-t0
+    assert v==r,(v,r); assert dt<10,dt
+"""),
+]
+EXPERT_REASONING += [
+    ("How many integers n with 1 <= n <= 2026 make n^2 + n + 1 divisible by 7 or by 13, but NOT divisible by 49? Number only.", ["719"]),
+    ("Eight people A, B, C, D, E, F, G, H are each a knight (always tells the truth) or a knave (always lies). "
+     "A says: 'Among B, C and D there are exactly two knights.' B says: 'If E is a knight, then H is a knave.' "
+     "C says: 'The number of knights among all eight of us is odd.' D says: 'A and G are different kinds.' "
+     "E says: 'At most three of us eight are knights.' F says: 'Exactly one of C and E is a knave.' "
+     "G says: 'B is a knight and F is a knave.' H says: 'D is a knave or C is a knight.' "
+     "Which of them are knights? Answer with the letters of the knights in alphabetical order with no spaces (for example ACD).", ["CEH"]),
+]
