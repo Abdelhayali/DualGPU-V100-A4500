@@ -1,0 +1,72 @@
+base INT4 Q4_K A4500, DFlash 15, cooldown 2 code: 109.2 tok/s, mean len 4.49, 500 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2 prose: 52.4 tok/s, mean len 4.46, 600 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2 reason: 180.4 tok/s, mean len 4.53, 1500 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2 copy: 225.7 tok/s, mean len 4.56, 416 tokens
+uncensored IQ3_S A4500, DFlash 15, cooldown 2 code: 67.8 tok/s, mean len 4.94, 500 tokens
+uncensored IQ3_S A4500, DFlash 15, cooldown 2 prose: 42.2 tok/s, mean len 3.64, 600 tokens
+uncensored IQ3_S A4500, DFlash 15, cooldown 2 reason: 127.6 tok/s, mean len 5.68, 1500 tokens
+uncensored IQ3_S A4500, DFlash 15, cooldown 2 copy: 191.4 tok/s, mean len 6.24, 416 tokens
+INT4 Q4_K + uncensored LoRA A4500, DFlash 15, cooldown 2 code: 80.4 tok/s, mean len 4.94, 500 tokens
+INT4 Q4_K + uncensored LoRA A4500, DFlash 15, cooldown 2 prose: 49.9 tok/s, mean len 3.61, 600 tokens
+INT4 Q4_K + uncensored LoRA A4500, DFlash 15, cooldown 2 reason: 164.1 tok/s, mean len 5.88, 1500 tokens
+INT4 Q4_K + uncensored LoRA A4500, DFlash 15, cooldown 2 copy: 209.4 tok/s, mean len 6.44, 416 tokens
+uncensored IQ3_S on V100, drafter+pictures A4500, 128K, DFlash 15 code: 41.1 tok/s, mean len 5.87, 500 tokens
+uncensored IQ3_S on V100, drafter+pictures A4500, 128K, DFlash 15 prose: 20.0 tok/s, mean len 3.65, 600 tokens
+uncensored IQ3_S on V100, drafter+pictures A4500, 128K, DFlash 15 reason: 68.0 tok/s, mean len 5.80, 1500 tokens
+uncensored IQ3_S on V100, drafter+pictures A4500, 128K, DFlash 15 copy: 94.1 tok/s, mean len 6.36, 416 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2, temp 1.0 code: 101.5 tok/s, mean len 5.87, 500 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2, temp 1.0 prose: 52.7 tok/s, mean len 3.81, 600 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2, temp 1.0 reason: 162.9 tok/s, mean len 5.98, 1500 tokens
+base INT4 Q4_K A4500, DFlash 15, cooldown 2, temp 1.0 copy: 223.2 tok/s, mean len 6.55, 416 tokens
+Traceback (most recent call last):
+  File "D:\DualGPU\results\muse-glimmer-uncensored-20261220\st_api.py", line 18, in <module>
+    r=json.load(urllib.request.urlopen(urllib.request.Request(U,json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=1800))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+Traceback (most recent call last):
+  File "D:\DualGPU\results\muse-glimmer-uncensored-20261220\st_api.py", line 18, in <module>
+    r=json.load(urllib.request.urlopen(urllib.request.Request(U,json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=1800))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 521, in open
+    response = meth(req, response)
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 630, in http_response
+    response = self.parent.error(
+               ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 559, in error
+    return self._call_chain(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\urllib\request.py", line 639, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 0 code: 92.5 tok/s, mean len 4.93, 500 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 0 prose: 55.3 tok/s, mean len 3.45, 600 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 0 reason: 128.7 tok/s, mean len 4.83, 1500 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 0 copy: 141.1 tok/s, mean len 5.11, 417 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 1.0 code: 67.5 tok/s, mean len 4.44, 500 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 1.0 prose: 52.6 tok/s, mean len 3.70, 600 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 1.0 reason: 100.0 tok/s, mean len 4.27, 1500 tokens
+INT4 Q4_K A4500, DFlash 7 probabilistic, temp 1.0 copy: 134.8 tok/s, mean len 4.48, 422 tokens
