@@ -140,18 +140,21 @@ Writing (`nc_speed.py`, 400 tokens, 2 runs; `chunks/write-t*.txt`) — bigger ch
 writing within run-to-run noise. 4096 reads another 25% faster but writes 5-12% slower. Loads take the same time (about 7.5 min
 after a fresh start). The hard suite was not rerun (the chunk size changes only how prompt rows are grouped, not the model).
 
-### Compact 512K on prefill chunks of 2048
+### Compact 512K: chunks of 512 vs 2048 (Compact stays on 512)
 
-Compact tested on `--tmax 2048` (the Compact setups stay on 512 until the same tests at 512 are done) (`chunks/compact-test.py`, `chunks/compact-results.jsonl`, `chunks/write-compact-t2048.txt`):
+Same tests, same session (`chunks/compact-test.py`, `chunks/compact-512.py`, `chunks/compact*-results.jsonl`, `chunks/write-compact-t*.txt`):
 
-| Compact 512K | Words 28K | Code 9K | Code 38K | Code 116K |
-|---|---|---|---|---|
-| chunks 2048 | 1,870 tok/s | 1,659 tok/s | 1,682 tok/s | 1,554 tok/s |
-| chunks 512 (earlier, words 30K) | 1,614 tok/s | not measured | not measured | not measured |
+| Compact 512K | chunks 512 | chunks 2048 | change |
+|---|---|---|---|
+| Reading words 28K | 1,435 tok/s | 1,870 tok/s | +30% |
+| Reading code 10K | 1,154 tok/s | 1,659 tok/s | +44% |
+| Reading code 38K | 1,123 tok/s | 1,682 tok/s | +50% |
+| Reading code 114K | 1,099 tok/s | 1,554 tok/s | +41% |
+| Writing code | 95-103 tok/s | 86-93 tok/s | -9% |
+| Writing prose | 90-95 tok/s | 79-85 tok/s | -11% |
+| Writing reasoning | 136-142 tok/s | 131-133 tok/s | -5% |
+| Writing short | 110-113 tok/s | 109 tok/s | same |
 
-| Writing | Code | Prose | Reasoning | Short |
-|---|---|---|---|---|
-| chunks 512 (earlier) | 94-106 tok/s | 93-95 tok/s | 126-135 tok/s | 117 tok/s |
-| chunks 2048 | 86-93 tok/s | 79-85 tok/s | 131-133 tok/s | 109 tok/s |
-
-On Compact, code and prose writing is about 10% lower with chunks of 2048 (fewer experts fit on the cards); reasoning is unchanged.
+A normal coding turn reads a few thousand new tokens (the rest comes from the prompt cache) and writes 1,000+:
+3K read + 1,500 written is 17.9 s at 512 and 18.7 s at 2048. Compact already reads code at about 1,100 tok/s, so it stays on 512;
+Ultra (536 tok/s at 512) moves to 2048.
