@@ -142,7 +142,7 @@ after a fresh start). The hard suite was not rerun (the chunk size changes only 
 
 ### Compact 512K on prefill chunks of 2048
 
-Both Compact setups (512K, 256K) also run on `--tmax 2048` now (`chunks/compact-test.py`, `chunks/compact-results.jsonl`, `chunks/write-compact-t2048.txt`):
+Compact tested on `--tmax 2048` (the Compact setups stay on 512 until the same tests at 512 are done) (`chunks/compact-test.py`, `chunks/compact-results.jsonl`, `chunks/write-compact-t2048.txt`):
 
 | Compact 512K | Words 28K | Code 9K | Code 38K | Code 116K |
 |---|---|---|---|---|

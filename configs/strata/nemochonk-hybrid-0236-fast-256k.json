@@ -8,14 +8,14 @@
   "--peer-device",
   "1",
   "--tmax",
-  "2048"
+  "512"
  ],
  "cwd": "D:/DualGPU/kernel/strata-control-0185",
  "tokenizer": "D:/DualGPU/models/nemochonk-strata/serve-tokenizer",
  "model_name": "nemochonk-nano-95b-a7b",
  "log": "D:/DualGPU/results/logs/nemochonk-0236-fast-256k.log",
  "cuda": 12,
- "note": "Strata 0.2.36 engine 0.1.87 + our hybrid two-card patch + fast hybrid prefill (kernel/patches/strata-0236-nemochonk-peer-hybrid.patch, strata-0236-nemochonk-hybrid-fast-prefill.patch, strata-0236-nemochonk-hybrid-ram-once.patch) Prefill chunks of 2048 rows (--tmax 2048), as on Ultra where code prompt reading doubled.",
+ "note": "Strata 0.2.36 engine 0.1.87 + our hybrid two-card patch + fast hybrid prefill (kernel/patches/strata-0236-nemochonk-peer-hybrid.patch, strata-0236-nemochonk-hybrid-fast-prefill.patch, strata-0236-nemochonk-hybrid-ram-once.patch)",
  "nemochonk_vision": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata",
  "nemochonk_vision_device": "cpu",
  "nemochonk_dmtp5": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata",
