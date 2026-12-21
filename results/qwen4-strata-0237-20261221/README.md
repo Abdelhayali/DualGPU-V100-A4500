@@ -80,3 +80,22 @@ Instruction + search sections (20 questions) repeated:
 - search misses: the first search returns the answer; the model then keeps searching to verify the made-up name, gets "No results found"
   from the test's small web, and either says the thing does not exist or uses all 6 steps and gives no final answer (empty reply).
   The old engine does the same on 2 of 8 search questions (12 searches on Zentrolite), so this is the model on this test, not 0.1.89.
+
+## Old 99.1 setup repeated, and step-by-step traces (2026-12-22)
+
+Instruction + search sections, default thinking: the 99.1 setup (0.1.74, A4500, MTP 4, `qwen4-a4500-q4-1m.json`) now gets 19/20
+(misses Zentrolite) at 136.5 tok/s; S4 got 17/20 at 153.2 tok/s. `trace-search.py` then asked three search questions once more
+per engine (`trace-old0174.json`, `trace-s4.json`), as the test does:
+
+| Question | 0.1.74: test / trace | S4: test (twice) / trace |
+|---|---|---|
+| Tour de Volta | right / wrong | wrong, wrong / marked right, but the reply says the race does not exist |
+| Zentrolite | wrong / wrong | wrong, wrong / wrong |
+| directeur sportif | right / right | right, right / wrong |
+
+- Correction to the section above: S4's answers do not always repeat at temperature 0; both engines change answers between runs.
+- Both engines find the fact in search round 1, then doubt that the made-up name exists and search again. The wording of the thinking splits
+  within the first 80-200 characters; which follow-up searches come next decides whether an answer is written within the 6 rounds.
+- The grader only looks for words, so a reply that names the fact but refuses it counts as right. That includes Zentrolite in the
+  4 December 99.1 run ("I can't give you a reliable answer here"): 99.1 is partly a grading artefact.
+- One run per setup cannot rank these engines on the search section.
