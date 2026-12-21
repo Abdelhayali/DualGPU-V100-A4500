@@ -111,3 +111,31 @@ round 3, then searched 13 more times for another band of that album name and to 
 Rerun 3x (rerun-ultra-glass.json): 1 of 3 right.
 Same question by effort (3 runs each, rerun-ultra-glass*.json): low 3/3 (2 searches each), medium 1/3, high 2/3 (5-17 searches).
 More thinking makes Ultra re-check a found answer until the 6 search rounds run out.
+
+## Prefill chunk size (`--tmax`): Ultra 512K reading doubles at 2048
+
+In a real coding chat, Ultra read prompts at about 600 tok/s from the first token on, where the speed test
+had shown 1,300. The limit was not the context length but the RAM experts copied to the card for every chunk
+of the prompt: about 74-84 experts per layer (about 220 MiB per layer) per chunk. Code and tool output use far more
+experts than the speed test's plain words, so more of them come from RAM. Bigger chunks copy each expert once for
+more tokens. Measured on Ultra 512K, one cold prompt each (`chunks/chunk-test.py`, `chunks/t4096.py`; the code text is
+random 40-line slices of real source files, a new **Code** choice in the Launcher's speed test):
+
+| Prefill chunk (`--tmax`) | Words 32K | Code 8K | Code 32K | Code 114-117K | Experts on A4500 / V100 |
+|---|---|---|---|---|---|
+| 512 (old default) | 760 tok/s | 544 tok/s | 554 tok/s | 536 tok/s | 7.66 / 14.84 GiB |
+| 1024 | 1,075 tok/s | 767 tok/s | 796 tok/s | 773 tok/s | 7.47 / 14.63 GiB |
+| **2048 (new default)** | **1,436 tok/s** | **1,099 tok/s** | **1,106 tok/s** | **1,057 tok/s** | 7.11 / 14.19 GiB |
+| 4096 | 1,723 tok/s | 1,333 tok/s | 1,413 tok/s | 1,343 tok/s | 6.37 / 13.34 GiB |
+
+Writing (`nc_speed.py`, 400 tokens, 2 runs; `chunks/write-t*.txt`) — bigger chunks leave less room for experts on the cards:
+
+| Prefill chunk | Code | Prose | Reasoning | Short |
+|---|---|---|---|---|
+| 512 (earlier today) | 70 tok/s | 63-81 tok/s | 120-121 tok/s | 93-102 tok/s |
+| 2048 | 66-71 tok/s | 71-72 tok/s | 111-118 tok/s | 90-107 tok/s |
+| 4096 | 64-66 tok/s | 70 tok/s | 94-106 tok/s | 83-91 tok/s |
+
+2048 is the new Ultra 512K default (`configs/strata/nemochonk-hybrid-0236-ultra-512k.json`): reading about doubles,
+writing within run-to-run noise. 4096 reads another 25% faster but writes 5-12% slower. Loads take the same time (about 7.5 min
+after a fresh start). The hard suite was not rerun (the chunk size changes only how prompt rows are grouped, not the model).
