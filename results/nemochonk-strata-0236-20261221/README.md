@@ -109,3 +109,5 @@ agent 100, vision 100, long context 100; no answer cut off. Compact's two misses
 The miss: "In which city is the band that released 'Glass Rivers'?" - empty reply. Trace: Ultra found "Echo Harbor ... from Galway" in
 round 3, then searched 13 more times for another band of that album name and to re-confirm Galway, until the 6 rounds ran out.
 Rerun 3x (rerun-ultra-glass.json): 1 of 3 right.
+Same question by effort (3 runs each, rerun-ultra-glass*.json): low 3/3 (2 searches each), medium 1/3, high 2/3 (5-17 searches).
+More thinking makes Ultra re-check a found answer until the 6 search rounds run out.
