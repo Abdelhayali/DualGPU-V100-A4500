@@ -1,5 +1,5 @@
 {
- "exe": "D:/DualGPU/kernel/strata-nemochonk-0187-hybrid-pf-ram1/strata-nemochonk.exe",
+ "exe": "D:/DualGPU/kernel/strata-nemochonk-0187-hybrid-lfu/strata-nemochonk.exe",
  "args": [
   "--model",
   "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Ultra.strata",
@@ -15,7 +15,7 @@
  "model_name": "nemochonk-nano-95b-a7b",
  "log": "D:/DualGPU/results/logs/nemochonk-0236-ultra-512k.log",
  "cuda": 12,
- "note": "Strata 0.2.36 engine 0.1.87 + our hybrid two-card patch + fast hybrid prefill (kernel/patches/strata-0236-nemochonk-peer-hybrid.patch, strata-0236-nemochonk-hybrid-fast-prefill.patch, strata-0236-nemochonk-hybrid-ram-once.patch); Ultra pack (47.2 GiB, 19.7 GiB of experts in RAM) Prefill chunks of 2048 rows (--tmax 2048): code prompt reading 536 -> 1,057-1,106 tok/s, writing unchanged (results/nemochonk-strata-0236-20261221/chunks).",
+ "note": "Strata 0.2.36 engine 0.1.87 + our hybrid two-card patch + fast hybrid prefill (kernel/patches/strata-0236-nemochonk-peer-hybrid.patch, strata-0236-nemochonk-hybrid-fast-prefill.patch, strata-0236-nemochonk-hybrid-ram-once.patch, strata-0236-nemochonk-lfu.patch); Ultra pack (47.2 GiB, 19.7 GiB of experts in RAM) Prefill chunks of 2048 rows (--tmax 2048): code prompt reading 536 -> 1,057-1,106 tok/s, writing unchanged (results/nemochonk-strata-0236-20261221/chunks). LFU promotion cache (2026-12-21): writing at temp 0 code 59.7-69.8 -> 73.8-79.7, prose 67.3-71.6 -> 73.2-77.0, reasoning 98.5-102.9 -> 112.2-112.7 tok/s, reading unchanged (results/nemochonk-strata-0236-20261221/lfu).",
  "nemochonk_vision": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata",
  "nemochonk_vision_device": "cpu",
  "nemochonk_dmtp5": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata",

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\DualGPU\results\nemochonk-strata-0236-20261221\lfu\before-quick.py", line 37, in <module>
+    port = load(f"configs/strata/test-ultra-512k-{name}.json", name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DualGPU\results\nemochonk-strata-0236-20261221\lfu\before-quick.py", line 21, in load
+    if time.time() - last > 55: say(f"loading {label}: {s.get('load')}"); last = time.time()
+                     ^^^^
+UnboundLocalError: cannot access local variable 'last' where it is not associated with a value

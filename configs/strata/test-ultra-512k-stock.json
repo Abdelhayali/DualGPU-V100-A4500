@@ -1,0 +1,22 @@
+{
+ "exe": "D:/DualGPU/kernel/dl-strata-0236/ex/strata-nemochonk.exe",
+ "args": [
+  "--model",
+  "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Ultra.strata",
+  "--ctx",
+  "524288",
+  "--peer-device",
+  "1",
+  "--tmax",
+  "2048"
+ ],
+ "cwd": "D:/DualGPU/kernel/strata-control-0185",
+ "tokenizer": "D:/DualGPU/models/nemochonk-strata/serve-tokenizer",
+ "model_name": "nemochonk-nano-95b-a7b",
+ "log": "D:/DualGPU/results/logs/nemochonk-0236-ultra-512k-stock.log",
+ "cuda": 12,
+ "note": "TEST: stock Strata 0.2.36 engine (none of our changes), Ultra 512K, DMTP-5, chunks 2048",
+ "nemochonk_vision": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata",
+ "nemochonk_vision_device": "cpu",
+ "nemochonk_dmtp5": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata"
+}
