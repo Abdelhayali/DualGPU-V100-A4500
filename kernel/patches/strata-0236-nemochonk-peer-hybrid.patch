@@ -1,0 +1,1276 @@
+diff --git a/engine/src/nemochonk/ncx/ncx_dmtp.inc b/engine/src/nemochonk/ncx/ncx_dmtp.inc
+index 20cf4f7..76ac5cf 100644
+--- a/engine/src/nemochonk/ncx/ncx_dmtp.inc
++++ b/engine/src/nemochonk/ncx/ncx_dmtp.inc
+@@ -557,6 +557,26 @@ void Engine::argmax_rows(int n, int* out) {
+     for (int i = 0; i < n; ++i) out[i] = (int)r[i];
+ }
+ 
++void Engine::row_cands(int n, float cut, bool have_max) {
++    if (!d_cand_cnt) {
++        CK(cudaMalloc(&d_cand_cnt, 8 * 4)); CK(cudaMalloc(&d_cand_ids, (size_t)8 * CAND_CAP * 4)); CK(cudaMalloc(&d_cand_val, (size_t)8 * CAND_CAP * 4));
++        h_cand_ids.resize((size_t)8 * CAND_CAP); h_cand_val.resize((size_t)8 * CAND_CAP);
++    }
++    if (!have_max) for (int i = 0; i < n; ++i) nc_argmax_f32(d_logits + (size_t)i * VOCAB, VOCAB, d_amax_id + i, d_amax_val + i, st);
++    for (int i = 0; i < n; ++i)
++        ncx::launch_row_cands(d_logits + (size_t)i * VOCAB, VOCAB, d_amax_val + i, cut, CAND_CAP, d_cand_cnt + i, d_cand_ids + (size_t)i * CAND_CAP, d_cand_val + (size_t)i * CAND_CAP, st);
++    CK(cudaMemcpyAsync(h_cand_cnt, d_cand_cnt, (size_t)n * 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaMemcpyAsync(h_cand_ids.data(), d_cand_ids, (size_t)n * CAND_CAP * 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaMemcpyAsync(h_cand_val.data(), d_cand_val, (size_t)n * CAND_CAP * 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaStreamSynchronize(st));
++}
++
++void Engine::row_vals(int n, const int* ids, float* lg, float* mx) {
++    for (int i = 0; i < n; ++i) CK(cudaMemcpyAsync(lg + i, d_logits + (size_t)i * VOCAB + (size_t)ids[i], 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaMemcpyAsync(mx, d_amax_val, (size_t)n * 4, cudaMemcpyDeviceToHost, st));
++    CK(cudaStreamSynchronize(st));
++}
++
+ // greedy generation; use_spec=false is the plain T=1 path (same entry point so the two can be compared)
+ int Engine::spec_generate(const std::vector<int>& prompt, int max_new, std::vector<int>& out, bool use_spec) {
+     Mtp& m = mtp;
+diff --git a/engine/src/nemochonk/ncx/ncx_expert_grouped.inc b/engine/src/nemochonk/ncx/ncx_expert_grouped.inc
+index a0a9bc9..1162931 100644
+--- a/engine/src/nemochonk/ncx/ncx_expert_grouped.inc
++++ b/engine/src/nemochonk/ncx/ncx_expert_grouped.inc
+@@ -250,6 +250,12 @@ struct GroupedScratch {
+ static GroupedScratch g_gs[16];
+ static bool g_grouped_attr[16] = {};
+ #include "ncx_expert_grouped_dp4a.inc"
++static int g_grouped_h_dev = -1;  // DualGPU: device that runs the FP16 grouped path instead (a Volta / Turing peer card), see ncx_oldtc_experts.cuh
++static bool on_grouped_h_dev() {
++    if (g_grouped_h_dev < 0) return false;
++    int d = 0;
++    return cudaGetDevice(&d) == cudaSuccess && d == g_grouped_h_dev;
++}
+ 
+ // true when the grouped path ran
+ static bool launch_expert_pairs_grouped(const ExpDesc* tab, const int* d_ids, const int* d_pairs, int np, int K10, float clamp_scale, const uint8_t* e8p,
+@@ -268,6 +274,7 @@ static bool launch_expert_pairs_grouped(const ExpDesc* tab, const int* d_ids, co
+     int gdev = 0;
+     cudaGetDevice(&gdev);
+     gdev &= 15;
++    if (gdev == g_grouped_h_dev) return false;  // DualGPU: no TF32 / INT8 mma below sm_80 (the peer V100 runs the FP16 grouped path)
+     GroupedScratch& gs = g_gs[gdev];
+     const int need2 = 512 + (np + NCX_GPC - 1) / NCX_GPC;
+ #if defined(STRATA_USE_HIP)
+diff --git a/engine/src/nemochonk/ncx/ncx_kernels.cu b/engine/src/nemochonk/ncx/ncx_kernels.cu
+index 0c2ea33..1d78767 100644
+--- a/engine/src/nemochonk/ncx/ncx_kernels.cu
++++ b/engine/src/nemochonk/ncx/ncx_kernels.cu
+@@ -439,10 +439,12 @@ static int g_bw_x2 = 0;       // M2: 0 = 1-plane MXFP8 (BT4=96, 2 CTAs/SM); set_
+ #include "ncx_expert_grouped.inc"  // NVIDIA: TF32 / INT8 / sm_120 block-scaled mma.sync experts; AMD: INT8/f16 WMMA & RDNA2 fdot2 experts (ncx_expert_grouped_hip.inc)
+ #if defined(STRATA_USE_HIP)
+ void set_grouped_f16(bool) {}
++void set_grouped_f16_dev(int) {}
+ static bool launch_expert_pairs_grouped_h(const ExpDesc*, const int*, const int*, int, int, float, const uint8_t*, ExpertScratch&, cudaStream_t) { return false; }
+ #else
+ #include "ncx_oldtc_experts.cuh"  // sp-pp-old: FP16 wmma variant for sm_70 / sm_75
+ void set_grouped_f16(bool on) { g_grouped_h_on = on ? 1 : 0; }
++void set_grouped_f16_dev(int dev) { g_grouped_h_dev = dev; }
+ #endif
+ int g_w1r = 4, g_w2p = 4;  // launch shapes from the arch table (ncx_arch.hpp)
+ int g_expert_int8 = 0;      // int8 activations + dp4a expert kernels (arch table / NCX_EXPERT_INT8)
+@@ -484,7 +486,7 @@ void launch_expert_pairs(const ExpDesc* tab, const int* d_ids, const int* d_pair
+     if (np <= 0) return;
+     static const int x_skip = std::getenv("NCX_X_SKIP") ? std::atoi(std::getenv("NCX_X_SKIP")) : 0;  // sp-moe experiment: 1 = skip the expert kernels (garbage output, upper bound of what a faster kernel can give)
+     if (x_skip == 1) return;
+-    if (!g_grouped_dp4a && launch_expert_pairs_grouped_h(tab, d_ids, d_pairs, np, K10, clamp_scale, e8p, sc, st)) return;
++    if ((!g_grouped_dp4a || on_grouped_h_dev()) && launch_expert_pairs_grouped_h(tab, d_ids, d_pairs, np, K10, clamp_scale, e8p, sc, st)) return;
+     if (launch_expert_pairs_grouped(tab, d_ids, d_pairs, np, K10, clamp_scale, e8p, sc, st)) return;
+     if (g_probe) g_probe("x_prep");
+     if (g_expert_i8 && sc.aq && sc.as) {
+@@ -1075,6 +1077,21 @@ __global__ void k_top8_softmax(const float* __restrict__ lg, int n, int* __restr
+         top_val[blockIdx.x * 8 + tid] = sv[tid];
+     }
+ }
++// DualGPU: sampling candidates of one logits row: every entry >= max - cut, at most cap of them (cnt may exceed cap = overflow, the caller falls back)
++__global__ void k_row_cands(const float* __restrict__ lg, int n, const float* __restrict__ mx, float cut, int cap, int* cnt, int* __restrict__ ids, float* __restrict__ vals) {
++    const float thr = *mx - cut;
++    for (int i = blockIdx.x * blockDim.x + threadIdx.x; i < n; i += gridDim.x * blockDim.x) {
++        const float v = lg[i];
++        if (v >= thr) {
++            const int p = atomicAdd(cnt, 1);
++            if (p < cap) { ids[p] = i; vals[p] = v; }
++        }
++    }
++}
++void launch_row_cands(const float* lg, int n, const float* d_mx, float cut, int cap, int* d_cnt, int* d_ids, float* d_vals, cudaStream_t st) {
++    cudaMemsetAsync(d_cnt, 0, 4, st);
++    k_row_cands<<<128, 256, 0, st>>>(lg, n, d_mx, cut, cap, d_cnt, d_ids, d_vals);
++}
+ void launch_top8_softmax(const float* lg, int rows, int n, int* top_pos, float* top_val, float* pmax, cudaStream_t st) {
+     k_top8_softmax<<<rows, 256, 0, st>>>(lg, n, top_pos, top_val, pmax);
+ }
+diff --git a/engine/src/nemochonk/ncx/ncx_kernels.hpp b/engine/src/nemochonk/ncx/ncx_kernels.hpp
+index 3506f14..9d4084b 100644
+--- a/engine/src/nemochonk/ncx/ncx_kernels.hpp
++++ b/engine/src/nemochonk/ncx/ncx_kernels.hpp
+@@ -38,7 +38,10 @@ void set_expert_shapes(int w1r, int w2p, int int8);
+ void set_grouped_prefill(bool on);
+ void set_grouped_dp4a(int mode);
+ void set_grouped_i8(int mode);  // sp-pp: 0 TF32 grouped experts, 1 / 2 INT8 mma grouped experts (ncx_expert_grouped_i8.inc)
+-void set_grouped_f16(bool on);  // sp-pp-old: FP16 wmma grouped experts (sm_70 / sm_75)
++void launch_row_cands(const float* lg, int n, const float* d_mx, float cut, int cap, int* d_cnt, int* d_ids, float* d_vals, cudaStream_t st);
++void set_grouped_f16(bool on);
++void set_grouped_f16_dev(int dev);  // DualGPU: this device (a Volta / Turing peer card) runs prefill experts on the FP16 grouped path
++//  // sp-pp-old: FP16 wmma grouped experts (sm_70 / sm_75)
+ void set_bw_experts(bool on);  // sp-pp-bw: sm_120 block-scaled MXFP4 MMA experts for the grouped prefill path (no-op elsewhere)
+ void set_expert_rows(int t);  // rows of the forward call about to launch experts (grouped TF32 path: only chunks of >= 32 rows)
+ void launch_expert_prep(const __nv_bfloat16* z, int T, ExpertScratch& sc, cudaStream_t st);
+diff --git a/engine/src/nemochonk/ncx/ncx_main.cu b/engine/src/nemochonk/ncx/ncx_main.cu
+index 072249a..64e101e 100644
+--- a/engine/src/nemochonk/ncx/ncx_main.cu
++++ b/engine/src/nemochonk/ncx/ncx_main.cu
+@@ -1422,6 +1422,12 @@ struct Engine {
+     ncx::MtpProxyResult mtp_draft_step(const int* tok_or_null, int cell_pos, int step_kind);
+     void mtp_forward(const int* tok, const bf16* hidden, int N, const bf16* slot_off, bool commit);
+     void argmax_rows(int n, int* out);
++    // DualGPU: sampling without copying the 262K logits: after the row maxima are known, the entries within `cut` of each row's best
++    static constexpr int CAND_CAP = 512;
++    int32_t* d_cand_cnt = nullptr; int32_t* d_cand_ids = nullptr; float* d_cand_val = nullptr;
++    int h_cand_cnt[8] = {}; std::vector<int32_t> h_cand_ids; std::vector<float> h_cand_val;
++    void row_cands(int n, float cut, bool have_max);
++    void row_vals(int n, const int* ids, float* lg, float* mx);  // after argmax_rows: the logit of ids[i] and the best logit of row i
+     int spec_generate(const std::vector<int>& prompt, int max_new, std::vector<int>& out, bool use_spec);
+ 
+     bool load(const std::string& path, int ctx, int tmax);
+@@ -3985,7 +3991,7 @@ void Engine::forward(const int* ids, int T) {
+     }
+     pmark("start");
+     kv_ensure(pos + T);
+-    if (peer) peer->begin_token(T, CLAMP);  // direct mode: the peer card runs the whole step as one graph, handshakes by mailbox
++    if (peer) peer->begin_token(T, CLAMP, st, pos + T);  // direct mode: the peer card runs the whole step as one graph, handshakes by mailbox
+     embed_rows(ids, T);
+     nc_embed_to_wide_streams(d_emb, d_streams, T, H, R, st);
+     int bi = 0;
+@@ -4192,7 +4198,10 @@ void Engine::forward(const int* ids, int T) {
+             if (peer) {
+                 peer->dispatch(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, st);  // GPU1 starts now, finish() below joins it
+                 if (!tier.full) run_moe_pool(l, T);
+-                else peer->run_local(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, d_e8p, xs, st);
++                else {
++                    peer->run_local(l.moe_slot, T, d_topk_ids, d_latent, CLAMP, d_e8p, xs, st);
++                    if (peer->has_cpu()) peer->run_cpu(l.moe_slot, T, d_topk_ids, d_latent, xs, st, CLAMP, d_e8p);  // DualGPU hybrid plan: the experts left in host RAM
++                }
+             } else if (tier.full || direct_pin_ok) {
+                 static const int dbg_skip = std::getenv("NCX_DBG_SKIP") ? std::atoi(std::getenv("NCX_DBG_SKIP")) : 0;  // timing probes only (wrong tokens): 1 = no routed experts, 2 = no LM head
+                 if (!(dbg_skip & 1))
+diff --git a/engine/src/nemochonk/ncx/ncx_oldtc_experts.cuh b/engine/src/nemochonk/ncx/ncx_oldtc_experts.cuh
+index 4231d2f..89a278e 100644
+--- a/engine/src/nemochonk/ncx/ncx_oldtc_experts.cuh
++++ b/engine/src/nemochonk/ncx/ncx_oldtc_experts.cuh
+@@ -257,10 +257,13 @@ static int g_grouped_h_on = 0;  // arch table grouped_f16 / NCX_GROUPED_F16
+ // true when the FP16 grouped path ran (same preconditions as launch_expert_pairs_grouped)
+ static bool launch_expert_pairs_grouped_h(const ExpDesc* tab, const int* d_ids, const int* d_pairs, int np, int K10, float clamp_scale, const uint8_t* e8p,
+                                           ExpertScratch& sc, cudaStream_t st) {
+-    if (!g_grouped_h_on || g_cur_T < NCX_GROUPED_MIN_T || np < 1 || np > (1 << 20) || g_expert_mode != 0 || sc.a == nullptr) return false;
+     static GroupedScratchH scratch[16];
+     static bool attrs[16] = {};
+     const int dev = grouped_device();
++    // DualGPU: the peer card named by set_grouped_f16_dev (a Volta / Turing V100 next to an sm_80+ GPU0) runs this path even when GPU0's arch table has it off
++    static const bool peer_no_grouped = std::getenv("NCX_PEER_NO_GROUPED") != nullptr;  // that card then takes the per-pair kernels (no grouped path at all)
++    if (!(g_grouped_h_on || (dev == g_grouped_h_dev && !peer_no_grouped)) || g_cur_T < NCX_GROUPED_MIN_T || np < 1 || np > (1 << 20) || g_expert_mode != 0 || sc.a == nullptr) return false;
++    { static bool said = false; if (!said && dev == g_grouped_h_dev) { said = true; std::fprintf(stderr, "[ncx] grouped prefill experts active on device %d (FP16 wmma)\n", dev); } }
+     auto& g_gsh = scratch[dev];
+     bool& g_grouped_h_attr = attrs[dev];
+     if (!g_grouped_h_attr) {
+diff --git a/engine/src/nemochonk/ncx/ncx_peer.cu b/engine/src/nemochonk/ncx/ncx_peer.cu
+index bf7026d..9af6979 100644
+--- a/engine/src/nemochonk/ncx/ncx_peer.cu
++++ b/engine/src/nemochonk/ncx/ncx_peer.cu
+@@ -1,5 +1,6 @@
+ // ncx_peer.cu - two-GPU routed experts for ncx (see ncx_peer.hpp)
+ #include "ncx_peer.hpp"
++#include "ncx_cpu_expert.hpp"
+ 
+ #include <algorithm>
+ #include <atomic>
+@@ -10,6 +11,8 @@
+ #include <numeric>
+ #include <vector>
+ #include <thread>
++#include <chrono>
++#include <immintrin.h>
+ 
+ namespace ncx {
+ 
+@@ -59,6 +62,10 @@ struct Mailbox {
+     uint16_t lat[8 * 768];
+     float y[8 * 10 * 768];
+     unsigned long long dbg[64][8];  // NCX_PEER_TIME: globaltimer stamps per call (seq % 64), see the kernels below
++    // hybrid plan: a host thread computes the pairs of the experts left in host RAM for the same call
++    uint32_t cpu_flag; uint32_t pad2[31];   // written by the host thread: call number whose CPU rows are ready
++    int32_t t_cur, slot;                    // written by the primary with the inputs: rows of this call, MoE slot
++    float ycpu[8 * 10 * 768];
+ };
+ __device__ __forceinline__ unsigned long long gtimer() {
+     unsigned long long t;
+@@ -85,7 +92,7 @@ __device__ __forceinline__ void st_rel(uint32_t* p, uint32_t v) {
+ #endif
+ }
+ // primary: publish ids + latent of this call
+-__global__ void k_pm_send(Mailbox* mb, const uint32_t* c0, const int32_t* ids, const uint16_t* lat, int T) {
++__global__ void k_pm_send(Mailbox* mb, const uint32_t* c0, const int32_t* ids, const uint16_t* lat, int T, int slot) {
+     volatile int32_t* mi = mb->ids;
+     volatile uint16_t* ml = mb->lat;
+     const unsigned long long t0 = gtimer();
+@@ -93,6 +100,8 @@ __global__ void k_pm_send(Mailbox* mb, const uint32_t* c0, const int32_t* ids, c
+     for (int i = threadIdx.x; i < T * 768; i += blockDim.x) ml[i] = lat[i];
+     __syncthreads();
+     if (threadIdx.x == 0) {
++        *(volatile int32_t*)&mb->t_cur = T;
++        *(volatile int32_t*)&mb->slot = slot;
+         __threadfence_system();
+         st_rel(&mb->in_flag, *c0 + 1);
+         const unsigned s = (*c0 + 1) & 63;
+@@ -136,22 +145,25 @@ __global__ void k_pm_store(Mailbox* mb, uint32_t* c1, const ExpDesc* tab, const
+ }
+ // primary: wait for the peer rows of this call, combine in k order exactly like k_expert_combine
+ __global__ void k_pm_combine(Mailbox* mb, const uint32_t* c0, const float* __restrict__ y0, const int32_t* __restrict__ ids,
+-                             const float* __restrict__ wts, const uint8_t* __restrict__ own1, int K10, __nv_bfloat16* __restrict__ out) {
++                             const float* __restrict__ wts, const uint8_t* __restrict__ own1, int K10, __nv_bfloat16* __restrict__ out, int hybrid) {
+     if (threadIdx.x == 0) {
+         const uint32_t want = *c0 + 1;
+         const unsigned long long ts = gtimer();
+         while (ld_acq(&mb->out_flag) < want) {}
++        if (hybrid) { while (ld_acq(&mb->cpu_flag) < want) {} }
+         __threadfence_system();
+         if (blockIdx.x == 0) { mb->dbg[want & 63][2] = ts; mb->dbg[want & 63][3] = gtimer(); }
+     }
+     __syncthreads();
+     const volatile float* my = mb->y;
++    const volatile float* mc = mb->ycpu;
+     const int t = blockIdx.x;
+     for (int j = threadIdx.x; j < 768; j += blockDim.x) {
+         float acc = 0.f;
+         for (int k = 0; k < K10; ++k) {
+             const size_t p = (size_t)t * K10 + k;
+-            const float v = own1[ids[p]] ? my[p * 768 + j] : y0[p * 768 + j];
++            const uint8_t o = own1[ids[p]];  // 0 this card, 1 the peer, 2 the host thread
++            const float v = o == 1 ? my[p * 768 + j] : (o == 2 ? mc[p * 768 + j] : y0[p * 768 + j]);
+             acc = fmaf(v, wts[p], acc);
+         }
+         out[(size_t)t * 768 + j] = __float2bfloat16_rn(acc);
+@@ -190,8 +202,40 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+     if (!(s0 > 0.0 && s0 < 1.0)) { err = "peer plan: share must be in (0,1)"; return false; }
+     double total = 0;
+     for (const auto& x : pack.experts) total += (double)x.bytes;
+-    if ((double)cap[0] + (double)cap[1] < total) { err = "peer plan: the two cards cannot hold all experts"; out.out_of_room = true; return false; }
+     out.owner.assign((size_t)n_moe * n_exp, 0);
++    out.cpu_bytes = 0;
++    out.n_cpu = 0;
++    if ((double)cap[0] + (double)cap[1] < total) {
++        // hybrid: the coldest experts stay in host RAM (owner 2) until the rest fits with a 3% margin; the CPU computes their pairs
++        if ((double)cap[0] + (double)cap[1] < 0.25 * total) { err = "peer plan: the two cards hold less than a quarter of the experts"; out.out_of_room = true; return false; }
++        const double room = 0.985 * ((double)cap[0] + (double)cap[1]);
++        std::vector<int> cold(pack.experts.size());
++        std::iota(cold.begin(), cold.end(), 0);
++        std::vector<uint32_t> use;
++        if (const char* hp = std::getenv("NCX_PEER_HEAT")) {
++            if (FILE* f = std::fopen(hp, "rb")) {
++                use.resize(pack.experts.size());
++                if (std::fread(use.data(), 4, use.size(), f) != use.size()) use.clear();
++                std::fclose(f);
++            }
++        }
++        uint64_t use_sum = 0;
++        for (uint32_t u : use) use_sum += u;
++        if (use_sum < 200000) use.clear();  // too few counts to trust: the pack's prior decides
++        std::fprintf(stderr, "[ncx] peer hybrid: coldness from %s\n", use.empty() ? "the pack's prior" : "the real use counts (NCX_PEER_HEAT)");
++        std::sort(cold.begin(), cold.end(), [&](int x, int y) {
++            if (!use.empty() && use[(size_t)x] != use[(size_t)y]) return use[(size_t)x] < use[(size_t)y];
++            if (pack.experts[(size_t)x].p_hit != pack.experts[(size_t)y].p_hit) return pack.experts[(size_t)x].p_hit < pack.experts[(size_t)y].p_hit;
++            return x < y;
++        });
++        for (int g : cold) {
++            if (total <= room) break;
++            out.owner[(size_t)g] = 2;
++            total -= (double)pack.experts[(size_t)g].bytes;
++            out.cpu_bytes += pack.experts[(size_t)g].bytes;
++            ++out.n_cpu;
++        }
++    }
+     const double w[2] = {s0, 1.0 - s0};
+     double used[2] = {0, 0}, heat_sum[2] = {0, 0}, share_acc = 0, worst = 0;
+     std::vector<int> order((size_t)n_exp);
+@@ -199,8 +243,12 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+         const Expert* ex = &pack.experts[(size_t)m * (size_t)n_exp];
+         double B = 0, H = 0;
+         std::vector<double> heat((size_t)n_exp);
+-        for (int e = 0; e < n_exp; ++e) { B += ex[e].bytes; heat[(size_t)e] = ex[e].p_hit > 0.f ? (double)ex[e].p_hit : 0.0; H += heat[(size_t)e]; }
+-        if (H <= 0.0) { for (auto& h : heat) h = 1.0; H = (double)n_exp; }
++        const uint8_t* own_l = &out.owner[(size_t)m * (size_t)n_exp];
++        for (int e = 0; e < n_exp; ++e) {
++            if (own_l[e] == 2) continue;
++            B += ex[e].bytes; heat[(size_t)e] = ex[e].p_hit > 0.f ? (double)ex[e].p_hit : 0.0; H += heat[(size_t)e];
++        }
++        if (H <= 0.0) { H = 0.0; for (int e = 0; e < n_exp; ++e) if (own_l[e] != 2) { heat[(size_t)e] = 1.0; H += 1.0; } if (H <= 0.0) H = 1.0; }
+         const double quota[2] = {(double)cap[0] * B / total, (double)cap[1] * B / total};
+         std::iota(order.begin(), order.end(), 0);
+         std::sort(order.begin(), order.end(), [&](int a, int b) {
+@@ -210,6 +258,7 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+         });
+         double lh[2] = {0, 0}, lb[2] = {0, 0};
+         for (int e : order) {
++            if (own_l[e] == 2) continue;
+             const double b = ex[e].bytes, h = heat[(size_t)e];
+             int best = -1;
+             double bs = 1e300;
+@@ -256,6 +305,13 @@ bool peer_plan_owner(const Pack& pack, const uint64_t cap[2], double s0, PeerPla
+ // PeerExperts
+ // ---------------------------------------------------------------------------------------------
+ PeerExperts::~PeerExperts() {
++    if (cpu_thread_.joinable()) { cpu_stop_ = true; cpu_thread_.join(); }
++    cpu_stop_ = true;
++    if (pc_thread_.joinable()) pc_thread_.join();
++    save_use();
++    if (d_stage_) cudaFree(d_stage_);
++    if (h_stage_) cudaFreeHost(h_stage_);
++    if (d_tabh_) cudaFree(d_tabh_);
+     if (!inited_) return;
+     if (timing_) {  // NCX_PEER_TIME=1 (needs NCX_NO_GRAPH=1): send -> combine time of each layer of the last step
+         cudaSetDevice(dev0_);
+@@ -343,6 +399,16 @@ bool PeerExperts::init(const Pack& pack, int dev0, int dev1, int tmax, bool forc
+     (void)pool;
+     PCK(cudaMalloc(&xs1_.aq, (size_t)tmax * 10 * 8192));
+     PCK(cudaMalloc(&xs1_.as, (size_t)tmax * 10 * 32 * 4));
++    // DualGPU: grouped prefill experts on the peer card (upstream PR #10369 allocates the scratch above); a card below sm_80 has no TF32 / INT8 mma,
++    // so it takes the engine's FP16 wmma grouped kernels (ncx_oldtc_experts.cuh) instead. NCX_PEER_NO_GROUPED=1: per-pair kernels on such a card.
++    if (tmax >= 32) {
++        cudaDeviceProp pr1{};
++        if (cudaGetDeviceProperties(&pr1, dev1) == cudaSuccess && pr1.major < 8) {
++            set_grouped_f16_dev(dev1);  // also keeps the TF32 / INT8 grouped path off that card
++            std::fprintf(stderr, "[ncx] peer card is sm_%d%d: its prefill experts use the %s\n", pr1.major, pr1.minor,
++                         std::getenv("NCX_PEER_NO_GROUPED") ? "per-pair kernels (NCX_PEER_NO_GROUPED)" : "FP16 grouped kernels");
++        }
++    }
+     // ---- primary ----
+     PCK(cudaSetDevice(dev0));
+     PCK(cudaStreamCreateWithFlags(&s0c_, cudaStreamNonBlocking));
+@@ -373,7 +439,172 @@ bool PeerExperts::init(const Pack& pack, int dev0, int dev1, int tmax, bool forc
+     return true;
+ }
+ 
+-void PeerExperts::begin_token(int T, float clamp) {
++// ---- promotion cache (hybrid plan) ----
++void PeerExperts::pc_init(const Pack& pack, const PeerPlan& plan) {
++    const char* sv = std::getenv("NCX_PEER_PROMOTE_MIB");
++    size_t mib = sv ? (size_t)std::max(0, std::atoi(sv)) : 128;
++    if (!mib || !direct_ || !mb_) return;
++    const size_t total = pack.experts.size();
++    size_t mxb = 0;
++    for (size_t g = 0; g < total; ++g) if (plan.owner[g] == 2) mxb = std::max<size_t>(mxb, pack.experts[g].bytes);
++    if (!mxb) return;
++    pc_slot_bytes_ = (mxb + 255u) & ~(size_t)255u;
++    size_t fb = 0, tb = 0;
++    cudaSetDevice(dev0_);
++    cudaMemGetInfo(&fb, &tb);
++    const size_t keep = pc_reserve_ + ((size_t)128 << 20);  // what is loaded after the experts, and some free room
++    int ded = 0;
++    if (fb >= keep + 8 * pc_slot_bytes_) {
++        const size_t bytes = std::min(mib << 20, fb - keep);
++        ded = (int)(bytes / pc_slot_bytes_);
++        if (cudaMalloc(&d_pc_, (size_t)ded * pc_slot_bytes_) != cudaSuccess) { (void)cudaGetLastError(); d_pc_ = nullptr; ded = 0; }
++    }
++    if (cudaHostAlloc((void**)&h_pcs_, (size_t)kPcStage * pc_slot_bytes_, cudaHostAllocPortable) != cudaSuccess ||
++        cudaHostAlloc((void**)&h_pcsmall_, (size_t)kPcDesc * sizeof(ExpDesc) + 4096, cudaHostAllocPortable) != cudaSuccess) {
++        (void)cudaGetLastError();
++        std::fprintf(stderr, "[ncx] peer hybrid: promotion cache allocation failed, off\n");
++        return;
++    }
++    struct S { uint8_t* b; int32_t mr; };
++    std::vector<S> sl;
++    for (int i = 0; i < ded; ++i) sl.push_back({d_pc_ + (size_t)i * pc_slot_bytes_, INT32_MAX});
++    size_t kvb = 0;
++    if (!(std::getenv("NCX_PEER_PROMOTE_KV") && !std::atoi(std::getenv("NCX_PEER_PROMOTE_KV"))))
++        for (const PcRegion& r : pc_regions_) {
++            for (size_t off = r.bytes; off >= pc_slot_bytes_; off -= pc_slot_bytes_) {
++                const size_t lo = off - pc_slot_bytes_;
++                sl.push_back({r.base + lo, (int32_t)(lo / r.row_bytes)});
++                kvb += pc_slot_bytes_;
++            }
++        }
++    if (sl.empty()) { std::fprintf(stderr, "[ncx] peer hybrid: no room for the promotion cache\n"); return; }
++    std::stable_sort(sl.begin(), sl.end(), [](const S& a, const S& b) { return a.mr > b.mr; });
++    if (sl.size() > plan.n_cpu) sl.resize(plan.n_cpu);  // never more slots than RAM experts
++    pc_slots_ = (int)sl.size();
++    pc_base_.resize(sl.size());
++    pc_minrow_.resize(sl.size());
++    for (size_t i = 0; i < sl.size(); ++i) { pc_base_[i] = sl[i].b; pc_minrow_[i] = sl[i].mr; }
++    for (int i = 0; i < kPcStage; ++i) pc_stage_state_[i] = 0;
++    pc_slot_g_.assign(sl.size(), -1);
++    pc_g_slot_.assign(total, -1);
++    pc_last_.assign(sl.size(), 0);
++    if (const char* v = std::getenv("NCX_PEER_PROMOTE_AGE")) pc_min_age_ = std::max(1, std::atoi(v));
++    if (const char* v = std::getenv("NCX_PEER_PROMOTE_PER_TOKEN")) pc_per_token_ = std::max(1, std::min(kPcStage, std::atoi(v)));
++    pc_on_ = true;
++    pc_thread_ = std::thread([this]() { pc_loop(); });
++    std::fprintf(stderr, "[ncx] peer hybrid: promotion cache on GPU0: %d slots of %.2f MiB (%d dedicated, the rest in the unused part of the context memory; lowest slot starts at row %d)\n",
++                 pc_slots_, pc_slot_bytes_ / 1048576.0, ded, pc_minrow_.empty() ? 0 : pc_minrow_.back());
++}
++
++// helper thread: copies requested slabs from the mapped pack into pinned staging
++void PeerExperts::pc_loop() {
++    while (!cpu_stop_) {
++        int32_t g = -1;
++        {
++            std::lock_guard<std::mutex> lk(pc_mu_);
++            if (!pc_req_.empty()) g = pc_req_.front();
++        }
++        int si = -1;
++        if (g >= 0) for (int i = 0; i < kPcStage; ++i) if (pc_stage_state_[i].load() == 0) { si = i; break; }
++        if (g < 0 || si < 0) { std::this_thread::sleep_for(std::chrono::microseconds(300)); continue; }
++        {
++            std::lock_guard<std::mutex> lk(pc_mu_);
++            pc_req_.pop_front();
++        }
++        pc_stage_state_[si] = 1;
++        const Expert& x = pack_->experts[(size_t)g];
++        std::memcpy(h_pcs_ + (size_t)si * pc_slot_bytes_, pack_->map + x.off, x.bytes);
++        pc_stage_g_[si] = g;
++        pc_stage_state_[si] = 2;
++    }
++}
++
++// a slot for a new expert: a free one the context will not reach soon, else the least recently used one (not used for pc_min_age_ ticks); -1 = none
++int PeerExperts::pc_pick_slot(uint32_t tick) {
++    const int64_t lim = (int64_t)pc_frontier_ + pc_guard_rows_;
++    int lru = -1;
++    uint32_t oldest = tick;
++    for (int s = 0; s < pc_slots_; ++s) {
++        if ((int64_t)pc_minrow_[(size_t)s] < lim) break;  // sorted: the rest is lower still
++        if (pc_slot_g_[(size_t)s] < 0) return s;
++        if (pc_last_[(size_t)s] < oldest) { oldest = pc_last_[(size_t)s]; lru = s; }
++    }
++    if (lru >= 0 && tick - oldest >= (uint32_t)pc_min_age_) return lru;
++    return -1;
++}
++
++void PeerExperts::pc_demote(int slot, cudaStream_t st0) {
++    const int32_t old = pc_slot_g_[(size_t)slot];
++    if (old < 0) return;
++    ExpDesc* hd = (ExpDesc*)h_pcsmall_;
++    uint8_t* ho = h_pcsmall_ + (size_t)kPcDesc * sizeof(ExpDesc);
++    if (pc_nd_ >= kPcDesc) { PCK_FATAL(cudaStreamSynchronize(st0)); pc_nd_ = 0; }
++    hd[pc_nd_] = ExpDesc{nullptr, 0, 0, 0, 0};
++    PCK_FATAL(cudaMemcpyAsync(d_tab0_ + old, hd + pc_nd_, sizeof(ExpDesc), cudaMemcpyHostToDevice, st0));
++    ++pc_nd_;
++    PCK_FATAL(cudaMemcpyAsync(d_own2_ + old, ho + 1, 1, cudaMemcpyHostToDevice, st0));
++    h_owner_[(size_t)old] = 2;
++    pc_g_slot_[(size_t)old] = -1;
++    pc_slot_g_[(size_t)slot] = -1;
++}
++
++// h_src: pinned copy of the slab; the uploads run on st0 in order, before the kernels queued after this call
++void PeerExperts::pc_install(int slot, int32_t g, const uint8_t* h_src, cudaStream_t st0) {
++    pc_demote(slot, st0);
++    ExpDesc* hd = (ExpDesc*)h_pcsmall_;
++    uint8_t* ho = h_pcsmall_ + (size_t)kPcDesc * sizeof(ExpDesc);
++    const Expert& x = pack_->experts[(size_t)g];
++    uint8_t* dst = pc_base_[(size_t)slot];
++    PCK_FATAL(cudaMemcpyAsync(dst, h_src, x.bytes, cudaMemcpyHostToDevice, st0));
++    uint16_t fl = x.flags;
++    if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++    if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++    if (pc_nd_ >= kPcDesc) { PCK_FATAL(cudaStreamSynchronize(st0)); pc_nd_ = 0; }
++    hd[pc_nd_] = ExpDesc{dst, x.w2off, x.c1, x.c2, fl};
++    PCK_FATAL(cudaMemcpyAsync(d_tab0_ + g, hd + pc_nd_, sizeof(ExpDesc), cudaMemcpyHostToDevice, st0));
++    ++pc_nd_;
++    PCK_FATAL(cudaMemcpyAsync(d_own2_ + g, ho, 1, cudaMemcpyHostToDevice, st0));
++    h_owner_[(size_t)g] = 0;
++    pc_slot_g_[(size_t)slot] = g;
++    pc_g_slot_[(size_t)g] = slot;
++    pc_last_[(size_t)slot] = pc_tick_.load();
++}
++
++// engine thread, at the start of a forward that writes context rows up to `upto` (the stream has run the previous forward's table updates)
++void PeerExperts::pc_apply(cudaStream_t st0, int upto) {
++    if (!pc_on_ || !st0) return;
++    const uint32_t tick = ++pc_tick_;
++    pc_nd_ = 0;
++    uint8_t* ho = h_pcsmall_ + (size_t)kPcDesc * sizeof(ExpDesc);
++    ho[0] = 0; ho[1] = 2;
++    pc_frontier_ = upto;
++    const int64_t lim = (int64_t)upto + pc_guard_rows_;
++    for (int s = pc_slots_ - 1; s >= 0; --s) {  // give back the slots the context is about to write into
++        if ((int64_t)pc_minrow_[(size_t)s] >= lim) break;
++        if (pc_slot_g_[(size_t)s] >= 0) { pc_demote(s, st0); ++pc_evicted_; }
++    }
++    for (int i = 0; i < kPcStage; ++i) if (pc_stage_state_[i].load() == 3) pc_stage_state_[i] = 0;  // the previous forward's uploads have run
++    int done = 0;
++    for (int i = 0; i < kPcStage && done < pc_per_token_; ++i) {
++        if (pc_stage_state_[i].load() != 2) continue;
++        const int32_t g = pc_stage_g_[i];
++        if (pc_g_slot_[(size_t)g] >= 0 || h_owner_[(size_t)g] != 2) { pc_stage_state_[i] = 0; continue; }  // a prefill chunk installed it meanwhile
++        const int slot = pc_pick_slot(tick);
++        if (slot < 0) {  // every slot is in recent use: this expert stays on the CPU
++            pc_g_slot_[(size_t)g] = -1;
++            pc_stage_state_[i] = 0;
++            ++pc_dropped_;
++            continue;
++        }
++        pc_install(slot, g, h_pcs_ + (size_t)i * pc_slot_bytes_, st0);
++        pc_stage_state_[i] = 3;
++        ++pc_promoted_;
++        ++done;
++    }
++}
++
++void PeerExperts::begin_token(int T, float clamp, cudaStream_t st0, int upto) {
++    if (has_cpu_) pc_apply(st0, upto);
+     if (!use_direct(T)) return;
+     PCK_FATAL(cudaSetDevice(dev1_));
+     Mailbox* mb1 = nullptr;
+@@ -434,7 +665,7 @@ bool PeerExperts::upload(const Pack& pack, const PeerPlan& plan, int first_rank,
+     uint64_t bytes[2] = {0, 0};
+     for (size_t g = 0; g < total; ++g) {
+         const int r = plan.owner[g];
+-        if (r < first_rank) continue;
++        if (r < first_rank || r > 1) continue;  // r > 1: in host RAM (hybrid plan), no slab or descriptor on either card
+         loff[g] = (int64_t)bytes[r];
+         bytes[r] += (pack.experts[g].bytes + 255u) & ~255u;  // 256-byte aligned slabs
+     }
+@@ -510,7 +741,7 @@ bool PeerExperts::upload(const Pack& pack, const PeerPlan& plan, int first_rank,
+     for (size_t g = 0; g < total; ++g) {
+         const Expert& x = pack.experts[g];
+         const int r = plan.owner[g];
+-        if (r < first_rank) continue;
++        if (r < first_rank || r > 1) continue;  // r > 1: in host RAM (hybrid plan), no slab or descriptor on either card
+         ExpDesc d;
+         d.base = d_sec[r] + loff[g];
+         d.w2off = x.w2off;
+@@ -525,7 +756,83 @@ bool PeerExperts::upload(const Pack& pack, const PeerPlan& plan, int first_rank,
+         PCK(cudaMemcpy(d_tab0_, tab[0].data(), total * sizeof(ExpDesc), cudaMemcpyHostToDevice));
+     }
+     PCK(cudaMalloc(&d_own1_, total));
+-    PCK(cudaMemcpy(d_own1_, plan.owner.data(), total, cudaMemcpyHostToDevice));
++    {
++        std::vector<uint8_t> own1(total);
++        for (size_t g = 0; g < total; ++g) own1[g] = plan.owner[g] == 1 ? 1 : 0;  // a CPU pair lands in this card's rows
++        PCK(cudaMemcpy(d_own1_, own1.data(), total, cudaMemcpyHostToDevice));
++    }
++    if (plan.n_cpu > 0) {
++        has_cpu_ = true;
++        pack_ = &pack;
++        h_owner_ = plan.owner;
++        int thr = (int)std::thread::hardware_concurrency() / 2;
++        if (const char* v = std::getenv("NCX_PEER_CPU_THREADS")) thr = std::atoi(v);
++        thr = std::max(2, std::min(thr, 32));
++        cpool_ = new NcxCpuExpertPool(thr, pack.e8p);
++        const size_t np = (size_t)tmax_ * 10;
++        PCK(cudaHostAlloc((void**)&h_ids_, np * 4, cudaHostAllocPortable));
++        PCK(cudaHostAlloc((void**)&h_lat_, (size_t)tmax_ * 768 * 2, cudaHostAllocPortable));
++        PCK(cudaHostAlloc((void**)&h_ycpu_, np * 768 * 4, cudaHostAllocPortable));
++        PCK(cudaHostAlloc((void**)&h_cpidx_, np * 4, cudaHostAllocPortable));
++        PCK(cudaMalloc(&d_ycpu_, np * 768 * 4));
++        PCK(cudaMalloc(&d_cpidx_, np * 4));
++        h_zf_.assign((size_t)tmax_ * 768, 0.f);
++        h_use_.assign(total, 0u);
++        if (const char* hp = std::getenv("NCX_PEER_HEAT")) {  // keep counting on top of the saved counts
++            if (FILE* f = std::fopen(hp, "rb")) {
++                std::vector<uint32_t> old(total);
++                if (std::fread(old.data(), 4, total, f) == total) h_use_ = old;
++                std::fclose(f);
++            }
++        }
++        {   // prefill staging (NCX_PEER_STAGE_MIB, default 192; 0 = the CPU computes prefill pairs too)
++            const char* sv = std::getenv("NCX_PEER_STAGE_MIB");
++            const size_t mib = sv ? (size_t)std::max(0, std::atoi(sv)) : 192;
++            if (const char* mt = std::getenv("NCX_PEER_STAGE_MIN_T")) stage_min_t_ = std::max(2, std::atoi(mt));
++            if (mib > 0) {
++                stage_cap_ = mib << 20;
++                PCK(cudaSetDevice(dev0_));
++                if (cudaMalloc(&d_stage_, stage_cap_) != cudaSuccess || cudaHostAlloc((void**)&h_stage_, stage_cap_, cudaHostAllocPortable) != cudaSuccess ||
++                    cudaMalloc(&d_tabh_, (size_t)n_exp_ * sizeof(ExpDesc)) != cudaSuccess) {
++                    (void)cudaGetLastError();
++                    if (d_stage_) cudaFree(d_stage_);
++                    if (h_stage_) cudaFreeHost(h_stage_);
++                    d_stage_ = nullptr; h_stage_ = nullptr; stage_cap_ = 0;
++                    std::fprintf(stderr, "[ncx] peer hybrid: no room for the prefill staging buffer, the CPU computes prefill pairs\n");
++                } else {
++                    h_tabh_.assign((size_t)n_exp_, ExpDesc{nullptr, 0, 0, 0, 0});
++                    std::fprintf(stderr, "[ncx] peer hybrid: prefill chunks of >= %d rows copy their RAM experts to GPU0 (%zu MiB staging)\n", stage_min_t_, mib);
++                }
++            }
++        }
++        PCK(cudaMalloc(&d_own2_, total));
++        PCK(cudaMemcpy(d_own2_, plan.owner.data(), total, cudaMemcpyHostToDevice));
++        {   // read the host-RAM slabs once so that they are in the file cache before the first token
++            std::atomic<size_t> nx{0};
++            std::vector<std::thread> wt;
++            for (int t = 0; t < 4; ++t)
++                wt.emplace_back([&]() {
++                    volatile uint64_t sink = 0;
++                    for (;;) {
++                        const size_t g = nx.fetch_add(1);
++                        if (g >= total) break;
++                        if (plan.owner[g] != 2) continue;
++                        const uint8_t* q = pack.map + pack.experts[g].off;
++                        uint64_t acc = 0;
++                        for (uint64_t i = 0; i < pack.experts[g].bytes; i += 4096) acc += q[i];
++                        sink += acc;
++                    }
++                });
++            for (auto& x : wt) x.join();
++        }
++        if (direct_ && mb_) {
++            cpu_stop_ = false;
++            cpu_thread_ = std::thread([this]() { cpu_loop(); });
++            pc_init(pack, plan);
++        }
++        std::fprintf(stderr, "[ncx] peer hybrid: %zu coldest experts (%.2f GiB) stay in host RAM, computed by %d CPU threads (%s)\n", (size_t)plan.n_cpu,
++                     plan.cpu_bytes / 1073741824.0, thr, ((NcxCpuExpertPool*)cpool_)->isa());
++    }
+     PCK(cudaSetDevice(dev1_));
+     PCK(cudaMalloc(&d_tab1_, total * sizeof(ExpDesc)));
+     PCK(cudaMemcpy(d_tab1_, tab[1].data(), total * sizeof(ExpDesc), cudaMemcpyHostToDevice));
+@@ -538,7 +845,7 @@ void PeerExperts::dispatch(int slot, int T, const int32_t* d_ids0, const __nv_bf
+     if (use_direct(T)) {
+         Mailbox* mb0 = nullptr;
+         PCK_FATAL(cudaHostGetDevicePointer((void**)&mb0, mb_, 0));
+-        k_pm_send<<<1, 256, 0, st0>>>(mb0, d_c0_, d_ids0, (const uint16_t*)d_lat0, T);
++        k_pm_send<<<1, 256, 0, st0>>>(mb0, d_c0_, d_ids0, (const uint16_t*)d_lat0, T, slot);
+         if (timing_) { if (!tev_[0][slot]) { cudaEventCreate(&tev_[0][slot]); cudaEventCreate(&tev_[1][slot]); } cudaEventRecord(tev_[0][slot], st0); }
+         return;
+     }
+@@ -589,12 +896,260 @@ void PeerExperts::run_local(int slot, int T, const int32_t* d_ids0, const __nv_b
+     launch_expert_pairs(d_tab0_ + (size_t)slot * n_exp_, d_ids0, nullptr, T * 10, 10, clamp, d_e8p0, xs0, st0);
+ }
+ 
++namespace {
++inline float bf16_to_float(uint16_t b) {
++    const uint32_t u = (uint32_t)b << 16;
++    float f;
++    std::memcpy(&f, &u, 4);
++    return f;
++}
++}  // namespace
++
++// real use counts of the routed experts (NCX_PEER_HEAT=<file>): written here, read by peer_plan_owner at the next start
++void PeerExperts::save_use() {
++    const char* path = std::getenv("NCX_PEER_HEAT");
++    if (!path || h_use_.empty()) return;
++    const std::string tmp = std::string(path) + ".tmp";
++    if (FILE* f = std::fopen(tmp.c_str(), "wb")) {
++        const size_t n = std::fwrite(h_use_.data(), 4, h_use_.size(), f);
++        std::fclose(f);
++        if (n == h_use_.size()) { std::remove(path); std::rename(tmp.c_str(), path); }
++    }
++}
++
++// direct mode: the host thread serves every call from the mailbox (ids and latent are in pinned host memory), no CUDA call
++void PeerExperts::cpu_loop() {
++    Mailbox* mb = (Mailbox*)mb_;
++    volatile uint32_t* in_flag = &mb->in_flag;
++    volatile uint32_t* cpu_flag = &mb->cpu_flag;
++    uint32_t done = *cpu_flag;
++    std::vector<NcxCpuExpertJob> jobs;
++    std::vector<float> zf((size_t)kDirectMaxT * 768);
++    unsigned idle = 0;
++    auto last = std::chrono::steady_clock::now();
++    while (!cpu_stop_) {
++        if (*in_flag == done) {
++            _mm_pause();
++            if ((++idle & 4095u) == 0 && std::chrono::steady_clock::now() - last > std::chrono::milliseconds(200))
++                std::this_thread::sleep_for(std::chrono::milliseconds(1));  // no token is running
++            continue;
++        }
++        idle = 0;
++        last = std::chrono::steady_clock::now();
++        const uint32_t want = done + 1;
++        const int T = *(volatile int32_t*)&mb->t_cur, slot = *(volatile int32_t*)&mb->slot;
++        jobs.clear();
++        if (T >= 1 && T <= kDirectMaxT && slot >= 0 && slot < n_moe_) {
++            const uint8_t* own = h_owner_.data() + (size_t)slot * (size_t)n_exp_;
++            char row_done[kDirectMaxT] = {};
++            for (int p = 0; p < T * 10; ++p) {
++                const int e = mb->ids[p];
++                if (e < 0 || e >= n_exp_) continue;
++                if (!h_use_.empty()) ++h_use_[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++                if (pc_on_) {
++                    const size_t gi = (size_t)slot * (size_t)n_exp_ + (size_t)e;
++                    const int32_t cs = pc_g_slot_[gi];
++                    if (cs >= 0) pc_last_[(size_t)cs] = pc_tick_.load(std::memory_order_relaxed);
++                    else if (cs == -1 && own[e] == 2) {
++                        pc_g_slot_[gi] = -2;
++                        std::lock_guard<std::mutex> lk(pc_mu_);
++                        if (pc_req_.size() < 64) pc_req_.push_back((int32_t)gi); else pc_g_slot_[gi] = -1;
++                    }
++                }
++                if (own[e] != 2) continue;
++                const int t = p / 10;
++                if (!row_done[t]) {
++                    for (int j = 0; j < 768; ++j) zf[(size_t)t * 768 + (size_t)j] = bf16_to_float(mb->lat[t * 768 + j]);
++                    row_done[t] = 1;
++                }
++                const Expert& x = pack_->experts[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++                uint16_t fl = x.flags;
++                if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++                if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++                NcxCpuExpertJob j;
++                j.slab = pack_->map + x.off;
++                j.w2off = x.w2off;
++                j.c1 = x.c1;
++                j.c2 = x.c2;
++                j.flags = fl;
++                j.z = zf.data() + (size_t)t * 768;
++                j.zh = nullptr;
++                j.y = mb->ycpu + (size_t)p * 768;
++                jobs.push_back(j);
++            }
++            if (!jobs.empty()) {
++                ((NcxCpuExpertPool*)cpool_)->run(jobs.data(), (int)jobs.size());
++                cpu_calls_ += jobs.size();
++            }
++        }
++        ++cpu_steps_;
++        _mm_sfence();
++        *cpu_flag = want;
++        _mm_mfence();
++        done = want;
++        if (cpu_steps_ % (uint64_t)(n_moe_ * 400) == 0) {
++            static uint64_t lc = 0, ls = 0;
++            std::fprintf(stderr, "[ncx] peer hybrid direct: %.2f CPU pairs per token (last 400 tokens: %.2f; cache %d of %d slots, promoted %llu + %llu in prefill, given back %llu, kept on the CPU %llu)\n", (double)cpu_calls_ * n_moe_ / (double)cpu_steps_,
++                         (double)(cpu_calls_ - lc) * n_moe_ / (double)(cpu_steps_ - ls), pc_used(), pc_slots_, (unsigned long long)pc_promoted_, (unsigned long long)pc_bulk_,
++                         (unsigned long long)pc_evicted_, (unsigned long long)pc_dropped_);
++            lc = cpu_calls_; ls = cpu_steps_;
++            save_use();
++            if (timing_) {  // NCX_PEER_TIME: mean of the last 64 layer handshakes (globaltimer stamps written by the kernels)
++                double a[7] = {}; int n = 0; unsigned long long lo = ~0ull, hi = 0;
++                for (int i = 0; i < 64; ++i) {
++                    const unsigned long long* d = (const unsigned long long*)mb->dbg[i];
++                    if (!d[0] || !d[3] || !d[7] || d[3] < d[0]) continue;
++                    a[0] += (double)(d[1] - d[0]); a[1] += (double)(d[2] - d[1]); a[2] += (double)(d[3] - d[2]);
++                    a[3] += (double)(d[5] - d[4]); a[4] += (double)(d[6] - d[5]); a[5] += (double)(d[7] - d[6]);
++                    lo = d[0] < lo ? d[0] : lo; hi = d[3] > hi ? d[3] : hi; ++n;
++                }
++                if (n > 1) std::fprintf(stderr, "[peer-time] per layer, us (n=%d): GPU0 send %.1f, own work before combine %.1f, wait in combine %.1f | GPU1 idle %.1f, recv %.1f, experts+store %.1f | layer period %.1f\n", n,
++                                        a[0] / n / 1e3, a[1] / n / 1e3, a[2] / n / 1e3, a[3] / n / 1e3, a[4] / n / 1e3, a[5] / n / 1e3, (double)(hi - lo) / (n - 1) / 1e3);
++            }
++        }
++    }
++}
++
++// prefill: the RAM experts this chunk routes to are copied (pinned staging, rounds of stage_cap_ bytes) to GPU0 and computed by the
++// same expert kernels as the resident ones; their rows land in xs0.y, where finish() reads every pair this card answers
++bool PeerExperts::run_staged(int slot, int T, const int32_t* d_ids0, ExpertScratch& xs0, cudaStream_t st0, float clamp, const uint8_t* d_e8p0) {
++    if (!d_stage_ || !d_e8p0 || T < stage_min_t_) return false;
++    const size_t np = (size_t)T * 10;
++    PCK_FATAL(cudaMemcpyAsync(h_ids_, d_ids0, np * 4, cudaMemcpyDeviceToHost, st0));
++    PCK_FATAL(cudaStreamSynchronize(st0));
++    const uint8_t* own = h_owner_.data() + (size_t)slot * (size_t)n_exp_;
++    std::vector<char> want((size_t)n_exp_, 0);
++    std::vector<int> list;
++    for (size_t p = 0; p < np; ++p) {
++        const int e = h_ids_[p];
++        if (e < 0 || e >= n_exp_ || own[e] != 2 || want[(size_t)e]) continue;
++        want[(size_t)e] = 1;
++        list.push_back(e);
++    }
++    if (pc_on_) {  // the cached experts this chunk uses stay
++        const uint32_t tk = pc_tick_.load();
++        for (size_t p = 0; p < np; ++p) {
++            const int e = h_ids_[p];
++            if (e < 0 || e >= n_exp_) continue;
++            const int32_t cs = pc_g_slot_[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++            if (cs >= 0) pc_last_[(size_t)cs] = tk;
++        }
++    }
++    if (list.empty()) return true;
++    static uint64_t staged_n = 0, staged_bytes = 0, chunks = 0;
++    ++chunks;
++    size_t i = 0;
++    while (i < list.size()) {
++        std::fill(h_tabh_.begin(), h_tabh_.end(), ExpDesc{nullptr, 0, 0, 0, 0});
++        size_t used = 0;
++        size_t j = i;
++        pc_nd_ = 0;  // the stream is idle here (synchronised above / at the end of the previous round)
++        for (; j < list.size(); ++j) {
++            const size_t gi = (size_t)slot * (size_t)n_exp_ + (size_t)list[j];
++            const Expert& x = pack_->experts[gi];
++            const size_t sz = ((size_t)x.bytes + 255u) & ~(size_t)255u;
++            if (used + sz > stage_cap_) break;
++            std::memcpy(h_stage_ + used, pack_->map + x.off, x.bytes);
++            uint16_t fl = x.flags;
++            if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++            if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++            ExpDesc d;
++            const int cslot = pc_on_ ? pc_pick_slot(pc_tick_.load()) : -1;
++            if (cslot >= 0) {  // keep it on the card: the next chunks and the decode steps find it there
++                pc_install(cslot, (int32_t)gi, h_stage_ + used, st0);
++                ++pc_bulk_;
++                d.base = pc_base_[(size_t)cslot];
++            } else {
++                PCK_FATAL(cudaMemcpyAsync(d_stage_ + used, h_stage_ + used, x.bytes, cudaMemcpyHostToDevice, st0));
++                d.base = d_stage_ + used;
++            }
++            d.w2off = x.w2off;
++            d.c1 = x.c1;
++            d.c2 = x.c2;
++            d.flags = fl;
++            h_tabh_[(size_t)list[j]] = d;
++            used += sz;
++            ++staged_n;
++            staged_bytes += x.bytes;
++        }
++        if (j == i) { std::fprintf(stderr, "[ncx] peer hybrid: an expert slab does not fit the staging buffer\n"); std::exit(9); }
++        PCK_FATAL(cudaMemcpyAsync(d_tabh_, h_tabh_.data(), (size_t)n_exp_ * sizeof(ExpDesc), cudaMemcpyHostToDevice, st0));
++        set_expert_rows(T);
++        launch_expert_pairs(d_tabh_, d_ids0, nullptr, T * 10, 10, clamp, d_e8p0, xs0, st0);
++        PCK_FATAL(cudaStreamSynchronize(st0));  // the staging buffers are reused by the next round
++        i = j;
++    }
++    if (chunks % (uint64_t)(n_moe_ * 64) == 0)
++        std::fprintf(stderr, "[ncx] peer hybrid prefill: %.1f RAM experts staged per chunk layer, %.1f MiB\n", (double)staged_n / (double)chunks,
++                     staged_bytes / 1048576.0 / (double)chunks);
++    return true;
++}
++
++void PeerExperts::run_cpu(int slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0,
++                          float clamp, const uint8_t* d_e8p0) {
++    if (!has_cpu_ || use_direct(T)) return;  // direct mode: served by cpu_loop()
++    if (run_staged(slot, T, d_ids0, xs0, st0, clamp, d_e8p0)) return;
++    const size_t np = (size_t)T * 10;
++    PCK_FATAL(cudaMemcpyAsync(h_ids_, d_ids0, np * 4, cudaMemcpyDeviceToHost, st0));
++    PCK_FATAL(cudaMemcpyAsync(h_lat_, d_lat0, (size_t)T * 768 * 2, cudaMemcpyDeviceToHost, st0));
++    static double t_sync = 0, t_cpu = 0;
++    static uint64_t n_layers = 0, n_hit_layers = 0;
++    const auto tp0 = std::chrono::steady_clock::now();
++    PCK_FATAL(cudaStreamSynchronize(st0));
++    const auto tp1 = std::chrono::steady_clock::now();
++    t_sync += std::chrono::duration<double, std::milli>(tp1 - tp0).count();
++    ++n_layers;
++    if (n_layers % (uint64_t)(n_moe_ * 200) == 0)
++        std::fprintf(stderr, "[ncx] peer hybrid stats: per token (T=%d) %.2f CPU pairs in %.2f layers, wait %.2f ms, CPU %.2f ms\n", T,
++                     (double)cpu_calls_ * n_moe_ / (double)n_layers, (double)n_hit_layers * n_moe_ / (double)n_layers, t_sync * n_moe_ / (double)n_layers,
++                     t_cpu * n_moe_ / (double)n_layers);
++    ++cpu_steps_;
++    const uint8_t* own = h_owner_.data() + (size_t)slot * (size_t)n_exp_;
++    std::vector<NcxCpuExpertJob> jobs;
++    std::vector<char> row_done((size_t)T, 0);
++    int n = 0;
++    for (size_t p = 0; p < np; ++p) {
++        const int e = h_ids_[p];
++        if (e < 0 || e >= n_exp_ || own[e] != 2) continue;
++        const size_t t = p / 10;
++        if (!row_done[t]) {
++            for (int j = 0; j < 768; ++j) h_zf_[t * 768 + (size_t)j] = bf16_to_float(h_lat_[t * 768 + (size_t)j]);
++            row_done[t] = 1;
++        }
++        const Expert& x = pack_->experts[(size_t)slot * (size_t)n_exp_ + (size_t)e];
++        uint16_t fl = x.flags;
++        if (x.c1 == C_MXFP4) fl &= (uint16_t)~1u;
++        if (x.c2 == C_MXFP4) fl &= (uint16_t)~2u;
++        NcxCpuExpertJob j;
++        j.slab = pack_->map + x.off;
++        j.w2off = x.w2off;
++        j.c1 = x.c1;
++        j.c2 = x.c2;
++        j.flags = fl;
++        j.z = h_zf_.data() + t * 768;
++        j.zh = nullptr;
++        j.y = h_ycpu_ + (size_t)n * 768;
++        jobs.push_back(j);
++        h_cpidx_[n] = (int32_t)p;
++        ++n;
++    }
++    if (n == 0) return;
++    cpu_calls_ += (uint64_t)n;
++    ++n_hit_layers;
++    const auto tc0 = std::chrono::steady_clock::now();
++    ((NcxCpuExpertPool*)cpool_)->run(jobs.data(), n);
++    t_cpu += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - tc0).count();
++    PCK_FATAL(cudaMemcpyAsync(d_ycpu_, h_ycpu_, (size_t)n * 768 * 4, cudaMemcpyHostToDevice, st0));
++    PCK_FATAL(cudaMemcpyAsync(d_cpidx_, h_cpidx_, (size_t)n * 4, cudaMemcpyHostToDevice, st0));
++    launch_scatter_rows(d_ycpu_, d_cpidx_, n, xs0.y, st0);
++}
++
+ void PeerExperts::finish(int slot, int T, const int32_t* d_ids0, const float* d_wts0, const ExpertScratch& xs0, __nv_bfloat16* d_z_out,
+                          cudaStream_t st0) {
+     if (use_direct(T)) {
+         Mailbox* mb0 = nullptr;
+         PCK_FATAL(cudaHostGetDevicePointer((void**)&mb0, mb_, 0));
+-        k_pm_combine<<<T, 256, 0, st0>>>(mb0, d_c0_, xs0.y, d_ids0, d_wts0, d_own1_ + (size_t)slot * n_exp_, 10, d_z_out);
++        k_pm_combine<<<T, 256, 0, st0>>>(mb0, d_c0_, xs0.y, d_ids0, d_wts0, (has_cpu_ ? d_own2_ : d_own1_) + (size_t)slot * n_exp_, 10, d_z_out, has_cpu_ ? 1 : 0);
+         k_pm_inc<<<1, 1, 0, st0>>>(d_c0_);
+         if (timing_ && tev_[1][slot]) cudaEventRecord(tev_[1][slot], st0);
+         return;
+diff --git a/engine/src/nemochonk/ncx/ncx_peer.hpp b/engine/src/nemochonk/ncx/ncx_peer.hpp
+index da8fbee..6955f94 100644
+--- a/engine/src/nemochonk/ncx/ncx_peer.hpp
++++ b/engine/src/nemochonk/ncx/ncx_peer.hpp
+@@ -17,8 +17,12 @@
+ #include <cuda_bf16.h>
+ #include <cuda_runtime.h>
+ 
++#include <atomic>
++#include <deque>
++#include <mutex>
+ #include <cstdint>
+ #include <string>
++#include <thread>
+ #include <vector>
+ 
+ #include "ncx_kernels.hpp"
+@@ -27,8 +31,10 @@
+ namespace ncx {
+ 
+ struct PeerPlan {
+-    std::vector<uint8_t> owner;  // [n_moe * n_experts] -> 0 primary, 1 peer
++    std::vector<uint8_t> owner;  // [n_moe * n_experts] -> 0 primary, 1 peer, 2 host RAM (computed by the CPU)
+     uint64_t bytes[2] = {0, 0};
++    uint64_t cpu_bytes = 0;      // bytes of the experts left in host RAM (the coldest ones, when the two cards cannot hold all)
++    size_t n_cpu = 0;
+     double heat[2] = {0, 0};     // summed prior heat of each card (mean over layers of the per-layer share)
+     double share0 = 0;           // achieved heat share of the primary, mean over layers
+     double worst_layer_share0_err = 0;
+@@ -64,6 +70,10 @@ public:
+     // 2) on st0: this card's own pairs (the engine passes its scratch / e8p table)
+     void run_local(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, float clamp, const uint8_t* d_e8p0,
+                    ExpertScratch& xs0, cudaStream_t st0);
++    // 2b) hybrid plan only: pairs of the experts left in host RAM are computed by the CPU and written into this card's rows
++    bool has_cpu() const { return has_cpu_; }
++    void run_cpu(int moe_slot, int T, const int32_t* d_ids0, const __nv_bfloat16* d_lat0, ExpertScratch& xs0, cudaStream_t st0,
++                 float clamp = 0.f, const uint8_t* d_e8p0 = nullptr);
+     // 3) on st0 when the routed output is needed: wait for the peer rows and combine (bit-identical order to the single GPU path)
+     void finish(int moe_slot, int T, const int32_t* d_ids0, const float* d_wts0, const ExpertScratch& xs0, __nv_bfloat16* d_z_out,
+                 cudaStream_t st0);
+@@ -73,7 +83,7 @@ public:
+     // (the PR engine's STRATA_PEER_DIRECT_SIGNAL idea). begin_token() launches the peer card's graph for the whole token and must
+     // be called once at the start of every forward() before the first dispatch(); it does nothing when use_direct(T) is false.
+     bool use_direct(int T) const { return direct_ && T <= kDirectMaxT; }
+-    void begin_token(int T, float clamp);
++    void begin_token(int T, float clamp, cudaStream_t st0 = nullptr, int upto = 0);
+     static constexpr int kDirectMaxT = 8;
+ 
+ private:
+@@ -108,6 +118,73 @@ private:
+     bool merge_recorded_ = false;
+     bool inited_ = false;
+     size_t sz_ids_ = 0, sz_lat_ = 0, sz_y_ = 0;
++    // hybrid plan: experts in host RAM
++    bool has_cpu_ = false;
++    const Pack* pack_ = nullptr;
++    std::vector<uint8_t> h_owner_;
++    void* cpool_ = nullptr;       // NcxCpuExpertPool
++    int32_t* h_ids_ = nullptr;    // pinned [T*10]
++    uint16_t* h_lat_ = nullptr;   // pinned [T*768] bf16
++    float* h_ycpu_ = nullptr;     // pinned [T*10, 768]
++    int32_t* h_cpidx_ = nullptr;  // pinned [T*10]
++    float* d_ycpu_ = nullptr;
++    int32_t* d_cpidx_ = nullptr;
++    std::vector<float> h_zf_;
++    uint64_t cpu_calls_ = 0, cpu_steps_ = 0;
++    uint8_t* d_own2_ = nullptr;   // [n_moe * n_exp] 0 primary, 1 peer, 2 host RAM (direct-mode combine)
++    std::thread cpu_thread_;
++    std::atomic<bool> cpu_stop_{false};
++    void cpu_loop();
++    std::vector<uint32_t> h_use_;  // [n_moe * n_exp] picks seen in direct mode
++    // prefill of the hybrid plan: the RAM experts a chunk uses are copied to this card in rounds and computed there
++    uint8_t* d_stage_ = nullptr;   // device staging, stage_cap_ bytes
++    uint8_t* h_stage_ = nullptr;   // pinned host staging, same size
++    size_t stage_cap_ = 0;
++    ExpDesc* d_tabh_ = nullptr;    // [n_exp] descriptors of the staged experts of one layer (nullptr = not staged)
++    std::vector<ExpDesc> h_tabh_;
++    int stage_min_t_ = 16;         // chunks of at least this many rows use the staging path
++    bool run_staged(int slot, int T, const int32_t* d_ids0, ExpertScratch& xs0, cudaStream_t st0, float clamp, const uint8_t* d_e8p0);
++    void save_use();
++    // DualGPU, hybrid plan: promotion cache. A RAM expert in use is copied to a slot on this card (the CPU answers its first use in a decode
++    // step; a prefill chunk copies the ones it routes to), the least recently used slot gives way. Slots: a small dedicated block
++    // (NCX_PEER_PROMOTE_MIB, default 128; 0 = cache off) and the tails of the KV buffers the context has not reached yet
++    // (pc_add_region; NCX_PEER_PROMOTE_KV=0 turns those off): a slot is given back before the context grows into it.
++    uint8_t* d_pc_ = nullptr;        // dedicated block on dev0
++    uint8_t* h_pcs_ = nullptr;       // pinned staging of the decode path, kPcStage slabs
++    uint8_t* h_pcsmall_ = nullptr;   // pinned: descriptors + owner bytes of the pending table updates
++    size_t pc_slot_bytes_ = 0;
++    int pc_slots_ = 0;
++    bool pc_on_ = false;
++    static constexpr int kPcStage = 8;
++    static constexpr int kPcDesc = 8192;
++    std::atomic<int> pc_stage_state_[kPcStage];  // 0 free, 1 filling, 2 ready, 3 uploading (freed at the next apply)
++    int32_t pc_stage_g_[kPcStage] = {};
++    struct PcRegion { uint8_t* base; size_t bytes, row_bytes; };
++    std::vector<PcRegion> pc_regions_;
++    std::vector<uint8_t*> pc_base_;    // slot -> device address
++    std::vector<int32_t> pc_minrow_;   // slot -> first context row it overlaps (INT32_MAX: dedicated)
++    std::vector<int32_t> pc_slot_g_;   // slot -> expert (-1 free)
++    std::vector<int32_t> pc_g_slot_;   // expert -> slot, -1 none, -2 requested
++    std::vector<uint32_t> pc_last_;    // slot -> tick of its last use
++    std::atomic<uint32_t> pc_tick_{0};
++    int32_t pc_frontier_ = 0;          // rows of context the running forward writes up to
++    int pc_nd_ = 0;
++    std::mutex pc_mu_;
++    std::deque<int32_t> pc_req_;
++    std::thread pc_thread_;
++    uint64_t pc_promoted_ = 0, pc_dropped_ = 0, pc_evicted_ = 0, pc_bulk_ = 0;
++    int pc_min_age_ = 32, pc_per_token_ = 2, pc_guard_rows_ = 1024;
++    void pc_init(const Pack& pack, const PeerPlan& plan);
++    void pc_loop();
++    void pc_apply(cudaStream_t st0, int upto);
++    int pc_pick_slot(uint32_t tick);
++    void pc_install(int slot, int32_t g, const uint8_t* h_src, cudaStream_t st0);
++    void pc_demote(int slot, cudaStream_t st0);
++public:
++    size_t pc_reserve_ = 0;  // bytes of this card other parts allocate after the experts (draft layer, vision, engine reserve)
++    void pc_set_reserve(size_t b) { pc_reserve_ = b; }
++    void pc_add_region(void* base, size_t bytes, size_t row_bytes) { pc_regions_.push_back({(uint8_t*)base, bytes, row_bytes}); }
++    int pc_used() const { int n = 0; for (int32_t g : pc_slot_g_) n += g >= 0; return n; }
+ };
+ 
+ }  // namespace ncx
+diff --git a/engine/src/nemochonk/ncx/ncx_peer_engine.inc b/engine/src/nemochonk/ncx/ncx_peer_engine.inc
+index f55d940..1661292 100644
+--- a/engine/src/nemochonk/ncx/ncx_peer_engine.inc
++++ b/engine/src/nemochonk/ncx/ncx_peer_engine.inc
+@@ -89,6 +89,13 @@ void Engine::setup_experts_peer() {
+         one_card("the experts do not fit the two cards");
+         return;
+     }
++    peer->pc_set_reserve(reserve0);
++    if (!kv_elastic)  // DualGPU: the part of the KV buffers the context has not reached holds RAM experts in use (promotion cache)
++        for (auto& l : L) if (l.mixer == 2 && l.dsa.kc) {
++            peer->pc_add_region(l.dsa.kc, (size_t)max_ctx * ATT_HD * 2, (size_t)ATT_HD * 2);
++            peer->pc_add_region(l.dsa.vc, (size_t)max_ctx * ATT_HD * 2, (size_t)ATT_HD * 2);
++            peer->pc_add_region(l.dsa.ikc, (size_t)max_ctx * IDX_HD * 2, (size_t)IDX_HD * 2);
++        }
+     ncx::ExpDesc* d_tab0 = nullptr;
+     if (!peer->load_shards(pack, pp, d_tab0, err)) { std::fprintf(stderr, "[ncx] peer: %s\n", err.c_str()); std::exit(8); }
+     CK(cudaSetDevice(0));
+diff --git a/engine/src/nemochonk/ncx/ncx_serve.inc b/engine/src/nemochonk/ncx/ncx_serve.inc
+index 42606e3..bc75a54 100644
+--- a/engine/src/nemochonk/ncx/ncx_serve.inc
++++ b/engine/src/nemochonk/ncx/ncx_serve.inc
+@@ -302,6 +302,29 @@ static int ncx_sample(const std::vector<float>& lg, float temp, float top_p, flo
+     return idx[0];
+ }
+ 
++// DualGPU: the same draw as ncx_sample from the candidates the GPU kept (every logit within the cut of the row's best)
++static int ncx_sample_cands(const int32_t* ids, const float* vals, int n, float temp, float top_p, float min_p, int top_k, std::mt19937_64& rng) {
++    static thread_local std::vector<int> ord;
++    ord.resize((size_t)n);
++    for (int i = 0; i < n; ++i) ord[(size_t)i] = i;
++    std::sort(ord.begin(), ord.end(), [&](int a, int b) { return vals[a] > vals[b] || (vals[a] == vals[b] && ids[a] < ids[b]); });
++    if (top_k > 0) n = std::min(n, top_k);
++    static thread_local std::vector<double> p;
++    p.resize((size_t)n);
++    const double mx = vals[ord[0]];
++    double sum = 0;
++    for (int i = 0; i < n; ++i) { p[(size_t)i] = std::exp((vals[ord[(size_t)i]] - mx) / temp); sum += p[(size_t)i]; }
++    for (int i = 0; i < n; ++i) p[(size_t)i] /= sum;
++    int keep = n;
++    if (min_p > 0) { for (int i = 0; i < n; ++i) if (p[(size_t)i] < min_p * p[0]) { keep = i; break; } }
++    if (top_p < 1.0f) { double c = 0; for (int i = 0; i < keep; ++i) { c += p[(size_t)i]; if (c >= top_p) { keep = i + 1; break; } } }
++    double tot = 0;
++    for (int i = 0; i < keep; ++i) tot += p[(size_t)i];
++    double r = std::uniform_real_distribution<double>(0.0, tot)(rng), c = 0;
++    for (int i = 0; i < keep; ++i) { c += p[(size_t)i]; if (r <= c) return ids[ord[(size_t)i]]; }
++    return ids[ord[0]];
++}
++
+ static std::string ncx_pct_decode(const std::string& s) {
+     std::string o;
+     for (size_t i = 0; i < s.size(); ++i) {
+@@ -456,6 +479,27 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+         cks.push_back(std::move(c));
+     };
+ 
++    struct VisEnt { uint64_t h, b; std::vector<uint16_t> emb; int gh, gw; uint64_t used; };
++    std::vector<VisEnt> vcache;  // DualGPU: encoded pictures by file bytes (the server writes a new file per request), 32 kept
++    auto ncx_vis_get = [&](const std::string& pth, uint64_t h, uint64_t b) -> const VisEnt* {  // nullptr after printing ERR
++        if (h || b) for (auto& v : vcache) if (v.h == h && v.b == b) { v.used = ++clock; return &v; }
++        std::vector<float> chw;
++        int ih = 0, iw = 0, gh = 0, gw = 0;
++        std::string verr;
++        std::vector<uint16_t> emb;
++        if (!vis || !ncx_load_image_rgb(pth, 0, 0, chw, &ih, &iw) || !vis->encode(chw.data(), ih, iw, emb, gh, gw, verr)) {
++            std::printf("ERR image_failed %s\n", verr.c_str());
++            return nullptr;
++        }
++        if (!(h || b)) { static VisEnt tmp; tmp = VisEnt{0, 0, std::move(emb), gh, gw, 0}; return &tmp; }  // file not hashed: not cached
++        if (vcache.size() >= 32) {
++            size_t v = 0;
++            for (size_t i = 1; i < vcache.size(); ++i) if (vcache[i].used < vcache[v].used) v = i;
++            vcache.erase(vcache.begin() + (long)v);
++        }
++        vcache.push_back(VisEnt{h, b, std::move(emb), gh, gw, ++clock});
++        return &vcache.back();
++    };
+     uint64_t gen_seq = 0;
+     for (;;) {
+         std::string line;
+@@ -535,6 +579,30 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+                     req_img_b[k] = 0;
+                 }
+             }
++            // DualGPU: the server writes one [IMG] per picture (our chat template): each becomes its picture's own layout (rows of [IMG],
++            // [IMG_BREAK], [IMG_END]) before the prefix match, so the tokens are the same as when the full layout is sent. Encoded pictures are
++            // kept by file bytes (vcache, 32), so a later step of the same chat does not encode them again.
++            size_t n10 = 0, n13 = 0;
++            for (int t : ids) { n10 += (t == 10); n13 += (t == 13); }
++            if (n13 == 0 && n10 == image_paths.size()) {
++                std::vector<int> grown;
++                grown.reserve(ids.size() + 4096);
++                size_t k = 0;
++                bool bad = false;
++                for (int t : ids) {
++                    if (t == 10) {
++                        const VisEnt* v = ncx_vis_get(image_paths[k], req_img_h[k], req_img_b[k]);
++                        if (!v) { bad = true; break; }
++                        std::vector<int> lay, er;
++                        ncx_vision_image_tokens(v->gh, v->gw, lay, er);
++                        grown.insert(grown.end(), lay.begin(), lay.end());
++                        ++k;
++                    } else grown.push_back(t);
++                }
++                if (bad) { std::fflush(stdout); continue; }
++                if ((int)grown.size() >= e.max_ctx) { std::printf("ERR prompt_exceeds_ctx\n"); std::fflush(stdout); continue; }
++                ids.swap(grown);
++            }
+         }
+         if (prefix_cache) {
+             for (auto& c : cks) {
+@@ -572,18 +640,11 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             size_t total_new = 0;
+             bool bad = false;
+             for (size_t k = img_skip; k < image_paths.size(); ++k) {
+-                std::vector<float> chw;
+-                int ih = 0, iw = 0, gh = 0, gw = 0;
+-                std::string verr;
+-                std::vector<uint16_t> emb;
+-                if (!ncx_load_image_rgb(image_paths[k], 0, 0, chw, &ih, &iw) || !vis->encode(chw.data(), ih, iw, emb, gh, gw, verr)) {
+-                    std::printf("ERR image_failed %s\n", verr.c_str());
+-                    bad = true;
+-                    break;
+-                }
+-                const int nt = gh * gw;
++                const VisEnt* v = ncx_vis_get(image_paths[k], req_img_h[k], req_img_b[k]);  // DualGPU: encoded-picture cache
++                if (!v) { bad = true; break; }
++                const int nt = v->gh * v->gw;
+                 total_new += (size_t)nt;
+-                all.insert(all.end(), emb.begin(), emb.end());
++                all.insert(all.end(), v->emb.begin(), v->emb.end());
+                 new_live_imgs.push_back(NcxImgSig{req_img_h[k], req_img_b[k], nt});
+             }
+             if (bad) { std::fflush(stdout); continue; }
+@@ -691,10 +752,24 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             continue;
+         }
+         // ---- decode ----
++        static const bool gpu_cands = !std::getenv("NCX_SAMPLE_CPU");
++        const float cand_cut = 20.f * std::max(temp, 0.05f);
++        auto sample_row = [&](int r) -> int {  // row r of the logits; its candidates were fetched by row_cands
++            const int cnt = e.h_cand_cnt[r];
++            if (cnt < 1 || cnt > Engine::CAND_CAP) {  // a flat row: the full copy and sort
++                CK(cudaMemcpy(row.data(), e.d_logits + (size_t)r * VOCAB, (size_t)VOCAB * 4, cudaMemcpyDeviceToHost));
++                return ncx_sample(row, temp, top_p, min_p, top_k, rng);
++            }
++            return ncx_sample_cands(e.h_cand_ids.data() + (size_t)r * Engine::CAND_CAP, e.h_cand_val.data() + (size_t)r * Engine::CAND_CAP, cnt, temp, top_p, min_p, top_k, rng);
++        };
+         auto pick = [&]() -> int {
+             if (temp <= 0.f) return e.argmax_row0();
+-            CK(cudaMemcpy(row.data(), e.d_logits, (size_t)VOCAB * 4, cudaMemcpyDeviceToHost));
+-            return ncx_sample(row, temp, top_p, min_p, top_k, rng);
++            if (!gpu_cands) {
++                CK(cudaMemcpy(row.data(), e.d_logits, (size_t)VOCAB * 4, cudaMemcpyDeviceToHost));
++                return ncx_sample(row, temp, top_p, min_p, top_k, rng);
++            }
++            e.row_cands(1, cand_cut, false);
++            return sample_row(0);
+         };
+         int next = pick();
+         int gen_cnt = 0;
+@@ -704,7 +779,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+         unsigned long long mtp_drafted = 0, mtp_accepted = 0, mtp_used = 0, mtp_cycles = 0, mtp_emitted = 0;
+         // Speculative decode (greedy only): drafts from the client's predicted output and from the history, verified in one window.
+         // Lossless: the output is what plain decoding gives (row-invariant kernels; CPU experts are off while this runs).
+-        if (temp <= 0.f && g_serve_spec) {
++        static const bool spec_sampled = !std::getenv("NCX_SPEC_GREEDY_ONLY");  // DualGPU: drafts are verified under sampling too (a draft is kept when the model's own draw is that token)
++        if (g_serve_spec && (temp <= 0.f || (spec_sampled && gpu_cands))) {
+             static Spec2* sp = nullptr;  // costs and acceptance estimates carry over from request to request
+             if (!sp) sp = new Spec2(e);
+             Spec2& S = *sp;
+@@ -725,6 +801,7 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+                 }
+             }
+             S.set_prediction(pred);
++            if (temp > 0.f) { S.sample = sample_row; S.sample_cut = cand_cut; } else S.sample = nullptr;
+             S.begin(ids, next);
+             if (mtp_live) e.mtp_note_tokens(&next, 1);
+             const bool cpu_prev = e.cpu_experts_on;
+@@ -758,6 +835,8 @@ static int run_serve_ncx(Engine& e, int tmax, bool prefix_cache, int max_ckpts,
+             mtp_cycles = S.st.plain + S.st.used[0] + S.st.used[1] + S.st.used[2];
+             mtp_emitted = S.st.emitted;
+             next = -1;
++            std::fprintf(stderr, "[ncx] spec cost: window ms T1 %.2f T2 %.2f T3 %.2f T4 %.2f T5 %.2f, mtp draft %.2f ms, draft %.0f ms + verify %.0f ms in all (temp %.2f)\n", S.cw[1], S.cw[2], S.cw[3], S.cw[4],
++                         S.cw[5], S.mtp_draft_ms, 1e3 * S.st.t_draft, 1e3 * S.st.t_verify, (double)temp);
+             if (gen_cnt >= max_new && std::strcmp(finish, "stop") != 0 && std::strcmp(finish, "stopped") != 0) finish = "length";
+         }
+         while (next >= 0 && gen_cnt < max_new) {
+diff --git a/engine/src/nemochonk/ncx/ncx_spec2.inc b/engine/src/nemochonk/ncx/ncx_spec2.inc
+index 1284abf..6ea43f9 100644
+--- a/engine/src/nemochonk/ncx/ncx_spec2.inc
++++ b/engine/src/nemochonk/ncx/ncx_spec2.inc
+@@ -242,6 +242,8 @@ struct Spec2 {
+         double t_draft = 0, t_verify = 0;
+     } st;
+ 
++    float sample_cut = 20.f;
++    std::function<int(int)> sample;  // DualGPU: temperature > 0: the token sampled from row i of the window (rows are asked in order, never past the first rejected draft)
+     explicit Spec2(Engine& eng) : e(eng) {
+         cfg.mtp_gate = e.acfg.spec_gate;  // per-class policy (ncx_arch.hpp); the env overrides below win
+         cfg.rho0 = e.acfg.spec_rho0;
+@@ -668,8 +670,52 @@ static int spec2_cycle(Spec2& S, int y_cur, int budget, std::vector<int>& emitte
+         e.logits(0, K + 1);
+         e.argmax_rows(K + 1, am);
+     }
++    const bool sampling = (bool)S.sample;
++    if (sampling) {  // each row's token is drawn from the model's own distribution, in order; a draft is kept when the draw is that token (exactly plain sampling)
++        e.row_cands(K + 1, S.sample_cut, true);
++        for (int j = 0; j <= K; ++j) {
++            am[j] = S.sample(j);
++            if (j < K && am[j] != chain[(size_t)j]) break;
++        }
++    }
+     int n_acc = 0;
+-    while (n_acc < K && am[n_acc] == chain[(size_t)n_acc]) ++n_acc;
++    {
++        // lenient acceptance (NCX_SPEC_LENIENT=<logit margin>): a draft within the margin of the row's best token is kept. Guards: after a kept
++        // draft that was not the best token the next NCX_SPEC_LENIENT_COOLDOWN tokens must be the best one, and no lenient draft may complete a
++        // 4-token sequence already written in this answer.
++        static const float len_margin = std::getenv("NCX_SPEC_LENIENT") ? (float)std::atof(std::getenv("NCX_SPEC_LENIENT")) : 0.f;
++        static const int len_cool = std::getenv("NCX_SPEC_LENIENT_COOLDOWN") ? std::atoi(std::getenv("NCX_SPEC_LENIENT_COOLDOWN")) : 2;
++        static std::vector<int> len_hist;
++        static int len_since = 1000;
++        static uint64_t len_kept = 0, len_seen = 0;
++        if (S.st.cycles <= 1) { len_hist.clear(); len_since = 1000; }
++        auto would_repeat = [&](int tok) {
++            const size_t n = 4;
++            if (len_hist.size() < n) return false;
++            const size_t tail = len_hist.size() - (n - 1);
++            for (size_t p = 0; p + n <= len_hist.size(); ++p)
++                if (len_hist[p + n - 1] == tok && std::equal(len_hist.begin() + p, len_hist.begin() + p + n - 1, len_hist.begin() + tail)) return true;
++            return false;
++        };
++        float lg[8] = {}, mx[8] = {};
++        const bool lenient = len_margin > 0.f && K > 0 && src == 2 && !sampling;
++        if (lenient) e.row_vals(K, chain.data(), lg, mx);
++        while (n_acc < K) {
++            const int tok = chain[(size_t)n_acc];
++            const bool best = am[n_acc] == tok;
++            bool keep = best;
++            if (!best && lenient && tok != EOS && len_since >= len_cool && lg[n_acc] >= mx[n_acc] - len_margin && !would_repeat(tok)) keep = true;
++            if (!keep) break;
++            if (lenient) { ++len_seen; if (!best) ++len_kept; }
++            len_since = best ? len_since + 1 : 0;
++            len_hist.push_back(tok);
++            ++n_acc;
++        }
++        len_hist.push_back(am[n_acc]);  // the bonus token of this cycle
++        ++len_since;
++        if (len_hist.size() > 4096) len_hist.erase(len_hist.begin(), len_hist.begin() + 2048);
++        if (lenient && (S.st.cycles % 200) == 0) std::fprintf(stderr, "[ncx] spec lenient: %llu of %llu kept drafts were not the best token\n", (unsigned long long)len_kept, (unsigned long long)len_seen);
++    }
+     // an accepted draft that is an EOS ends the answer there; and no more than the budget may be committed: roll the state back to that row, so the engine state
+     // (position, recurrent state) is exactly what a plain run has at the end (the EOS is never fed). The bonus is am[n_acc] == that draft.
+     for (int j = 0; j < n_acc; ++j) if (chain[(size_t)j] == EOS) { n_acc = j; break; }

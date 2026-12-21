@@ -1,0 +1,28 @@
+{
+ "exe": "D:/DualGPU/kernel/strata-nemochonk-0187-hybrid/strata-nemochonk.exe",
+ "args": [
+  "--model",
+  "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Compact.strata",
+  "--ctx",
+  "131072",
+  "--peer-device",
+  "1",
+  "--tmax",
+  "512"
+ ],
+ "cwd": "D:/DualGPU/kernel/strata-control-0185",
+ "tokenizer": "D:/DualGPU/models/nemochonk-strata/serve-tokenizer",
+ "model_name": "nemochonk-nano-95b-a7b",
+ "log": "D:/DualGPU/results/logs/nemochonk-0236-q-128k-len4.log",
+ "cuda": 12,
+ "note": "Strata 0.2.36 engine 0.1.87 + our hybrid two-card patch (kernel/patches/strata-0236-nemochonk-peer-hybrid.patch)",
+ "nemochonk_vision": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata",
+ "nemochonk_vision_device": "cpu",
+ "nemochonk_dmtp5": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+ "env": {
+  "NCX_PEER_HEAT": "D:/DualGPU/models/nemochonk-strata/compact-use.bin",
+  "NCX_ELASTIC_KV": "0",
+  "NCX_SPEC_LENIENT": "4",
+  "NCX_MTP_DEPTH": "2"
+ }
+}
