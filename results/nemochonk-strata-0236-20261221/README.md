@@ -84,3 +84,20 @@ Launcher: preset nemochonk-0236-fast-256k (configs/strata/nemochonk-hybrid-0236-
 
 Launcher default is now nemochonk-0236-fast-512k (configs/strata/nemochonk-hybrid-0236-fast-512k.json); the 256K fast preset and
 the old 0.2.35 presets stay. Hard suite was run at 256K only (97).
+
+## Ultra pack (NemoChonk-Nano-95B-A7B-Ultra.strata, 47.2 GiB, sha256 ee07f145...eb1c), fast setup, margin 1
+
+speed-ultra.txt, speed-ultra-ram1.txt, test-0236-ultra-*.json. 256K: 6,124 experts (17.24 GiB) in RAM; 512K: 6,947 (19.71 GiB).
+
+| Setup | Reading 1.5K / 8K / 30K | Code | Prose | Reasoning | Short |
+|---|---|---|---|---|---|
+| Ultra 256K | 608 / 1,202 / 1,103 | 70-77 | 65-68 | 111-125 | 86-87 |
+| Ultra 512K | 595 / 1,327 / 1,290 | 67-68 | 74 | 109-124 | 89-92 |
+| Ultra 512K, RAM held once (fix below) | 592 / 1,346 / 1,241 | 70 | 63-81 | 120-121 | 93-102 |
+| Compact 512K (default) | 749 / 1,631 / 1,614 | 94-106 | 93-95 | 126-135 | 117 |
+
+## Fix: RAM experts held once (kernel/patches/strata-0236-nemochonk-hybrid-ram-once.patch, engine strata-nemochonk-0187-hybrid-pf-ram1)
+
+The fast-prefill pinned copy was filled from the file view and the CPU decode kept reading the view, so the RAM experts were in memory twice.
+Now the pinned memory is filled with ReadFile and the CPU path reads it (ram_src). Ultra 512K: RAM available after load 5.8 -> 25.2 GB,
+engine working set 42.9 -> 23.5 GB, pinned fill 88 s -> 26 s, load 376 -> 310 s; speed unchanged (table above).
