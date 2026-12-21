@@ -48,3 +48,16 @@ GSQ-RCO Q4_K_S + BF16 table, DFlash2, the 12 switches set to 0 (`test-qwen4-a450
 
 Not done: a full (all sections) run with the fix, a repeat of the 100, which of the 12 switches matter one by one,
 UD-Q4_K_XL + BF16 table with the fix.
+
+## Speed options for UD-Q4_K_XL with the fix (2026-12-22, 0.1.89, 12 switches off, Q8 table, temp 0 / 0.7, tok/s)
+
+| Setup | Reading code | Code | Prose | Reasoning | Coding |
+|---|---|---|---|---|---|
+| A4500, MTP draft 3 (baseline) | 2,882 | 123.8-127.4 | 119.3-127.5 | 144.1-177.4 | 100 at 152.2 |
+| S1: A4500, DFlash2 | 2,867 | 114.1-131.8 / 112.5-121.3 | 115.2-116.8 / 101.8-113.1 | 228.3-237.8 / 232.5-236.8 | |
+| S2: A4500, MTP draft 4, 4-bit drafter | 2,863 | 123.1-126.7 / 116.2-119.1 | 117.7-118.5 / 107.8-111.7 | 171.4-172.7 / 162.7-173.6 | |
+| S3: A4500 + V100 peer tier, MTP draft 3 | 2,382 | 148.2-148.3 / 125.2-141.5 | 124.5-127.1 / 119.9-121.4 | 182.1-182.8 / 177.3-179.3 | |
+| **S4: A4500 + V100 peer tier, DFlash2** | 2,383 | **159.2-167.9** / 122.6-130.7 | 117.9-123.4 / 106.7-111.1 | **242.5-244.9** / 226.4-227.3 | **100 at 177.3** |
+
+S3/S4: `--peer-device 1` puts the 4,237 experts the A4500 cannot hold on the V100 (8.29 GiB): 10,240 of 10,240 on the GPUs.
+Preset: `strata-0237-ud-q4kxl-both-exact-dflash2-1m` (`configs/strata/qwen4-both-ud-q4kxl-0237-exact-dflash2-1m.json`).

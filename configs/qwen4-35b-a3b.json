@@ -1144,6 +1144,19 @@
       "bench": "Hard suite 94.6 reasoning on (coding 75.0); writing 64-90 tok/s, reading 1,236-2,021 t/s; PC RAM peak 57.5 GB (RAM-bound)"
     },
     {
+      "name": "strata-0237-ud-q4kxl-both-exact-dflash2-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-both-ud-q4kxl-0237-exact-dflash2-1m.json",
+          ""
+        ]
+      ],
+      "summary": "Coding 100 (16/16), 118-245 tok/s - A4500 + V100 (all experts on the GPUs), Q4 (UD-Q4_K_XL), Strata 0.2.37 with its 12 new fast switches off, DFlash2, 1M, pictures on V100",
+      "bench": "Coding 16/16 reasoning on at 177 tok/s; writing code 159-168, prose 118-123, reasoning 242-245 tok/s (temp 0.7: 123-131 / 107-111 / 226-227), reading code 2,383 t/s; about 10 GB of PC RAM left free"
+    },
+    {
       "name": "strata-0237-ud-q4kxl-a4500-exact-1m",
       "kernel": "strata-q4-0177",
       "params": [
