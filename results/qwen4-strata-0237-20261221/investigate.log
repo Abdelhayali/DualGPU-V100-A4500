@@ -1,0 +1,50 @@
+23:09:06 A: 0.2.37 UD-Q4_K_XL DFlash2 (loaded), old test conditions (5x, no effort setting)
+  [1] coding    calc                                     RIGHT, 1486 tokens, 187.7 tok/s  (1/1 right so far)
+  [2] coding    regex                                    WRONG, 1060 tokens, 186.0 tok/s  (1/2 right so far)
+  [3] coding    dijkstra_path                            RIGHT, 5083 tokens, 150.2 tok/s  (2/3 right so far)
+  [4] coding    intervals                                RIGHT, 553 tokens, 146.8 tok/s  (3/4 right so far)
+  [5] coding    bigmul                                   RIGHT, 1068 tokens, 170.3 tok/s  (4/5 right so far)
+  [6] coding    lru_ttl                                  RIGHT, 1502 tokens, 163.2 tok/s  (5/6 right so far)
+  [7] coding    topo                                     RIGHT, 496 tokens, 183.5 tok/s  (6/7 right so far)
+  [8] coding    edit                                     RIGHT, 918 tokens, 197.1 tok/s  (7/8 right so far)
+  [9] coding    roman_parse                              RIGHT, 1197 tokens, 147.1 tok/s  (8/9 right so far)
+  [10] coding    days                                     RIGHT, 1184 tokens, 167.2 tok/s  (9/10 right so far)
+  [11] coding    sudoku                                   WRONG, 357 tokens, 206.4 tok/s  (9/11 right so far)
+  [12] coding    trie                                     RIGHT, 700 tokens, 146.0 tok/s  (10/12 right so far)
+  [13] coding    knapsack                                 RIGHT, 599 tokens, 203.5 tok/s  (11/13 right so far)
+  [14] coding    rle                                      WRONG, 623 tokens, 194.5 tok/s  (11/14 right so far)
+  [15] coding    spiral_gen                               RIGHT, 423 tokens, 215.3 tok/s  (12/15 right so far)
+  [16] coding    json_min                                 RIGHT, 1920 tokens, 219.6 tok/s  (13/16 right so far)
+  coding     81.2   (128s)
+  cut off 0 answers
+Traceback (most recent call last):
+  File "D:\DualGPU\tools\eval\run_eval_hard.py", line 458, in <module>
+    main()
+  File "D:\DualGPU\tools\eval\run_eval_hard.py", line 451, in main
+    out.parent.mkdir(exist_ok=True)
+  File "C:\Users\Abdelhay_\AppData\Local\Programs\Python\Python312\Lib\pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'D:\\DualGPU\\tools\\eval\\results\\qwen4-strata-0237-20261221\\hard'
+23:11:16 A done; loading B: 0.2.37 with the old 99.1 config (MTP drafter, Q8 table)
+{"ok": true}
+23:14:36 B ready
+  [1] coding    calc                                     RIGHT, 1379 tokens, 153.3 tok/s  (1/1 right so far)
+  [2] coding    regex                                    WRONG, 601 tokens, 144.6 tok/s  (1/2 right so far)
+  [3] coding    dijkstra_path                            RIGHT, 3730 tokens, 149.1 tok/s  (2/3 right so far)
+  [4] coding    intervals                                RIGHT, 437 tokens, 155.0 tok/s  (3/4 right so far)
+  [5] coding    bigmul                                   RIGHT, 1192 tokens, 158.3 tok/s  (4/5 right so far)
+  [6] coding    lru_ttl                                  RIGHT, 910 tokens, 149.8 tok/s  (5/6 right so far)
+  [7] coding    topo                                     RIGHT, 580 tokens, 146.4 tok/s  (6/7 right so far)
+  [8] coding    edit                                     RIGHT, 829 tokens, 153.9 tok/s  (7/8 right so far)
+  [9] coding    roman_parse                              RIGHT, 1295 tokens, 141.8 tok/s  (8/9 right so far)
+  [10] coding    days                                     RIGHT, 2036 tokens, 161.1 tok/s  (9/10 right so far)
+  [11] coding    sudoku                                   WRONG, 364 tokens, 168.1 tok/s  (9/11 right so far)
+  [12] coding    trie                                     RIGHT, 756 tokens, 163.9 tok/s  (10/12 right so far)
+  [13] coding    knapsack                                 RIGHT, 666 tokens, 154.1 tok/s  (11/13 right so far)
+  [14] coding    rle                                      WRONG, 645 tokens, 159.5 tok/s  (11/14 right so far)
+  [15] coding    spiral_gen                               RIGHT, 685 tokens, 175.5 tok/s  (12/15 right so far)
+  [16] coding    json_min                                 RIGHT, 1740 tokens, 166.2 tok/s  (13/16 right so far)
+  coding     81.2   (131s)
+  cut off 0 answers
+  overall 81.2  gen 156.3 tok/s  -> D:\DualGPU\tools\eval\results\qwen4-strata-0237-20261221\hard\B-0237-ud-oldcfg-5x.json
+23:16:48 B done
