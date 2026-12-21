@@ -27,3 +27,24 @@ The 0.2.33 run counted the same prompt as 40,063 tokens, 0.2.37 as 32,448-32,755
 Runs A and B used the earlier runs' conditions (5x tokens, no reasoning_effort). With `reasoning_effort=xhigh` 0.2.37 was
 worse: UD-Q4_K_XL 4/7 (missed regex, dijkstra_path, bigmul), Q4_K_S 7/9 with the exact setting, 5/7 on engine defaults
 (runs stopped early). Earlier Strata runs of this model range 81.2-93.8, always missing within regex / sudoku / rle / edit / trie.
+
+## Why 0.2.37 scores lower, and the fix (same day)
+
+On sm_86 the old engines print "19 exact speed switches on by default"; 0.1.89 prints "31 speed switches" (not "exact"). The 12 new ones:
+`RTX30_Q4 KQP_CUDA KQP_CUDA_FAST HC_BF16TC K256_CPASYNC PF_GEMM_W8A8 PA_I8_TR DQ_FAST Q8_V70 MMVQ_IL_86Q ATTN_PF UC_SWZ`
+(the log says of one: "W8A8 INT8 Tensor Core path active ... not bit-exact to FP16").
+
+UD-Q4_K_XL, Q8 n-gram table, MTP drafter, A4500, 16 coding tasks, thinking on, 5x tokens, no reasoning_effort:
+
+| Setup | Coding | Missed | Coding tok/s | Reading code tok/s | Writing code tok/s |
+|---|---|---|---|---|---|
+| 0.1.77 (old engine), today | 93.8 | edit | 158.1 | | |
+| 0.1.89 as shipped | 81.2 | regex, sudoku, rle | 156.3 | 3,053 (DFlash2 + BF16 run) | 125.6-131.1 |
+| 0.1.89, `STRATA_PF_GEMM_W8A8=0 STRATA_PA_I8_TR=0 STRATA_RTX30_Q4_EXACT=1` | 93.8 | sudoku | 145.9 | 2,787 | 114.5-117.4 |
+| **0.1.89, the 12 new switches set to 0** (`test-qwen4-a4500-0237-ud-exact19.json`) | **100** | none | 152.2 | 2,882 | 123.8-127.4 |
+
+GSQ-RCO Q4_K_S + BF16 table, DFlash2, the 12 switches set to 0 (`test-qwen4-a4500-0237-q4ks-exact19.json`): reading 2,398 tok/s
+(as shipped 3,838; 0.1.83 2,384), code 119.9-157.5, reasoning 271.1-280.5 tok/s; coding stopped at 10/14 (missed regex, edit, sudoku, rle).
+
+Not done: a full (all sections) run with the fix, a repeat of the 100, which of the 12 switches matter one by one,
+UD-Q4_K_XL + BF16 table with the fix.
