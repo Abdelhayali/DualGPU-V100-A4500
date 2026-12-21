@@ -10905,8 +10905,27 @@
                        "model":  null,
                        "presets":  [
                                        {
+                                           "id":  "nemochonk-0236-fast-512k",
+                                           "name":  "nemochonk-0236-fast-512k: DEFAULT 512K - same engine and settings as the 256K fast preset (hard suite 97 at 256K, 70/72, reasoning medium; not run at 512K) - Strata 0.2.36 hybrid two-card engine + fast prompt reading, DMTP-5 drafts (depth 2, lenient margin 1), pictures on the CPU - prompt reading 750-1,630 tok/s, code 94-106 tok/s, prose 93-95, reasoning 126-135 - A4500 + V100, least-used experts in RAM",
+                                           "kernel":  "strata-nemochonk",
+                                           "kernels":  [
+                                                           "strata-nemochonk"
+                                                       ],
+                                           "bench":  "2026-12-21: the 256K fast preset at 524,288 context: reading 749 / 1,631 / 1,614 tok/s at 1.5K / 8K / 30K, code 94-106, prose 93-95, reasoning 126-135, short 117 tok/s (5-10% slower writing than 256K; promotion cache 1600 slots). See results/nemochonk-strata-0236-20261221.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/nemochonk-hybrid-0236-fast-512k.json",
+                                                              ""
+                                                          ]
+                                                      ],
+                                           "env":  {
+                                                       "NCX_PEER_HEAT":  "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
+                                                   }
+                                       },
+                                       {
                                            "id":  "nemochonk-0236-fast-256k",
-                                           "name":  "nemochonk-0236-fast-256k: DEFAULT 256K - Hard suite 97 (70/72, reasoning medium, 113.9 tok/s) - Strata 0.2.36 hybrid two-card engine + fast prompt reading, DMTP-5 drafts (depth 2, lenient margin 1), pictures on the CPU - prompt reading 1,640-1,670 tok/s, code 101-105 tok/s, prose 99-104, reasoning 140-145 - A4500 + V100, least-used experts in RAM",
+                                           "name":  "nemochonk-0236-fast-256k: 256K - Hard suite 97 (70/72, reasoning medium, 113.9 tok/s) - Strata 0.2.36 hybrid two-card engine + fast prompt reading, DMTP-5 drafts (depth 2, lenient margin 1), pictures on the CPU - prompt reading 1,640-1,670 tok/s, code 101-105 tok/s, prose 99-104, reasoning 140-145 - A4500 + V100, least-used experts in RAM",
                                            "kernel":  "strata-nemochonk",
                                            "kernels":  [
                                                            "strata-nemochonk"

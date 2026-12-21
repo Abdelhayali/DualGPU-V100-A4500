@@ -74,3 +74,13 @@ Rerun 3x each (rerun-fast-2.*): haiku 3/3, chart 2/3. Old default for comparison
 
 Launcher: preset nemochonk-0236-fast-256k (configs/strata/nemochonk-hybrid-0236-fast-256k.json) is the new default; the 0.2.35
 512K preset stays as "OLD DEFAULT".
+
+## Fast setup at 512K (speed-pf-512k.txt, test-0236-pf-len1-512k.json)
+
+| Fast setup, margin 1 | Reading 1.5K / 8K / 30K | Code | Prose | Reasoning | Short |
+|---|---|---|---|---|---|
+| 256K | 608 / 1,667 / 1,635 | 101-105 | 99-104 | 140-145 | 117 |
+| 512K | 749 / 1,631 / 1,614 | 94-106 | 93-95 | 126-135 | 117 |
+
+Launcher default is now nemochonk-0236-fast-512k (configs/strata/nemochonk-hybrid-0236-fast-512k.json); the 256K fast preset and
+the old 0.2.35 presets stay. Hard suite was run at 256K only (97).
