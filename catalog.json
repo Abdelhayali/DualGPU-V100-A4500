@@ -10943,6 +10943,25 @@
                                                    }
                                        },
                                        {
+                                           "id":  "nemochonk-0236-ultra-512k",
+                                           "name":  "nemochonk-0236-ultra-512k: ULTRA 512K - the bigger, higher-quality Ultra pack (47.2 GiB) on the same fast hybrid engine; 19.7 GiB of experts in RAM (needs about 25 GB of free RAM, loads in about 5 min) - prompt reading 590-1,350 tok/s, code 70, prose 63-81, reasoning 120 tok/s (about 25-35% slower than Compact) - hard suite 98.2 (71/72, reasoning medium, 83.2 tok/s; the miss: a two-hop search it found but kept re-checking until the 6 rounds ran out, right 1 of 4)",
+                                           "kernel":  "strata-nemochonk",
+                                           "kernels":  [
+                                                           "strata-nemochonk"
+                                                       ],
+                                           "bench":  "2026-12-21: Ultra pack, fast setup (DMTP-5 depth 2, lenient margin 1), 512K, RAM experts held once: reading 592 / 1,346 / 1,241 tok/s at 1.5K / 8K / 30K, code 70, prose 63-81, reasoning 120-121, short 93-102 tok/s. See results/nemochonk-strata-0236-20261221.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/nemochonk-hybrid-0236-ultra-512k.json",
+                                                              ""
+                                                          ]
+                                                      ],
+                                           "env":  {
+                                                       "NCX_PEER_HEAT":  "D:/DualGPU/models/nemochonk-strata/compact-use.bin"
+                                                   }
+                                       },
+                                       {
                                            "id":  "nemochonk-compact-hybrid-both-512k",
                                            "name":  "nemochonk-compact-hybrid-both-512k: OLD DEFAULT 512K (Strata 0.2.35) - Hard suite 100 (72/72, reasoning medium, 71.4 tok/s) - hybrid two-card engine, no draft layer, pictures on the CPU - prompt reading 890-1,210 tok/s, code 72 tok/s, prose 69, reasoning 82 (temperature 0.7: 67-70 / 62-64 / 80-91; official engine on the A4500 alone: 20) - A4500 + V100, least-used experts in RAM, the ones a chat uses are cached on the A4500",
                                            "kernel":  "strata-nemochonk",

@@ -101,3 +101,11 @@ speed-ultra.txt, speed-ultra-ram1.txt, test-0236-ultra-*.json. 256K: 6,124 exper
 The fast-prefill pinned copy was filled from the file view and the CPU decode kept reading the view, so the RAM experts were in memory twice.
 Now the pinned memory is filled with ReadFile and the CPU path reads it (ram_src). Ultra 512K: RAM available after load 5.8 -> 25.2 GB,
 engine working set 42.9 -> 23.5 GB, pinned fill 88 s -> 26 s, load 376 -> 310 s; speed unchanged (table above).
+
+## Hard suite, Ultra 512K (fixed engine), thinking on, effort medium: 98.2 (71/72), 83.2 tok/s
+
+hard-ultra-512k-medium.log, hard/nemochonk-0236-ultra-512k-ram1-dmtp5-len1-medium.json. Coding 100, reasoning 100, ifeval 100, search 87.5,
+agent 100, vision 100, long context 100; no answer cut off. Compact's two misses (haiku, chart) were right here.
+The miss: "In which city is the band that released 'Glass Rivers'?" - empty reply. Trace: Ultra found "Echo Harbor ... from Galway" in
+round 3, then searched 13 more times for another band of that album name and to re-confirm Galway, until the 6 rounds ran out.
+Rerun 3x (rerun-ultra-glass.json): 1 of 3 right.
