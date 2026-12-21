@@ -61,3 +61,22 @@ UD-Q4_K_XL + BF16 table with the fix.
 
 S3/S4: `--peer-device 1` puts the 4,237 experts the A4500 cannot hold on the V100 (8.29 GiB): 10,240 of 10,240 on the GPUs.
 Preset: `strata-0237-ud-q4kxl-both-exact-dflash2-1m` (`configs/strata/qwen4-both-ud-q4kxl-0237-exact-dflash2-1m.json`).
+
+## Full test on S4 and why its three misses happen (2026-12-22)
+
+S4 (preset `strata-0237-ud-q4kxl-both-exact-dflash2-1m`), thinking on, 5x tokens, no reasoning_effort: **95.2 overall at 168.3 tok/s**
+(coding 100, reasoning 100, ifeval 91.7, search 75.0, agent 100, vision 100, longctx 100); expert section 4 of 8 (not in overall).
+
+Instruction + search sections (20 questions) repeated:
+
+| Run | Right | Missed | tok/s |
+|---|---|---|---|
+| S4, default thinking (twice, identical answers) | 17/20 | cat 25 words, Tour de Volta, Zentrolite | 153.2 |
+| S4, reasoning_effort xhigh | 16/20 | the same + directeur sportif | 152.7 |
+| S4, reasoning_effort low | 17/20 | cat 25 words, numbers 1-20, directeur sportif | 149.7 |
+| 0.1.77 (old engine), A4500, MTP, default thinking | 18/20 | Zentrolite, directeur sportif | 154.2 |
+
+- cat: 25 words but with commas (a rule miss).
+- search misses: the first search returns the answer; the model then keeps searching to verify the made-up name, gets "No results found"
+  from the test's small web, and either says the thing does not exist or uses all 6 steps and gives no final answer (empty reply).
+  The old engine does the same on 2 of 8 search questions (12 searches on Zentrolite), so this is the model on this test, not 0.1.89.
