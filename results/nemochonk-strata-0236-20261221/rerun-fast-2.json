@@ -1,0 +1,61 @@
+{
+ "label": "fast-rerun",
+ "tasks": [
+  "Write a haiku-like poem of exactly 3 lin",
+  "h_chart_value"
+ ],
+ "reps": 3,
+ "log": [
+  {
+   "cat": "ifeval",
+   "task": "Write a haiku-like poem of exactly 3 lines about autumn, all",
+   "ok": true,
+   "rules": {
+    "lines": true,
+    "lowercase": true,
+    "no_char": true
+   },
+   "reply": "gold fall drifts down low\ncool wind combs oak limbs all day\ndusk paints hills in rust"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a haiku-like poem of exactly 3 lines about autumn, all",
+   "ok": true,
+   "rules": {
+    "lines": true,
+    "lowercase": true,
+    "no_char": true
+   },
+   "reply": "autumn gold drifts down\nsoft wind combs woodland air now\ndusk holds a gold hush"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a haiku-like poem of exactly 3 lines about autumn, all",
+   "ok": true,
+   "rules": {
+    "lines": true,
+    "lowercase": true,
+    "no_char": true
+   },
+   "reply": "soft autumn falling\nsoft rain falls on autumn oak\nsoft autumn dusk hush"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": false,
+   "final": "38"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  }
+ ]
+}

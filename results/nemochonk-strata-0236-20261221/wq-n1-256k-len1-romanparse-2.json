@@ -1,0 +1,20 @@
+{
+ "label": "wq-n1-256k-len1",
+ "tasks": [
+  "roman_parse"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "roman_parse",
+   "ok": true,
+   "err": "",
+   "tokens": 2639,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8049,
+   "reply": "```python\nimport re\n\n_ROMAN_RE = re.compile(\n    r\"M{0,3}(CM|CD|D?C{0,3})?(XC|XL|L?X{0,3})?(IX|IV|V?I{0,3})?\"\n)\n\ndef from_roman(s: str) -> int:\n    if not isinstance(s, str) or not s or _ROMAN_RE.fullmatch(s) is None:\n        raise ValueError(\"Invalid Roman numeral\")\n\n    values = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n    total = 0\n    previous = 0\n\n    for char in reversed(s):\n        value = values[char]\n        if value < previous:\n            total -= value\n        else:\n            total += value\n            previous = value\n\n    return total\n```"
+  }
+ ]
+}

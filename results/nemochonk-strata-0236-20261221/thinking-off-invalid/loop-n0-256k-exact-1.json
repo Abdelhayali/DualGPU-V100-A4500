@@ -1,0 +1,20 @@
+{
+ "label": "loop-n0-256k-exact",
+ "tasks": [
+  "roman_parse"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "roman_parse",
+   "ok": false,
+   "err": "ValueError: Invalid Roman numeral",
+   "tokens": 476,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 0,
+   "reply": "```python\ndef from_roman(s: str) -> int:\n    if not s or not s.isupper():\n        raise ValueError(\"Invalid Roman numeral\")\n\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n\n    # Validate characters\n    for ch in s:\n        if ch not in values:\n            raise ValueError(\"Invalid Roman numeral\")\n\n    # Check for invalid repetitions\n    for ch in 'IVXLCDM':\n        if ch * 4 in s:\n            raise ValueError(\"Invalid Roman numeral\")\n    if 'VV' in s or 'LL' in s or 'DD' in s:\n        raise ValueError(\"Invalid Roman numeral\")\n\n    # Check for invalid subtractive pairs\n    valid_subtractive = {'IV', 'IX', 'XL', 'XC', 'CD', 'CM'}\n    i = 0\n    while i < len(s) - 1:\n        pair = s[i:i+2]\n        if pair[0] in 'IVX' and pair[1] in 'VXLCDM':\n            if pair not in valid_subtractive:\n                raise ValueError(\"Invalid Roman numeral\")\n            i += 2\n        else:\n            i += 1\n\n    # Check ordering: larger values must come before smaller ones (except subtractive pairs)\n    total = 0\n    prev = 0\n    i = 0\n    while i < len(s):\n        if i < len(s) - 1 and s[i:i+2] in valid_subtractive:\n            val = values[s[i+1]] - values[s[i]]\n            if val <= 0:\n                raise ValueError(\"Invalid Roman numeral\")\n            total += val\n            prev = val\n            i += 2\n        else:\n            val = values[s[i]]\n            if val > prev:\n                raise ValueError(\"Invalid Roman numeral\")\n            total += val\n            prev = val\n            i += 1\n\n    # Additional check: no numeral can exceed 3999\n    if total > 3999:\n        raise ValueError(\"Invalid Roman numeral\")\n\n    return total\n```"
+  }
+ ]
+}

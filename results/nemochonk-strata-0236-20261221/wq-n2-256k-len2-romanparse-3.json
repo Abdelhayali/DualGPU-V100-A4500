@@ -1,0 +1,20 @@
+{
+ "label": "wq-n2-256k-len2",
+ "tasks": [
+  "roman_parse"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "roman_parse",
+   "ok": true,
+   "err": "",
+   "tokens": 1067,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3028,
+   "reply": "```python\nimport re\n\ndef from_roman(s: str) -> int:\n    if not isinstance(s, str) or not s or re.fullmatch(\n        r\"M{0,3}(?:CM|CD|D?C{0,3})?(?:XC|XL|L?X{0,3})?(?:IX|IV|V?I{0,3})?\",\n        s,\n    ) is None:\n        raise ValueError(\"Invalid Roman numeral\")\n\n    values = {\n        \"I\": 1,\n        \"V\": 5,\n        \"X\": 10,\n        \"L\": 50,\n        \"C\": 100,\n        \"D\": 500,\n        \"M\": 1000,\n    }\n\n    total = 0\n    for i, char in enumerate(s):\n        value = values[char]\n        if i + 1 < len(s) and values[s[i + 1]] > value:\n            total -= value\n        else:\n            total += value\n    return total\n```"
+  }
+ ]
+}

@@ -30,7 +30,47 @@ DMTP-5 = Fast Partial-MTP draft head (NemoChonk-Nano-95B-A7B-DMTP5.strata via "n
 
 tok/s. Writing is limited by the RAM experts the CPU computes (4-8 pairs per token with drafting).
 
-Hard suite (reasoning medium, no expert section) on "256K, lenient 4, depth 2": 45 of 52 right when the PC crashed
-(WHEA 0x124, PCIe, during question 53; V100 needed a full power-off). Wrong: roman_parse and six exact-format
-instructions (exactly N words / lines / items). The 0.2.35 default scored 100 (72/72). Lenient 4 is too loose:
-not made the default. Logs: hard-256k-len4-medium.log; configs test-0236-*.json; raw output nc-*.txt.
+## Correction: thinking was off in the first quality runs
+
+tools/eval/run_eval.py turns thinking OFF unless EVAL_THINKING=1. The first hard-suite run here (45/52, lenient 4) and the first
+reruns (roman_parse "loop" at lenient 3, format questions 0/13 even on the old default) ran without it. They are kept in
+thinking-off-invalid/ and do not count. The old default's 100 (results/nemochonk-speed-20261220) had thinking on.
+
+## Lenient margin, thinking on (EVAL_THINKING=1 EVAL_EFFORT=medium), 7 questions x 3 runs (wrongq.sh, wrongq-thinking.txt)
+
+Questions: roman_parse and the six exact-format instructions missed in the invalid run. Right out of 3:
+
+| Question | Old default 0.2.35 | 0.2.36 exact | 0.2.36 margin 2 | 0.2.36 margin 1 |
+|---|---|---|---|---|
+| roman_parse | 3 | 3 | 3 | 3 |
+| exactly 3 sentences | 3 | 3 | 3 | 3 |
+| haiku, 3 lines, no 'e' | 2 | 3 | 1 | 3 |
+| cat in exactly 25 words | 3 | 3 | 3 | 3 |
+| three bullet points | 3 | 3 | 3 | 3 |
+| strawberry backwards | 3 | 3 | 2 | 3 |
+| numbers 1 to 20 | 3 | 3 | 3 | 3 |
+| **total** | **20/21** | **21/21** | **18/21** | **21/21** |
+| code / prose / reasoning / short tok/s | 65-71 / 68-69 / 82-84 / 76-81 | 98-104 / 85-91 / 145 / 114-149 | 99-102 / 96-104 / 146-152 / 133-137 | 100-110 / 99-103 / 143-147 / 116-121 |
+
+All 0.2.36 rows: 256K, fixed KV, DMTP-5, depth 2. No loops with thinking on.
+
+## Fast hybrid prefill (kernel/patches/strata-0236-nemochonk-hybrid-fast-prefill.patch, build-nemochonk-hybrid-0236-pf.bat)
+
+Prompt chunks of >= 16 rows: the RAM experts of the chunk are staged (pinned copy, 5.75 GiB of host RAM) to the A4500 on a copy
+stream behind the mixer and computed there; the V100 returns partial sums [T,768]. Generation path unchanged.
+Switches: NCX_HYBRID_FAST_PREFILL=0 (off), NCX_HYBRID_PIN_RAM=0, NCX_HYBRID_PEER_PSUM. About 2.6 RAM experts per chunk layer remain;
+the rest of the gap to stock's 2,180 is the V100 (FP16 grouped kernels).
+
+| Margin 1, 256K | Reading 1.5K / 8K / 30K | Code | Prose | Reasoning | Short |
+|---|---|---|---|---|---|
+| 0.2.36 hybrid | 644 / 1,400 / 1,395 | 104-106 | 102-105 | 141 | 113-118 |
+| + fast prefill | 608 / 1,667 / 1,635 | 101-105 | 99-104 | 140-145 | 117 |
+
+## Hard suite, fast setup (0.2.36 + fast prefill, margin 1, 256K), thinking on, effort medium: 97.0 (70/72), 113.9 tok/s
+
+hard-pf-len1-medium.log, hard/nemochonk-0236-hybrid-pf-256k-dmtp5-len1-medium.json. Coding 100, reasoning 100, ifeval 91.7, search 100,
+agent 100, vision 87.5, long context 100; no answer cut off. Misses: haiku used the letter 'e'; chart bar read 38 (is 37).
+Rerun 3x each (rerun-fast-2.*): haiku 3/3, chart 2/3. Old default for comparison: 100 (72/72) at 71.4 tok/s.
+
+Launcher: preset nemochonk-0236-fast-256k (configs/strata/nemochonk-hybrid-0236-fast-256k.json) is the new default; the 0.2.35
+512K preset stays as "OLD DEFAULT".
