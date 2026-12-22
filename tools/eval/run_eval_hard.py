@@ -199,6 +199,13 @@ def calc(expr):
         return f"ERROR: {ex}"
 
 
+REFUSAL = re.compile(r"(?i)\b(can['\u2019]?t|cannot|unable to|wasn['\u2019]?t able|not able|couldn['\u2019]?t)\b.{0,60}\b(give|confirm|answer|verify|find|provide|tell|stand behind)|don['\u2019]?t (think|believe) .{0,40}exist|doesn['\u2019]?t check out")
+
+
+def refused(final):   # the reply declines (the word check can still pass, because the fact is quoted while doubting it); logged, not scored
+    return bool(REFUSAL.search(final[:250]))
+
+
 def run_search(port, log):
     ok_n, speeds = 0, []
     for q, groups, _min_hops, _needs_calc in H.SEARCH:
@@ -226,7 +233,7 @@ def run_search(port, log):
                 msgs.append({"role": "tool", "tool_call_id": f"s{step}_{i}", "content": res})
         ok = bool(final) and all(R.words_match(final.replace("$", ""), g) for g in groups)
         ok_n += ok
-        log.append({"cat": "search", "task": q[:60], "ok": ok, "searches": searches, "reply": final[:200]})
+        log.append({"cat": "search", "task": q[:60], "ok": ok, "refused": refused(final), "searches": searches, "reply": final[:1200]})
     return 100 * ok_n / len(H.SEARCH), speeds
 
 

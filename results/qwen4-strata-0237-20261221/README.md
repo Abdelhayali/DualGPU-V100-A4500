@@ -99,3 +99,31 @@ per engine (`trace-old0174.json`, `trace-s4.json`), as the test does:
 - The grader only looks for words, so a reply that names the fact but refuses it counts as right. That includes Zentrolite in the
   4 December 99.1 run ("I can't give you a reliable answer here"): 99.1 is partly a grading artefact.
 - One run per setup cannot rank these engines on the search section.
+
+## Why Q6 + BF16 got 62.5 in coding: mostly one unlucky temperature-0 path (2026-12-22)
+
+All setups: 0.2.37, 12 switches off, A4500 + V100, DFlash2, `--resident-experts`, thinking on. "Fixed" = the suite's temperature 0
+(repeats are near copies, so they count as one sample). "Varied" = the same 16 coding questions at temperature 0.7, seeds 1-6
+(`coding-sampled.sh`, `sampled-table.py`; `EVAL_TEMPERATURE` / `EVAL_SEED` are new in run_eval.py, default unchanged).
+
+| Setup | Coding, fixed | Coding, six varied passes | Range | tok/s (varied) | Read code | Code / prose / reasoning, temp 0 |
+|---|---|---|---|---|---|---|
+| Q4_K_XL + Q8 table | 100 | 84/96 = 87.5 | 75-100 | 173.8 | 2,466 | 162-168 / 119-125 / 243-247 |
+| Q6_K_XL + Q8 table | 93.8 | 84/96 = 87.5 | 81.2-100 | 162.9 | 2,376 | 122-129 / 108-112 / 229 |
+| Q6_K_XL + BF16 table | 62.5 | 78/96 = 81.2 | 68.8-93.8 | 161.4 | 2,353 | 128-136 / 114-119 / 217-222 |
+| Q4_K_XL + BF16 table | 93.8 | not run | | | 2,462 | 129-135 / 123-129 / 247-248 |
+
+- BF16 vs Q8 table on Q6: 6 answers of 96, p = 0.27 (shuffled within each question): not shown to be worse, a small loss is not excluded.
+- Q6 + BF16 read through mmap instead of direct: 75.0 at temperature 0; calc and intervals flipped to right, the other four misses stayed.
+- The failures are real bugs in the written code (missing `nonlocal`, a decoder that rejects an omitted count, mixed digit order in
+  the multiplication, sudoku bit mask off by one), and bigmul, rle and sudoku miss often on every setup. These runs do not say whether
+  the model itself or something shared by all setups (engine, quantization) causes them.
+- Consequence: a single temperature-0 coding score cannot rank setups. That also applies to the earlier claim in this file that the
+  12 new sm_86 switches cost accuracy (81.2 with them, 100 without): both values lie inside the varied range above, so it is unproven.
+
+Full suite, Q4_K_XL + Q8 table + `--resident-experts`: 95.2 at 167.6 tok/s, 69/72 (the same score as without it), 22 GB of RAM free. Misses:
+cat in 25 words (a comma), Tour de Volta (found the fact, then refused it), Zentrolite (six searches, no final answer). Norvale was
+marked right although the reply refused; counted strictly, search is 5/8.
+
+Q8_0 + Q8 table: 1,835 tok/s reading, 93-97 / 87-90 / 144-148 tok/s writing, 22.8 GiB of experts in RAM. On 240 extra checked questions
+Q8_0 got 72.1 and Q6_K_XL 71.2 (p = 0.85); the Q4 run of those was stopped early.

@@ -1,0 +1,191 @@
+{
+ "label": "codingT0.7-q6-bf16-resident-s2",
+ "suite": "hard",
+ "scores": {
+  "coding": 87.5
+ },
+ "speed": {
+  "gen_tps": 156.8,
+  "prompt_tps": 238.0
+ },
+ "log": [
+  {
+   "cat": "coding",
+   "task": "calc",
+   "ok": true,
+   "err": "",
+   "tokens": 1412,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 2528,
+   "reply": "```python\ndef evaluate(expr: str) -> float:\n    \"\"\"\n    Evaluate an arithmetic expression containing + - * / , parentheses,\n    unary plus/minus, integers and decimals, and arbitrary whitespace.\n\n    Returns the result as a float.  No eval/exec/ast is used.\n    \"\"\"\n    if not isinstance(expr, str):\n        raise TypeError(\"expr must be a string\")\n\n    # ------------------------------------------------------------------\n    # Tokenizer\n    # ------------------------------------------------------------------\n    tokens = []\n    i, n = 0, len(expr)\n    while i < n:\n        c = expr[i]\n        if c.isspace():\n            i += 1\n            continue\n        if c.isdigit() or c == '.':\n            start = i\n            seen_dot = False\n            seen_digit = False\n            while i < n and (expr[i].isdigit() or expr[i] == '.'):\n                if expr[i] == '.':\n                    if seen_dot:\n                        raise ValueError(\n                            \"invalid number at position %d\" % start)\n                    seen_dot = True\n                else:\n                    seen_digit = True\n                i += 1\n            if not seen_digit:\n                raise ValueError(\"invalid number at position %d\" % start)\n            tokens.append(('num', float(expr[start:i])))\n            continue\n        if c in '+-*/()':\n            tokens.append(('op', c))\n            i += 1\n            continue\n        raise ValueError(\"unexpected character %r at position %d\" % (c, i))\n\n    # ------------------------------------------------------------------\n    # Recursive-descent parser\n    # ------------------------------------------------------------------\n    pos = 0\n\n    def peek():\n        return tokens[pos][1] if pos < len(tokens) else None\n\n    def next_token():\n        nonlocal pos\n        if pos >= len(tokens):\n            raise ValueError(\"unexpected end of expression\")\n        tok = tokens[pos]\n        pos += 1\n        return tok\n\n    def parse_expression():\n        # expression := term (('+' | '-') term)*\n        value = parse_term()\n        while True:\n            t = peek()\n            if t == '+':\n                next_token()\n                value += parse_term()\n            elif t == '-':\n                next_token()\n                value -= parse_term()\n            else:\n                return value\n\n    def parse_term():\n        # term := factor (('*' | '/') factor)*\n        value = parse_factor()\n        while True:\n            t = peek()\n            if t == '*':\n                next_token()\n                value *= parse_factor()\n            elif t == '/':\n                next_token()\n                value /= parse_factor()\n            else:\n                return value\n\n    def parse_factor():\n        # factor := ('+' | '-') factor | atom\n        t = peek()\n        if t == '+':\n            next_token()\n            return parse_factor()\n        if t == '-':\n            next_token()\n            return -parse_factor()\n        return parse_atom()\n\n    def parse_atom():\n        # atom := NUMBER | '(' expression ')'\n        kind, val = next_token()\n        if kind == 'num':\n            return val\n        if val == '(':\n            value = parse_expression()\n            if peek() != ')':\n                raise ValueError(\"expected ')'\")\n            next_token()\n            return value\n        raise ValueError(\"unexpected token %r\" % (val,))\n\n    if not tokens:\n        raise ValueError(\"empty expression\")\n\n    result = parse_expression()\n    if pos != len(tokens):\n        raise ValueError(\"unexpected token %r\" % (peek(),))\n    return float(result)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "regex",
+   "ok": false,
+   "err": "AssertionError",
+   "tokens": 1501,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 4026,
+   "reply": "```python\ndef match(pattern: str, text: str) -> bool:\n    \"\"\"Full-string match supporting '.' (any char) and '*' (zero or more of preceding).\"\"\"\n    n, m = len(pattern), len(text)\n    i = j = 0\n    star_p = -1  # index of '*' in pattern currently in effect\n    star_t = -1  # text index where that '*' started matching\n\n    while j < m:\n        if i < n and pattern[i] != '*':\n            if pattern[i] == '.' or pattern[i] == text[j]:\n                i += 1\n                j += 1\n            elif star_p != -1:\n                # let the '*' consume one more character\n                i = star_p + 1\n                star_t += 1\n                j = star_t\n            else:\n                return False\n        else:\n            # '*' present: first try it as a zero-length match\n            star_p = i\n            star_t = j\n            i += 1\n\n    # any remaining pattern chars must all be '*'\n    while i < n and pattern[i] == '*':\n        i += 1\n    return i == n\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "dijkstra_path",
+   "ok": true,
+   "err": "",
+   "tokens": 1812,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 5977,
+   "reply": "```python\nimport heapq\n\n\ndef shortest(graph: dict, s, t) -> tuple[int, list]:\n    \"\"\"\n    Dijkstra over a weighted directed graph {node: {neighbour: weight}}.\n\n    Returns (distance, path) for the shortest path s -> t, breaking ties by\n    taking the lexicographically smallest path (comparing the node lists).\n    Returns (-1, []) when t is unreachable from s.\n    \"\"\"\n    if s == t:\n        return (0, [s])\n\n    dist = {s: 0}\n    best_path = {s: [s]}\n    visited = set()\n    pq = [(0, [s], s)]\n\n    while pq:\n        d, path, u = heapq.heappop(pq)\n        if u in visited:\n            continue\n        visited.add(u)\n\n        if u == t:\n            return (d, path)\n\n        for v, w in (graph.get(u) or {}).items():\n            if v in visited:\n                continue\n            nd = d + w\n            cand = path + [v]\n            cur = dist.get(v)\n            if cur is None or nd < cur or (nd == cur and cand < best_path[v]):\n                dist[v] = nd\n                best_path[v] = cand\n                heapq.heappush(pq, (nd, cand, v))\n\n    return (-1, [])\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 454,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 1449,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    if not iv:\n        return 0\n    intervals = sorted(iv, key=lambda x: (x[1], x[0]))\n    count = 0\n    current_end = None\n    for start, end in intervals:\n        if current_end is None or start >= current_end:\n            count += 1\n            current_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": true,
+   "err": "",
+   "tokens": 2160,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 4477,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    \"\"\"Multiply two non-negative integers given as decimal strings.\n\n    Uses schoolbook (grade-school) multiplication on digit lists, so the\n    whole strings are never converted to int.  Result has no leading zeros\n    (\"0\" is returned for a zero product).\n    \"\"\"\n    if not isinstance(a, str) or not isinstance(b, str):\n        raise TypeError(\"both arguments must be strings\")\n\n    a = a.strip()\n    b = b.strip()\n    if not a or not b:\n        raise ValueError(\"number strings must be non-empty\")\n\n    da = []\n    for ch in a:\n        if ch < '0' or ch > '9':\n            raise ValueError(\"invalid digit %r in first operand\" % ch)\n        da.append(ord(ch) - 48)\n\n    db = []\n    for ch in b:\n        if ch < '0' or ch > '9':\n            raise ValueError(\"invalid digit %r in second operand\" % ch)\n        db.append(ord(ch) - 48)\n\n    la, lb = len(da), len(db)\n    res = [0] * (la + lb)          # most significant digit at index 0\n\n    for i in range(la - 1, -1, -1):\n        ai = da[i]\n        if ai == 0:\n            continue\n        carry = 0\n        for k in range(i + lb, i, -1):      # positions i+lb .. i+1\n            cur = res[k] + ai * db[k - i - 1] + carry\n            if cur >= 10:\n                carry, cur = divmod(cur, 10)\n                res[k] = cur\n            else:\n                carry = 0\n                res[k] = cur\n        k = i\n        while carry and k >= 0:\n            cur = res[k] + carry\n            if cur >= 10:\n                carry, cur = divmod(cur, 10)\n                res[k] = cur\n            else:\n                carry = 0\n                res[k] = cur\n            k -= 1\n\n    start = 0\n    n = la + lb\n    while start < n - 1 and res[start] == 0:\n        start += 1\n\n    return ''.join([chr(48 + d) for d in res[start:]])\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "lru_ttl",
+   "ok": true,
+   "err": "",
+   "tokens": 1436,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 3297,
+   "reply": "```python\nfrom collections import OrderedDict\nfrom typing import Any, Hashable, Optional, Tuple\n\n\nclass TTLCache:\n    \"\"\"Fixed-capacity LRU cache whose entries expire after a TTL.\n\n    An entry stored at time ``t`` with ttl ``d`` is valid while ``now < t + d``.\n    ``get`` counts as a use (refreshing recency).  When the cache is full and a\n    new key must be inserted, expired entries are dropped first; if there is\n    still no room, the least recently used entry is evicted.\n    \"\"\"\n\n    __slots__ = (\"capacity\", \"_entries\")  # key -> (expires_at, value)\n\n    def __init__(self, capacity: int) -> None:\n        if capacity < 0:\n            raise ValueError(\"capacity must be non-negative\")\n        self.capacity = capacity\n        self._entries: \"OrderedDict[Hashable, Tuple[int, Any]]\" = OrderedDict()\n\n    # ------------------------------------------------------------------ put\n    def put(self, key: Hashable, value: Any, now: int, ttl: int) -> None:\n        if self.capacity <= 0:\n            return\n\n        expires_at = now + ttl\n\n        if key in self._entries:\n            self._entries[key] = (expires_at, value)\n            self._entries.move_to_end(key)\n            return\n\n        if len(self._entries) >= self.capacity:\n            self._drop_expired(now)\n\n        while len(self._entries) >= self.capacity:\n            self._entries.popitem(last=False)  # least recently used\n\n        self._entries[key] = (expires_at, value)\n\n    # ------------------------------------------------------------------ get\n    def get(self, key: Hashable, now: int) -> Optional[Any]:\n        entry = self._entries.get(key)\n        if entry is None:\n            return None\n\n        expires_at, value = entry\n        if now >= expires_at:\n            del self._entries[key]\n            return None\n\n        self._entries.move_to_end(key)  # counts as a use\n        return value\n\n    # -------------------------------------------------------------- helpers\n    def _drop_expired(self, now: int) -> None:\n        expired = [k for k, (expires_at, _) in self._entries.items() if now >= expires_at]\n        for k in expired:\n            del self._entries[k]\n\n    def __len__(self) -> int:\n        return len(self._entries)\n\n    def __contains__(self, key: Hashable) -> bool:\n        return key in self._entries\n\n    def clear(self) -> None:\n        self._entries.clear()\n\n    def __repr__(self) -> str:\n        return f\"TTLCache(capacity={self.capacity!r}, size={len(self._entries)!r})\"\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "topo",
+   "ok": true,
+   "err": "",
+   "tokens": 591,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 1194,
+   "reply": "```python\nimport heapq\n\n\ndef course_order(n: int, prereq: list[tuple[int, int]]) -> list[int]:\n    if n <= 0:\n        return []\n\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n\n    for a, b in prereq:\n        # (a, b) means b must come before a  ->  edge b -> a\n        if 0 <= a < n and 0 <= b < n:\n            adj[b].append(a)\n            indeg[a] += 1\n\n    heap = [i for i in range(n) if indeg[i] == 0]\n    heapq.heapify(heap)\n\n    order = []\n    while heap:\n        u = heapq.heappop(heap)\n        order.append(u)\n        for v in adj[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                heapq.heappush(heap, v)\n\n    if len(order) != n:  # cycle detected\n        return []\n    return order\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "edit",
+   "ok": false,
+   "err": "AssertionError",
+   "tokens": 8075,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 22930,
+   "reply": "```python\ndef edit_ops(a: str, b: str) -> int:\n    m, n = len(a), len(b)\n    if m == 0:\n        return n\n    if n == 0:\n        return m\n\n    # prev2 = row i-2, prev1 = row i-1, cur = row i\n    prev2 = list(range(n + 1))\n    prev1 = [0] * (n + 1)\n    cur = [0] * (n + 1)\n    prev1[0] = 1\n\n    for i in range(1, m + 1):\n        cur[0] = i\n        ai = a[i - 1]\n        a_i2 = a[i - 2] if i > 1 else None\n        for j in range(1, n + 1):\n            cost = 0 if ai == b[j - 1] else 1\n            val = prev1[j] + 1              # deletion\n            ins = cur[j - 1] + 1            # insertion\n            if ins < val:\n                val = ins\n            sub = prev1[j - 1] + cost       # substitution / match\n            if sub < val:\n                val = sub\n            if i > 1 and j > 1 and ai == b[j - 2] and a_i2 == b[j - 1]:\n                tr = prev2[j - 2] + 1       # adjacent transposition\n                if tr < val:\n                    val = tr\n            cur[j] = val\n        prev2, prev1, cur = prev1, cur, prev2\n\n    return prev1[n]\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "roman_parse",
+   "ok": true,
+   "err": "",
+   "tokens": 1180,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 2890,
+   "reply": "```python\nimport re\n\n_ROMAN_RE = re.compile(\n    r\"(?=.)M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})\\Z\"\n)\n\n_ROMAN_VALUES = {\"I\": 1, \"V\": 5, \"X\": 10, \"L\": 50, \"C\": 100, \"D\": 500, \"M\": 1000}\n\n\ndef from_roman(s: str) -> int:\n    \"\"\"Convert a Roman numeral string to an integer.\n\n    Only canonical (standard subtractive) numerals in uppercase are accepted,\n    i.e. values in the range 1..3999. Anything else raises ValueError.\n    \"\"\"\n    if not isinstance(s, str) or not _ROMAN_RE.fullmatch(s):\n        raise ValueError(f\"invalid Roman numeral: {s!r}\")\n\n    total = 0\n    prev = 0\n    for ch in reversed(s):\n        value = _ROMAN_VALUES[ch]\n        if value < prev:\n            total -= value\n        else:\n            total += value\n            prev = value\n    return total\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "days",
+   "ok": true,
+   "err": "",
+   "tokens": 1234,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 1631,
+   "reply": "```python\ndef days_between(d1: str, d2: str) -> int:\n    \"\"\"Return the absolute number of days between two 'YYYY-MM-DD' dates.\"\"\"\n\n    def is_leap(y: int) -> bool:\n        return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)\n\n    def days_in_month(y: int, m: int) -> int:\n        if m in (1, 3, 5, 7, 8, 10, 12):\n            return 31\n        if m in (4, 6, 9, 11):\n            return 30\n        return 29 if is_leap(y) else 28\n\n    def parse(s):\n        if not isinstance(s, str) or len(s) != 10 or s[4] != '-' or s[7] != '-':\n            raise ValueError(\"date must be a string of the form 'YYYY-MM-DD'\")\n        parts = s.split('-')\n        for p in parts:\n            if len(p) != (4 if p is parts[0] else 2) or any(c not in '0123456789' for c in p):\n                raise ValueError(\"date must be a string of the form 'YYYY-MM-DD'\")\n        y, m, d = int(parts[0]), int(parts[1]), int(parts[2])\n        if not 1600 <= y <= 2400:\n            raise ValueError(\"year out of supported range (1600-2400)\")\n        if not 1 <= m <= 12:\n            raise ValueError(\"month out of range\")\n        if not 1 <= d <= days_in_month(y, m):\n            raise ValueError(\"day out of range\")\n        return y, m, d\n\n    def ordinal(y: int, m: int, d: int) -> int:\n        # Days since 1970-01-01 (Howard Hinnant's days_from_civil algorithm)\n        yy = y - (1 if m <= 2 else 0)\n        era = (yy if yy >= 0 else yy - 399) // 400\n        yoe = yy - era * 400                                  # [0, 399]\n        mp = (m + 9) % 12                                    # March-based month [0, 11]\n        doy = (153 * mp + 2) // 5 + d - 1                    # [0, 365]\n        doe = yoe * 365 + yoe // 4 - yoe // 100 + doy        # [0, 146096]\n        return era * 146097 + doe - 719468\n\n    return abs(ordinal(*parse(d1)) - ordinal(*parse(d2)))\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "sudoku",
+   "ok": true,
+   "err": "",
+   "tokens": 1074,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 2044,
+   "reply": "```python\ndef solve(grid: list[list[int]]) -> list[list[int]]:\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n    empties = []\n\n    for r in range(9):\n        for c in range(9):\n            v = grid[r][c]\n            if v:\n                bit = 1 << v\n                rows[r] |= bit\n                cols[c] |= bit\n                boxes[(r // 3) * 3 + c // 3] |= bit\n            else:\n                empties.append((r, c))\n\n    def backtrack(i: int) -> bool:\n        if i == len(empties):\n            return True\n\n        # Pick the empty cell with the fewest candidates (MRV heuristic).\n        best_i, best_avail, best_count = -1, 0, 10\n        for j in range(i, len(empties)):\n            r, c = empties[j]\n            b = (r // 3) * 3 + c // 3\n            avail = ~(rows[r] | cols[c] | boxes[b]) & 0x3FE\n            count = bin(avail).count(\"1\")\n            if count < best_count:\n                best_i, best_avail, best_count = j, avail, count\n                if count <= 1:\n                    break\n\n        if best_count == 0:\n            return False\n\n        empties[i], empties[best_i] = empties[best_i], empties[i]\n        r, c = empties[i]\n        b = (r // 3) * 3 + c // 3\n        avail = best_avail\n\n        while avail:\n            bit = avail & -avail\n            avail ^= bit\n            v = bit.bit_length() - 1\n\n            grid[r][c] = v\n            rows[r] |= bit\n            cols[c] |= bit\n            boxes[b] |= bit\n\n            if backtrack(i + 1):\n                return True\n\n            grid[r][c] = 0\n            rows[r] ^= bit\n            cols[c] ^= bit\n            boxes[b] ^= bit\n\n        return False\n\n    backtrack(0)\n    return grid\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "trie",
+   "ok": true,
+   "err": "",
+   "tokens": 1438,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 4339,
+   "reply": "```python\nimport heapq\nfrom typing import Dict, List\n\n\nclass _Node:\n    __slots__ = (\"children\", \"heap\")\n\n    def __init__(self) -> None:\n        self.children: Dict[str, \"_Node\"] = {}\n        self.heap: List[tuple] = []\n\n\nclass Autocomplete:\n    \"\"\"Prefix-aware autocomplete backed by a trie of weighted candidate heaps.\"\"\"\n\n    def __init__(self) -> None:\n        self._root = _Node()\n        self._weights: Dict[str, int] = {}\n\n    def add(self, word: str, weight: int) -> None:\n        if not isinstance(word, str):\n            raise TypeError(\"word must be a str\")\n        self._weights[word] = self._weights.get(word, 0) + weight\n\n        node = self._root\n        for ch in word:\n            heapq.heappush(node.heap, (-self._weights[word], word))\n            node = node.children.setdefault(ch, _Node())\n        heapq.heappush(node.heap, (-self._weights[word], word))\n\n    def top(self, prefix: str, k: int) -> List[str]:\n        if k is None or k <= 0:\n            return []\n\n        node = self._root\n        for ch in prefix:\n            nxt = node.children.get(ch)\n            if nxt is None:\n                return []\n            node = nxt\n\n        result: List[str] = []\n        seen = set()\n        heap = node.heap\n        while heap and len(result) < k:\n            neg_weight, word = heapq.heappop(heap)\n            if word in seen:\n                continue\n            # Skip stale entries left over from earlier weights of this word.\n            if self._weights.get(word) != -neg_weight:\n                continue\n            seen.add(word)\n            result.append(word)\n        return result\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "knapsack",
+   "ok": true,
+   "err": "",
+   "tokens": 2190,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 6266,
+   "reply": "```python\ndef best_items(items: list[tuple[str, int, int]], cap: int) -> tuple[int, list[str]]:\n    if not items:\n        return (0, [])\n    if cap is None or cap < 0:\n        return (0, [])\n\n    n = len(items)\n\n    # Fast path: everything fits and no negative values -> take all.\n    total_w = sum(max(0, w) for _, w, _ in items)\n    if total_w <= cap and all(v >= 0 for _, _, v in items):\n        return (sum(v for _, _, v in items), sorted(name for name, _, _ in items))\n\n    prev = [0] * (cap + 1)          # dp over capacities\n    keep = []                       # keep[i][c]: item i is in the optimal subset for dp_i[c]\n\n    for _, w, v in items:\n        cur = prev[:]\n        taken = [False] * (cap + 1)\n        if w <= 0:\n            for c in range(cap + 1):\n                cand = prev[c] + v\n                if cand > cur[c]:\n                    cur[c] = cand\n                    taken[c] = True\n        else:\n            if w <= cap:\n                for c in range(cap, w - 1, -1):\n                    cand = prev[c - w] + v\n                    if cand > cur[c]:\n                        cur[c] = cand\n                        taken[c] = True\n        prev = cur\n        keep.append(taken)\n\n    best_c = 0\n    best_v = prev[0]\n    for c in range(1, cap + 1):\n        if prev[c] > best_v:\n            best_v = prev[c]\n            best_c = c\n\n    chosen = []\n    c = best_c\n    for i in range(n - 1, -1, -1):\n        if keep[i][c]:\n            name, w, _ = items[i]\n            chosen.append(name)\n            c -= max(0, w)\n\n    return (best_v, sorted(chosen))\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "rle",
+   "ok": true,
+   "err": "",
+   "tokens": 606,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 1296,
+   "reply": "```python\ndef encode(s: str) -> str:\n    out = []\n    i = 0\n    n = len(s)\n    while i < n:\n        j = i\n        while j < n and s[j] == s[i]:\n            j += 1\n        count = j - i\n        if count > 1:\n            out.append(str(count))\n        out.append(s[i])\n        i = j\n    return ''.join(out)\n\n\ndef decode(s: str) -> str:\n    out = []\n    i = 0\n    n = len(s)\n    while i < n:\n        j = i\n        while j < n and s[j].isdigit():\n            j += 1\n        count = int(s[i:j]) if j > i else 1\n        if j >= n:\n            raise ValueError('truncated run-length encoding: missing character')\n        out.append(s[j] * count)\n        i = j + 1\n    return ''.join(out)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "spiral_gen",
+   "ok": true,
+   "err": "",
+   "tokens": 488,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 437,
+   "reply": "```python\ndef spiral_matrix(n: int) -> list[list[int]]:\n    if n <= 0:\n        return []\n    matrix = [[0] * n for _ in range(n)]\n    top, bottom = 0, n - 1\n    left, right = 0, n - 1\n    value = 1\n    while top <= bottom and left <= right:\n        for col in range(left, right + 1):\n            matrix[top][col] = value\n            value += 1\n        top += 1\n        for row in range(top, bottom + 1):\n            matrix[row][right] = value\n            value += 1\n        right -= 1\n        if top <= bottom:\n            for col in range(right, left - 1, -1):\n                matrix[bottom][col] = value\n                value += 1\n            bottom -= 1\n        if left <= right:\n            for row in range(bottom, top - 1, -1):\n                matrix[row][left] = value\n                value += 1\n            left += 1\n    return matrix\n\n\ndef diag_sum(m: list[list[int]]) -> int:\n    n = len(m)\n    if n == 0:\n        return 0\n    total = sum(m[i][i] for i in range(n)) + sum(m[i][n - 1 - i] for i in range(n))\n    if n % 2 == 1:\n        total -= m[n // 2][n // 2]\n    return total\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "json_min",
+   "ok": true,
+   "err": "",
+   "tokens": 2101,
+   "finish": "stop",
+   "max_tokens": 10240,
+   "reasoning_chars": 4656,
+   "reply": "```python\ndef parse(s: str):\n    \"\"\"Parse a JSON subset: objects, arrays, strings, integers, true/false/null.\"\"\"\n    n = len(s)\n    i = 0\n    DIGITS = \"0123456789\"\n    WS = \" \\t\\n\\r\"\n\n    def error(msg):\n        raise ValueError(\"%s at position %d\" % (msg, i))\n\n    def skip_ws():\n        nonlocal i\n        while i < n and s[i] in WS:\n            i += 1\n\n    def parse_value():\n        nonlocal i\n        skip_ws()\n        if i >= n:\n            error(\"unexpected end of input\")\n        c = s[i]\n        if c == '{':\n            return parse_object()\n        if c == '[':\n            return parse_array()\n        if c == '\"':\n            return parse_string()\n        if c == '-' or c in DIGITS:\n            return parse_int()\n        if s.startswith(\"true\", i):\n            i += 4\n            return True\n        if s.startswith(\"false\", i):\n            i += 5\n            return False\n        if s.startswith(\"null\", i):\n            i += 4\n            return None\n        error(\"unexpected character %r\" % c)\n\n    def parse_object():\n        nonlocal i\n        i += 1  # consume '{'\n        obj = {}\n        skip_ws()\n        if i < n and s[i] == '}':\n            i += 1\n            return obj\n        while True:\n            skip_ws()\n            if i >= n or s[i] != '\"':\n                error(\"expected string key\")\n            key = parse_string()\n            skip_ws()\n            if i >= n or s[i] != ':':\n                error(\"expected ':'\")\n            i += 1\n            value = parse_value()\n            obj[key] = value\n            skip_ws()\n            if i >= n:\n                error(\"unterminated object\")\n            if s[i] == ',':\n                i += 1\n                continue\n            if s[i] == '}':\n                i += 1\n                return obj\n            error(\"expected ',' or '}'\")\n\n    def parse_array():\n        nonlocal i\n        i += 1  # consume '['\n        arr = []\n        skip_ws()\n        if i < n and s[i] == ']':\n            i += 1\n            return arr\n        while True:\n            arr.append(parse_value())\n            skip_ws()\n            if i >= n:\n                error(\"unterminated array\")\n            if s[i] == ',':\n                i += 1\n                continue\n            if s[i] == ']':\n                i += 1\n                return arr\n            error(\"expected ',' or ']'\")\n\n    def parse_string():\n        nonlocal i\n        i += 1  # consume opening quote\n        chars = []\n        while True:\n            if i >= n:\n                error(\"unterminated string\")\n            c = s[i]\n            if c == '\"':\n                i += 1\n                return ''.join(chars)\n            if c == '\\\\':\n                i += 1\n                if i >= n:\n                    error(\"unterminated escape sequence\")\n                e = s[i]\n                if e == '\"' or e == '\\\\':\n                    chars.append(e)\n                else:\n                    error(\"invalid escape sequence '\\\\%s'\" % e)\n                i += 1\n                continue\n            chars.append(c)\n            i += 1\n\n    def parse_int():\n        nonlocal i\n        start = i\n        if s[i] == '-':\n            i += 1\n        if i >= n or s[i] not in DIGITS:\n            error(\"invalid number\")\n        while i < n and s[i] in DIGITS:\n            i += 1\n        return int(s[start:i])\n\n    result = parse_value()\n    skip_ws()\n    if i != n:\n        error(\"trailing content\")\n    return result\n```"
+  }
+ ],
+ "overall": 87.5,
+ "cut_off": 0
+}

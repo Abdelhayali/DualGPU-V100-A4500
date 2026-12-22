@@ -31,10 +31,12 @@ def chat(port, messages, max_tokens=512, tools=None, timeout=7200):
     # No answer is cut off, with reasoning on or off: every request gets 50x its nominal room unless EVAL_TOKEN_SCALE says
     # otherwise (2048 -> 102,400 tokens). The requests that still end at the limit are counted in CUT_OFF.
     max_tokens = int(max_tokens * float(os.environ.get("EVAL_TOKEN_SCALE") or 50))
-    body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0,
+    body = {"messages": messages, "max_tokens": max_tokens, "temperature": float(os.environ.get("EVAL_TEMPERATURE") or 0),
             "chat_template_kwargs": {"enable_thinking": False}}   # Muse Glimmer (removed) also needed "reasoning_strength": "low"; strict servers (YASAKANI) refuse unknown keys
     # models that ignore enable_thinking=false and write an unclosed <think> into the answer (DavidAU Qwen3.8-40B):
     # "eval_thinking": true in configs/<model>.json leaves thinking on, so the server splits the reasoning off
+    if os.environ.get("EVAL_SEED"):   # with EVAL_TEMPERATURE: a different sampled answer per seed
+        body["seed"] = int(os.environ["EVAL_SEED"])
     if os.environ.get("EVAL_THINKING") == "1":
         body["chat_template_kwargs"] = {}
     if os.environ.get("EVAL_KWARGS"):   # extra chat_template_kwargs as JSON, e.g. GigaChat4: {"reasoning": false}
