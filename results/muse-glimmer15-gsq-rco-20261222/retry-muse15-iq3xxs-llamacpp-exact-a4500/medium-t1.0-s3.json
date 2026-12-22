@@ -1,0 +1,20 @@
+{
+ "label": "medium-t1.0-s3",
+ "tasks": [
+  "roman_parse"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "roman_parse",
+   "ok": false,
+   "err": "AssertionError",
+   "tokens": 986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 2537,
+   "reply": "```python\nimport re\n\ndef from_roman(s: str) -> int:\n    if not isinstance(s, str) or not re.fullmatch(r'M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})', s):\n        raise ValueError(f\"Invalid Roman numeral: {s!r}\")\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i, ch in enumerate(s):\n        if i + 1 < len(s) and values[ch] < values[s[i + 1]]:\n            total -= values[ch]\n        else:\n            total += values[ch]\n    return total\n```"
+  }
+ ]
+}
