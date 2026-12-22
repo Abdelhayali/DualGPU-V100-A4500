@@ -401,6 +401,17 @@ class ProgressLog(list):
             sp = getattr(R, "LAST_SPEED", None)
             if sp and sp.get("gen_tps"): extra += f", {sp['gen_tps']:.1f} tok/s"
             print(f"  [{n}] {x.get('cat', '?'):9} {str(task)[:40]:40} {'RIGHT' if x['ok'] else 'WRONG'}{extra}  ({right}/{n} right so far)", flush=True)
+            if not x["ok"]:   # what the section recorded about the miss, on one line, as soon as it happens
+                why = {k: v for k, v in x.items() if k not in ("cat", "task", "ok", "tokens")}
+                print("      why: " + json.dumps(why, ensure_ascii=False)[:900].replace("\n", " "), flush=True)
+                miss_dir = getattr(ProgressLog, "miss_dir", None)   # the whole last answer, thinking included, for later reading
+                last = getattr(R, "LAST_MSG", None)
+                if miss_dir and last:
+                    miss_dir.mkdir(parents=True, exist_ok=True)
+                    name = re.sub(r"[^A-Za-z0-9_]+", "_", str(task))[:40]
+                    (miss_dir / f"{n:02d}-{x.get('cat', '')}-{name}.json").write_text(
+                        json.dumps({"record": x, "reasoning": last.get("reasoning_content") or "", "content": last.get("content") or "",
+                                    "tool_calls": last.get("tool_calls")}, ensure_ascii=False, indent=1), encoding="utf-8")
         elif "error" in x:
             print(f"  [error] {x.get('cat', '?')}: {str(x['error'])[:120]}", flush=True)
 
@@ -427,6 +438,7 @@ def main():
         out.write_text(json.dumps(old, indent=1), encoding="utf-8")
         print(f"  overall {old['overall']}  -> {out}")
         return
+    ProgressLog.miss_dir = out.parent / (a.label + "-misses")
     res = {"label": a.label, "suite": "hard", "scores": {}, "speed": {}, "log": ProgressLog()}
     all_sp = []
     run = {**CATS, **({} if a.no_expert else EXTRA)}

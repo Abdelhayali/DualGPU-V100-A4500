@@ -26,6 +26,50 @@ PY = sys.executable
 CUT_OFF = []   # one entry (the limit) per request that ended at its token limit
 
 
+def _read_stream(r, live, messages):
+    """Reads an OpenAI-style streamed answer, appends its text to `live` as it arrives, and returns it in the shape of the plain answer."""
+    content, reasoning, calls, finish, timings, usage = [], [], {}, None, None, None
+    last_user = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "")
+    if not isinstance(last_user, str):
+        last_user = " ".join(str(x.get("text", "")) for x in last_user if isinstance(x, dict))
+    with open(live, "a", encoding="utf-8") as f:
+        f.write(f"\n\n##### {time.strftime('%H:%M:%S')} {last_user[:160]!r}\n")
+        f.flush()
+        for raw in r:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:"):
+                continue
+            data = line[5:].strip()
+            if data == "[DONE]":
+                break
+            try:
+                item = json.loads(data)
+            except ValueError:
+                continue
+            if item.get("timings"): timings = item["timings"]
+            if item.get("usage"): usage = item["usage"]
+            for ch in item.get("choices") or []:
+                dl = ch.get("delta") or {}
+                if dl.get("reasoning_content"):
+                    reasoning.append(dl["reasoning_content"]); f.write(dl["reasoning_content"]); f.flush()
+                if dl.get("content"):
+                    if not content: f.write("\n===== answer =====\n")
+                    content.append(dl["content"]); f.write(dl["content"]); f.flush()
+                for tc in dl.get("tool_calls") or []:
+                    c = calls.setdefault(tc.get("index", 0), {"id": tc.get("id"), "type": "function", "function": {"name": "", "arguments": ""}})
+                    if tc.get("id"): c["id"] = tc["id"]
+                    fn = tc.get("function") or {}
+                    if fn.get("name"): c["function"]["name"] = fn["name"]
+                    if fn.get("arguments"): c["function"]["arguments"] += fn["arguments"]
+                if ch.get("finish_reason"): finish = ch["finish_reason"]
+        if calls: f.write("\n===== tool calls: " + json.dumps([calls[i]["function"] for i in sorted(calls)], ensure_ascii=False)[:600] + "\n")
+        f.write(f"\n===== end: {finish}, {(timings or {}).get('predicted_n')} tokens, {(timings or {}).get('predicted_per_second') or 0:.1f} tok/s\n")
+    msg = {"role": "assistant", "content": "".join(content)}
+    if reasoning: msg["reasoning_content"] = "".join(reasoning)
+    if calls: msg["tool_calls"] = [calls[i] for i in sorted(calls)]
+    return {"choices": [{"message": msg, "finish_reason": finish}], "timings": timings, "usage": usage}
+
+
 def chat(port, messages, max_tokens=512, tools=None, timeout=7200):
     # models that always reason first (no thinking switch, e.g. Flint) get more room: "eval_token_scale" in the catalog
     # No answer is cut off, with reasoning on or off: every request gets 50x its nominal room unless EVAL_TOKEN_SCALE says
@@ -45,13 +89,18 @@ def chat(port, messages, max_tokens=512, tools=None, timeout=7200):
         body["reasoning_effort"] = os.environ["EVAL_EFFORT"]
     if tools:
         body["tools"] = tools
+    live = os.environ.get("EVAL_LIVE")   # a file that gets the thinking and the answer while they are written (streamed request)
+    if live:
+        body["stream"] = True
     req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        d = json.loads(r.read())
+        d = _read_stream(r, live, messages) if live else json.loads(r.read())
     wall = time.time() - t0
     msg = d["choices"][0]["message"]
+    global LAST_MSG
+    LAST_MSG = msg   # the hard suite saves the whole answer (thinking included) of a missed question from here
     if d["choices"][0].get("finish_reason") == "length":
         CUT_OFF.append(max_tokens)
     tm = d.get("timings") or {}

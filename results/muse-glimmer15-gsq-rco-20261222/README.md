@@ -2,7 +2,31 @@
 
 Model: `ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF`. Cards: RTX A4500 20 GB, Tesla V100 SXM2 16 GB. All suites: thinking on, effort xhigh, temperature 0, no answer cut off.
 
-## Hard suite
+## Final V100 build (same day, later): hard suite 100, 512K context
+
+Second kernel version (weights decoded straight into the matrix registers, whole-line weight layout), prompt reading and prompt attention through
+cuBLAS. Setup: `configs/strata/muse15-gsq-iq3xxs-v100-0238tc-exact-512k.json`, launcher entry "Muse Glimmer 1.5 30B GSQ 3-bit V100". Public repo:
+https://github.com/Abdelhayali/strata-v100
+
+| Hard suite section | Score | Mean tok/s |
+|---|---|---|
+| Coding / Reasoning / Instructions | 100 / 100 / 100 | 61 / 67 / 64 |
+| Search / Agent / Vision / Long context | 100 / 100 / 100 / 100 | 52 / 26 (last step only) / 75 / 56 |
+| **Overall, 72 of 72, exact drafting** | **100** | 61 per question, 74.7 over all tokens |
+
+| vq.py, V100 | Code | Reasoning | Prose | Copy | Read 15K |
+|---|---|---|---|---|---|
+| Official Strata 0.2.38, 128K | 12.1 | 20.0-20.4 | 6.1-6.2 | 23.1-23.3 | 320-324 |
+| First version of our build, exact, 128K | 56 | 150 | 32 | 201 | 274 |
+| Final build, exact, 128K | 87-89 | 158-161 | 36-37 | 225-230 | 905 |
+| **Final build, exact, 512K** | **88** | **159** | **36** | **227** | 842-934 |
+| Final build, margin 3, 512K | 105-106 | 196-198 | 47-48 | 263-266 | same |
+
+**Margin drafting loops.** With margin 1, 2 and 3 the model repeats a few thinking lines forever on `roman_parse` (`loop-m*.json`); the margin 3 suite
+was stopped after 12 questions (11 right, that one cut off at 102,400 tokens). Exact drafting answers it. The 4-token repeat guard does not catch
+this because the repeated lines become the model's own first choice once the cycle is in the text.
+
+## Hard suite, earlier runs
 
 | Section | A4500, llama.cpp, exact drafting, 300K | V100, Strata 0.2.38 + our tensor-core code, exact drafting, 128K |
 |---|---|---|

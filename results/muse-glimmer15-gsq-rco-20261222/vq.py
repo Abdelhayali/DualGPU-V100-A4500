@@ -27,14 +27,19 @@ try:
        ("reason","A list starts as [3, 8, 1, 9, 4, 7]. Apply 20 steps: on odd steps move the first element to the end, on even steps swap the first two elements. Show the list after every step, then give the final list.",300),
        ("prose","Write a detailed 600-word story about a lighthouse keeper who finds a message in a bottle.",400),
        ("copy","Repeat this sentence exactly 25 times, one per line: The quick brown fox jumps over the lazy dog near the old stone bridge.",500)]
+    if os.environ.get('VQ_ONLY'): P=[p for p in P if p[0] in os.environ['VQ_ONLY'].split(',')]
+    if os.environ.get('VQ_READ'):   # one 16K-token code read, never cached
+        src=open('D:/DualGPU/kernel/src-strata-0238/engine/src/glimmer/glimmer_engine.cu',encoding='utf-8').read()[:52000]
+        P.append(("read",f"Run {time.time()}\n"+src+"\n\nIn one sentence: what does this file do?",120))
     o=[]
     for k,q,mx in P:
         b={"model":"muse-glimmer-1.5","messages":[{"role":"user","content":q}],"max_tokens":mx,"temperature":0,"reasoning_effort":"low"}
         r=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8910/v1/chat/completions',json.dumps(b).encode(),{'Content-Type':'application/json'}),timeout=900))
         t=r['timings']; m=r['choices'][0]['message']; txt=(m.get('reasoning_content') or '')+'|'+(m.get('content') or '')
         rounds=t['predicted_n']-(t.get('draft_n_accepted') or 0)
+        if k=='read': o.append(f"read {t['prompt_per_second']:.0f} tok/s ({t['prompt_n']} tok) answer {(m.get('content') or '')[:160]!r}"); continue
         o.append(f"{k} {t['predicted_per_second']:.1f} tok/s ({t['predicted_ms']/max(rounds,1):.0f} ms/round, {t['predicted_n']/max(rounds,1):.1f} tok/round) #{hashlib.md5(txt.encode()).hexdigest()[:6]}")
     mem=subprocess.run('nvidia-smi -i %d --query-gpu=memory.used --format=csv,noheader'%gpu,capture_output=True,text=True).stdout.strip()
-    print(n,'|',' | '.join(o),'|',mem,flush=True)
+    print(n,'|',' | '.join(o),'|',mem,'|',subprocess.run('nvidia-smi -i %d --query-gpu=temperature.gpu --format=csv,noheader'%gpu,capture_output=True,text=True).stdout.strip()+' C',flush=True)
 finally:
     subprocess.run(['taskkill','/T','/F','/PID',str(p.pid)],capture_output=True); time.sleep(4)

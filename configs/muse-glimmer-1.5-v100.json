@@ -1,0 +1,25 @@
+{
+  "id": "muse-glimmer-1.5-v100",
+  "name": "Muse Glimmer 1.5 30B GSQ 3-bit V100 (Meta's Muse on the Tesla V100 16 GB alone: ISTA GSQ-RCO IQ3_XXS, Strata + our V100 engine, hard suite 100)",
+  "files": [],
+  "notes": "Meta's Muse Glimmer 1.5 30B in the 3-bit GSQ-RCO IQ3_XXS file (ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF, 12.6 GB) with its DFlash-2 drafter: text on the V100 alone, picture reader on the A4500. Engine: Strata v0.2.38 with our V100 code (kernel\\strata-glimmer-0238-v100). The files sit in models\\muse-glimmer-1.5\\gsq-rco (model, drafter, tokenizer) and models\\muse-glimmer-1.5 (picture reader). Hard suite 100 at 512K with exact drafting. See results/muse-glimmer15-gsq-rco-20261222.",
+  "configs": [],
+  "sets": {},
+  "strata_first": true,
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "glimmer15-gsq-iq3xxs-v100-strata0238tc-exact-512k",
+      "kernel": "strata-glimmer-0238-v100",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/muse15-gsq-iq3xxs-v100-0238tc-exact-512k.json",
+          ""
+        ]
+      ],
+      "summary": "V100 512K EXACT | score 100 (hard suite) | 61 tok/s in the suite | reads 908 tok/s - GSQ-RCO 3-bit (IQ3_XXS) on the V100 alone, Strata 0.2.38 + our tensor-core build, exact DFlash-2 drafting, 512K context, pictures on A4500",
+      "bench": "Strata v0.2.38 Muse engine with our V100 code: FP16 tensor-core kernels for writing, prompt reading through cuBLAS (kernel\\patches\\strata-0238-glimmer-volta-tc-margin-vision.patch). Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 61, reasoning 67, instructions 64, search 52, pictures 75, long text 56 tok/s per question (74.7 tok/s over all tokens). Quick tests: code 88, reasoning 159, prose 36, copy 227 tok/s; reading a 15K prompt 908 tok/s. Official Strata 0.2.38 on this card: code 12, reasoning 20, reading 320. Uses 15.4 GB of the V100; the picture reader takes 5 GB on the A4500. Exact drafting only: margin drafting made the model loop on one question. The card runs at 82 C and about 78% clock under load. See results/muse-glimmer15-gsq-rco-20261222."
+    }
+  ]
+}
