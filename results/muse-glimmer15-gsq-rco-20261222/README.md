@@ -16,7 +16,8 @@ https://github.com/Abdelhayali/strata-v100
 
 | vq.py, V100 | Code | Reasoning | Prose | Copy | Read 15K |
 |---|---|---|---|---|---|
-| Official Strata 0.2.38, 128K | 12.1 | 20.0-20.4 | 6.1-6.2 | 23.1-23.3 | 320-324 |
+| Official Strata 0.2.38, 128K, same flags as ours (`pr-abba.log`) | 12.4-12.7 | 26 | 5.8-5.9 | 38 | 321-323 |
+| Official Strata 0.2.38, 128K, default flags | 12.1 | 20.0-20.4 | 6.1-6.2 | 23.1-23.3 | 320-324 |
 | First version of our build, exact, 128K | 56 | 150 | 32 | 201 | 274 |
 | Final build, exact, 128K | 87-89 | 158-161 | 36-37 | 225-230 | 905 |
 | **Final build, exact, 512K** | **88** | **159** | **36** | **227** | 842-934 |
