@@ -1027,6 +1027,19 @@
       "bench": "Strata lab/best-qwen4-8860 (cobra91 #9141, our CUDA 12.9 build), DFlash2 drafter + KV int8, 1M YaRN off: hard suite 96.1 reasoning on (coding 93.8); writing 95-194 tok/s, 178 avg in the suite (old engine 143); 1M prompt reads at about 1,290 t/s. KV q4_0 dropped coding to 68.8."
     },
     {
+      "name": "strata-0237-ud-q4kxl-both-lowram-1m",
+      "kernel": "strata-q4-0177",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/qwen4-both-ud-q4kxl-0237-exact-dflash2-lowram-1m.json",
+          ""
+        ]
+      ],
+      "summary": "Q4 + Q8 table | score 95.2 (hard suite) | 168 tok/s | 1M context - UD-Q4_K_XL, A4500 + V100, DFlash2, about 22 GB of PC RAM left free, pictures on V100",
+      "bench": "Hard suite 95.2 reasoning on (coding 100 at temp 0; 87.5 average over six varied passes at temp 0.7); writing code 162-168, prose 119-125, reasoning 243-247 tok/s (temp 0.7: 130-132 / 110-111 / 225-229), reading code 2,466 t/s"
+    },
+    {
       "name": "strata-lab-dflash2-q3kxxs-v100only-1m",
       "kernel": "strata-q4-0177",
       "params": [
@@ -1142,19 +1155,6 @@
       ],
       "summary": "Score 94.6 (coding 75.0), 64-90 tok/s - V100 16 GB alone, Q4 (UD-Q4_K_XL), Strata 0.1.77, 1M, pictures on V100",
       "bench": "Hard suite 94.6 reasoning on (coding 75.0); writing 64-90 tok/s, reading 1,236-2,021 t/s; PC RAM peak 57.5 GB (RAM-bound)"
-    },
-    {
-      "name": "strata-0237-ud-q4kxl-both-lowram-1m",
-      "kernel": "strata-q4-0177",
-      "params": [
-        [
-          "--strata-config",
-          "configs/strata/qwen4-both-ud-q4kxl-0237-exact-dflash2-lowram-1m.json",
-          ""
-        ]
-      ],
-      "summary": "Hard suite 95.2 at 168 tok/s, about 22 GB of PC RAM left free - A4500 + V100 (all experts on the GPUs), Q4 (UD-Q4_K_XL), Strata 0.2.37, DFlash2, 1M, pictures on V100",
-      "bench": "Hard suite 95.2 reasoning on (coding 100 at temp 0; 87.5 average over six varied passes at temp 0.7); writing code 162-168, prose 119-125, reasoning 243-247 tok/s (temp 0.7: 130-132 / 110-111 / 225-229), reading code 2,466 t/s"
     },
     {
       "name": "strata-0237-ud-q4kxl-both-exact-dflash2-1m",
