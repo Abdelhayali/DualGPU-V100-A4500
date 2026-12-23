@@ -1,0 +1,83 @@
+0.00.438.995 I srv  llama_server: initializing ...
+0.00.439.048 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.441.592 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.480.135 I srv    load_model: loading model 'D:/Launcher/models/muse-glimmer-1.5-unsloth/Muse-Glimmer-1.5-30B-Q8_0.gguf'
+0.03.572.036 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.03.793.777 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.03.793.920 W common_fit_params: failed to fit params to free device memory: n_gpu_layers already set by user to 999, abort
+0.04.742.157 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.04.744.866 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.51.947.335 I cmn          init: llama threadpool init, n_threads = 14
+0.52.586.079 I common_speculative_init_result: loading draft model 'D:/Launcher/models/muse-glimmer-1.5-unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf'
+0.53.537.290 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.53.540.269 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+1.07.526.629 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+1.07.526.742 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+1.07.526.748 I common_speculative_impl_draft_dflash: - n_max=15, n_min=0, p_min=0.00
+1.07.526.750 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=201818, n_extract=5
+1.07.529.939 I init: DFlash target features via device buffer
+1.07.804.159 I srv    load_model: prompt sharing between slots is disabled: single slot
+1.07.831.931 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+1.07.832.032 I srv  server_run_i: model loaded
+1.07.832.559 I srv  server_on_li: listening on http://localhost:8911
+1.08.317.790 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+1.08.317.954 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+1.13.275.018 I slot print_timing: id  0 | task 0 | n_gen =    148, tg =  47.94 t/s, tg_3s =  48.26 t/s
+1.16.357.587 I slot print_timing: id  0 | task 0 | n_gen =    431, tg =  69.93 t/s, tg_3s =  91.81 t/s
+1.17.090.439 I slot print_timing: id  0 | task 0 | prompt eval time =    1890.36 ms /   179 tokens (   10.56 ms per token,    94.69 tokens per second)
+1.17.090.459 I slot print_timing: id  0 | task 0 |        eval time =    6882.03 ms /   500 tokens (   13.79 ms per token,    72.51 tokens per second)
+1.17.090.462 I slot print_timing: id  0 | task 0 |       total time =    8772.39 ms /   679 tokens
+1.17.090.463 I slot print_timing: id  0 | task 0 |    graphs reused =         72
+1.17.090.466 I slot print_timing: id  0 | task 0 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.17.090.507 I slot print_timing: id  0 | task 0 | draft acceptance = 0.37891 (  424 accepted /  1119 generated), mean len =  6.65
+1.17.090.606 I spec common_specu: statistics    draft-dflash2: #calls(b,g,a) =    1     75     75, #gen drafts =     75, #acc drafts =    64, #gen tokens =   1119, #acc tokens =   424, #mean acc len = 6.65, #acc rate/pos = (0.853, 0.707, 0.627, 0.560, 0.413, 0.373, 0.360, 0.320, 0.320, 0.280, 0.267, 0.227, 0.147, 0.107, 0.093), dur(b,g,a) = 0.002, 1256.439, 0.031 ms
+1.17.090.706 I slot      release: id  0 | task 0 | stop processing: n_tokens = 678, truncated = 0
+1.17.138.190 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.703 (> 0.100 thold), f_keep = 0.220
+1.17.177.608 I slot launch_slot_: id  0 | task 79 | processing task, is_child = 0
+1.19.796.673 I slot print_timing: id  0 | task 79 | prompt eval time =     315.62 ms /    67 tokens (    4.71 ms per token,   212.28 tokens per second)
+1.19.796.693 I slot print_timing: id  0 | task 79 |        eval time =    2303.37 ms /   300 tokens (    7.70 ms per token,   129.81 tokens per second)
+1.19.796.695 I slot print_timing: id  0 | task 79 |       total time =    2618.99 ms /   367 tokens
+1.19.796.697 I slot print_timing: id  0 | task 79 |    graphs reused =         93
+1.19.796.700 I slot print_timing: id  0 | task 79 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.19.796.741 I slot print_timing: id  0 | task 79 | draft acceptance = 0.78797 (  275 accepted /   349 generated), mean len = 12.46
+1.19.796.820 I spec common_specu: statistics    draft-dflash2: #calls(b,g,a) =    2     99     99, #gen drafts =     99, #acc drafts =    86, #gen tokens =   1468, #acc tokens =   699, #mean acc len = 8.06, #acc rate/pos = (0.869, 0.747, 0.687, 0.636, 0.515, 0.475, 0.455, 0.424, 0.424, 0.384, 0.374, 0.333, 0.273, 0.242, 0.222), dur(b,g,a) = 0.004, 1635.261, 0.043 ms
+1.19.796.892 I slot      release: id  0 | task 79 | stop processing: n_tokens = 511, truncated = 0
+1.19.820.021 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.871 (> 0.100 thold), f_keep = 0.292
+1.19.856.700 I slot launch_slot_: id  0 | task 107 | processing task, is_child = 0
+1.23.168.277 I slot print_timing: id  0 | task 107 | n_gen =    145, tg =  47.27 t/s, tg_3s =  47.60 t/s
+1.26.190.545 I slot print_timing: id  0 | task 107 | n_gen =    234, tg =  38.39 t/s, tg_3s =  29.45 t/s
+1.28.804.557 I slot print_timing: id  0 | task 107 | prompt eval time =     265.23 ms /    26 tokens (   10.20 ms per token,    98.03 tokens per second)
+1.28.804.592 I slot print_timing: id  0 | task 107 |        eval time =    8682.54 ms /   400 tokens (   21.76 ms per token,    45.95 tokens per second)
+1.28.804.597 I slot print_timing: id  0 | task 107 |       total time =    8947.77 ms /   426 tokens
+1.28.804.600 I slot print_timing: id  0 | task 107 |    graphs reused =        186
+1.28.804.604 I slot print_timing: id  0 | task 107 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.28.804.661 I slot print_timing: id  0 | task 107 | draft acceptance = 0.20856 (  302 accepted /  1448 generated), mean len =  4.11
+1.28.804.755 I spec common_specu: statistics    draft-dflash2: #calls(b,g,a) =    3    196    196, #gen drafts =    196, #acc drafts =   161, #gen tokens =   2916, #acc tokens =  1001, #mean acc len = 6.11, #acc rate/pos = (0.821, 0.663, 0.551, 0.423, 0.342, 0.311, 0.291, 0.270, 0.265, 0.235, 0.230, 0.209, 0.179, 0.163, 0.153), dur(b,g,a) = 0.007, 3146.629, 0.083 ms
+1.28.804.827 I slot      release: id  0 | task 107 | stop processing: n_tokens = 570, truncated = 0
+1.28.826.862 I slot       select: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 0.832 (> 0.100 thold), f_keep = 0.261
+1.28.857.331 I slot launch_slot_: id  0 | task 208 | processing task, is_child = 0
+1.31.785.230 I slot print_timing: id  0 | task 208 | prompt eval time =     253.74 ms /    34 tokens (    7.46 ms per token,   134.00 tokens per second)
+1.31.785.248 I slot print_timing: id  0 | task 208 |        eval time =    2674.08 ms /   417 tokens (    6.43 ms per token,   155.57 tokens per second)
+1.31.785.251 I slot print_timing: id  0 | task 208 |       total time =    2927.82 ms /   451 tokens
+1.31.785.253 I slot print_timing: id  0 | task 208 |    graphs reused =        209
+1.31.785.255 I slot print_timing: id  0 | task 208 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.31.785.289 I slot print_timing: id  0 | task 208 | draft acceptance = 1.00000 (  390 accepted /   390 generated), mean len = 16.00
+1.31.785.373 I spec common_specu: statistics    draft-dflash2: #calls(b,g,a) =    4    222    222, #gen drafts =    222, #acc drafts =   187, #gen tokens =   3306, #acc tokens =  1391, #mean acc len = 7.27, #acc rate/pos = (0.842, 0.703, 0.604, 0.491, 0.419, 0.392, 0.374, 0.356, 0.351, 0.324, 0.320, 0.302, 0.275, 0.261, 0.252), dur(b,g,a) = 0.009, 3554.600, 0.093 ms
+1.31.785.440 I slot      release: id  0 | task 208 | stop processing: n_tokens = 595, truncated = 0
+1.31.899.208 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 595, t_last = 91364236
+1.31.937.982 I slot launch_slot_: id  0 | task 238 | processing task, is_child = 0
+1.36.586.062 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =   6145, progress = 0.40, t =   4.32 s / 1421.35 tokens per second
+1.38.142.880 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =   8193, progress = 0.54, t =   5.88 s / 1394.09 tokens per second
+1.39.721.924 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =  10241, progress = 0.67, t =   7.45 s / 1374.96 tokens per second
+1.41.311.562 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =  12289, progress = 0.80, t =   9.04 s / 1359.28 tokens per second
+1.42.953.498 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =  14337, progress = 0.93, t =  10.66 s / 1344.96 tokens per second
+1.43.613.112 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =  14907, progress = 0.97, t =  11.63 s / 1281.85 tokens per second
+1.44.270.066 I slot print_timing: id  0 | task 238 | prompt processing, n_tokens =  15419, progress = 1.00, t =  12.04 s / 1281.06 tokens per second
+1.47.117.708 I slot print_timing: id  0 | task 238 | prompt eval time =   12493.12 ms / 15423 tokens (    0.81 ms per token,  1234.52 tokens per second)
+1.47.117.730 I slot print_timing: id  0 | task 238 |        eval time =    2686.48 ms /   114 tokens (   23.77 ms per token,    42.06 tokens per second)
+1.47.117.732 I slot print_timing: id  0 | task 238 |       total time =   15179.60 ms / 15537 tokens
+1.47.117.734 I slot print_timing: id  0 | task 238 |    graphs reused =        232
+1.47.117.737 I slot print_timing: id  0 | task 238 |   graph reallocs =          0    /     0        (same size) / (changed size)
+1.47.117.775 I slot print_timing: id  0 | task 238 | draft acceptance = 0.20681 (   85 accepted /   411 generated), mean len =  4.04
+1.47.117.855 I spec common_specu: statistics    draft-dflash2: #calls(b,g,a) =    5    250    250, #gen drafts =    250, #acc drafts =   209, #gen tokens =   3717, #acc tokens =  1476, #mean acc len = 6.90, #acc rate/pos = (0.836, 0.700, 0.588, 0.468, 0.392, 0.368, 0.348, 0.332, 0.320, 0.292, 0.288, 0.272, 0.244, 0.232, 0.224), dur(b,g,a) = 0.012, 4012.254, 0.108 ms
+1.47.119.704 I slot      release: id  0 | task 238 | stop processing: n_tokens = 15681, truncated = 0

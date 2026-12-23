@@ -1,0 +1,27 @@
+0.00.391.519 I srv  llama_server: initializing ...
+0.00.391.581 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.394.037 W srv  server_setup: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
+0.00.417.113 I srv    load_model: loading model 'D:/Launcher/models/muse-glimmer-1.5-unsloth/Muse-Glimmer-1.5-30B-Q8_0.gguf'
+0.03.578.921 E llama_init_from_model: failed to initialize the context: dflash requires ctx_other to be set (this warning is normal during memory fitting)
+0.03.809.030 W operator (): failed to measure the memory of the extra model, fitting without it: failed to create llama_context from model
+0.04.789.039 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.04.792.002 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.48.912.395 I cmn          init: llama threadpool init, n_threads = 14
+0.49.461.568 I common_speculative_init_result: loading draft model 'D:/Launcher/models/muse-glimmer-1.5-unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf'
+0.50.391.937 W load: setting token '<|message|>' (200023) attribute to USER_DEFINED (16), old attributes: 8
+0.50.394.766 W load: setting token '<|start|>' (200022) attribute to USER_DEFINED (16), old attributes: 8
+0.53.423.622 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
+0.53.423.727 I common_speculative_impl_draft_dflash: adding speculative implementation 'draft-dflash2'
+0.53.423.733 I common_speculative_impl_draft_dflash: - n_max=15, n_min=0, p_min=0.00
+0.53.423.735 I common_speculative_impl_draft_dflash: - block_size=16, mask_token_id=201818, n_extract=5
+0.53.428.113 I init: DFlash target features via device buffer
+0.53.662.856 I srv    load_model: prompt sharing between slots is disabled: single slot
+0.53.691.160 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
+0.53.691.262 I srv  server_run_i: model loaded
+0.53.691.776 I srv  server_on_li: listening on http://localhost:8911
+0.56.228.978 I slot       select: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1
+0.56.229.165 I slot launch_slot_: id  0 | task 0 | processing task, is_child = 0
+0.57.364.913 E CUDA error: out of memory
+D:\DualGPU\kernel\llama-master2\ggml\src\ggml-cuda\ggml-cuda.cu:115: CUDA error
+0.57.377.324 E   current device: 0, in function alloc at D:\DualGPU\kernel\llama-master2\ggml\src\ggml-cuda\ggml-cuda.cu:659
+0.57.377.340 E   err

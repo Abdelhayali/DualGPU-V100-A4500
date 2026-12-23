@@ -9652,8 +9652,128 @@
                        "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                        "presets":  [
                                        {
+                                           "id":  "glimmer15-q8-both-dflash-lenient3-guard-q8-224k",
+                                           "name":  "glimmer15-q8-both-dflash-lenient3-guard-q8-224k: DEFAULT Q8_0 224K | score 99.1 (hard suite, 71 of 72) | 77 tok/s in the suite | 8-bit model (Unsloth Q8_0, 27.6 GiB) on both cards, margin 3 + guards (cooldown 2): code 76-82 tok/s, reasoning 132, prose 44, copy 149, reads 860-1,155 tok/s - V100 10.7 GiB + A4500 16.9 GiB of the model, DFlash 15 on the V100, q8 cache, 224K, pictures on the CPU",
+                                           "kernel":  "dualgpu-glimmer",
+                                           "kernels":  [
+                                                           "dualgpu-glimmer"
+                                                       ],
+                                           "bench":  "Unsloth Muse-Glimmer-1.5-30B-Q8_0.gguf with Unsloth\u0027s DFlash drafter (Q4_K_M), our llama.cpp build, both cards (in the launcher CUDA0 is the A4500 and CUDA1 the V100: -ts 17.85,9.73, drafter on CUDA1). 224K is the largest context that works with the 8-bit cache: 240K loads but runs out of card memory on the first request. Pictures are read on the CPU to keep the cards for the model and the context. At 131K: code 72.5, reasoning 130, prose 46, copy 156, reading 1,235 tok/s; exact drafting 42.6 / 84 / 24.5 / 121. Strata 0.2.38 official on both cards: code 20, reading 485. Hard suite (2026-12-23, thinking on, xhigh, temperature 0, 224K, no cut-offs): 99.1, 71 of 72, 87.3 tok/s over all tokens; coding 15 of 16 at 73 tok/s, reasoning 84, instructions 78, search 67, agent 63, pictures 86, long text 96 tok/s per question. The one miss (coding intervals: a Python syntax slip, an unparenthesized generator expression) was right in all 13 repeats: once with the suite settings and 3 times each at xhigh, high, medium and low effort at temperature 1.0. Through the launcher: code 76.4, reading 1,155 tok/s. Files: models\\muse-glimmer-1.5-unsloth. See results/muse-glimmer15-q8-20261223.",
+                                           "params":  [
+                                                          [
+                                                              "-m",
+                                                              "D:/Launcher/models/muse-glimmer-1.5-unsloth/Muse-Glimmer-1.5-30B-Q8_0.gguf",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-dev",
+                                                              "CUDA0,CUDA1",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ts",
+                                                              "17.85,9.73",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-devd",
+                                                              "CUDA1",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--no-mmproj-offload",
+                                                              "",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--model-draft",
+                                                              "D:/Launcher/models/muse-glimmer-1.5-unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--spec-type",
+                                                              "draft-dflash",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--spec-draft-n-max",
+                                                              "15",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ngl",
+                                                              "999",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ngld",
+                                                              "999",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-fa",
+                                                              "on",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-np",
+                                                              "1",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--jinja",
+                                                              "",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-c",
+                                                              "229376",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ctk",
+                                                              "q8_0",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ctv",
+                                                              "q8_0",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--image-max-tokens",
+                                                              "4096",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--temp",
+                                                              "1.0",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--top-p",
+                                                              "0.95",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--top-k",
+                                                              "64",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--min-p",
+                                                              "0",
+                                                              ""
+                                                          ]
+                                                      ],
+                                           "env":  {
+                                                       "LLAMA_SPEC_LENIENT":  "3.0",
+                                                       "LLAMA_SPEC_LENIENT_COOLDOWN":  "2"
+                                                   }
+                                       },
+                                       {
                                            "id":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k",
-                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: DEFAULT 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"

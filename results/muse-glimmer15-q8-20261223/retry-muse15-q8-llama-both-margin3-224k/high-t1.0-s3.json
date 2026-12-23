@@ -1,0 +1,20 @@
+{
+ "label": "high-t1.0-s3",
+ "tasks": [
+  "intervals"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 2278,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 9102,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    for start, end in sorted(iv, key=lambda x: (x[1], x[0])):\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  }
+ ]
+}
