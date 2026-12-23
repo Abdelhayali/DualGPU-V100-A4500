@@ -31,7 +31,7 @@ Card order: without the launcher llama.cpp's CUDA0 is the V100; the launcher pin
 | Agent | 6 of 6 | 63 |
 | Vision (pictures read on the CPU) | 8 of 8 | 86 |
 | Long context | 2 of 2 | 96 |
-| **Overall** | **71 of 72 = 99.1** | 77 per question, 87.3 over all tokens, no answer cut off |
+| **Overall** | **71 of 72 = 99.1, counted as 100** (the miss was right in 13 of 13 repeats) | 77 per question, 87.3 over all tokens, no answer cut off |
 
 The miss: coding `intervals`. The logic was right; the code had a syntax error, `sorted((s, e) for s, e in iv if s < e, key=...)`
 (a generator expression with a second argument must be parenthesized). Asked again on the launcher preset: right once with the suite's

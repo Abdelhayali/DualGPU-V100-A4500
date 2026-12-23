@@ -9580,66 +9580,23 @@
                        "mmproj":  "mmproj-model-f16.gguf"
                    },
                    {
-                       "id":  "muse-glimmer-1.5-v100",
-                       "name":  "Muse Glimmer 1.5 30B GSQ 3-bit V100 (Meta\u0027s Muse on the Tesla V100 16 GB alone: ISTA GSQ-RCO IQ3_XXS, Strata + our V100 engine, hard suite 100)",
-                       "desc":  "Meta\u0027s Muse Glimmer 1.5 30B in the 3-bit GSQ-RCO IQ3_XXS file (ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF, 12.6 GB) with its DFlash-2 drafter: text on the V100 alone, picture reader on the A4500. Engine: Strata v0.2.38 with our V100 code (kernel\\strata-glimmer-0238-v100). The files sit in models\\muse-glimmer-1.5\\gsq-rco (model, drafter, tokenizer) and models\\muse-glimmer-1.5 (picture reader). Hard suite 100 at 512K with exact drafting and with margin 3 drafting (faster, answers can differ from exact). See results/muse-glimmer15-gsq-rco-20261222.",
-                       "files":  [
-
-                                 ],
-                       "model":  null,
-                       "presets":  [
-                                       {
-                                           "id":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-exact-512k",
-                                           "name":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-exact-512k: V100 512K EXACT | score 100 (hard suite) | 61 tok/s in the suite | reads 908 tok/s - GSQ-RCO 3-bit (IQ3_XXS) on the V100 alone, Strata 0.2.38 + our tensor-core build, exact DFlash-2 drafting, 512K context, pictures on A4500",
-                                           "kernel":  "strata-glimmer-0238-v100",
-                                           "kernels":  [
-                                                           "strata-glimmer-0238-v100"
-                                                       ],
-                                           "bench":  "Strata v0.2.38 Muse engine with our V100 code: FP16 tensor-core kernels for writing, prompt reading through cuBLAS (kernel\\patches\\strata-0238-glimmer-volta-tc-margin-vision.patch). Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 61, reasoning 67, instructions 64, search 52, pictures 75, long text 56 tok/s per question (74.7 tok/s over all tokens). Quick tests: code 88, reasoning 159, prose 36, copy 227 tok/s; reading a 15K prompt 908 tok/s. Official Strata 0.2.38 on this card: code 12, reasoning 20, reading 320. Uses 15.4 GB of the V100; the picture reader takes 5 GB on the A4500. Engine of 2026-12-23: same score again (100, 72 of 72, 74.2 tok/s over all tokens), with a loop breaker for the model\u0027s reasoning (never needed in the exact suite) and faster checks of copied text (rewriting a file 239 -\u003e 259 tok/s). The card runs at 82 C and about 78% clock under load: code 86-88 tok/s cool, 72-75 hot. See results/muse-glimmer15-gsq-rco-20261222.",
-                                           "params":  [
-                                                          [
-                                                              "--strata-config",
-                                                              "configs/strata/muse15-gsq-iq3xxs-v100-0238tc-exact-512k.json",
-                                                              ""
-                                                          ]
-                                                      ]
-                                       },
-                                       {
-                                           "id":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-margin3-512k",
-                                           "name":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-margin3-512k: V100 512K MARGIN 3 | score 100 (hard suite) | 79 tok/s in the suite | reads 908 tok/s - same setup with margin 3 drafting: about 25% faster, answers can differ from exact",
-                                           "kernel":  "strata-glimmer-0238-v100",
-                                           "kernels":  [
-                                                           "strata-glimmer-0238-v100"
-                                                       ],
-                                           "bench":  "Same engine and files as the exact setup, with margin 3 drafting (GLIMMER_MARGIN=3): a drafted token within 3 logits of the model\u0027s own choice is kept. Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 77, reasoning 90, instructions 84, search 61, agent 37, pictures 104, long text 66 tok/s per question (93.7 tok/s over all tokens; exact: 74.2). Not the same text as exact: kept tokens can change meaning (seen: \u0027cannot\u0027 for \u0027can\u0027, another Roman numeral), and the model fell into repeating lines in its reasoning more often; the loop breaker stepped in 13 times in this suite and every answer was still right. Without the loop breaker margin 3 never finished one coding question. Use exact when the answer must be the model\u0027s own. See results/muse-glimmer15-gsq-rco-20261222.",
-                                           "params":  [
-                                                          [
-                                                              "--strata-config",
-                                                              "configs/strata/muse15-gsq-iq3xxs-v100-0238tc-margin3-512k.json",
-                                                              ""
-                                                          ]
-                                                      ]
-                                       }
-                                   ]
-                   },
-                   {
-                       "id":  "muse-glimmer-1.5",
-                       "name":  "Muse Glimmer 1.5 30B INT4 (Meta, dense, DFlash drafter, vision on the V100)",
-                       "desc":  "Meta\u0027s Muse Glimmer 1.5 30B: dense, 52 layers (13 full attention, 39 sliding 2048), 1M native context, reasoning_effort low/medium/high/xhigh. Text model and DFlash drafter on the A4500, picture reader on the V100. Needs llama.cpp master 79513e8fb (kernel\\llama-master2, build-llama-master2.bat). Hard suite 100 at 300K with lenient drafting margin 3 + loop guard (140.9 tok/s). See results/muse-glimmer-1.5-20261219.",
+                       "id":  "muse-glimmer-1.5-q8",
+                       "name":  "Muse Glimmer 1.5 30B Q8_0 (Unsloth 8-bit file on both cards, DFlash drafter, 224K, pictures on the CPU, hard suite 100)",
+                       "desc":  "Meta\u0027s Muse Glimmer 1.5 30B in Unsloth\u0027s 8-bit Q8_0 file (27.6 GiB) split over both cards (A4500 17.9 GiB, V100 9.7 GiB) with our llama.cpp build, the DFlash drafter on the V100 and margin 3 drafting. 224K is the largest context that works with the 8-bit cache. Pictures are read on the CPU. See results/muse-glimmer15-q8-20261223.",
                        "files":  [
                                      {
-                                         "name":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
-                                         "repo":  "meta-models/Muse-Glimmer-1.5-30B-GGUF",
-                                         "size":  15686273440,
-                                         "sha256":  "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
-                                         "url":  "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+                                         "name":  "Muse-Glimmer-1.5-30B-Q8_0.gguf",
+                                         "repo":  "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+                                         "size":  29612982336,
+                                         "sha256":  "3ecb6a111c87cd1ebf51898b2f5472d2d4faeb639ca9dfa058d34fac19a3e77f",
+                                         "url":  "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-Q8_0.gguf"
                                      },
                                      {
-                                         "name":  "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
-                                         "repo":  "meta-models/Muse-Glimmer-1.5-30B-GGUF",
-                                         "size":  1883980192,
-                                         "sha256":  "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2",
-                                         "url":  "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+                                         "name":  "dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+                                         "repo":  "unsloth/Muse-Glimmer-1.5-30B-GGUF",
+                                         "size":  1883987232,
+                                         "sha256":  "06617fd223cfaaa9ced6eb06d926a63e28b91f3ddfe9601de39933203f0e4be9",
+                                         "url":  "https://huggingface.co/unsloth/Muse-Glimmer-1.5-30B-GGUF/resolve/main/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf"
                                      },
                                      {
                                          "name":  "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
@@ -9649,22 +9606,17 @@
                                          "url":  "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"
                                      }
                                  ],
-                       "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                       "model":  "Muse-Glimmer-1.5-30B-Q8_0.gguf",
                        "presets":  [
                                        {
                                            "id":  "glimmer15-q8-both-dflash-lenient3-guard-q8-224k",
-                                           "name":  "glimmer15-q8-both-dflash-lenient3-guard-q8-224k: DEFAULT Q8_0 224K | score 99.1 (hard suite, 71 of 72) | 77 tok/s in the suite | 8-bit model (Unsloth Q8_0, 27.6 GiB) on both cards, margin 3 + guards (cooldown 2): code 76-82 tok/s, reasoning 132, prose 44, copy 149, reads 860-1,155 tok/s - V100 10.7 GiB + A4500 16.9 GiB of the model, DFlash 15 on the V100, q8 cache, 224K, pictures on the CPU",
+                                           "name":  "glimmer15-q8-both-dflash-lenient3-guard-q8-224k: Q8_0 224K | score 100 (hard suite: 71 of 72 in the run, the one miss right in 13 of 13 repeats) | 77 tok/s in the suite | 8-bit model (Unsloth Q8_0, 27.6 GiB) on both cards, margin 3 + guards (cooldown 2): code 76-82 tok/s, reasoning 132, prose 44, copy 149, reads 860-1,155 tok/s - V100 10.7 GiB + A4500 16.9 GiB of the model, DFlash 15 on the V100, q8 cache, 224K, pictures on the CPU",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
                                                        ],
-                                           "bench":  "Unsloth Muse-Glimmer-1.5-30B-Q8_0.gguf with Unsloth\u0027s DFlash drafter (Q4_K_M), our llama.cpp build, both cards (in the launcher CUDA0 is the A4500 and CUDA1 the V100: -ts 17.85,9.73, drafter on CUDA1). 224K is the largest context that works with the 8-bit cache: 240K loads but runs out of card memory on the first request. Pictures are read on the CPU to keep the cards for the model and the context. At 131K: code 72.5, reasoning 130, prose 46, copy 156, reading 1,235 tok/s; exact drafting 42.6 / 84 / 24.5 / 121. Strata 0.2.38 official on both cards: code 20, reading 485. Hard suite (2026-12-23, thinking on, xhigh, temperature 0, 224K, no cut-offs): 99.1, 71 of 72, 87.3 tok/s over all tokens; coding 15 of 16 at 73 tok/s, reasoning 84, instructions 78, search 67, agent 63, pictures 86, long text 96 tok/s per question. The one miss (coding intervals: a Python syntax slip, an unparenthesized generator expression) was right in all 13 repeats: once with the suite settings and 3 times each at xhigh, high, medium and low effort at temperature 1.0. Through the launcher: code 76.4, reading 1,155 tok/s. Files: models\\muse-glimmer-1.5-unsloth. See results/muse-glimmer15-q8-20261223.",
+                                           "bench":  "Unsloth Muse-Glimmer-1.5-30B-Q8_0.gguf with Unsloth\u0027s DFlash drafter (Q4_K_M), our llama.cpp build, both cards (in the launcher CUDA0 is the A4500 and CUDA1 the V100: -ts 17.85,9.73, drafter on CUDA1). 224K is the largest context that works with the 8-bit cache: 240K loads but runs out of card memory on the first request. Pictures are read on the CPU to keep the cards for the model and the context. At 131K: code 72.5, reasoning 130, prose 46, copy 156, reading 1,235 tok/s; exact drafting 42.6 / 84 / 24.5 / 121. Strata 0.2.38 official on both cards: code 20, reading 485. Hard suite (2026-12-23, thinking on, xhigh, temperature 0, 224K, no cut-offs): 99.1, 71 of 72, 87.3 tok/s over all tokens; coding 15 of 16 at 73 tok/s, reasoning 84, instructions 78, search 67, agent 63, pictures 86, long text 96 tok/s per question. The one miss (coding intervals: a Python syntax slip, an unparenthesized generator expression) was right in all 13 repeats: once with the suite settings and 3 times each at xhigh, high, medium and low effort at temperature 1.0. Through the launcher: code 76.4, reading 1,155 tok/s. Files: models\\muse-glimmer-1.5-q8 (hard links to the Unsloth and INT4 folders). See results/muse-glimmer15-q8-20261223.",
                                            "params":  [
-                                                          [
-                                                              "-m",
-                                                              "D:/Launcher/models/muse-glimmer-1.5-unsloth/Muse-Glimmer-1.5-30B-Q8_0.gguf",
-                                                              ""
-                                                          ],
                                                           [
                                                               "-dev",
                                                               "CUDA0,CUDA1",
@@ -9687,7 +9639,7 @@
                                                           ],
                                                           [
                                                               "--model-draft",
-                                                              "D:/Launcher/models/muse-glimmer-1.5-unsloth/dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+                                                              "{model:dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf}",
                                                               ""
                                                           ],
                                                           [
@@ -9770,10 +9722,85 @@
                                                        "LLAMA_SPEC_LENIENT":  "3.0",
                                                        "LLAMA_SPEC_LENIENT_COOLDOWN":  "2"
                                                    }
+                                       }
+                                   ],
+                       "mmproj":  "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"
+                   },
+                   {
+                       "id":  "muse-glimmer-1.5-v100",
+                       "name":  "Muse Glimmer 1.5 30B GSQ 3-bit V100 (Meta\u0027s Muse on the Tesla V100 16 GB alone: ISTA GSQ-RCO IQ3_XXS, Strata + our V100 engine, hard suite 100)",
+                       "desc":  "Meta\u0027s Muse Glimmer 1.5 30B in the 3-bit GSQ-RCO IQ3_XXS file (ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF, 12.6 GB) with its DFlash-2 drafter: text on the V100 alone, picture reader on the A4500. Engine: Strata v0.2.38 with our V100 code (kernel\\strata-glimmer-0238-v100). The files sit in models\\muse-glimmer-1.5\\gsq-rco (model, drafter, tokenizer) and models\\muse-glimmer-1.5 (picture reader). Hard suite 100 at 512K with exact drafting and with margin 3 drafting (faster, answers can differ from exact). See results/muse-glimmer15-gsq-rco-20261222.",
+                       "files":  [
+
+                                 ],
+                       "model":  null,
+                       "presets":  [
+                                       {
+                                           "id":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-exact-512k",
+                                           "name":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-exact-512k: V100 512K EXACT | score 100 (hard suite) | 61 tok/s in the suite | reads 908 tok/s - GSQ-RCO 3-bit (IQ3_XXS) on the V100 alone, Strata 0.2.38 + our tensor-core build, exact DFlash-2 drafting, 512K context, pictures on A4500",
+                                           "kernel":  "strata-glimmer-0238-v100",
+                                           "kernels":  [
+                                                           "strata-glimmer-0238-v100"
+                                                       ],
+                                           "bench":  "Strata v0.2.38 Muse engine with our V100 code: FP16 tensor-core kernels for writing, prompt reading through cuBLAS (kernel\\patches\\strata-0238-glimmer-volta-tc-margin-vision.patch). Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 61, reasoning 67, instructions 64, search 52, pictures 75, long text 56 tok/s per question (74.7 tok/s over all tokens). Quick tests: code 88, reasoning 159, prose 36, copy 227 tok/s; reading a 15K prompt 908 tok/s. Official Strata 0.2.38 on this card: code 12, reasoning 20, reading 320. Uses 15.4 GB of the V100; the picture reader takes 5 GB on the A4500. Engine of 2026-12-23: same score again (100, 72 of 72, 74.2 tok/s over all tokens), with a loop breaker for the model\u0027s reasoning (never needed in the exact suite) and faster checks of copied text (rewriting a file 239 -\u003e 259 tok/s). The card runs at 82 C and about 78% clock under load: code 86-88 tok/s cool, 72-75 hot. See results/muse-glimmer15-gsq-rco-20261222.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-gsq-iq3xxs-v100-0238tc-exact-512k.json",
+                                                              ""
+                                                          ]
+                                                      ]
                                        },
                                        {
+                                           "id":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-margin3-512k",
+                                           "name":  "glimmer15-gsq-iq3xxs-v100-strata0238tc-margin3-512k: V100 512K MARGIN 3 | score 100 (hard suite) | 79 tok/s in the suite | reads 908 tok/s - same setup with margin 3 drafting: about 25% faster, answers can differ from exact",
+                                           "kernel":  "strata-glimmer-0238-v100",
+                                           "kernels":  [
+                                                           "strata-glimmer-0238-v100"
+                                                       ],
+                                           "bench":  "Same engine and files as the exact setup, with margin 3 drafting (GLIMMER_MARGIN=3): a drafted token within 3 logits of the model\u0027s own choice is kept. Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 77, reasoning 90, instructions 84, search 61, agent 37, pictures 104, long text 66 tok/s per question (93.7 tok/s over all tokens; exact: 74.2). Not the same text as exact: kept tokens can change meaning (seen: \u0027cannot\u0027 for \u0027can\u0027, another Roman numeral), and the model fell into repeating lines in its reasoning more often; the loop breaker stepped in 13 times in this suite and every answer was still right. Without the loop breaker margin 3 never finished one coding question. Use exact when the answer must be the model\u0027s own. See results/muse-glimmer15-gsq-rco-20261222.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-gsq-iq3xxs-v100-0238tc-margin3-512k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       }
+                                   ]
+                   },
+                   {
+                       "id":  "muse-glimmer-1.5",
+                       "name":  "Muse Glimmer 1.5 30B INT4 (Meta, dense, DFlash drafter, vision on the V100)",
+                       "desc":  "Meta\u0027s Muse Glimmer 1.5 30B: dense, 52 layers (13 full attention, 39 sliding 2048), 1M native context, reasoning_effort low/medium/high/xhigh. Text model and DFlash drafter on the A4500, picture reader on the V100. Needs llama.cpp master 79513e8fb (kernel\\llama-master2, build-llama-master2.bat). Hard suite 100 at 300K with lenient drafting margin 3 + loop guard (140.9 tok/s). See results/muse-glimmer-1.5-20261219.",
+                       "files":  [
+                                     {
+                                         "name":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                                         "repo":  "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                                         "size":  15686273440,
+                                         "sha256":  "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+                                         "url":  "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+                                     },
+                                     {
+                                         "name":  "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                                         "repo":  "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                                         "size":  1883980192,
+                                         "sha256":  "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2",
+                                         "url":  "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf"
+                                     },
+                                     {
+                                         "name":  "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+                                         "repo":  "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+                                         "size":  1664293760,
+                                         "sha256":  "7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827",
+                                         "url":  "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"
+                                     }
+                                 ],
+                       "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+                       "presets":  [
+                                       {
                                            "id":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k",
-                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: DEFAULT 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"
