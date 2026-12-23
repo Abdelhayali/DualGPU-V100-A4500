@@ -178,6 +178,10 @@ $cat = [ordered]@{
         name = 'Strata 0.2.35 NemoChonk engine 0.1.85, our hybrid two-card build (CUDA 12.9, sm_70 + sm_86)'
         desc = 'Niko1221/Strata v0.2.35 engine/src/nemochonk built by kernel\build-nemochonk-hybrid.bat with kernel\patches\strata-0235-nemochonk-peer-hybrid.patch (experts on both cards, the least-used ones in host RAM); runs through the Strata Control 0.1.85 server (kernel\strata-control-0185).'
         type = 'strata-cfg'; exe = 'strata-nemochonk.exe'; dir = 'strata-nemochonk-0185-hybrid' }
+      'strata-glimmer-0241' = [ordered]@{
+        name = 'Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), official build (CUDA 12, sm_61-sm_120)'
+        desc = 'Niko1221/Strata v0.2.41 release files strata-glimmer-0.1.93-windows-x86_64-cuda-cuda12 and strata-control-0.1.93, unchanged; runs through its own Control server (kernel\dl-strata-0241\control).'
+        type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'dl-strata-0241\ex' }
       'strata-glimmer-0238-v100' = [ordered]@{
         name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build (CUDA 12.9, sm_70)'
         desc = 'Niko1221/Strata v0.2.38 engine/src/glimmer built by kernel\build-strata-0238-v100.bat with kernel\patches\strata-0238-glimmer-volta-tc-margin-vision.patch (FP16 tensor-core kernels for the V100, prompt reading through cuBLAS, picture reader on a second card); runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'

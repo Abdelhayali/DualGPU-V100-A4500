@@ -1,0 +1,27 @@
+loading the model (the first start takes a minute or two) ...
+[strata] GPUs [0, 1]: the later card(s) serve as the peer expert tier (--peer-device)
+[strata] starting the engine: reading the model's weights ...
+[strata] still starting (20 s) - please wait ...
+[strata] still starting (40 s) - please wait ...
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "D:\DualGPU\kernel\dl-strata-0241\control\serve\server.py", line 12580, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "D:\DualGPU\kernel\dl-strata-0241\control\serve\server.py", line 11499, in main
+    return _main(argv, lifecycle_event=lifecycle_event, interrupt_exit_code=interrupt_exit_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DualGPU\kernel\dl-strata-0241\control\serve\server.py", line 12148, in _main
+    engine = start_engine_or_fallback(cfg, exe, effort_end, env, lazy, tok, offline=a.offline, batch_telemetry=a.batch_telemetry)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DualGPU\kernel\dl-strata-0241\control\serve\server.py", line 11273, in start_engine_or_fallback
+    return StrataEngine(exe, engine_args(cfg, exe) + extra, cwd=cfg.get("cwd"), log=cfg.get("log"), env=env, lazy=lazy,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\DualGPU\kernel\dl-strata-0241\control\serve\server.py", line 1230, in __init__
+    raise EngineDied(why + (f" (see {log})" if log else "") + note +
+serve.server_parts.engines.EngineDied: the engine exited before it was ready (see D:/DualGPU/results/logs/vq-c-draftv100-1m.log)
+the engine process ended: exit code 1
+the engine log's last lines:
+  [strata] 2026-12-24 01:06:34 engine started: D:/DualGPU/kernel/dl-strata-0241/ex/strata-glimmer.exe --serve --model D:/Launcher/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --ctx 1048576 --parallel 1 --draft D:/Launcher/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --host-selector 0 --prefill-chunk 2048 --gpus 2 --split-layer 1 --kv auto
+  FAIL cudaMalloc(&p, bytes) (line 1155): out of memory

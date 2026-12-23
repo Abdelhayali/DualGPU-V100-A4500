@@ -124,6 +124,13 @@
                                              "exe":  "strata-nemochonk.exe",
                                              "dir":  "strata-nemochonk-0185-hybrid"
                                          },
+                    "strata-glimmer-0241":  {
+                                                "name":  "Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), official build (CUDA 12, sm_61-sm_120)",
+                                                "desc":  "Niko1221/Strata v0.2.41 release files strata-glimmer-0.1.93-windows-x86_64-cuda-cuda12 and strata-control-0.1.93, unchanged; runs through its own Control server (kernel\\dl-strata-0241\\control).",
+                                                "type":  "strata-cfg",
+                                                "exe":  "strata-glimmer.exe",
+                                                "dir":  "dl-strata-0241\\ex"
+                                            },
                     "strata-glimmer-0238-v100":  {
                                                      "name":  "Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build (CUDA 12.9, sm_70)",
                                                      "desc":  "Niko1221/Strata v0.2.38 engine/src/glimmer built by kernel\\build-strata-0238-v100.bat with kernel\\patches\\strata-0238-glimmer-volta-tc-margin-vision.patch (FP16 tensor-core kernels for the V100, prompt reading through cuBLAS, picture reader on a second card); runs through the Strata 0.2.38 Control server (kernel\\dl-strata-0238\\control).",
@@ -169,7 +176,7 @@
                                         "dir":  "bin-qsa"
                                     }
                 },
-    "default_model":  "qwen4-35b-a3b",
+    "default_model":  "muse-glimmer-1.5",
     "models":  [
                    {
                        "id":  "gemma4-31b-ara-heretic",
@@ -9799,8 +9806,40 @@
                        "model":  "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
                        "presets":  [
                                        {
+                                           "id":  "glimmer15-int4-a4500-strata0241-exact-300k",
+                                           "name":  "glimmer15-int4-a4500-strata0241-exact-300k: DEFAULT 300K EXACT, Strata 0.2.41 | score 100 (hard suite, 72 of 72) | 115 tok/s in the suite | code 112 tok/s, reasoning 247, prose 53, copy 212, reads 963 tok/s - Meta INT4 on the A4500 alone, exact DFlash-2 drafting, 300K context, new picture 30-37 s (read on the CPU)",
+                                           "kernel":  "strata-glimmer-0241",
+                                           "kernels":  [
+                                                           "strata-glimmer-0241"
+                                                       ],
+                                           "bench":  "Official Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), Meta\u0027s INT4-Q4_K file and drafter on the A4500 (19.5 GB), the V100 stays free. Exact drafting: the text is the model\u0027s own. Cache: Q4_1 for the 13 global layers, FP16 for the others; with --kv q8_0 code falls to 36 tok/s. Pictures are read on the CPU: 30-37 s for a new one, 1 s for a repeated one. Hard suite 100, 72 of 72 (2026-12-24, thinking on, xhigh, temperature 0, no cut-offs): coding 115, reasoning 124, instructions 120, search 90, agent 47, pictures 149, long text 149 tok/s per question, 132.7 over all tokens. Largest context at full speed is 350K; 400K overflows the card (code 64), 512K falls to 31. See results/strata-0241-muse-20261223 and results/muse-glimmer15-int4-strata0241-20261224.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-int4-a4500-0241-exact-300k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "glimmer15-int4-draftv100-strata0241-exact-1m",
+                                           "name":  "glimmer15-int4-draftv100-strata0241-exact-1m: LONG 1M EXACT, Strata 0.2.41 | code 71 tok/s, reasoning 162, prose 45, copy 199, reads 990 tok/s | hard suite not run - 48 of 52 layers and the output on the A4500, the drafter and 4 layers on the V100, exact drafting, 1M context, pictures on the CPU",
+                                           "kernel":  "strata-glimmer-0241",
+                                           "kernels":  [
+                                                           "strata-glimmer-0241"
+                                                       ],
+                                           "bench":  "Official Strata v0.2.41 Muse engine in two-card mode: --gpus 2 --split-layer 4 --kv q4_1, GLIMMER_DRAFT_DEVICE=0. Needs --kv q4_1: with auto the two-card mode takes a 16-bit cache and runs out of memory. Slower than one card because the engine\u0027s on-GPU drafting loop works on one card only. Speeds from short prompts; a really filled 1M context was not tested. See results/strata-0241-muse-20261223.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-int4-draftv100-0241-exact-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k",
-                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: DEFAULT 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
+                                           "name":  "glimmer15-a4500-dflash-lenient3-guard-q8-300k: 300K FAST - lenient drafting margin 3 + guards (cooldown 2): code 104 tok/s, reasoning 158, prose 51, copy 226; poem task 0 of 8 rambles - A4500 model + DFlash 15, q8 cache, 300K, pictures on V100",
                                            "kernel":  "dualgpu-glimmer",
                                            "kernels":  [
                                                            "dualgpu-glimmer"

@@ -23,5 +23,19 @@ Official 0.2.38 on this card and file was 12.6 code / 322 reading (`pr-abba.log`
 | Same, 300K, `--kv q8_0` (19.8 GB) | 35.9 | 76 | 17 | 93 | 948 | 139 |
 
 `--kv auto` picks Q4_1 for the 13 global layers and FP16 for the sliding-window layers. The texts differ between engines (rounding), so tokens per
-round differ too: ms per round is the fairer engine comparison. The INT4 rows are single runs. Not tested: hard suite on 0.2.41, long filled contexts,
-pictures.
+round differ too: ms per round is the fairer engine comparison. The INT4 rows are single runs. Hard suite and pictures: `../muse-glimmer15-int4-strata0241-20261224`. Not tested: long filled contexts.
+
+## Largest context, Meta INT4 on 0.2.41, exact (2026-12-24)
+
+| Setup | Context | Code | Reasoning | Prose | Copy | Reading tok/s | Engine memory |
+|---|---|---|---|---|---|---|---|
+| A4500 alone | 300K | 111.5 | 247 | 53 | 212 | 963 | 17.9 GiB |
+| A4500 alone | 350K | 111.4 | 250 | 54 | 214 | - | 18.14 GiB |
+| A4500 alone | 400K | 63.9 | 203 | 44 | 191 | 966 | 18.34 GiB, card overflows |
+| A4500 alone | 512K | 31.0 | 74 | 16 | 84 | 947 | 18.78 GiB, card overflows |
+| Drafter + layer 0 on the V100 (16-bit cache by `auto`) | 128K | 79.9 | 165 | 40 | 196 | - | 3.6 + 16.3 GiB |
+| **Drafter + 4 layers on the V100, `--kv q4_1`** | **1M** | **70.8** | **162** | **45** | **199** | **990** | 4.7 + 17.7 GiB |
+
+Drafter on the V100: `--gpus 2 --split-layer N` with `GLIMMER_DRAFT_DEVICE=0`, V100 as device 0. The engine needs at least one layer per card, so the
+drafter alone cannot move without changing the source. With `--kv auto` 512K and 1M ran out of memory. Single runs, short prompts: a filled 1M
+context was not tested. Through the launcher: 300K preset code 111.9, 1M preset code 63.6.

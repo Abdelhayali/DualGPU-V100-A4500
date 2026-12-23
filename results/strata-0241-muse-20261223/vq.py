@@ -5,13 +5,13 @@ n=sys.argv[1]; x=sys.argv[2:]
 def take(k,d):
     if k in x: i=x.index(k); v=x[i+1]; del x[i:i+2]; return v
     return d
-port=take('--port','8910'); ctl=take('--ctl',K+'control'); exe=take('--exe',K+'ex/strata-glimmer.exe'); gg=take('--gguf',G+'Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf'); gpu=int(take('--card','0')); ctx=take('--ctx','131072'); env={k:v for k,_,v in (a.partition('=') for a in x if '=' in a)}
+port=take('--port','8910'); cards=take('--cards',''); ctl=take('--ctl',K+'control'); exe=take('--exe',K+'ex/strata-glimmer.exe'); gg=take('--gguf',G+'Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf'); gpu=int(take('--card','0')); ctx=take('--ctx','131072'); env={k:v for k,_,v in (a.partition('=') for a in x if '=' in a)}
 a=['--model',gg,'--ctx',ctx,'--parallel','1']+['--draft',take('--draft',G+'dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf')]+[b for b in x if '=' not in b]
 if '--nodraft' in a: a.remove('--nodraft'); i=a.index('--draft'); del a[i:i+2]
 if '--kv' not in a: a+=['--kv','auto']
 log=f'D:/DualGPU/results/logs/vq-{n}.log'
 if os.path.exists(log): os.remove(log)
-c={'exe':exe,'args':a,'cwd':ctl,'tokenizer':G+'tokenizer','model_name':'muse-glimmer-1.5','log':log,'gpu':[gpu],'cuda':12,'arch':'muse-glimmer','answer_room':False,'env':env}
+c={'exe':exe,'args':a,'cwd':ctl,'tokenizer':G+'tokenizer','model_name':'muse-glimmer-1.5','log':log,'gpu':([int(i) for i in cards.split(',')] if cards else [gpu]),'cuda':12,'arch':'muse-glimmer','answer_room':False,'env':env,'gpu_order':'as_given'}
 f=R+f'vq-{n}.json'; json.dump(c,open(f,'w'),indent=1)
 p=subprocess.Popen([sys.executable,'-m','serve.server','--engine','strata','--config',f,'--port',port,'--no-api-key','--host','127.0.0.1'],cwd=c['cwd'],stdout=open(R+f'vq-{n}.server.log','w'),stderr=subprocess.STDOUT)
 try:
@@ -29,7 +29,7 @@ try:
        ("copy","Repeat this sentence exactly 25 times, one per line: The quick brown fox jumps over the lazy dog near the old stone bridge.",500)]
     if os.environ.get('VQ_ONLY'): P=[p for p in P if p[0] in os.environ['VQ_ONLY'].split(',')]
     if os.environ.get('VQ_READ'):   # one 16K-token code read, never cached
-        src=open('D:/DualGPU/kernel/src-strata-0238/engine/src/glimmer/glimmer_engine.cu',encoding='utf-8').read()[:52000]
+        src=open('D:/DualGPU/kernel/src-strata-0238/engine/src/glimmer/glimmer_engine.cu',encoding='utf-8').read()[:int(os.environ.get('VQ_READ_CHARS','52000'))]
         P.append(("read",f"Run {time.time()}\n"+src+"\n\nIn one sentence: what does this file do?",120))
     o=[]
     for k,q,mx in P:

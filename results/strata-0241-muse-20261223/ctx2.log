@@ -1,0 +1,4 @@
+c-a4500-400k | code 63.9 tok/s (72 ms/round, 4.6 tok/round) #286f8c | reason 202.9 tok/s (51 ms/round, 10.3 tok/round) #07743d | prose 43.5 tok/s (51 ms/round, 2.2 tok/round) #f84c8a | copy 190.7 tok/s (72 ms/round, 13.8 tok/round) #29c4a3 | read 966 tok/s (15418 tok) answer 'This file implements the CUDA inference engine for the Muse-Glimmer 1.5 GGUF model, providing hybrid CPU/GPU quantized prefill/decode, attention, FFN, KV
+c-draftv100-512k FAILED [strata] 2026-12-24 01:09:40 engine started: D:/DualGPU/kernel/dl-strata-0241/ex/strata-glimmer.exe --serve --model D:/Launcher/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --ctx 524288 --parallel 1 --draft D:/Launcher/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --host-selector 0 --prefill-chunk 2048 --gpus 2 --split-layer 1 --kv auto
+FAIL cudaMalloc(&p, bytes) (line 1155): out of memory
+
