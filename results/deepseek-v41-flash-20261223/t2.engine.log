@@ -1,0 +1,42 @@
+[strata] 2026-12-23 13:54:01 engine started: D:/DualGPU/kernel/dl-strata-0239/ex/strata-dsv41.exe --serve --model E:/deepseek-v4.1-flash-1214/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00001-of-00005.gguf --engram D:/Launcher/models/deepseek-v4.1-flash-1214/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf --gpus 0,1 --max-context 32768 --verbose --ssd-cache 44 --ssd-policy lfu --expert-profile D:/DualGPU/results/deepseek-v41-flash-20261223/expert-profile.bin --dspark off --vision off
+ds4: build d8443d6954ce (0.1.91)
+ds4: direct GGUF loaded 47284 tensors from 6 file(s) (engram=IQ4_NL, dspark=no, vision=no)
+exl3: CUDA0 decodes with v1.1.8's kernels
+ds4: tensor parallel 2 -> 1: the experts' 256-value blocks split n_ff 2304 no other way (each GPU its own layers)
+ds4: the one-GPU decode path (in-place pulls, windows streamed, landings): off (v1.1.27's path: not NVIDIA + one GPU)
+ds4: dense weights loaded in 17.5 s
+ds4: Engram rows read on 14 threads, issued with the tokens, collected before their layer; row cache 256 MB (1016800 rows, stride 256 B)
+ds4: staging ring: experts 97.7 GB, VRAM room 32.4 GB, dense 5.7 GB -> 1200 MB
+ds4: staging ring: experts 97.7 GB, VRAM room 32.4 GB, dense 5.7 GB -> 1200 MB
+ds4: the experts VRAM leaves over (~73.7 GB) are read in place from the model's files (--mmap-experts off copies them into RAM) (52.7 GB of RAM free to keep them: the most-routed 0.0 GB read ahead; prompts in chunks of 4096)
+ds4: experts 0 / 3776 (0.0 GB, 0.13 GB/s)
+ds4: experts 1024 / 3776 (6.3 GB, 0.51 GB/s)
+ds4: experts 2048 / 3776 (12.9 GB, 0.51 GB/s)
+ds4: experts 3072 / 3776 (18.9 GB, 0.50 GB/s)
+ds4: the CPU lane's experts (74.5 GB) stay in place: the RAM this process can get (36.5 GB beside 9 GB for the rest) does not hold them all
+ds4: CPU lane: 14 threads, MXFP4 rows avx2 ()
+ds4: CPU lane's experts pinned in 0.0 s
+ds4: CPU lane: cores, 14 threads (measured, 4 experts of one token a call: cores 3.21 ms, smt 4.31 ms)
+ds4: prompts through the flow or windows by this PC's speeds: DMA 12.2 GB/s, RAM to staging 11.1 GB/s, the disk 0.44 GB/s; the CPU lane 4.8 GB/s in RAM, 0.38 GB/s from the disk (313 ms)
+ds4: RAM store: up to 4283 slots of 10.3 MB (44.0 GB), policy 1, 8 reader threads, unbuffered reads
+ds4: loaded in 100.9 s
+ds4: CUDA0 layers [0, 18]: weights 2.69 GB, experts 10.60 GB (1651 of 7296 in VRAM), caches 0.02 GB, 575 MiB free
+ds4: CUDA1 layers [19, 39] + head: weights 3.17 GB, experts 13.75 GB (2125 of 8064 in VRAM), caches 0.02 GB, 586 MiB free
+ds4: 11584 routed experts on the CPU lane (74.0 GB, in place in the model's files), 14 threads
+ds4: prompt path: the chunked pass from 96 tokens, windows of 16 below
+ds4: CUDA0 layers [0, 18]: weights 2.69 GB, experts 10.60 GB (1651 of 7296 in VRAM), caches 0.02 GB, 575 MiB free
+ds4: CUDA1 layers [19, 39] + head: weights 3.17 GB, experts 13.75 GB (2125 of 8064 in VRAM), caches 0.02 GB, 586 MiB free
+ds4: 11584 routed experts on the CPU lane (74.0 GB, in place in the model's files), 14 threads
+maya ds4 serve: GEN <max_new> [keys] <ids>; GENI <max_new> [keys] <pictures> <ids>; STOP, QUIT
+ds4: expert cache: 0 swaps in the idle (0 ms, cancelled 0)
+ds4: prompt path warmed up in 353 ms
+maya ds4 serve: prompt 36 tokens = 0 reused + 36 read in 36984 ms (1.0 tok/s), 40 generated in 31245 ms (1.28 tok/s); CPU lane 71.6% of the experts
+ds4: expert cache: 94 swaps in the idle (2381 ms, cancelled 1)
+maya ds4 serve: prompt 58 tokens = 0 reused + 58 read in 22849 ms (2.5 tok/s), 300 generated in 147771 ms (2.03 tok/s); CPU lane 46.6% of the experts
+ds4: expert cache: 115 swaps in the idle (2470 ms, cancelled 1)
+maya ds4 serve: prompt 90 tokens = 0 reused + 90 read in 53040 ms (1.7 tok/s), 300 generated in 127652 ms (2.35 tok/s); CPU lane 35.8% of the experts
+ds4: expert cache: 84 swaps in the idle (1996 ms, cancelled 0)
+maya ds4 serve: prompt 49 tokens = 0 reused + 49 read in 30646 ms (1.6 tok/s), 200 generated in 135615 ms (1.47 tok/s); CPU lane 34.4% of the experts
+ds4: expert cache: 3 swaps in the idle (54 ms, cancelled 0)
+maya ds4 serve: prompt 51 tokens = 0 reused + 51 read in 29562 ms (1.7 tok/s), 300 generated in 195987 ms (1.53 tok/s); CPU lane 32.8% of the experts
+ds4: expert cache: 0 swaps in the idle (1 ms, cancelled 0)

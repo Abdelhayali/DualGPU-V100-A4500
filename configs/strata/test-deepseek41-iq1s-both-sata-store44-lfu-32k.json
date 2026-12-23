@@ -1,0 +1,37 @@
+{
+ "exe": "D:/DualGPU/kernel/dl-strata-0239/ex/strata-dsv41.exe",
+ "args": [
+  "--model",
+  "E:/deepseek-v4.1-flash-1214/DeepSeek-V4.1-Flash-1214-GSQ-RCO-IQ1_S-00001-of-00005.gguf",
+  "--engram",
+  "D:/Launcher/models/deepseek-v4.1-flash-1214/DeepSeek-V4.1-Flash-1214-Engram-IQ4_NL.gguf",
+  "--gpus",
+  "0,1",
+  "--max-context",
+  "32768",
+  "--dspark",
+  "none",
+  "--vision",
+  "off",
+  "--verbose",
+  "--ssd-cache",
+  "44",
+  "--ssd-policy",
+  "lfu",
+  "--expert-profile",
+  "D:/DualGPU/results/deepseek-v41-flash-20261223/expert-profile.bin"
+ ],
+ "cwd": "D:/DualGPU/kernel/dl-strata-0239/control",
+ "model_name": "deepseek-v4.1-flash-1214",
+ "log": "D:/DualGPU/results/logs/deepseek-test-both-sata-store44-lfu.log",
+ "gpu": [
+  0,
+  1
+ ],
+ "cuda": 12,
+ "arch": "deepseek41",
+ "ui_vision_enabled": false,
+ "mtp": false,
+ "answer_room": false,
+ "env": {}
+}
