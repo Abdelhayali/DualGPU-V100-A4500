@@ -2,6 +2,50 @@
 
 Model: `ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF`. Cards: RTX A4500 20 GB, Tesla V100 SXM2 16 GB. All suites: thinking on, effort xhigh, temperature 0, no answer cut off.
 
+## 2026-12-23: loop breaker, margin 3 passes the suite, faster wide checks
+
+Engine of 2026-12-23 (`kernel/strata-glimmer-0238-v100`, same patch file, exe sha256 a81ec69d...). Three changes:
+
+1. **Loop breaker.** A greedy answer can fall into a cycle that the model then continues as its own first choice until the token limit.
+   The answer's tokens are watched for a period of at most 512 tokens that has repeated for max(2 periods, 64) tokens. From then on, at the
+   first checked position where the model's second choice is within a limit of its first, the second choice is taken once; the limit starts
+   at 0.5 logits and grows by 1 per 64 repeated tokens. It acts only inside the model's private reasoning (message header `to=self`), never
+   in the text for the user: a requested 150-line copy has first choices only 8 to 12 logits ahead and must not be cut (`copytest.py`).
+   `GLIMMER_LOOP_BREAK=0` turns it off. In an answer that never repeats like that nothing changes.
+2. **Wide checks of copied text.** A 64-position check (text copied from the prompt) ran its attention through the FP32 prefill kernels;
+   it now goes through the split kernels 16 positions at a time. Same numbers (largest relative difference 0.04% over 2,392 layer calls).
+3. Margin drafting also keeps a repetition score (`GLIMMER_MARGIN_REP`); it did not prevent the loop by itself.
+
+| Hard suite, V100, 512K, thinking on, xhigh, temperature 0 | Score | Right | tok/s over all tokens | Mean tok/s per question | Loop breaker used |
+|---|---|---|---|---|---|
+| Exact drafting, engine of 12-22 | 100 | 72/72 | 74.7 | 61 | (not in that engine) |
+| **Exact drafting, engine of 12-23** | **100** | **72/72** | 74.2 | 60 | never |
+| Margin 3, engine of 12-22 | stopped | 11/12 | - | - | `roman_parse` never finished (102,400 tokens) |
+| Margin 3 + loop breaker, before the wide-check change | 100 | 72/72 | 93.3 | 79 | once (`roman_parse`, right in 2,962 tokens) |
+| **Margin 3, engine of 12-23** | **100** | **72/72** | **93.7** | 79 | 13 times |
+
+| Section, tok/s per question (12-23 engine) | Coding | Reasoning | Instructions | Search | Agent | Vision | Long context |
+|---|---|---|---|---|---|---|---|
+| Exact | 61 | 67 | 63 | 52 | 27 | 74 | 51 |
+| Margin 3 | 77 | 90 | 84 | 61 | 37 | 104 | 66 |
+
+| Rewriting a 1,400-token file from the prompt (`widecopy.py`, exact, 512K) | Copy unchanged | Copy with one edit |
+|---|---|---|
+| Before | 239 tok/s (113 ms per round) | 172 tok/s |
+| After (wide attention through the split kernels) | 259 tok/s (104 ms per round) | 183 tok/s |
+
+**What margin 3 costs.** It is not the model's own text. Kept tokens logged on `roman_parse` (`GLIMMER_MARGIN_LOG=2`, 111 kept in 1,800 tokens)
+include real changes of meaning: "cannot" kept where the model chose "can", a different Roman numeral, "fails" for "leftover". The loops
+are a symptom: margin 0.25 also loops on that question, margin 0.5 does not, exact does not. With margin 3 the loop breaker had to step in
+13 times in the suite; every answer was still right. Exact stays the default preset; margin 3 is a second preset.
+
+**Why not 150 tok/s for code.** A drafting round is 54 ms: 46 ms for the model to check 16 positions, 8.5 ms for the drafter. The check costs
+the same for 8 or 16 positions (`--draft-k 8`: 56 ms), so a narrower check gains nothing, and a 64-position check costs about 2.8 times a
+16-position one in the kernel, so wider is no better per token. Inside the 46 ms: feed-forward 26 ms at 264-277 GB/s, attention heads'
+projections 9 ms, attention 5 ms, output projection 3.5 ms, vocabulary 1.5 ms. The card also throttles: at 82-83 C and its 230 W limit the
+clock falls from 1530 to 1190-1335 MHz and code drops from 86-88 to 72-75 tok/s (`pw.txt`). Tried and dropped: cuBLAS for 64-position
+checks (about 450 ms per round), an adaptive 8/16 check width (no gain), a single 64-position kernel pass (same time as two 32-position ones).
+
 ## Final V100 build (same day, later): hard suite 100, 512K context
 
 Second kernel version (weights decoded straight into the matrix registers, whole-line weight layout), prompt reading and prompt attention through
@@ -23,9 +67,8 @@ https://github.com/Abdelhayali/strata-v100
 | **Final build, exact, 512K** | **88** | **159** | **36** | **227** | 842-934 |
 | Final build, margin 3, 512K | 105-106 | 196-198 | 47-48 | 263-266 | same |
 
-**Margin drafting loops.** With margin 1, 2 and 3 the model repeats a few thinking lines forever on `roman_parse` (`loop-m*.json`); the margin 3 suite
-was stopped after 12 questions (11 right, that one cut off at 102,400 tokens). Exact drafting answers it. The 4-token repeat guard does not catch
-this because the repeated lines become the model's own first choice once the cycle is in the text.
+**Margin drafting loops (engine of 12-22).** With margin 1, 2 and 3 the model repeats a few thinking lines forever on `roman_parse` (`loop-m*.json`); the margin 3 suite
+was stopped after 12 questions (11 right, that one cut off at 102,400 tokens). Exact drafting answers it. Fixed in the engine of 12-23 by the loop breaker (section above).
 
 ## Hard suite, earlier runs
 

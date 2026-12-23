@@ -1,0 +1,30 @@
+{
+ "exe": "D:/DualGPU/kernel/build-strata-0238-v100/strata-glimmer.exe",
+ "args": [
+  "--model",
+  "D:/DualGPU/models/muse-glimmer-1.5/gsq-rco/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_XXS.gguf",
+  "--ctx",
+  "524288",
+  "--parallel",
+  "1",
+  "--draft",
+  "D:/DualGPU/models/muse-glimmer-1.5/gsq-rco/dflash-Muse-Glimmer-1.5-30B-Q4_K.gguf",
+  "--host-selector",
+  "0",
+  "--prefill-chunk",
+  "2048",
+  "--kv",
+  "auto"
+ ],
+ "cwd": "D:/DualGPU/kernel/dl-strata-0238/control",
+ "tokenizer": "D:/DualGPU/models/muse-glimmer-1.5/gsq-rco/tokenizer",
+ "model_name": "muse-glimmer-1.5",
+ "log": "D:/DualGPU/results/logs/vq-c512e.log",
+ "gpu": [
+  0
+ ],
+ "cuda": 12,
+ "arch": "muse-glimmer",
+ "answer_room": false,
+ "env": {}
+}
