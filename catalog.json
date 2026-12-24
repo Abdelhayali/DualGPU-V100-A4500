@@ -124,6 +124,13 @@
                                              "exe":  "strata-nemochonk.exe",
                                              "dir":  "strata-nemochonk-0185-hybrid"
                                          },
+                    "strata-nemochonk-0241-hybrid":  {
+                                                         "name":  "Strata 0.2.41 NemoChonk engine, our hybrid two-card build that also reads GGUF files (CUDA 12.9, sm_70 + sm_86)",
+                                                         "desc":  "Niko1221/Strata v0.2.41 engine/src/nemochonk (ncx) built by kernel\\build-nemochonk-0241-hybrid.bat with kernel\\patches\\strata-0241-nemochonk-peer-hybrid.patch (experts on both cards, the least-used ones in host RAM, fast prompt reading; GGUF i-quant files such as ISTA GSQ-RCO IQ3_XXS on both cards); runs through the Strata 0.2.41 Control server (kernel\\dl-strata-0241\\control).",
+                                                         "type":  "strata-cfg",
+                                                         "exe":  "strata-nemochonk.exe",
+                                                         "dir":  "strata-nemochonk-0241-hybrid"
+                                                     },
                     "strata-glimmer-0241-vis":  {
                                                     "name":  "Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), our build with the picture reader on a chosen card (CUDA 12.9, sm_70 + sm_86)",
                                                     "desc":  "Niko1221/Strata v0.2.41 engine/src/glimmer built by kernel\\build-strata-0241.bat with kernel\\patches\\strata-0241-glimmer-vision-card.patch (GLIMMER_VISION_DEVICE; the fast picture path also runs on cards without BF16 units and with quantized picture readers); runs through the Strata 0.2.41 Control server (kernel\\dl-strata-0241\\control).",
@@ -11202,7 +11209,7 @@
                    },
                    {
                        "id":  "nemochonk-nano-95b",
-                       "name":  "NemoChonk-Nano-95B-A7B (Strata, both cards, hybrid engine; Compact or Ultra pack by setup)",
+                       "name":  "NemoChonk-Nano-95B-A7B (Strata, both cards, hybrid engine; ISTA GSQ-RCO 3-bit file, or the Compact or Ultra pack by setup)",
                        "desc":  "Mistral NemoChonk-Nano-95B-A7B, Strata Compact pack (35.5 GiB). Our build of the Strata 0.2.35 NemoChonk engine loads it on the A4500 and the V100 together and keeps the least-used experts in RAM. See results/nemochonk-strata-20261219.",
                        "files":  [
 
@@ -11210,8 +11217,24 @@
                        "model":  null,
                        "presets":  [
                                        {
+                                           "id":  "nemochonk-gsq-iq3xxs-0241-exact-512k",
+                                           "name":  "nemochonk-gsq-iq3xxs-0241-exact-512k: GSQ-RCO IQ3_XXS - DEFAULT 512K EXACT | score 100 (hard suite, 72 of 72, reasoning medium) | 95 tok/s in the suite | code 97 tok/s, prose 88, reasoning 126, reads 909-1,314 tok/s | no margin - ISTA\u0027s 3-bit GGUF (37.0 GB) on our hybrid two-card engine ported to Strata 0.2.41, DMTP-5 drafts (depth 2), pictures on the CPU - A4500 + V100, the least-used experts (7.5 GiB) in RAM",
+                                           "kernel":  "strata-nemochonk-0241-hybrid",
+                                           "kernels":  [
+                                                           "strata-nemochonk-0241-hybrid"
+                                                       ],
+                                           "bench":  "2026-12-24: ISTA-DASLab NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf (37.0 GB; 30.49 GiB of experts) on Strata 0.2.41\u0027s NemoChonk engine with our hybrid two-card patch ported (kernel\\patches\\strata-0241-nemochonk-peer-hybrid.patch; 0.2.36 cannot read this file): experts 8.2 GiB on the A4500, 14.8 GiB on the V100, the 3,488 least-used (7.5 GiB) in RAM on 14 CPU threads; heat counts started from the Compact pack\u0027s (same routers). Reading 909 / 1,314 / 1,313 tok/s at 1.5K / 8K / 30K; code 96.7, prose 88, reasoning 126, short 115 tok/s without margin (with margin 1: 100 / 89 / 124 / 115, so the margin adds nothing here). Hard suite 100, 72 of 72 (thinking on, reasoning medium, temperature 0, no cut-offs): coding 99, reasoning 99, instructions 99, search 98, agent 90, pictures 72, long text 97 tok/s per question, 95.0 over all tokens. A first run with margin 1 was stopped after 5 questions (4 right): the miss (coding bigmul) was right without margin. 256K is not faster (code 92). Loads in about 7.5 minutes. See results/nemochonk-gsq-rco-20261224.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/nemochonk-gsq-iq3xxs-0241-exact-512k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
                                            "id":  "nemochonk-0236-fast-512k",
-                                           "name":  "nemochonk-0236-fast-512k: Compact pack - DEFAULT 512K - same engine and settings as the 256K fast preset (hard suite 100 at 256K (counted: the 2 flaky questions right 5/6 on rerun; measured 97, 70/72), reasoning medium; not run at 512K) - Strata 0.2.36 hybrid two-card engine + fast prompt reading, DMTP-5 drafts (depth 2, lenient margin 1), pictures on the CPU - prompt reading 750-1,630 tok/s, code 94-106 tok/s, prose 93-95, reasoning 126-135 - A4500 + V100, least-used experts in RAM",
+                                           "name":  "nemochonk-0236-fast-512k: Compact pack - PREVIOUS DEFAULT 512K - same engine and settings as the 256K fast preset (hard suite 100 at 256K (counted: the 2 flaky questions right 5/6 on rerun; measured 97, 70/72), reasoning medium; not run at 512K) - Strata 0.2.36 hybrid two-card engine + fast prompt reading, DMTP-5 drafts (depth 2, lenient margin 1), pictures on the CPU - prompt reading 750-1,630 tok/s, code 94-106 tok/s, prose 93-95, reasoning 126-135 - A4500 + V100, least-used experts in RAM",
                                            "kernel":  "strata-nemochonk",
                                            "kernels":  [
                                                            "strata-nemochonk"

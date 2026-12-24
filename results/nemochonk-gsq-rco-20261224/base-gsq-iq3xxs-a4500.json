@@ -1,0 +1,28 @@
+{
+ "exe": "D:/DualGPU/kernel/strata-nemochonk-0241/strata-nemochonk.exe",
+ "args": [
+  "--model",
+  "D:/Launcher/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf",
+  "--ctx",
+  "131072",
+  "--tmax",
+  "2048"
+ ],
+ "cwd": "D:/Launcher/kernels/dl-strata-0241/control",
+ "tokenizer": "D:/Launcher/models/nemochonk-strata/serve-tokenizer",
+ "model_name": "nemochonk-nano-95b-a7b",
+ "log": "",
+ "cuda": 12,
+ "gpu": [
+  1
+ ],
+ "note": "Strata 0.2.41 NemoChonk engine (ncx), unchanged source, our build (CUDA 12.9, sm_70 + sm_86): ISTA GSQ-RCO IQ3_XXS GGUF on the A4500 alone, the experts that do not fit in RAM; drafts from the Strata DMTP5 pack.",
+ "nemochonk_vision": "D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata",
+ "nemochonk_vision_device": "cpu",
+ "nemochonk_dmtp5": "D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+ "env": {
+  "NCX_SPEC_LENIENT": "1",
+  "NCX_MTP_DEPTH": "2",
+  "NCX_RAM_TOTAL_GIB": "30"
+ }
+}

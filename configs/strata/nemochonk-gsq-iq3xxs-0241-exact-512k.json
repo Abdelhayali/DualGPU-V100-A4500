@@ -1,0 +1,33 @@
+{
+ "exe": "D:/DualGPU/kernel/strata-nemochonk-0241-hybrid/strata-nemochonk.exe",
+ "args": [
+  "--model",
+  "D:/DualGPU/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf",
+  "--ctx",
+  "524288",
+  "--peer-device",
+  "1",
+  "--tmax",
+  "2048"
+ ],
+ "cwd": "D:/DualGPU/kernel/dl-strata-0241/control",
+ "tokenizer": "D:/DualGPU/models/nemochonk-strata/serve-tokenizer",
+ "model_name": "nemochonk-nano-95b-a7b",
+ "log": "D:/DualGPU/results/logs/nemochonk-gsq-iq3xxs-0241-exact-512k.log",
+ "cuda": 12,
+ "gpu": [
+  1,
+  0
+ ],
+ "gpu_order": "as_given",
+ "note": "Strata 0.2.41 NemoChonk engine (ncx) with our hybrid two-card patch (kernel/patches/strata-0241-nemochonk-peer-hybrid.patch): ISTA GSQ-RCO IQ3_XXS GGUF, experts on the A4500 and the V100, the least-used ones in RAM; drafts from the Strata DMTP5 pack, no acceptance margin.",
+ "nemochonk_vision": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata",
+ "nemochonk_vision_device": "cpu",
+ "nemochonk_dmtp5": "D:/DualGPU/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata",
+ "env": {
+  "NCX_PEER_HEAT": "D:/DualGPU/models/nemochonk-gsq-rco/gsq-use.bin",
+  "NCX_ELASTIC_KV": "0",
+  "NCX_SPEC_LENIENT": "0",
+  "NCX_MTP_DEPTH": "2"
+ }
+}

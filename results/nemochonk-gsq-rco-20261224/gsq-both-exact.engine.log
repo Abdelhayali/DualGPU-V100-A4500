@@ -1,0 +1,474 @@
+[strata] 2026-12-24 22:41:07 engine started: D:/DualGPU/kernel/strata-nemochonk-0241-hybrid/strata-nemochonk.exe --serve --model D:/Launcher/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf --ctx 524288 --peer-device 1 --tmax 2048 --dmtp5 D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata --vision D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata --vision-mode cpu --ram-gib 42.22 --vram-gib 19.64
+[ncx] vision encoder on CPU: VRAM 0.00 GiB, RAM 1.75 GiB (1.0s)
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 30.49 GiB packed experts)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH NVIDIA RTX A4500: sm_86, 56 SMs, L2 5 MiB, VRAM 20.0 GiB (discrete) -> class Ampere, table: RTX 3090 sm_86 (82 SMs, 6 MiB L2, PCIe4 x16) nc-sm86 12-18 | w1 rows/warp 2, w2 passes 2, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default on, tmax 2048, experts int8 dp4a, int8 activations
+[ncx] PLAN: context 0.78 + trunk 2.37 + state 5.04 (kv_max 5.00) + scratch 1.27 + experts 9.44 (pool 3750) = 19.25 GiB of budget 19.63 GiB
+[ncx] trunk uploaded: 2.66 GiB in 8.0s
+[ncx] peer card is sm_70: its prefill experts use the grouped dp4a kernels (GGUF i-quants)
+[ncx] peer hybrid: coldness from the real use counts (NCX_PEER_HEAT)
+[ncx] peer hybrid: prefill chunks of >= 16 rows copy their RAM experts to GPU0 (192 MiB staging)
+[ncx] hybrid fast prefill: RAM experts read into pinned memory (held once, the CPU uses it too), 7.50 GiB in 105.9s (NCX_HYBRID_PIN_RAM=0: none)
+[ncx] hybrid fast prefill: chunks of >= 16 rows: RAM experts staged on a copy stream behind the mixer (deferred, pinned); peer returns partial sums [T,768] (NCX_HYBRID_PEER_PSUM)
+[ncx] peer hybrid: promotion cache on GPU0: 2013 slots of 2.58 MiB (37 dedicated, the rest in the unused part of the context memory; lowest slot starts at row 1568)
+[ncx] peer hybrid: 3489 coldest experts (7.50 GiB) stay in host RAM, computed by 14 CPU threads (avx2)
+[ncx] experts: PEER EP-2 (host-staged), GPU0 8.18 GiB (35.6% of bytes, heat share 0.356, target 0.25) + GPU1 14.81 GiB; room was 8.50 / 14.85 GiB; load 429.1s
+[ncx] READY: trunk 2.66 GiB + experts 8.18 GiB (full) + state 5.03 GiB; GPU used 19.03 GiB of 19.99 GiB (plan 19.25 GiB, delta -234 MiB); load 437.2s
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] DMTP-5 loaded: 64/512 experts (204.0 MiB, top_k=6, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 9.0 MiB), total delta 368.0 MiB (0.359 GiB) in 2.4s
+[ncx] serve: speculative decode on (experts in VRAM 100%)
+[ncx] peer hybrid direct: 2.16 CPU pairs per token (last 400 tokens: 2.16; cache 1127 of 2013 slots, promoted 560 + 567 in prefill, given back 0, kept on the CPU 0)
+[ncx] peer hybrid direct: 1.41 CPU pairs per token (last 400 tokens: 0.65; cache 1364 of 2013 slots, promoted 797 + 567 in prefill, given back 0, kept on the CPU 0)
+[ncx] spec cost: window ms T1 14.44 T2 16.07 T3 17.53 T4 20.09 T5 23.36, mtp draft 1.23 ms, draft 1026 ms + verify 15206 ms in all (temp 0.00)
+[ncx] MTP_STATS used=823 accepted=779 drafted=1396 cycles=864 emitted=1665
+[ncx] spec: pred 0/0 accepted, lookup 22/77 accepted, 1666 tokens in 16569 ms
+[ncx] spec cost: window ms T1 15.02 T2 17.39 T3 18.97 T4 20.27 T5 23.50, mtp draft 1.25 ms, draft 263 ms + verify 3842 ms in all (temp 0.00)
+[ncx] MTP_STATS used=205 accepted=167 drafted=331 cycles=218 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 14/22 accepted, 400 tokens in 4179 ms
+[ncx] peer hybrid direct: 1.43 CPU pairs per token (last 400 tokens: 1.48; cache 1979 of 2013 slots, promoted 1278 + 701 in prefill, given back 0, kept on the CPU 0)
+[ncx] spec cost: window ms T1 13.73 T2 15.62 T3 18.16 T4 22.77 T5 23.87, mtp draft 0.85 ms, draft 285 ms + verify 4305 ms in all (temp 0.00)
+[ncx] MTP_STATS used=215 accepted=133 drafted=319 cycles=254 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 12/15 accepted, 400 tokens in 4662 ms
+[ncx] spec cost: window ms T1 13.71 T2 16.38 T3 18.33 T4 21.16 T5 23.22, mtp draft 1.12 ms, draft 182 ms + verify 2862 ms in all (temp 0.00)
+[ncx] MTP_STATS used=147 accepted=236 drafted=317 cycles=153 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 10/16 accepted, 400 tokens in 3119 ms
+[ncx] spec cost: window ms T1 13.70 T2 16.17 T3 18.07 T4 21.16 T5 23.58, mtp draft 1.16 ms, draft 25 ms + verify 400 ms in all (temp 0.00)
+[ncx] MTP_STATS used=20 accepted=18 drafted=35 cycles=22 emitted=44
+[ncx] spec: pred 0/0 accepted, lookup 4/4 accepted, 45 tokens in 435 ms
+[ncx] peer hybrid direct: 1.22 CPU pairs per token (last 400 tokens: 0.61; cache 2013 of 2013 slots, promoted 1494 + 790 in prefill, given back 0, kept on the CPU 0)
+[ncx] spec cost: window ms T1 14.15 T2 16.90 T3 19.14 T4 20.17 T5 24.26, mtp draft 1.26 ms, draft 265 ms + verify 3812 ms in all (temp 0.00)
+[ncx] MTP_STATS used=198 accepted=169 drafted=334 cycles=218 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 12/27 accepted, 400 tokens in 4151 ms
+[ncx] spec cost: window ms T1 13.66 T2 15.74 T3 17.75 T4 19.92 T5 23.76, mtp draft 1.20 ms, draft 294 ms + verify 4106 ms in all (temp 0.00)
+[ncx] MTP_STATS used=215 accepted=147 drafted=316 cycles=247 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 5/16 accepted, 400 tokens in 4476 ms
+[ncx] peer hybrid direct: 1.02 CPU pairs per token (last 400 tokens: 0.20; cache 2013 of 2013 slots, promoted 1572 + 790 in prefill, given back 0, kept on the CPU 0)
+[ncx] spec cost: window ms T1 15.80 T2 16.00 T3 18.12 T4 20.20 T5 23.38, mtp draft 1.20 ms, draft 190 ms + verify 3012 ms in all (temp 0.00)
+[ncx] MTP_STATS used=148 accepted=217 drafted=293 cycles=160 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 22/35 accepted, 400 tokens in 3284 ms
+[ncx] spec cost: window ms T1 15.80 T2 16.38 T3 18.36 T4 20.23 T5 23.38, mtp draft 1.31 ms, draft 28 ms + verify 393 ms in all (temp 0.00)
+[ncx] MTP_STATS used=20 accepted=19 drafted=35 cycles=22 emitted=44
+[ncx] spec: pred 0/0 accepted, lookup 3/5 accepted, 45 tokens in 429 ms
+[ncx] peer hybrid direct: 0.91 CPU pairs per token (last 400 tokens: 0.36; cache 1997 of 2013 slots, promoted 1702 + 841 in prefill, given back 16, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.82 CPU pairs per token (last 400 tokens: 0.25; cache 1997 of 2013 slots, promoted 1792 + 841 in prefill, given back 16, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 16.68 T3 18.94 T4 21.00 T5 24.31, mtp draft 1.34 ms, draft 1111 ms + verify 17362 ms in all (temp 0.00)
+[ncx] MTP_STATS used=848 accepted=807 drafted=1495 cycles=938 emitted=1989
+[ncx] spec: pred 0/0 accepted, lookup 244/341 accepted, 1990 tokens in 18846 ms
+[ncx] peer hybrid direct: 0.75 CPU pairs per token (last 400 tokens: 0.28; cache 2013 of 2013 slots, promoted 1896 + 862 in prefill, given back 16, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.69 CPU pairs per token (last 400 tokens: 0.24; cache 1997 of 2013 slots, promoted 1985 + 862 in prefill, given back 32, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.63 CPU pairs per token (last 400 tokens: 0.07; cache 1997 of 2013 slots, promoted 2013 + 862 in prefill, given back 32, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 16.08 T3 18.75 T4 21.63 T5 24.33, mtp draft 1.32 ms, draft 1203 ms + verify 18313 ms in all (temp 0.00)
+[ncx] MTP_STATS used=897 accepted=824 drafted=1546 cycles=994 emitted=2009
+[ncx] spec: pred 0/0 accepted, lookup 191/319 accepted, 2010 tokens in 19884 ms
+[ncx] peer hybrid direct: 0.59 CPU pairs per token (last 400 tokens: 0.21; cache 1997 of 2013 slots, promoted 2083 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.56 CPU pairs per token (last 400 tokens: 0.20; cache 1997 of 2013 slots, promoted 2158 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.53 CPU pairs per token (last 400 tokens: 0.14; cache 1997 of 2013 slots, promoted 2211 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.49 CPU pairs per token (last 400 tokens: 0.08; cache 1997 of 2013 slots, promoted 2241 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.47 CPU pairs per token (last 400 tokens: 0.09; cache 1997 of 2013 slots, promoted 2275 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.44 CPU pairs per token (last 400 tokens: 0.07; cache 1997 of 2013 slots, promoted 2302 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.42 CPU pairs per token (last 400 tokens: 0.09; cache 1997 of 2013 slots, promoted 2331 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.40 CPU pairs per token (last 400 tokens: 0.05; cache 1997 of 2013 slots, promoted 2347 + 899 in prefill, given back 48, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.38 CPU pairs per token (last 400 tokens: 0.04; cache 1973 of 2013 slots, promoted 2365 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.37 CPU pairs per token (last 400 tokens: 0.09; cache 1973 of 2013 slots, promoted 2399 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.35 CPU pairs per token (last 400 tokens: 0.06; cache 1973 of 2013 slots, promoted 2422 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.34 CPU pairs per token (last 400 tokens: 0.11; cache 1973 of 2013 slots, promoted 2462 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.33 CPU pairs per token (last 400 tokens: 0.07; cache 1973 of 2013 slots, promoted 2488 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.32 CPU pairs per token (last 400 tokens: 0.11; cache 1973 of 2013 slots, promoted 2530 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.31 CPU pairs per token (last 400 tokens: 0.07; cache 1973 of 2013 slots, promoted 2557 + 899 in prefill, given back 72, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.30 CPU pairs per token (last 400 tokens: 0.04; cache 1957 of 2013 slots, promoted 2572 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.29 CPU pairs per token (last 400 tokens: 0.05; cache 1957 of 2013 slots, promoted 2591 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.28 CPU pairs per token (last 400 tokens: 0.05; cache 1957 of 2013 slots, promoted 2608 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.27 CPU pairs per token (last 400 tokens: 0.03; cache 1957 of 2013 slots, promoted 2620 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.27 CPU pairs per token (last 400 tokens: 0.05; cache 1957 of 2013 slots, promoted 2640 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.26 CPU pairs per token (last 400 tokens: 0.06; cache 1957 of 2013 slots, promoted 2662 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.06; cache 1957 of 2013 slots, promoted 2685 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.16; cache 1957 of 2013 slots, promoted 2742 + 899 in prefill, given back 88, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.11; cache 1933 of 2013 slots, promoted 2783 + 899 in prefill, given back 112, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.24 CPU pairs per token (last 400 tokens: 0.05; cache 1933 of 2013 slots, promoted 2802 + 899 in prefill, given back 112, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.05; cache 1933 of 2013 slots, promoted 2821 + 899 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.12 T3 19.70 T4 22.93 T5 26.10, mtp draft 1.77 ms, draft 15562 ms + verify 193218 ms in all (temp 0.00)
+[ncx] MTP_STATS used=9777 accepted=7514 drafted=15311 cycles=10395 emitted=18606
+[ncx] spec: pred 0/0 accepted, lookup 697/1331 accepted, 18607 tokens in 212255 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.55 T3 18.80 T4 21.20 T5 26.10, mtp draft 1.35 ms, draft 339 ms + verify 5170 ms in all (temp 0.00)
+[ncx] MTP_STATS used=272 accepted=184 drafted=408 cycles=287 emitted=519
+[ncx] spec: pred 0/0 accepted, lookup 48/62 accepted, 520 tokens in 5604 ms
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.19; cache 2013 of 2013 slots, promoted 2891 + 1023 in prefill, given back 128, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.20; cache 1997 of 2013 slots, promoted 2965 + 1023 in prefill, given back 144, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 16.35 T3 18.82 T4 21.15 T5 25.89, mtp draft 1.42 ms, draft 863 ms + verify 13589 ms in all (temp 0.00)
+[ncx] MTP_STATS used=676 accepted=592 drafted=1042 cycles=727 emitted=1506
+[ncx] spec: pred 0/0 accepted, lookup 187/225 accepted, 1507 tokens in 14735 ms
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.23; cache 2013 of 2013 slots, promoted 3047 + 1086 in prefill, given back 144, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.11; cache 1997 of 2013 slots, promoted 3090 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.13; cache 1997 of 2013 slots, promoted 3138 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.14; cache 1997 of 2013 slots, promoted 3191 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.06; cache 1997 of 2013 slots, promoted 3215 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.14; cache 1997 of 2013 slots, promoted 3264 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.04; cache 1997 of 2013 slots, promoted 3282 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.09; cache 1997 of 2013 slots, promoted 3315 + 1086 in prefill, given back 160, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.04; cache 1973 of 2013 slots, promoted 3333 + 1086 in prefill, given back 184, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.08; cache 1973 of 2013 slots, promoted 3362 + 1086 in prefill, given back 184, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 19.32 T3 19.50 T4 22.97 T5 26.85, mtp draft 1.66 ms, draft 5095 ms + verify 72092 ms in all (temp 0.00)
+[ncx] MTP_STATS used=3537 accepted=3011 drafted=5965 cycles=3779 emitted=7530
+[ncx] spec: pred 0/0 accepted, lookup 740/984 accepted, 7531 tokens in 78505 ms
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.16; cache 1997 of 2013 slots, promoted 3422 + 1147 in prefill, given back 200, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.68 T3 20.40 T4 22.26 T5 25.27, mtp draft 1.52 ms, draft 444 ms + verify 6926 ms in all (temp 0.00)
+[ncx] MTP_STATS used=356 accepted=324 drafted=563 cycles=373 emitted=723
+[ncx] spec: pred 0/0 accepted, lookup 26/58 accepted, 724 tokens in 7512 ms
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.66; cache 1997 of 2013 slots, promoted 3622 + 1185 in prefill, given back 216, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.33; cache 1997 of 2013 slots, promoted 3741 + 1185 in prefill, given back 216, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.32; cache 1997 of 2013 slots, promoted 3850 + 1185 in prefill, given back 216, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.10; cache 1997 of 2013 slots, promoted 3888 + 1185 in prefill, given back 216, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 18.12 T3 19.50 T4 22.14 T5 25.93, mtp draft 1.32 ms, draft 2139 ms + verify 33406 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1653 accepted=1789 drafted=2811 cycles=1767 emitted=3713
+[ncx] spec: pred 0/0 accepted, lookup 157/348 accepted, 3714 tokens in 36230 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.25; cache 2013 of 2013 slots, promoted 3981 + 1206 in prefill, given back 216, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.07 T3 18.84 T4 21.37 T5 25.39, mtp draft 1.28 ms, draft 687 ms + verify 9888 ms in all (temp 0.00)
+[ncx] MTP_STATS used=501 accepted=444 drafted=858 cycles=525 emitted=1032
+[ncx] spec: pred 0/0 accepted, lookup 63/92 accepted, 1033 tokens in 10775 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.21; cache 2013 of 2013 slots, promoted 4062 + 1243 in prefill, given back 232, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 16.84 T3 19.12 T4 22.19 T5 25.29, mtp draft 1.18 ms, draft 316 ms + verify 4911 ms in all (temp 0.00)
+[ncx] MTP_STATS used=255 accepted=294 drafted=436 cycles=265 emitted=575
+[ncx] spec: pred 0/0 accepted, lookup 16/31 accepted, 576 tokens in 5340 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.27; cache 2013 of 2013 slots, promoted 4165 + 1264 in prefill, given back 248, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.17; cache 1997 of 2013 slots, promoted 4231 + 1264 in prefill, given back 264, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.09; cache 1997 of 2013 slots, promoted 4265 + 1264 in prefill, given back 264, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.33; cache 1997 of 2013 slots, promoted 4382 + 1264 in prefill, given back 264, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.09 T3 19.58 T4 22.29 T5 25.95, mtp draft 1.30 ms, draft 1782 ms + verify 27514 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1400 accepted=1237 drafted=2269 cycles=1476 emitted=2937
+[ncx] spec: pred 0/0 accepted, lookup 224/297 accepted, 2938 tokens in 29845 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.71 T3 18.98 T4 22.29 T5 25.62, mtp draft 1.26 ms, draft 281 ms + verify 4255 ms in all (temp 0.00)
+[ncx] MTP_STATS used=215 accepted=175 drafted=339 cycles=229 emitted=458
+[ncx] spec: pred 0/0 accepted, lookup 54/65 accepted, 459 tokens in 4624 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.20; cache 2013 of 2013 slots, promoted 4460 + 1337 in prefill, given back 280, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.14; cache 1997 of 2013 slots, promoted 4509 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.21; cache 1997 of 2013 slots, promoted 4583 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.09; cache 1997 of 2013 slots, promoted 4617 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.09; cache 1997 of 2013 slots, promoted 4652 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.06; cache 1997 of 2013 slots, promoted 4674 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.12; cache 1997 of 2013 slots, promoted 4717 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.21 CPU pairs per token (last 400 tokens: 0.10; cache 1997 of 2013 slots, promoted 4757 + 1337 in prefill, given back 296, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.07; cache 1973 of 2013 slots, promoted 4784 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.08; cache 1973 of 2013 slots, promoted 4817 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.08; cache 1973 of 2013 slots, promoted 4848 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.06; cache 1973 of 2013 slots, promoted 4868 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.07; cache 1973 of 2013 slots, promoted 4896 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.04; cache 1973 of 2013 slots, promoted 4913 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.05; cache 1973 of 2013 slots, promoted 4932 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.04; cache 1973 of 2013 slots, promoted 4949 + 1337 in prefill, given back 320, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.06; cache 1957 of 2013 slots, promoted 4968 + 1337 in prefill, given back 336, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.08; cache 1957 of 2013 slots, promoted 4998 + 1337 in prefill, given back 336, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.06; cache 1957 of 2013 slots, promoted 5020 + 1337 in prefill, given back 336, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.37 T3 19.66 T4 22.42 T5 26.09, mtp draft 1.73 ms, draft 10682 ms + verify 137329 ms in all (temp 0.00)
+[ncx] MTP_STATS used=6916 accepted=5390 drafted=11033 cycles=7327 emitted=13416
+[ncx] spec: pred 0/0 accepted, lookup 699/1142 accepted, 13417 tokens in 150477 ms
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.20; cache 1997 of 2013 slots, promoted 5088 + 1437 in prefill, given back 352, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 18.54 T3 19.34 T4 21.97 T5 25.76, mtp draft 1.24 ms, draft 548 ms + verify 7998 ms in all (temp 0.00)
+[ncx] MTP_STATS used=416 accepted=421 drafted=706 cycles=422 emitted=865
+[ncx] spec: pred 0/0 accepted, lookup 22/29 accepted, 866 tokens in 8733 ms
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.17; cache 1997 of 2013 slots, promoted 5153 + 1494 in prefill, given back 368, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 16.67 T3 18.62 T4 21.04 T5 25.63, mtp draft 1.32 ms, draft 685 ms + verify 10966 ms in all (temp 0.00)
+[ncx] MTP_STATS used=527 accepted=558 drafted=941 cycles=566 emitted=1286
+[ncx] spec: pred 0/0 accepted, lookup 162/208 accepted, 1287 tokens in 11881 ms
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.22; cache 2013 of 2013 slots, promoted 5235 + 1512 in prefill, given back 368, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.12; cache 1997 of 2013 slots, promoted 5282 + 1512 in prefill, given back 384, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.18 CPU pairs per token (last 400 tokens: 0.10; cache 1997 of 2013 slots, promoted 5315 + 1512 in prefill, given back 384, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.18 CPU pairs per token (last 400 tokens: 0.07; cache 1997 of 2013 slots, promoted 5342 + 1512 in prefill, given back 384, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.17 T3 19.74 T4 23.42 T5 26.39, mtp draft 1.41 ms, draft 1937 ms + verify 28248 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1405 accepted=1351 drafted=2375 cycles=1496 emitted=3070
+[ncx] spec: pred 0/0 accepted, lookup 223/360 accepted, 3071 tokens in 30757 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.88 T3 19.15 T4 23.42 T5 26.39, mtp draft 1.21 ms, draft 55 ms + verify 775 ms in all (temp 0.00)
+[ncx] MTP_STATS used=42 accepted=28 drafted=70 cycles=42 emitted=70
+[ncx] spec cost: window ms T1 24.67 T2 16.77 T3 18.82 T4 23.42 T5 26.39, mtp draft 1.17 ms, draft 71 ms + verify 1151 ms in all (temp 0.00)
+[ncx] MTP_STATS used=60 accepted=49 drafted=91 cycles=62 emitted=123
+[ncx] spec: pred 0/0 accepted, lookup 12/12 accepted, 124 tokens in 1243 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.40 T3 19.19 T4 23.42 T5 25.84, mtp draft 1.01 ms, draft 60 ms + verify 979 ms in all (temp 0.00)
+[ncx] MTP_STATS used=49 accepted=48 drafted=76 cycles=52 emitted=109
+[ncx] spec: pred 0/0 accepted, lookup 9/15 accepted, 110 tokens in 1060 ms
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.44; cache 2013 of 2013 slots, promoted 5506 + 1788 in prefill, given back 384, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.92 T3 18.82 T4 23.45 T5 25.30, mtp draft 1.15 ms, draft 163 ms + verify 2492 ms in all (temp 0.00)
+[ncx] MTP_STATS used=120 accepted=123 drafted=202 cycles=127 emitted=284
+[ncx] spec: pred 0/0 accepted, lookup 34/40 accepted, 285 tokens in 2713 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.11 T3 19.28 T4 23.45 T5 25.30, mtp draft 1.14 ms, draft 57 ms + verify 849 ms in all (temp 0.00)
+[ncx] MTP_STATS used=43 accepted=47 drafted=79 cycles=44 emitted=91
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 92 tokens in 926 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.92 T3 18.59 T4 23.45 T5 25.30, mtp draft 1.23 ms, draft 75 ms + verify 1178 ms in all (temp 0.00)
+[ncx] MTP_STATS used=62 accepted=54 drafted=94 cycles=64 emitted=128
+[ncx] spec: pred 0/0 accepted, lookup 10/13 accepted, 129 tokens in 1278 ms
+[ncx] spec cost: window ms T1 24.67 T2 20.52 T3 21.12 T4 23.45 T5 25.25, mtp draft 1.36 ms, draft 69 ms + verify 973 ms in all (temp 0.00)
+[ncx] MTP_STATS used=48 accepted=48 drafted=95 cycles=48 emitted=96
+[ncx] spec cost: window ms T1 24.67 T2 20.21 T3 19.38 T4 23.45 T5 25.25, mtp draft 1.27 ms, draft 93 ms + verify 1474 ms in all (temp 0.00)
+[ncx] MTP_STATS used=72 accepted=95 drafted=146 cycles=73 emitted=174
+[ncx] spec: pred 0/0 accepted, lookup 6/7 accepted, 175 tokens in 1601 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.25 T3 18.90 T4 23.45 T5 25.41, mtp draft 1.16 ms, draft 58 ms + verify 931 ms in all (temp 0.00)
+[ncx] MTP_STATS used=47 accepted=49 drafted=76 cycles=49 emitted=105
+[ncx] spec: pred 0/0 accepted, lookup 7/11 accepted, 106 tokens in 1009 ms
+[ncx] spec cost: window ms T1 24.67 T2 20.32 T3 21.94 T4 23.45 T5 26.26, mtp draft 1.37 ms, draft 62 ms + verify 988 ms in all (temp 0.00)
+[ncx] MTP_STATS used=46 accepted=53 drafted=81 cycles=48 emitted=107
+[ncx] spec: pred 0/0 accepted, lookup 6/11 accepted, 108 tokens in 1078 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.74 T3 18.96 T4 23.45 T5 26.26, mtp draft 1.40 ms, draft 65 ms + verify 978 ms in all (temp 0.00)
+[ncx] MTP_STATS used=48 accepted=42 drafted=95 cycles=50 emitted=92
+[ncx] spec: pred 0/0 accepted, lookup 0/7 accepted, 93 tokens in 1061 ms
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.49; cache 2013 of 2013 slots, promoted 5675 + 1968 in prefill, given back 384, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 19.79 T3 19.29 T4 23.45 T5 26.26, mtp draft 1.20 ms, draft 186 ms + verify 2794 ms in all (temp 0.00)
+[ncx] MTP_STATS used=145 accepted=140 drafted=261 cycles=145 emitted=285
+[ncx] spec cost: window ms T1 24.67 T2 18.46 T3 18.82 T4 21.92 T5 26.03, mtp draft 1.23 ms, draft 131 ms + verify 2010 ms in all (temp 0.00)
+[ncx] MTP_STATS used=103 accepted=124 drafted=207 cycles=104 emitted=228
+[ncx] spec: pred 0/0 accepted, lookup 0/4 accepted, 229 tokens in 2187 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.38 T3 18.94 T4 22.15 T5 26.03, mtp draft 1.35 ms, draft 92 ms + verify 1373 ms in all (temp 0.00)
+[ncx] MTP_STATS used=66 accepted=74 drafted=128 cycles=68 emitted=150
+[ncx] spec: pred 0/0 accepted, lookup 8/8 accepted, 151 tokens in 1505 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.38 T3 19.53 T4 22.15 T5 26.03, mtp draft 1.33 ms, draft 75 ms + verify 1126 ms in all (temp 0.00)
+[ncx] MTP_STATS used=58 accepted=60 drafted=116 cycles=58 emitted=118
+[ncx] peer hybrid direct: 0.19 CPU pairs per token (last 400 tokens: 0.31; cache 2013 of 2013 slots, promoted 5783 + 2063 in prefill, given back 384, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.12 T3 18.81 T4 21.84 T5 25.81, mtp draft 1.31 ms, draft 71 ms + verify 1100 ms in all (temp 0.00)
+[ncx] MTP_STATS used=56 accepted=66 drafted=110 cycles=58 emitted=125
+[ncx] spec: pred 0/0 accepted, lookup 1/4 accepted, 126 tokens in 1196 ms
+[ncx] spec cost: window ms T1 24.67 T2 22.27 T3 19.52 T4 21.84 T5 25.81, mtp draft 1.27 ms, draft 123 ms + verify 1762 ms in all (temp 0.00)
+[ncx] MTP_STATS used=89 accepted=70 drafted=153 cycles=89 emitted=159
+[ncx] spec cost: window ms T1 24.67 T2 21.07 T3 18.85 T4 21.82 T5 25.81, mtp draft 1.28 ms, draft 102 ms + verify 1623 ms in all (temp 0.00)
+[ncx] MTP_STATS used=82 accepted=105 drafted=168 cycles=83 emitted=190
+[ncx] spec: pred 0/0 accepted, lookup 2/7 accepted, 191 tokens in 1762 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.80 T3 20.11 T4 21.81 T5 25.51, mtp draft 1.34 ms, draft 64 ms + verify 1061 ms in all (temp 0.00)
+[ncx] MTP_STATS used=47 accepted=44 drafted=88 cycles=51 emitted=114
+[ncx] spec: pred 0/0 accepted, lookup 19/21 accepted, 115 tokens in 1152 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.81 T3 19.01 T4 22.06 T5 25.51, mtp draft 1.23 ms, draft 73 ms + verify 1110 ms in all (temp 0.00)
+[ncx] MTP_STATS used=56 accepted=58 drafted=108 cycles=57 emitted=115
+[ncx] spec: pred 0/0 accepted, lookup 0/3 accepted, 116 tokens in 1207 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.33 T3 20.06 T4 22.41 T5 25.51, mtp draft 1.21 ms, draft 109 ms + verify 1515 ms in all (temp 0.00)
+[ncx] MTP_STATS used=79 accepted=62 drafted=144 cycles=79 emitted=141
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 1.02; cache 2013 of 2013 slots, promoted 6010 + 2236 in prefill, given back 384, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.58 T3 19.19 T4 22.53 T5 25.82, mtp draft 1.04 ms, draft 92 ms + verify 1677 ms in all (temp 0.00)
+[ncx] MTP_STATS used=70 accepted=68 drafted=119 cycles=80 emitted=194
+[ncx] spec: pred 0/0 accepted, lookup 46/56 accepted, 195 tokens in 1804 ms
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.53; cache 1997 of 2013 slots, promoted 6202 + 2248 in prefill, given back 400, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.20 CPU pairs per token (last 400 tokens: 0.11; cache 1997 of 2013 slots, promoted 6247 + 2248 in prefill, given back 400, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.44 T3 19.52 T4 21.18 T5 24.66, mtp draft 1.39 ms, draft 977 ms + verify 14998 ms in all (temp 0.00)
+[ncx] MTP_STATS used=735 accepted=839 drafted=1406 cycles=783 emitted=1667
+[ncx] spec: pred 0/0 accepted, lookup 45/128 accepted, 1668 tokens in 16307 ms
+[ncx] spec cost: window ms T1 24.67 T2 21.25 T3 19.76 T4 21.58 T5 24.66, mtp draft 1.16 ms, draft 188 ms + verify 3309 ms in all (temp 0.00)
+[ncx] MTP_STATS used=140 accepted=99 drafted=260 cycles=157 emitted=337
+[ncx] spec: pred 0/0 accepted, lookup 81/90 accepted, 338 tokens in 3549 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.90 T3 19.01 T4 21.33 T5 24.66, mtp draft 1.13 ms, draft 127 ms + verify 2109 ms in all (temp 0.00)
+[ncx] MTP_STATS used=95 accepted=86 drafted=191 cycles=104 emitted=238
+[ncx] spec: pred 0/0 accepted, lookup 48/54 accepted, 239 tokens in 2277 ms
+[ncx] spec cost: window ms T1 24.67 T2 24.32 T3 19.10 T4 22.38 T5 24.72, mtp draft 1.25 ms, draft 115 ms + verify 1771 ms in all (temp 0.00)
+[ncx] MTP_STATS used=85 accepted=69 drafted=152 cycles=88 emitted=160
+[ncx] spec: pred 0/0 accepted, lookup 3/10 accepted, 161 tokens in 1923 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 1.88; cache 2013 of 2013 slots, promoted 6535 + 2344 in prefill, given back 400, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.69 T3 19.23 T4 21.81 T5 25.17, mtp draft 1.27 ms, draft 157 ms + verify 2743 ms in all (temp 0.00)
+[ncx] MTP_STATS used=121 accepted=122 drafted=235 cycles=136 emitted=320
+[ncx] spec: pred 0/0 accepted, lookup 62/81 accepted, 321 tokens in 2958 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.06 T3 21.91 T4 22.03 T5 26.16, mtp draft 1.23 ms, draft 47 ms + verify 777 ms in all (temp 0.00)
+[ncx] MTP_STATS used=35 accepted=48 drafted=72 cycles=37 emitted=88
+[ncx] spec: pred 0/0 accepted, lookup 3/7 accepted, 89 tokens in 846 ms
+[ncx] spec cost: window ms T1 24.67 T2 21.50 T3 19.23 T4 21.72 T5 25.51, mtp draft 1.09 ms, draft 203 ms + verify 3915 ms in all (temp 0.00)
+[ncx] MTP_STATS used=184 accepted=184 drafted=279 cycles=207 emitted=437
+[ncx] spec: pred 0/0 accepted, lookup 46/78 accepted, 438 tokens in 4211 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.24; cache 2013 of 2013 slots, promoted 6628 + 2384 in prefill, given back 400, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 19.35 T3 18.97 T4 22.77 T5 25.72, mtp draft 1.12 ms, draft 124 ms + verify 1891 ms in all (temp 0.00)
+[ncx] MTP_STATS used=93 accepted=99 drafted=186 cycles=97 emitted=200
+[ncx] spec: pred 0/0 accepted, lookup 4/16 accepted, 201 tokens in 2056 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.48 T3 19.03 T4 22.24 T5 25.62, mtp draft 1.23 ms, draft 140 ms + verify 2011 ms in all (temp 0.00)
+[ncx] MTP_STATS used=99 accepted=94 drafted=194 cycles=101 emitted=196
+[ncx] spec: pred 0/0 accepted, lookup 1/5 accepted, 197 tokens in 2196 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.66 T3 21.70 T4 22.24 T5 25.62, mtp draft 1.38 ms, draft 215 ms + verify 3297 ms in all (temp 0.00)
+[ncx] MTP_STATS used=161 accepted=197 drafted=307 cycles=166 emitted=379
+[ncx] spec: pred 0/0 accepted, lookup 16/25 accepted, 380 tokens in 3597 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.34 T3 19.46 T4 22.24 T5 26.87, mtp draft 1.30 ms, draft 70 ms + verify 1138 ms in all (temp 0.00)
+[ncx] MTP_STATS used=53 accepted=44 drafted=99 cycles=57 emitted=112
+[ncx] spec: pred 0/0 accepted, lookup 11/19 accepted, 113 tokens in 1228 ms
+[ncx] peer hybrid direct: 0.22 CPU pairs per token (last 400 tokens: 0.48; cache 2013 of 2013 slots, promoted 6805 + 2740 in prefill, given back 400, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.35 T3 19.65 T4 21.66 T5 26.87, mtp draft 1.36 ms, draft 67 ms + verify 981 ms in all (temp 0.00)
+[ncx] MTP_STATS used=45 accepted=37 drafted=81 cycles=51 emitted=90
+[ncx] spec: pred 0/0 accepted, lookup 2/12 accepted, 91 tokens in 1066 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.15 T3 19.28 T4 21.62 T5 26.87, mtp draft 1.13 ms, draft 93 ms + verify 1493 ms in all (temp 0.00)
+[ncx] MTP_STATS used=71 accepted=48 drafted=114 cycles=75 emitted=130
+[ncx] spec: pred 0/0 accepted, lookup 7/15 accepted, 131 tokens in 1615 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.15 T3 19.24 T4 21.46 T5 26.87, mtp draft 1.23 ms, draft 12 ms + verify 225 ms in all (temp 0.00)
+[ncx] MTP_STATS used=9 accepted=16 drafted=20 cycles=11 emitted=28
+[ncx] spec: pred 0/0 accepted, lookup 1/8 accepted, 29 tokens in 243 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.89 T3 19.24 T4 21.79 T5 26.87, mtp draft 1.35 ms, draft 73 ms + verify 1127 ms in all (temp 0.00)
+[ncx] MTP_STATS used=52 accepted=46 drafted=98 cycles=55 emitted=107
+[ncx] spec: pred 0/0 accepted, lookup 6/12 accepted, 108 tokens in 1225 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.10 T3 19.60 T4 21.78 T5 26.87, mtp draft 1.32 ms, draft 37 ms + verify 614 ms in all (temp 0.00)
+[ncx] MTP_STATS used=27 accepted=23 drafted=53 cycles=31 emitted=61
+[ncx] spec: pred 0/0 accepted, lookup 7/16 accepted, 62 tokens in 662 ms
+[ncx] hybrid fast prefill: 1.7 RAM experts per chunk layer (3.7 MiB; 2979 kept in the promotion cache so far), peer partial sums
+[ncx] spec cost: window ms T1 24.67 T2 19.83 T3 20.08 T4 21.79 T5 25.73, mtp draft 1.22 ms, draft 109 ms + verify 1737 ms in all (temp 0.00)
+[ncx] MTP_STATS used=78 accepted=64 drafted=151 cycles=86 emitted=160
+[ncx] spec: pred 0/0 accepted, lookup 10/23 accepted, 161 tokens in 1880 ms
+[ncx] peer hybrid direct: 0.23 CPU pairs per token (last 400 tokens: 0.71; cache 1997 of 2013 slots, promoted 7035 + 3027 in prefill, given back 432, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 19.76 T3 21.59 T4 22.25 T5 27.49, mtp draft 1.54 ms, draft 135 ms + verify 2053 ms in all (temp 0.00)
+[ncx] MTP_STATS used=101 accepted=87 drafted=200 cycles=104 emitted=194
+[ncx] spec: pred 0/0 accepted, lookup 3/10 accepted, 195 tokens in 2228 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.88 T3 19.11 T4 22.25 T5 27.49, mtp draft 1.37 ms, draft 64 ms + verify 922 ms in all (temp 0.00)
+[ncx] MTP_STATS used=50 accepted=39 drafted=70 cycles=51 emitted=97
+[ncx] spec: pred 0/0 accepted, lookup 7/7 accepted, 98 tokens in 1006 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.69 T3 18.82 T4 21.66 T5 26.24, mtp draft 1.15 ms, draft 27 ms + verify 442 ms in all (temp 0.00)
+[ncx] MTP_STATS used=22 accepted=20 drafted=34 cycles=24 emitted=47
+[ncx] spec: pred 0/0 accepted, lookup 3/7 accepted, 48 tokens in 479 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.50 T3 19.02 T4 21.30 T5 26.24, mtp draft 1.25 ms, draft 40 ms + verify 636 ms in all (temp 0.00)
+[ncx] MTP_STATS used=33 accepted=26 drafted=51 cycles=35 emitted=64
+[ncx] spec: pred 0/0 accepted, lookup 3/6 accepted, 65 tokens in 689 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.73 T3 19.53 T4 21.93 T5 26.24, mtp draft 1.32 ms, draft 55 ms + verify 804 ms in all (temp 0.00)
+[ncx] MTP_STATS used=40 accepted=37 drafted=69 cycles=42 emitted=79
+[ncx] spec: pred 0/0 accepted, lookup 0/4 accepted, 80 tokens in 874 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.26 T3 19.70 T4 22.27 T5 26.24, mtp draft 1.28 ms, draft 58 ms + verify 1032 ms in all (temp 0.00)
+[ncx] MTP_STATS used=48 accepted=45 drafted=80 cycles=52 emitted=112
+[ncx] spec: pred 0/0 accepted, lookup 15/20 accepted, 113 tokens in 1112 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.79 T3 19.19 T4 21.94 T5 26.24, mtp draft 1.21 ms, draft 63 ms + verify 947 ms in all (temp 0.00)
+[ncx] MTP_STATS used=49 accepted=43 drafted=82 cycles=50 emitted=95
+[ncx] spec: pred 0/0 accepted, lookup 2/3 accepted, 96 tokens in 1033 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.38 T3 20.08 T4 23.43 T5 26.24, mtp draft 1.19 ms, draft 50 ms + verify 847 ms in all (temp 0.00)
+[ncx] MTP_STATS used=40 accepted=33 drafted=61 cycles=43 emitted=88
+[ncx] spec: pred 0/0 accepted, lookup 12/14 accepted, 89 tokens in 915 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.43 T3 21.25 T4 24.36 T5 26.24, mtp draft 1.10 ms, draft 50 ms + verify 836 ms in all (temp 0.00)
+[ncx] MTP_STATS used=35 accepted=43 drafted=64 cycles=37 emitted=86
+[ncx] spec: pred 0/0 accepted, lookup 6/7 accepted, 87 tokens in 907 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.05 T3 20.64 T4 24.36 T5 26.24, mtp draft 1.25 ms, draft 47 ms + verify 771 ms in all (temp 0.00)
+[ncx] MTP_STATS used=33 accepted=31 drafted=57 cycles=38 emitted=86
+[ncx] spec: pred 0/0 accepted, lookup 17/18 accepted, 87 tokens in 833 ms
+[ncx] peer hybrid direct: 0.24 CPU pairs per token (last 400 tokens: 0.78; cache 2013 of 2013 slots, promoted 7278 + 3384 in prefill, given back 448, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 18.06 T3 20.26 T4 22.68 T5 25.87, mtp draft 1.42 ms, draft 117 ms + verify 2070 ms in all (temp 0.00)
+[ncx] MTP_STATS used=87 accepted=84 drafted=149 cycles=105 emitted=210
+[ncx] spec: pred 0/0 accepted, lookup 21/53 accepted, 211 tokens in 2227 ms
+[ncx] peer hybrid direct: 0.24 CPU pairs per token (last 400 tokens: 0.79; cache 1997 of 2013 slots, promoted 7554 + 3421 in prefill, given back 464, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.04 T3 19.41 T4 23.57 T5 26.12, mtp draft 1.13 ms, draft 511 ms + verify 8983 ms in all (temp 0.00)
+[ncx] MTP_STATS used=389 accepted=349 drafted=656 cycles=469 emitted=928
+[ncx] spec: pred 0/0 accepted, lookup 110/225 accepted, 929 tokens in 9652 ms
+[ncx] peer hybrid direct: 0.24 CPU pairs per token (last 400 tokens: 0.53; cache 1997 of 2013 slots, promoted 7745 + 3437 in prefill, given back 464, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.24 CPU pairs per token (last 400 tokens: 0.21; cache 1997 of 2013 slots, promoted 7825 + 3437 in prefill, given back 464, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.35 T3 19.94 T4 23.12 T5 27.50, mtp draft 1.45 ms, draft 1307 ms + verify 19607 ms in all (temp 0.00)
+[ncx] MTP_STATS used=933 accepted=770 drafted=1521 cycles=1026 emitted=1930
+[ncx] spec: pred 0/0 accepted, lookup 134/256 accepted, 1931 tokens in 21259 ms
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.38; cache 2013 of 2013 slots, promoted 7953 + 3782 in prefill, given back 464, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 17.41 T3 20.30 T4 23.12 T5 27.50, mtp draft 1.30 ms, draft 53 ms + verify 772 ms in all (temp 0.00)
+[ncx] MTP_STATS used=38 accepted=35 drafted=68 cycles=40 emitted=75
+[ncx] spec: pred 0/0 accepted, lookup 0/2 accepted, 76 tokens in 843 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.20 T3 19.62 T4 22.53 T5 27.50, mtp draft 1.38 ms, draft 53 ms + verify 826 ms in all (temp 0.00)
+[ncx] MTP_STATS used=34 accepted=38 drafted=68 cycles=42 emitted=90
+[ncx] spec: pred 0/0 accepted, lookup 10/18 accepted, 91 tokens in 896 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.20 T3 19.07 T4 22.53 T5 27.50, mtp draft 1.28 ms, draft 35 ms + verify 532 ms in all (temp 0.00)
+[ncx] MTP_STATS used=26 accepted=25 drafted=52 cycles=27 emitted=52
+[ncx] spec: pred 0/0 accepted, lookup 0/6 accepted, 53 tokens in 577 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.65 T3 18.59 T4 22.53 T5 27.50, mtp draft 1.29 ms, draft 21 ms + verify 294 ms in all (temp 0.00)
+[ncx] MTP_STATS used=16 accepted=14 drafted=31 cycles=16 emitted=30
+[ncx] spec cost: window ms T1 24.67 T2 16.38 T3 19.20 T4 22.36 T5 27.50, mtp draft 1.23 ms, draft 97 ms + verify 1490 ms in all (temp 0.00)
+[ncx] MTP_STATS used=72 accepted=68 drafted=124 cycles=79 emitted=157
+[ncx] spec: pred 0/0 accepted, lookup 10/17 accepted, 158 tokens in 1619 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.21 T3 19.57 T4 21.79 T5 27.50, mtp draft 1.29 ms, draft 50 ms + verify 780 ms in all (temp 0.00)
+[ncx] MTP_STATS used=34 accepted=28 drafted=62 cycles=41 emitted=78
+[ncx] spec: pred 0/0 accepted, lookup 9/17 accepted, 79 tokens in 844 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.92 T3 30.03 T4 21.75 T5 27.50, mtp draft 0.57 ms, draft 56 ms + verify 1267 ms in all (temp 0.00)
+[ncx] MTP_STATS used=47 accepted=34 drafted=67 cycles=59 emitted=106
+[ncx] spec: pred 0/0 accepted, lookup 13/37 accepted, 107 tokens in 1353 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.87 T3 20.24 T4 21.33 T5 27.50, mtp draft 1.22 ms, draft 63 ms + verify 1460 ms in all (temp 0.00)
+[ncx] MTP_STATS used=79 accepted=54 drafted=90 cycles=84 emitted=146
+[ncx] spec: pred 0/0 accepted, lookup 8/15 accepted, 147 tokens in 1555 ms
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.58; cache 1997 of 2013 slots, promoted 8170 + 4123 in prefill, given back 496, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 18.81 T3 20.26 T4 21.95 T5 30.71, mtp draft 1.28 ms, draft 90 ms + verify 1509 ms in all (temp 0.00)
+[ncx] MTP_STATS used=66 accepted=81 drafted=125 cycles=75 emitted=166
+[ncx] spec: pred 0/0 accepted, lookup 10/26 accepted, 167 tokens in 1637 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.99 T3 19.42 T4 21.79 T5 30.71, mtp draft 1.27 ms, draft 57 ms + verify 1014 ms in all (temp 0.00)
+[ncx] MTP_STATS used=44 accepted=44 drafted=86 cycles=51 emitted=115
+[ncx] spec: pred 0/0 accepted, lookup 20/21 accepted, 116 tokens in 1091 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.11 T3 19.09 T4 21.79 T5 27.74, mtp draft 1.22 ms, draft 64 ms + verify 948 ms in all (temp 0.00)
+[ncx] MTP_STATS used=49 accepted=50 drafted=79 cycles=51 emitted=101
+[ncx] spec: pred 0/0 accepted, lookup 0/3 accepted, 102 tokens in 1032 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.91 T3 18.96 T4 21.68 T5 27.74, mtp draft 1.28 ms, draft 33 ms + verify 458 ms in all (temp 0.00)
+[ncx] MTP_STATS used=23 accepted=23 drafted=40 cycles=25 emitted=49
+[ncx] spec: pred 0/0 accepted, lookup 1/4 accepted, 50 tokens in 502 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.07 T3 21.19 T4 21.68 T5 27.74, mtp draft 1.44 ms, draft 21 ms + verify 308 ms in all (temp 0.00)
+[ncx] MTP_STATS used=15 accepted=13 drafted=27 cycles=15 emitted=28
+[ncx] spec cost: window ms T1 24.67 T2 17.64 T3 20.66 T4 21.68 T5 26.20, mtp draft 1.10 ms, draft 19 ms + verify 313 ms in all (temp 0.00)
+[ncx] MTP_STATS used=15 accepted=13 drafted=22 cycles=16 emitted=30
+[ncx] spec: pred 0/0 accepted, lookup 1/4 accepted, 31 tokens in 340 ms
+[ncx] spec cost: window ms T1 24.67 T2 17.54 T3 19.56 T4 21.63 T5 26.20, mtp draft 1.06 ms, draft 112 ms + verify 1689 ms in all (temp 0.00)
+[ncx] MTP_STATS used=91 accepted=89 drafted=146 cycles=92 emitted=184
+[ncx] spec: pred 0/0 accepted, lookup 3/3 accepted, 185 tokens in 1837 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.24 T3 19.93 T4 21.63 T5 26.20, mtp draft 1.11 ms, draft 6 ms + verify 100 ms in all (temp 0.00)
+[ncx] MTP_STATS used=5 accepted=6 drafted=9 cycles=5 emitted=11
+[ncx] spec cost: window ms T1 24.67 T2 17.99 T3 19.45 T4 21.63 T5 26.20, mtp draft 1.36 ms, draft 10 ms + verify 131 ms in all (temp 0.00)
+[ncx] MTP_STATS used=7 accepted=3 drafted=13 cycles=7 emitted=10
+[ncx] spec cost: window ms T1 24.67 T2 16.69 T3 21.44 T4 21.63 T5 26.20, mtp draft 1.03 ms, draft 20 ms + verify 300 ms in all (temp 0.00)
+[ncx] MTP_STATS used=17 accepted=12 drafted=19 cycles=17 emitted=29
+[ncx] spec cost: window ms T1 24.67 T2 16.41 T3 20.59 T4 21.63 T5 25.64, mtp draft 0.94 ms, draft 18 ms + verify 290 ms in all (temp 0.00)
+[ncx] MTP_STATS used=16 accepted=10 drafted=18 cycles=17 emitted=30
+[ncx] spec: pred 0/0 accepted, lookup 3/4 accepted, 31 tokens in 314 ms
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.84; cache 2013 of 2013 slots, promoted 8442 + 4538 in prefill, given back 512, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 16.73 T3 18.90 T4 21.38 T5 25.31, mtp draft 1.27 ms, draft 118 ms + verify 1789 ms in all (temp 0.00)
+[ncx] MTP_STATS used=91 accepted=76 drafted=138 cycles=99 emitted=183
+[ncx] spec: pred 0/0 accepted, lookup 8/21 accepted, 184 tokens in 1942 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.69 T3 18.43 T4 21.38 T5 25.31, mtp draft 1.27 ms, draft 12 ms + verify 161 ms in all (temp 0.00)
+[ncx] MTP_STATS used=9 accepted=9 drafted=17 cycles=9 emitted=18
+[ncx] spec cost: window ms T1 24.67 T2 16.42 T3 20.69 T4 21.38 T5 25.31, mtp draft 1.43 ms, draft 8 ms + verify 106 ms in all (temp 0.00)
+[ncx] MTP_STATS used=5 accepted=3 drafted=9 cycles=5 emitted=8
+[ncx] spec cost: window ms T1 24.67 T2 19.41 T3 18.74 T4 21.38 T5 25.31, mtp draft 1.27 ms, draft 50 ms + verify 719 ms in all (temp 0.00)
+[ncx] MTP_STATS used=35 accepted=29 drafted=65 cycles=36 emitted=66
+[ncx] spec: pred 0/0 accepted, lookup 1/1 accepted, 67 tokens in 788 ms
+[ncx] spec cost: window ms T1 24.67 T2 19.41 T3 18.54 T4 21.38 T5 25.31, mtp draft 1.31 ms, draft 11 ms + verify 146 ms in all (temp 0.00)
+[ncx] MTP_STATS used=8 accepted=8 drafted=16 cycles=8 emitted=16
+[ncx] spec cost: window ms T1 24.67 T2 18.39 T3 19.79 T4 21.38 T5 25.31, mtp draft 1.48 ms, draft 67 ms + verify 952 ms in all (temp 0.00)
+[ncx] MTP_STATS used=50 accepted=61 drafted=98 cycles=50 emitted=111
+[ncx] spec cost: window ms T1 24.67 T2 18.39 T3 18.59 T4 21.38 T5 25.31, mtp draft 1.25 ms, draft 8 ms + verify 126 ms in all (temp 0.00)
+[ncx] MTP_STATS used=7 accepted=8 drafted=14 cycles=7 emitted=15
+[ncx] spec cost: window ms T1 24.67 T2 17.85 T3 18.71 T4 21.38 T5 25.31, mtp draft 1.17 ms, draft 24 ms + verify 331 ms in all (temp 0.00)
+[ncx] MTP_STATS used=18 accepted=15 drafted=34 cycles=18 emitted=33
+[ncx] spec cost: window ms T1 24.67 T2 17.58 T3 19.16 T4 21.16 T5 25.52, mtp draft 1.08 ms, draft 22 ms + verify 382 ms in all (temp 0.00)
+[ncx] MTP_STATS used=16 accepted=16 drafted=31 cycles=20 emitted=42
+[ncx] spec: pred 0/0 accepted, lookup 6/10 accepted, 43 tokens in 414 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.81 T3 18.76 T4 21.33 T5 25.54, mtp draft 1.33 ms, draft 194 ms + verify 2840 ms in all (temp 0.00)
+[ncx] MTP_STATS used=144 accepted=121 drafted=244 cycles=151 emitted=278
+[ncx] spec: pred 0/0 accepted, lookup 6/16 accepted, 279 tokens in 3090 ms
+[ncx] spec cost: window ms T1 24.67 T2 16.81 T3 18.47 T4 21.33 T5 25.54, mtp draft 1.28 ms, draft 5 ms + verify 73 ms in all (temp 0.00)
+[ncx] MTP_STATS used=4 accepted=7 drafted=8 cycles=4 emitted=11
+[ncx] spec cost: window ms T1 24.67 T2 16.59 T3 18.68 T4 21.33 T5 25.54, mtp draft 1.35 ms, draft 10 ms + verify 129 ms in all (temp 0.00)
+[ncx] MTP_STATS used=7 accepted=3 drafted=13 cycles=7 emitted=10
+[ncx] spec cost: window ms T1 24.67 T2 17.56 T3 19.05 T4 21.33 T5 25.54, mtp draft 1.14 ms, draft 26 ms + verify 363 ms in all (temp 0.00)
+[ncx] MTP_STATS used=19 accepted=13 drafted=31 cycles=19 emitted=32
+[ncx] spec cost: window ms T1 24.67 T2 17.31 T3 18.58 T4 21.33 T5 25.54, mtp draft 1.17 ms, draft 8 ms + verify 107 ms in all (temp 0.00)
+[ncx] MTP_STATS used=6 accepted=5 drafted=11 cycles=6 emitted=11
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.30; cache 2013 of 2013 slots, promoted 8546 + 4682 in prefill, given back 544, kept on the CPU 0)
+[ncx] spec cost: window ms T1 24.67 T2 18.30 T3 18.94 T4 21.30 T5 26.20, mtp draft 1.25 ms, draft 56 ms + verify 863 ms in all (temp 0.00)
+[ncx] MTP_STATS used=42 accepted=55 drafted=86 cycles=45 emitted=103
+[ncx] spec: pred 0/0 accepted, lookup 3/8 accepted, 104 tokens in 938 ms
+[ncx] spec cost: window ms T1 24.67 T2 18.30 T3 18.47 T4 21.30 T5 26.20, mtp draft 1.36 ms, draft 16 ms + verify 221 ms in all (temp 0.00)
+[ncx] MTP_STATS used=12 accepted=12 drafted=24 cycles=12 emitted=24
+[ncx] spec cost: window ms T1 24.67 T2 17.04 T3 18.75 T4 21.30 T5 26.20, mtp draft 1.13 ms, draft 32 ms + verify 432 ms in all (temp 0.00)
+[ncx] MTP_STATS used=24 accepted=21 drafted=35 cycles=24 emitted=45
+[ncx] spec cost: window ms T1 24.67 T2 17.04 T3 18.65 T4 21.30 T5 26.20, mtp draft 1.22 ms, draft 17 ms + verify 257 ms in all (temp 0.00)
+[ncx] MTP_STATS used=14 accepted=15 drafted=28 cycles=14 emitted=29
+[ncx] spec cost: window ms T1 24.67 T2 17.26 T3 19.36 T4 21.38 T5 26.20, mtp draft 1.28 ms, draft 191 ms + verify 2742 ms in all (temp 0.00)
+[ncx] MTP_STATS used=147 accepted=139 drafted=266 cycles=147 emitted=286
+[ncx] spec cost: window ms T1 24.67 T2 17.06 T3 18.47 T4 21.38 T5 26.20, mtp draft 1.19 ms, draft 6 ms + verify 87 ms in all (temp 0.00)
+[ncx] MTP_STATS used=5 accepted=5 drafted=9 cycles=5 emitted=10
+[ncx] spec cost: window ms T1 24.67 T2 16.81 T3 18.55 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 10 ms + verify 145 ms in all (temp 0.00)
+[ncx] MTP_STATS used=7 accepted=5 drafted=14 cycles=8 emitted=13
+[ncx] spec: pred 0/0 accepted, lookup 0/1 accepted, 14 tokens in 158 ms
+[ncx] spec cost: window ms T1 15.84 T2 16.72 T3 18.55 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 0 ms + verify 1230 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 0/2 accepted, 87 tokens in 1233 ms
+[ncx] spec cost: window ms T1 13.91 T2 16.78 T3 18.33 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 0 ms + verify 890 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 1/7 accepted, 64 tokens in 892 ms
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.17; cache 2013 of 2013 slots, promoted 8602 + 5253 in prefill, given back 560, kept on the CPU 0)
+[ncx] spec cost: window ms T1 13.77 T2 16.07 T3 18.33 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 1 ms + verify 2647 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 2/10 accepted, 189 tokens in 2653 ms
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.17; cache 1997 of 2013 slots, promoted 8668 + 5347 in prefill, given back 592, kept on the CPU 0)
+[ncx] spec cost: window ms T1 13.65 T2 16.65 T3 18.33 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 1 ms + verify 5763 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 0/3 accepted, 414 tokens in 5775 ms
+[ncx] spec cost: window ms T1 14.57 T2 17.03 T3 18.77 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 0 ms + verify 1311 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 8/13 accepted, 96 tokens in 1314 ms
+[ncx] spec cost: window ms T1 13.66 T2 16.43 T3 18.79 T4 21.38 T5 26.20, mtp draft 1.23 ms, draft 0 ms + verify 1629 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 2/9 accepted, 115 tokens in 1632 ms
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.07; cache 2013 of 2013 slots, promoted 8694 + 5948 in prefill, given back 592, kept on the CPU 0)
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.36; cache 1997 of 2013 slots, promoted 8816 + 5948 in prefill, given back 608, kept on the CPU 0)
+[ncx] spec cost: window ms T1 13.80 T2 15.86 T3 18.34 T4 20.92 T5 26.20, mtp draft 1.23 ms, draft 2 ms + verify 7618 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 34/82 accepted, 567 tokens in 7634 ms
+[ncx] spec cost: window ms T1 13.85 T2 16.44 T3 18.68 T4 20.92 T5 26.20, mtp draft 1.23 ms, draft 1 ms + verify 2050 ms in all (temp 0.00)
+[ncx] spec: pred 0/0 accepted, lookup 4/19 accepted, 149 tokens in 2055 ms
+[ncx] spec cost: window ms T1 14.02 T2 16.85 T3 19.38 T4 21.70 T5 25.74, mtp draft 1.56 ms, draft 160 ms + verify 1820 ms in all (temp 0.00)
+[ncx] MTP_STATS used=93 accepted=99 drafted=165 cycles=97 emitted=197
+[ncx] spec: pred 0/0 accepted, lookup 1/7 accepted, 198 tokens in 2024 ms
+[ncx] peer hybrid direct: 0.26 CPU pairs per token (last 400 tokens: 0.72; cache 1957 of 2013 slots, promoted 8964 + 7442 in prefill, given back 704, kept on the CPU 84)
+[ncx] spec cost: window ms T1 14.02 T2 17.80 T3 19.23 T4 21.70 T5 25.74, mtp draft 1.60 ms, draft 95 ms + verify 1097 ms in all (temp 0.00)
+[ncx] MTP_STATS used=56 accepted=60 drafted=104 cycles=57 emitted=117
+[ncx] spec: pred 0/0 accepted, lookup 0/2 accepted, 118 tokens in 1220 ms

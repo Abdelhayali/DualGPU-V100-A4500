@@ -1,0 +1,8 @@
+gsq-both-256k: loaded in 431 s | cards (index, MiB used): 0, 15751 ; 1, 19022 | env {'NCX_PEER_HEAT': 'D:/Launcher/models/nemochonk-gsq-rco/gsq-use.bin', 'NCX_ELASTIC_KV': '0', 'NCX_SPEC_LENIENT': '0', 'NCX_MTP_DEPTH': '2'}
+gsq-both-256k engine: [strata] 2026-12-24 23:07:39 engine started: D:/DualGPU/kernel/strata-nemochonk-0241-hybrid/strata-nemochonk.exe --serve --model D:/Launcher/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf --ctx 262144 --peer-device 1 --tmax 2048 --dmtp5 D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata --vision D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata
+gsq-both-256k engine: [ncx] peer hybrid: prefill chunks of >= 16 rows copy their RAM experts to GPU0 (192 MiB staging)
+gsq-both-256k engine: [ncx] peer hybrid: promotion cache on GPU0: 1025 slots of 2.58 MiB (49 dedicated, the rest in the unused part of the context memory; lowest slot starts at row 3424)
+gsq-both-256k engine: [ncx] experts: PEER EP-2 (host-staged), GPU0 10.64 GiB (41.8% of bytes, heat share 0.418, target 0.25) + GPU1 14.82 GiB; room was 11.00 / 14.85 GiB; load 410.0s
+gsq-both-256k engine: [ncx] DMTP-5 loaded: 64/512 experts (204.0 MiB, top_k=6, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 9.0 MiB), total delta 368.0 MiB (0.359 GiB) in 2.4s
+gsq-both-256k READY on port 8951
+gsq-both-256k stopped

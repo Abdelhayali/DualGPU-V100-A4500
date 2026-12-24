@@ -1,0 +1,20 @@
+{
+ "label": "gsq-both-exact-bigmul",
+ "tasks": [
+  "bigmul"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": true,
+   "err": "",
+   "tokens": 1666,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 4684,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.lstrip(\"0\") or \"0\"\n    b = b.lstrip(\"0\") or \"0\"\n\n    if a == \"0\" or b == \"0\":\n        return \"0\"\n\n    result = [0] * (len(a) + len(b))\n\n    for i, char_a in enumerate(a):\n        digit_a = ord(char_a) - ord(\"0\")\n        for j, char_b in enumerate(b):\n            digit_b = ord(char_b) - ord(\"0\")\n            result[i + j + 1] += digit_a * digit_b\n\n    for k in range(len(result) - 1, 0, -1):\n        result[k - 1] += result[k] // 10\n        result[k] %= 10\n\n    return \"\".join(map(str, result)).lstrip(\"0\") or \"0\"\n```"
+  }
+ ]
+}

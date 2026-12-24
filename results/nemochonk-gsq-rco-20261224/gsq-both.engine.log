@@ -1,0 +1,187 @@
+[strata] 2026-12-24 22:24:33 engine started: D:/DualGPU/kernel/strata-nemochonk-0241-hybrid/strata-nemochonk.exe --serve --model D:/Launcher/models/nemochonk-gsq-rco/NemoChonk-Nano-95B-A7B-Preview-GSQ-RCO-IQ3_XXS.gguf --ctx 524288 --peer-device 1 --tmax 2048 --dmtp5 D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-DMTP5.strata --vision D:/Launcher/models/nemochonk-strata/NemoChonk-Nano-95B-A7B-Vision.strata --vision-mode cpu --ram-gib 42.22 --vram-gib 19.64
+[ncx] vision encoder on CPU: VRAM 0.00 GiB, RAM 1.75 GiB (56.8s)
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 30.49 GiB packed experts)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH NVIDIA RTX A4500: sm_86, 56 SMs, L2 5 MiB, VRAM 20.0 GiB (discrete) -> class Ampere, table: RTX 3090 sm_86 (82 SMs, 6 MiB L2, PCIe4 x16) nc-sm86 12-18 | w1 rows/warp 2, w2 passes 2, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default on, tmax 2048, experts int8 dp4a, int8 activations
+[ncx] PLAN: context 0.78 + trunk 2.37 + state 5.04 (kv_max 5.00) + scratch 1.27 + experts 9.44 (pool 3750) = 19.25 GiB of budget 19.63 GiB
+[ncx] trunk uploaded: 2.66 GiB in 34.9s
+[ncx] peer card is sm_70: its prefill experts use the grouped dp4a kernels (GGUF i-quants)
+[ncx] peer hybrid: coldness from the real use counts (NCX_PEER_HEAT)
+[ncx] peer hybrid: prefill chunks of >= 16 rows copy their RAM experts to GPU0 (192 MiB staging)
+[ncx] hybrid fast prefill: RAM experts read into pinned memory (held once, the CPU uses it too), 7.50 GiB in 105.9s (NCX_HYBRID_PIN_RAM=0: none)
+[ncx] hybrid fast prefill: chunks of >= 16 rows: RAM experts staged on a copy stream behind the mixer (deferred, pinned); peer returns partial sums [T,768] (NCX_HYBRID_PEER_PSUM)
+[ncx] peer hybrid: promotion cache on GPU0: 2019 slots of 2.58 MiB (43 dedicated, the rest in the unused part of the context memory; lowest slot starts at row 1568)
+[ncx] peer hybrid: 3488 coldest experts (7.50 GiB) stay in host RAM, computed by 14 CPU threads (avx2)
+[ncx] experts: PEER EP-2 (host-staged), GPU0 8.18 GiB (35.6% of bytes, heat share 0.356, target 0.25) + GPU1 14.82 GiB; room was 8.50 / 14.85 GiB; load 429.5s
+[ncx] READY: trunk 2.66 GiB + experts 8.18 GiB (full) + state 5.03 GiB; GPU used 19.03 GiB of 19.99 GiB (plan 19.25 GiB, delta -230 MiB); load 464.5s
+[ncx] routing prior: Section 2 strp_prior_f32
+[ncx] DMTP-5 loaded: 64/512 experts (204.0 MiB, top_k=6, rmode=0), 2b proxy 32768+512 (30.5 MiB), INT8 KV ring W=8192 (4.1 MiB), zero-history gdp_commit (32 GDP layers, 9.0 MiB), total delta 353.2 MiB (0.345 GiB) in 2.4s
+[ncx] serve: speculative decode on (experts in VRAM 100%)
+[ncx] spec cost: window ms T1 14.15 T2 17.56 T3 19.66 T4 21.03 T5 24.26, mtp draft 1.01 ms, draft 59 ms + verify 1180 ms in all (temp 0.00)
+[ncx] MTP_STATS used=41 accepted=68 drafted=86 cycles=55 emitted=143
+[ncx] spec: pred 0/0 accepted, lookup 20/33 accepted, 144 tokens in 1266 ms
+[ncx] spec cost: window ms T1 14.56 T2 19.44 T3 18.91 T4 21.44 T5 24.77, mtp draft 1.20 ms, draft 109 ms + verify 1875 ms in all (temp 0.00)
+[ncx] MTP_STATS used=84 accepted=97 drafted=171 cycles=95 emitted=219
+[ncx] spec: pred 0/0 accepted, lookup 27/29 accepted, 220 tokens in 2027 ms
+[ncx] spec cost: window ms T1 14.78 T2 17.55 T3 21.56 T4 21.44 T5 24.77, mtp draft 1.37 ms, draft 6 ms + verify 99 ms in all (temp 0.00)
+[ncx] MTP_STATS used=4 accepted=2 drafted=5 cycles=5 emitted=7
+[ncx] spec cost: window ms T1 14.71 T2 16.99 T3 20.86 T4 21.44 T5 24.77, mtp draft 1.59 ms, draft 7 ms + verify 82 ms in all (temp 0.00)
+[ncx] MTP_STATS used=4 accepted=2 drafted=5 cycles=5 emitted=7
+[ncx] spec cost: window ms T1 14.71 T2 17.95 T3 20.12 T4 21.44 T5 24.77, mtp draft 1.35 ms, draft 5 ms + verify 77 ms in all (temp 0.00)
+[ncx] MTP_STATS used=4 accepted=3 drafted=6 cycles=4 emitted=7
+[ncx] spec lenient: 23 of 335 kept drafts were not the best token
+[ncx] spec cost: window ms T1 14.30 T2 16.33 T3 18.22 T4 21.23 T5 24.77, mtp draft 1.05 ms, draft 250 ms + verify 3783 ms in all (temp 0.00)
+[ncx] MTP_STATS used=193 accepted=169 drafted=329 cycles=204 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 26/52 accepted, 400 tokens in 4119 ms
+[ncx] peer hybrid direct: 4.81 CPU pairs per token (last 400 tokens: 4.81; cache 2019 of 2019 slots, promoted 626 + 1897 in prefill, given back 64, kept on the CPU 0)
+[ncx] spec lenient: 44 of 480 kept drafts were not the best token
+[ncx] spec cost: window ms T1 14.43 T2 16.01 T3 18.00 T4 21.23 T5 24.43, mtp draft 1.33 ms, draft 289 ms + verify 4156 ms in all (temp 0.00)
+[ncx] MTP_STATS used=231 accepted=153 drafted=340 cycles=236 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 10/15 accepted, 400 tokens in 4530 ms
+[ncx] spec cost: window ms T1 14.43 T2 17.56 T3 18.97 T4 21.13 T5 24.17, mtp draft 1.27 ms, draft 166 ms + verify 3020 ms in all (temp 0.00)
+[ncx] MTP_STATS used=127 accepted=227 drafted=317 cycles=145 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 27/85 accepted, 400 tokens in 3264 ms
+[ncx] spec cost: window ms T1 14.43 T2 17.11 T3 18.22 T4 21.13 T5 24.17, mtp draft 1.39 ms, draft 27 ms + verify 390 ms in all (temp 0.00)
+[ncx] MTP_STATS used=20 accepted=19 drafted=38 cycles=21 emitted=44
+[ncx] spec: pred 0/0 accepted, lookup 4/5 accepted, 45 tokens in 425 ms
+[ncx] peer hybrid direct: 2.87 CPU pairs per token (last 400 tokens: 0.93; cache 2019 of 2019 slots, promoted 925 + 1993 in prefill, given back 64, kept on the CPU 0)
+[ncx] spec cost: window ms T1 14.43 T2 16.38 T3 18.41 T4 20.84 T5 23.62, mtp draft 1.03 ms, draft 241 ms + verify 3662 ms in all (temp 0.00)
+[ncx] MTP_STATS used=189 accepted=173 drafted=312 cycles=199 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 27/46 accepted, 400 tokens in 3987 ms
+[ncx] spec lenient: 84 of 1049 kept drafts were not the best token
+[ncx] peer hybrid direct: 1.99 CPU pairs per token (last 400 tokens: 0.23; cache 2019 of 2019 slots, promoted 1009 + 1993 in prefill, given back 64, kept on the CPU 0)
+[ncx] spec cost: window ms T1 14.43 T2 17.16 T3 18.97 T4 20.84 T5 24.03, mtp draft 1.25 ms, draft 312 ms + verify 4146 ms in all (temp 0.00)
+[ncx] MTP_STATS used=229 accepted=156 drafted=358 cycles=234 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 9/19 accepted, 400 tokens in 4539 ms
+[ncx] spec cost: window ms T1 14.43 T2 16.64 T3 18.68 T4 20.74 T5 24.54, mtp draft 1.11 ms, draft 166 ms + verify 2994 ms in all (temp 0.00)
+[ncx] MTP_STATS used=129 accepted=218 drafted=291 cycles=151 emitted=399
+[ncx] spec: pred 0/0 accepted, lookup 30/78 accepted, 400 tokens in 3240 ms
+[ncx] spec cost: window ms T1 14.43 T2 15.96 T3 18.70 T4 20.64 T5 24.54, mtp draft 1.22 ms, draft 26 ms + verify 406 ms in all (temp 0.00)
+[ncx] MTP_STATS used=21 accepted=17 drafted=30 cycles=23 emitted=43
+[ncx] spec: pred 0/0 accepted, lookup 3/6 accepted, 44 tokens in 441 ms
+[ncx] spec lenient: 106 of 1421 kept drafts were not the best token
+[ncx] peer hybrid direct: 1.55 CPU pairs per token (last 400 tokens: 0.23; cache 2019 of 2019 slots, promoted 1092 + 2044 in prefill, given back 64, kept on the CPU 0)
+[ncx] spec lenient: 112 of 1548 kept drafts were not the best token
+[ncx] spec lenient: 119 of 1718 kept drafts were not the best token
+[ncx] peer hybrid direct: 1.29 CPU pairs per token (last 400 tokens: 0.26; cache 2003 of 2019 slots, promoted 1189 + 2044 in prefill, given back 80, kept on the CPU 0)
+[ncx] spec lenient: 128 of 1900 kept drafts were not the best token
+[ncx] spec lenient: 147 of 2088 kept drafts were not the best token
+[ncx] peer hybrid direct: 1.10 CPU pairs per token (last 400 tokens: 0.17; cache 2003 of 2019 slots, promoted 1250 + 2044 in prefill, given back 80, kept on the CPU 0)
+[ncx] spec lenient: 154 of 2327 kept drafts were not the best token
+[ncx] spec cost: window ms T1 14.63 T2 17.31 T3 19.33 T4 21.83 T5 25.35, mtp draft 1.33 ms, draft 1432 ms + verify 23198 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1221 accepted=1145 drafted=1945 cycles=1294 emitted=2519
+[ncx] spec: pred 0/0 accepted, lookup 80/193 accepted, 2520 tokens in 25169 ms
+[ncx] peer hybrid direct: 0.99 CPU pairs per token (last 400 tokens: 0.33; cache 2019 of 2019 slots, promoted 1368 + 2063 in prefill, given back 80, kept on the CPU 0)
+[ncx] spec lenient: 168 of 2626 kept drafts were not the best token
+[ncx] spec lenient: 184 of 2865 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.90 CPU pairs per token (last 400 tokens: 0.23; cache 2003 of 2019 slots, promoted 1452 + 2063 in prefill, given back 96, kept on the CPU 0)
+[ncx] spec lenient: 210 of 3342 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.81 CPU pairs per token (last 400 tokens: 0.13; cache 2003 of 2019 slots, promoted 1504 + 2063 in prefill, given back 96, kept on the CPU 0)
+[ncx] spec lenient: 226 of 3586 kept drafts were not the best token
+[ncx] spec lenient: 245 of 3784 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.74 CPU pairs per token (last 400 tokens: 0.12; cache 2003 of 2019 slots, promoted 1549 + 2063 in prefill, given back 96, kept on the CPU 0)
+[ncx] spec lenient: 262 of 3987 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.68 CPU pairs per token (last 400 tokens: 0.10; cache 2003 of 2019 slots, promoted 1586 + 2063 in prefill, given back 96, kept on the CPU 0)
+[ncx] spec lenient: 300 of 4337 kept drafts were not the best token
+[ncx] spec cost: window ms T1 15.38 T2 21.77 T3 19.59 T4 22.66 T5 26.25, mtp draft 1.39 ms, draft 2330 ms + verify 37332 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1682 accepted=1957 drafted=3233 cycles=1894 emitted=4408
+[ncx] spec: pred 0/0 accepted, lookup 557/742 accepted, 4409 tokens in 40495 ms
+[ncx] spec lenient: 319 of 4568 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.64 CPU pairs per token (last 400 tokens: 0.18; cache 2019 of 2019 slots, promoted 1647 + 2101 in prefill, given back 96, kept on the CPU 0)
+[ncx] spec lenient: 338 of 4748 kept drafts were not the best token
+[ncx] spec lenient: 351 of 4912 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.61 CPU pairs per token (last 400 tokens: 0.26; cache 2003 of 2019 slots, promoted 1743 + 2101 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec lenient: 367 of 5104 kept drafts were not the best token
+[ncx] spec lenient: 384 of 5262 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.58 CPU pairs per token (last 400 tokens: 0.09; cache 2003 of 2019 slots, promoted 1777 + 2101 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec lenient: 398 of 5450 kept drafts were not the best token
+[ncx] spec lenient: 418 of 5627 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.55 CPU pairs per token (last 400 tokens: 0.12; cache 2003 of 2019 slots, promoted 1822 + 2101 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec lenient: 436 of 5804 kept drafts were not the best token
+[ncx] spec lenient: 457 of 5974 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.52 CPU pairs per token (last 400 tokens: 0.08; cache 2003 of 2019 slots, promoted 1852 + 2101 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec lenient: 466 of 6167 kept drafts were not the best token
+[ncx] spec lenient: 484 of 6324 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.49 CPU pairs per token (last 400 tokens: 0.12; cache 2003 of 2019 slots, promoted 1896 + 2101 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec lenient: 507 of 6530 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.47 CPU pairs per token (last 400 tokens: 0.09; cache 2003 of 2019 slots, promoted 1931 + 2101 in prefill, given back 112, kept on the CPU 0)
+[ncx] spec lenient: 538 of 6871 kept drafts were not the best token
+[ncx] spec lenient: 551 of 7072 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.45 CPU pairs per token (last 400 tokens: 0.07; cache 1979 of 2019 slots, promoted 1955 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 564 of 7224 kept drafts were not the best token
+[ncx] spec lenient: 577 of 7406 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.43 CPU pairs per token (last 400 tokens: 0.05; cache 1979 of 2019 slots, promoted 1976 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 599 of 7574 kept drafts were not the best token
+[ncx] spec lenient: 623 of 7750 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.41 CPU pairs per token (last 400 tokens: 0.04; cache 1979 of 2019 slots, promoted 1994 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 640 of 7930 kept drafts were not the best token
+[ncx] spec lenient: 658 of 8078 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.39 CPU pairs per token (last 400 tokens: 0.05; cache 1979 of 2019 slots, promoted 2012 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 669 of 8244 kept drafts were not the best token
+[ncx] spec lenient: 682 of 8407 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.38 CPU pairs per token (last 400 tokens: 0.07; cache 1979 of 2019 slots, promoted 2038 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 691 of 8566 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.37 CPU pairs per token (last 400 tokens: 0.08; cache 1979 of 2019 slots, promoted 2065 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 711 of 8890 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.36 CPU pairs per token (last 400 tokens: 0.10; cache 1979 of 2019 slots, promoted 2103 + 2101 in prefill, given back 136, kept on the CPU 0)
+[ncx] spec lenient: 732 of 9167 kept drafts were not the best token
+[ncx] spec lenient: 747 of 9333 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.35 CPU pairs per token (last 400 tokens: 0.05; cache 1963 of 2019 slots, promoted 2123 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 752 of 9508 kept drafts were not the best token
+[ncx] spec lenient: 762 of 9662 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.34 CPU pairs per token (last 400 tokens: 0.08; cache 1963 of 2019 slots, promoted 2155 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 772 of 9794 kept drafts were not the best token
+[ncx] spec lenient: 778 of 9903 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.33 CPU pairs per token (last 400 tokens: 0.04; cache 1963 of 2019 slots, promoted 2170 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 797 of 10113 kept drafts were not the best token
+[ncx] spec lenient: 810 of 10292 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.32 CPU pairs per token (last 400 tokens: 0.04; cache 1963 of 2019 slots, promoted 2184 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 820 of 10478 kept drafts were not the best token
+[ncx] spec lenient: 826 of 10636 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.31 CPU pairs per token (last 400 tokens: 0.04; cache 1963 of 2019 slots, promoted 2201 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 838 of 10796 kept drafts were not the best token
+[ncx] spec lenient: 855 of 10954 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.30 CPU pairs per token (last 400 tokens: 0.05; cache 1963 of 2019 slots, promoted 2220 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 866 of 11120 kept drafts were not the best token
+[ncx] spec lenient: 878 of 11318 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.29 CPU pairs per token (last 400 tokens: 0.09; cache 1963 of 2019 slots, promoted 2257 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec lenient: 886 of 11464 kept drafts were not the best token
+[ncx] spec lenient: 899 of 11602 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.28 CPU pairs per token (last 400 tokens: 0.04; cache 1963 of 2019 slots, promoted 2272 + 2101 in prefill, given back 152, kept on the CPU 0)
+[ncx] spec cost: window ms T1 20.59 T2 17.73 T3 19.70 T4 22.22 T5 26.54, mtp draft 1.62 ms, draft 13131 ms + verify 168425 ms in all (temp 0.00)
+[ncx] MTP_STATS used=8381 accepted=7302 drafted=14286 cycles=8757 emitted=16644
+[ncx] spec: pred 0/0 accepted, lookup 585/993 accepted, 16645 tokens in 184830 ms
+[ncx] spec lenient: 916 of 11862 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.28 CPU pairs per token (last 400 tokens: 0.20; cache 2003 of 2019 slots, promoted 2349 + 2191 in prefill, given back 192, kept on the CPU 0)
+[ncx] spec lenient: 938 of 12027 kept drafts were not the best token
+[ncx] spec lenient: 952 of 12165 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.28 CPU pairs per token (last 400 tokens: 0.07; cache 2003 of 2019 slots, promoted 2378 + 2191 in prefill, given back 192, kept on the CPU 0)
+[ncx] spec lenient: 960 of 12306 kept drafts were not the best token
+[ncx] spec lenient: 974 of 12459 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.27 CPU pairs per token (last 400 tokens: 0.10; cache 2003 of 2019 slots, promoted 2416 + 2191 in prefill, given back 192, kept on the CPU 0)
+[ncx] spec lenient: 1001 of 12666 kept drafts were not the best token
+[ncx] spec cost: window ms T1 20.59 T2 17.21 T3 19.75 T4 22.56 T5 26.96, mtp draft 1.34 ms, draft 1586 ms + verify 25730 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1290 accepted=1111 drafted=2011 cycles=1372 emitted=2756
+[ncx] spec: pred 0/0 accepted, lookup 273/357 accepted, 2757 tokens in 27823 ms
+[ncx] peer hybrid direct: 0.27 CPU pairs per token (last 400 tokens: 0.11; cache 2019 of 2019 slots, promoted 2458 + 2234 in prefill, given back 192, kept on the CPU 0)
+[ncx] spec lenient: 1020 of 12999 kept drafts were not the best token
+[ncx] spec lenient: 1035 of 13188 kept drafts were not the best token
+[ncx] spec cost: window ms T1 20.59 T2 18.26 T3 18.93 T4 21.60 T5 26.22, mtp draft 1.39 ms, draft 629 ms + verify 9548 ms in all (temp 0.00)
+[ncx] MTP_STATS used=468 accepted=457 drafted=795 cycles=497 emitted=1084
+[ncx] spec: pred 0/0 accepted, lookup 130/164 accepted, 1085 tokens in 10376 ms
+[ncx] peer hybrid direct: 0.26 CPU pairs per token (last 400 tokens: 0.20; cache 2019 of 2019 slots, promoted 2536 + 2290 in prefill, given back 208, kept on the CPU 0)
+[ncx] spec lenient: 1048 of 13432 kept drafts were not the best token
+[ncx] spec lenient: 1071 of 13597 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.26 CPU pairs per token (last 400 tokens: 0.15; cache 2003 of 2019 slots, promoted 2594 + 2290 in prefill, given back 224, kept on the CPU 0)
+[ncx] spec lenient: 1081 of 13784 kept drafts were not the best token
+[ncx] spec lenient: 1094 of 13974 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.26 CPU pairs per token (last 400 tokens: 0.12; cache 2003 of 2019 slots, promoted 2642 + 2290 in prefill, given back 224, kept on the CPU 0)
+[ncx] spec lenient: 1111 of 14129 kept drafts were not the best token
+[ncx] spec lenient: 1121 of 14303 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.26 CPU pairs per token (last 400 tokens: 0.14; cache 2003 of 2019 slots, promoted 2694 + 2290 in prefill, given back 224, kept on the CPU 0)
+[ncx] spec lenient: 1142 of 14478 kept drafts were not the best token
+[ncx] spec lenient: 1157 of 14629 kept drafts were not the best token
+[ncx] peer hybrid direct: 0.25 CPU pairs per token (last 400 tokens: 0.07; cache 2003 of 2019 slots, promoted 2717 + 2290 in prefill, given back 224, kept on the CPU 0)
+[ncx] spec cost: window ms T1 20.59 T2 17.03 T3 19.65 T4 22.44 T5 26.31, mtp draft 1.46 ms, draft 2101 ms + verify 30550 ms in all (temp 0.00)
+[ncx] MTP_STATS used=1593 accepted=1382 drafted=2602 cycles=1645 emitted=3153
+[ncx] spec: pred 0/0 accepted, lookup 126/199 accepted, 3154 tokens in 33242 ms
