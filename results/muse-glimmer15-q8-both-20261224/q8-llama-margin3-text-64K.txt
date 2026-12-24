@@ -1,0 +1,31 @@
+Need write Python function parses ISO-8601 duration like P3DT4H12M into seconds, with tests. Probably need handle weeks? P... Provide function.
+
+Probably user expects code. Provide parse_duration, tests.
+
+Handle: P, optional W, D, T H M S, fractional seconds? Decimal? Negative? Probably support.
+
+Provide robust: regex, validate order, at least one component, T required if H/M/S, etc. Weeks exclusive? ISO allows P1W or combined? Allow P1W2D? Might reject mixing? Safer allow weeks convert 7 days.
+
+Return float? If fractional, float else int? Spec seconds: return float if fractional else int? Provide return float? Tests expect 3*86400+4*3600+12*60 = 274320.
+
+Implement.
+
+Provide tests using unittest.
+
+
+=====
+```python
+import re
+from typing import Union
+
+
+# ISO-8601 duration: P[nW][nD][T[nH][nM][nS]]
+# - n may be an integer or a decimal (e.g. "1.5", ".5")
+# - Fractional values are only allowed on the smallest unit present,
+#   but this parser accepts them generally and converts to seconds.
+_DURATION_RE = re.compile(
+    r"""
+    ^(?P<sign>[+-])?
+    P
+    (?:
+        (?P<weeks>\d+(?:

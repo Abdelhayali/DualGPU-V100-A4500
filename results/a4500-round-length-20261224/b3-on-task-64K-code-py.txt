@@ -1,0 +1,54 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+Need provide function. Probably handle P... Y M W D T H M S, fractional? Weeks. Years/months ambiguous: assume 365 days? 30 days? Need document. Provide tests.
+
+Probably simple answer.
+
+
+=====
+```python
+import re
+from fractions import Fraction
+
+# ISO-8601 duration: P[nY][nM][nW][nD][T[nH][nM][nS]]
+# Years and months have no fixed length in ISO-8601.
+# For conversion to seconds we use the common convention:
+#   1 year  = 365 days
+#   1 month = 30 days
+#   1 week  = 7 days
+# Fractional values are allowed on the smallest / last component,
+# and also generally accepted here for simplicity.
+_DURATION_RE = re.compile(
+    r"""
+    ^P
+    (?:
+        (?:(?P<years>\d+(?:[.,]\d+)?)Y)?
+        (?:(?P<months>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<weeks>\d+(?:[.,]\d+)?)W)?
+        (?:(?P<days>\d+(?:[.,]\d+)?)D)?
+    )?
+    (?:
+        T
+        (?:(?P<hours>\d+(?:[.,]\d+)?)H)?
+        (?:(?P<minutes>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<seconds>\d+(?:[.,]\d+)?)S)?
+    )?
+    $
+    """,
+    re.VERBOSE,
+)
+
+_SECONDS_PER = {
+    "years": 365 * 24 * 60 * 60,
+    "months": 30 * 24 * 60 * 60,
+    "weeks": 7 * 24 * 60 * 60,
+    "days": 24 * 60 * 60,
+    "hours": 60 * 60,
+    "minutes": 60,
+    "seconds": 1,
+}
+
+
+def _parse_number(text: str) -> Fraction:
+    # ISO-8601 allows comma as decimal separator
+   

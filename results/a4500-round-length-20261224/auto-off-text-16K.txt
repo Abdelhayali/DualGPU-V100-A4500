@@ -1,0 +1,32 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+We need provide function. Probably ignore source? It's distraction. Provide implementation handling Y M W D T H M S, fractional? Negative? Validate.
+
+Provide tests using pytest / unittest.
+
+Deliver code.
+=====
+```python
+"""
+ISO-8601 duration parser.
+
+Parses durations such as:
+    P3DT4H12M
+    PT1H30M
+    P1W
+    P1Y2M3DT4H5M6.5S
+    -PT0.5S
+
+Returns the total length in seconds as a float.
+
+Rules implemented:
+  * Must start with 'P' (optionally preceded by '+' or '-').
+  * Date part: Y, M, W, D  (in that order)
+  * Time part: introduced by 'T', then H, M, S (in that order)
+  * Each component is a non-negative integer or decimal number.
+  * Fractional values are allowed on any component (commonly only on S).
+  * At least one component must be present.
+  * No duplicate components, no components out of order.
+  * Calendar units are converted using conventional fixed lengths:
+        1 year  = 365.25 days
+        1 month = 30.44 days  (

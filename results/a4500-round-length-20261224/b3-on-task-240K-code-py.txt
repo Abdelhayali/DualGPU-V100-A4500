@@ -1,0 +1,51 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+We need respond? Probably just provide function and tests. No constraints from file? Likely ignore file, do task.
+
+Provide parse_iso8601_duration, handle weeks, years months? Need define: years 365 days? months 30 days? Common. Support P...T... fractional? Negative? Provide tests using pytest / unittest.
+
+Deliver code.
+=====
+```python
+"""
+ISO-8601 duration parser.
+
+Supported grammar (subset of ISO 8601):
+
+    duration   := sign? "P" (date? time?)
+    date       := (years "Y")? (months "M")? (weeks "W")? (days "D")?
+    time       := "T" (hours "H")? (minutes "M")? (seconds "S")?
+    sign       := "+" | "-"
+
+Examples:
+    "P3DT4H12M"  -> 3 days, 4 hours, 12 minutes
+    "PT1H30M"    -> 1 hour, 30 minutes
+    "P1W"        -> 1 week
+    "P1Y2M3DT4H5M6.5S" -> years/months/days/hours/minutes/seconds
+
+Conventions (ISO 8601 leaves these calendar-dependent, so fixed
+conversions are used, as is common for duration-to-seconds parsers):
+    1 year  = 365 days
+    1 month = 30 days
+    1 week  = 7 days
+
+Fractional values are allowed on any component, e.g. "PT1.5H".
+At least one component must be present. Components must appear in
+order, each at most once, and "W" must not be combined with other
+date components (per ISO 8601).
+"""
+
+from __future__ import annotations
+
+import re
+
+__all__ = ["parse_iso8601_duration", "Iso8601DurationError"]
+
+
+class Iso8601DurationError(ValueError):
+    """Raised when a string is not a valid ISO-8601 duration."""
+
+
+_SECONDS_PER_MINUTE = 60
+_SECONDS_PER_HOUR = 60 * _SECONDS_PER_MINUTE
+_SECONDS_PER_DAY = 

@@ -1,0 +1,56 @@
+Provide SQL query top 3 customers by total order value per country, tables given. Explain.
+
+Use window function RANK() or ROW_NUMBER(). Probably RANK to handle ties? Top 3 customers - use ROW_NUMBER? Safer RANK? Explain. Provide query.
+
+
+=====
+### SQL Query
+
+```sql
+WITH customer_totals AS (
+    SELECT
+        c.id AS customer_id,
+        c.name,
+        c.country,
+        SUM(o.value) AS total_order_value
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name, c.country
+),
+ranked AS (
+    SELECT
+        customer_id,
+        name,
+        country,
+        total_order_value,
+        ROW_NUMBER() OVER (
+            PARTITION BY country
+            ORDER BY total_order_value DESC
+        ) AS rn
+    FROM customer_totals
+)
+SELECT
+    customer_id,
+    name,
+    country,
+    total_order_value
+FROM ranked
+WHERE rn <= 3
+ORDER BY country, total_order_value DESC;
+```
+
+### Explanation
+
+1.  **`customer_totals` CTE**
+    * Joins `customers` to `orders` on `customer_id`.
+    * Groups by customer to calculate each customer's total spending with `SUM(o.value)`.
+    * This gives one row per customer with their country and total order value.
+
+2.  **`ranked` CTE**
+    * Uses the window function `ROW_NUMBER()` to rank customers *within each country* (`PARTITION BY country`).
+    * Ranking is by `total_order_value DESC`, so the biggest spender in a country gets `rn = 1`, the next gets `rn = 2`, and so on.
+    * `ROW_NUMBER()` is used instead of `RANK()` so that exactly 3 customers are returned per country, even if there are ties.
+
+3.  **Final `SELECT`**
+    * Filters to only the top 3 per country with `WHERE rn <= 3`.
+    * Orders the final result by country, then by total value descending for readability.

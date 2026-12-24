@@ -1,0 +1,13 @@
+Need explain ring buffer plain words, when to use, about 300 words. Probably ~300 words. Aim 280-320.
+=====
+A ring buffer is a fixed-size container that stores items in a circle instead of a straight line.
+
+Imagine a row of boxes in a circle. You write new items into the next empty box, moving forward one step at a time. When you reach the last box, you simply wrap around to the first box and keep going. Reading works the same way: you take items from the oldest position and move forward, wrapping around when needed.
+
+Because the storage never grows or shrinks, a ring buffer uses a constant amount of memory. It is usually implemented with two pointers — one for writing and one for reading — plus a count of how many items are currently stored. The actual position is calculated with modulo arithmetic, so the buffer naturally loops forever.
+
+Ring buffers are useful when you need a simple, fast, bounded queue. They are common in audio and video streaming, sensor data collection, logging, network packet handling, and producer-consumer systems where one part of a program produces data and another consumes it at a different rate. They are also useful when you only care about the most recent data, because older items can be overwritten automatically once the buffer fills.
+
+The main trade-off is that a ring buffer has a fixed capacity. If it fills up before items are read, new data may overwrite unread data, or writes may need to be blocked. It also does not support random access as easily as a normal array or list.
+
+Use a ring buffer when you need predictable memory use, low overhead, and steady streaming of data.

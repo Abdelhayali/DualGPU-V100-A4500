@@ -1,0 +1,100 @@
+b3-off: loaded in 135 s | cards (index, MiB used): 0, 10 ; 1, 19646 | env {'GLIMMER_VISION_DEVICE': '1', 'GLIMMER_REWIND': '4096'}
+b3-off engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=8192 draft=1(host_sel=0,ring=6176) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+b3-off | turn 1      | conversation   72164 tok | had to read   72164 tok in   85.6 s | wrote  500 tok (1513 chars of thinking, 160 of answer) at  74.0 tok/s |    93 s in all
+b3-off | chat        | conversation   72676 tok | had to read      90 tok in    0.4 s | wrote  500 tok (1795 chars of thinking, 0 of answer) at  85.6 tok/s |     7 s in all
+b3-off | turn 1 again | conversation   72164 tok | had to read       1 tok in    0.0 s | wrote  500 tok (1638 chars of thinking, 69 of answer) at  68.1 tok/s |     8 s in all
+b3-off | chat+think  | conversation   72676 tok | had to read      13 tok in    0.0 s | wrote  500 tok (806 chars of thinking, 882 of answer) at  78.6 tok/s |     7 s in all
+b3-off | turn 1 again | conversation   72164 tok | had to read       1 tok in    0.0 s | wrote  500 tok (1638 chars of thinking, 69 of answer) at  68.0 tok/s |     8 s in all
+b3-off | chat long   | conversation   74539 tok | had to read    1900 tok in    3.1 s | wrote  500 tok (1074 chars of thinking, 784 of answer) at  87.4 tok/s |     9 s in all
+b3-off | new tail    | conversation   72151 tok | had to read      15 tok in    0.0 s | wrote  319 tok (1051 chars of thinking, 359 of answer) at  80.4 tok/s |     4 s in all
+b3-off: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+b3-off | task code-py  | conversation    1195 tok | new   1195 | write  113.7 tok/s |   48.3 ms/round |  5.5 tok/round | 500 tok | text 67399ee3
+b3-off | task code-c   | conversation    1724 tok | new     30 | write   96.4 tok/s |   48.4 ms/round |  4.7 tok/round | 500 tok | text e102ba83
+b3-off | task explain  | conversation    2255 tok | new    477 | write   59.3 tok/s |   47.9 ms/round |  2.8 tok/round | 500 tok | text f4e8fd2a
+b3-off | task story    | conversation    2786 tok | new    400 | write   44.1 tok/s |   48.0 ms/round |  2.1 tok/round | 421 tok | text 47b108ac
+b3-off | task reason   | conversation    3261 tok | new     55 | write  124.9 tok/s |   52.4 ms/round |  6.5 tok/round | 288 tok | text 86d35ddc
+b3-off | task sql      | conversation    3598 tok | new     50 | write  128.4 tok/s |   48.1 ms/round |  6.2 tok/round | 500 tok | text cd67f56a
+b3-off | task list     | conversation    4123 tok | new     26 | write   58.6 tok/s |   48.7 ms/round |  2.9 tok/round | 271 tok | text 453a8807
+b3-off | task code-js  | conversation    4420 tok | new     27 | write  102.0 tok/s |   50.5 ms/round |  5.2 tok/round | 402 tok | text 28c4385f
+b3-off | TOTAL at    4420 tok | read 1195 tok at 825 tok/s | write   79.9 tok/s over 3382 tok |   48.6 ms/round | 3.88 tok/round | 74 C | 1080 MHz
+b3-off | task code-py  | conversation   72164 tok | new  71010 | write  104.9 tok/s |   54.2 ms/round |  5.7 tok/round | 500 tok | text f7cd44f6
+b3-off | task code-c   | conversation   72693 tok | new    449 | write   84.9 tok/s |   56.6 ms/round |  4.8 tok/round | 500 tok | text 1831acc9
+b3-off | task explain  | conversation   73224 tok | new     32 | write   47.5 tok/s |   54.8 ms/round |  2.6 tok/round | 385 tok | text de864b32
+b3-off | task story    | conversation   73639 tok | new     31 | write   39.9 tok/s |   54.9 ms/round |  2.2 tok/round | 427 tok | text dee0b67a
+b3-off | task reason   | conversation   74120 tok | new     55 | write   90.9 tok/s |   66.0 ms/round |  6.0 tok/round | 258 tok | text 19919bcc
+b3-off | task sql      | conversation   74427 tok | new     50 | write   97.0 tok/s |   56.5 ms/round |  5.5 tok/round | 438 tok | text fc32f9bf
+b3-off | task list     | conversation   74889 tok | new    401 | write   46.9 tok/s |   56.1 ms/round |  2.6 tok/round | 247 tok | text f61def77
+b3-off | task code-js  | conversation   75162 tok | new     27 | write   80.4 tok/s |   58.3 ms/round |  4.7 tok/round | 403 tok | text 73a5a26a
+b3-off | TOTAL at   75162 tok | read 71010 tok at 809 tok/s | write   67.0 tok/s over 3158 tok |   56.2 ms/round | 3.77 tok/round | 75 C | 1170 MHz
+b3-off | task code-py  | conversation  245032 tok | new 172910 | write   56.9 tok/s |   72.0 ms/round |  4.1 tok/round | 500 tok | text bc5ebb22
+b3-off | task code-c   | conversation  245561 tok | new     30 | write   65.2 tok/s |   73.7 ms/round |  4.8 tok/round | 500 tok | text d4df559f
+b3-off | task explain  | conversation  246092 tok | new     32 | write   35.6 tok/s |   73.4 ms/round |  2.6 tok/round | 369 tok | text 5dbdaae4
+b3-off | task story    | conversation  246491 tok | new     31 | write   28.8 tok/s |   72.7 ms/round |  2.1 tok/round | 388 tok | text bdf72945
+b3-off | task reason   | conversation  246933 tok | new     55 | write   83.2 tok/s |   81.3 ms/round |  6.8 tok/round | 230 tok | text 62a7ca9f
+b3-off | task sql      | conversation  247212 tok | new     50 | write   70.2 tok/s |   75.3 ms/round |  5.3 tok/round | 386 tok | text 92fd67a0
+b3-off | task list     | conversation  247622 tok | new     25 | write   32.7 tok/s |   73.6 ms/round |  2.4 tok/round | 270 tok | text 1b64b26b
+b3-off | task code-js  | conversation  247918 tok | new     27 | write   66.0 tok/s |   74.7 ms/round |  4.9 tok/round | 414 tok | text 2dbe5b44
+b3-off | TOTAL at  247918 tok | read 172910 tok at 504 tok/s | write   48.5 tok/s over 3057 tok |   73.7 ms/round | 3.58 tok/round | 67 C | 1770 MHz
+b3-off memory 19725 MiB
+b3-off engine: [glimmer] cond_loop ready (pdl=0)
+b3-off cards after (index, MiB used): 0, 10 ; 1, 19725
+b3-off stopped
+b3-on: loaded in 59 s | cards (index, MiB used): 0, 10 ; 1, 19711 | env {'GLIMMER_VISION_DEVICE': '1', 'GLIMMER_REWIND': '4096', 'GLIMMER_ADAPT_K': '1', 'GLIMMER_ADAPT_LOG': '1'}
+b3-on engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=8192 draft=1(host_sel=0,ring=6176) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+b3-on: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+b3-on | task code-py  | conversation    1195 tok | new   1195 | write  119.9 tok/s |   45.8 ms/round |  5.5 tok/round | 500 tok | text 67399ee3
+b3-on | task code-c   | conversation    1724 tok | new     30 | write  101.4 tok/s |   46.1 ms/round |  4.7 tok/round | 500 tok | text e102ba83
+b3-on | task explain  | conversation    2255 tok | new    477 | write   62.1 tok/s |   45.8 ms/round |  2.8 tok/round | 500 tok | text f4e8fd2a
+b3-on | task story    | conversation    2786 tok | new    400 | write   46.1 tok/s |   45.9 ms/round |  2.1 tok/round | 421 tok | text 47b108ac
+b3-on | task reason   | conversation    3261 tok | new     55 | write  129.7 tok/s |   50.5 ms/round |  6.5 tok/round | 288 tok | text 86d35ddc
+b3-on | task sql      | conversation    3598 tok | new     50 | write  132.8 tok/s |   46.5 ms/round |  6.2 tok/round | 500 tok | text cd67f56a
+b3-on | task list     | conversation    4123 tok | new     26 | write   60.4 tok/s |   47.2 ms/round |  2.9 tok/round | 271 tok | text 453a8807
+b3-on | task code-js  | conversation    4420 tok | new     27 | write  105.1 tok/s |   49.0 ms/round |  5.2 tok/round | 402 tok | text 28c4385f
+b3-on | TOTAL at    4420 tok | read 1195 tok at 726 tok/s | write   83.3 tok/s over 3382 tok |   46.6 ms/round | 3.88 tok/round | 70 C | 1530 MHz
+b3-on | task code-py  | conversation   72164 tok | new  71010 | write  104.2 tok/s |   51.0 ms/round |  5.3 tok/round | 500 tok | text 22a8bce3
+b3-on | task code-c   | conversation   72693 tok | new    449 | write   94.4 tok/s |   57.6 ms/round |  5.4 tok/round | 500 tok | text 0d1a6a32
+b3-on | task explain  | conversation   73224 tok | new     32 | write   52.3 tok/s |   49.1 ms/round |  2.6 tok/round | 385 tok | text 1ba1ef2c
+b3-on | task story    | conversation   73639 tok | new     31 | write   42.2 tok/s |   47.6 ms/round |  2.0 tok/round | 407 tok | text 6cbe514a
+b3-on | task reason   | conversation   74100 tok | new     55 | write  100.3 tok/s |   61.9 ms/round |  6.2 tok/round | 242 tok | text 9ae37fa5
+b3-on | task sql      | conversation   74391 tok | new     50 | write  104.1 tok/s |   55.1 ms/round |  5.7 tok/round | 436 tok | text 9b560220
+b3-on | task list     | conversation   74851 tok | new    406 | write   54.1 tok/s |   49.5 ms/round |  2.7 tok/round | 249 tok | text db244bf6
+b3-on | task code-js  | conversation   75126 tok | new     27 | write   83.3 tok/s |   58.3 ms/round |  4.9 tok/round | 500 tok | text 8fa3e03d
+b3-on | TOTAL at   75126 tok | read 71010 tok at 811 tok/s | write   72.6 tok/s over 3219 tok |   52.1 ms/round | 3.79 tok/round | 74 C | 1215 MHz
+b3-on | task code-py  | conversation  245032 tok | new 172910 | write   60.7 tok/s |   62.4 ms/round |  3.8 tok/round | 500 tok | text f4a026fc
+b3-on | task code-c   | conversation  245561 tok | new     30 | write   64.2 tok/s |   67.1 ms/round |  4.3 tok/round | 500 tok | text 04139046
+b3-on | task explain  | conversation  246092 tok | new     32 | write   44.1 tok/s |   60.3 ms/round |  2.7 tok/round | 343 tok | text 01b66b46
+b3-on | task story    | conversation  246465 tok | new     31 | write   34.4 tok/s |   61.6 ms/round |  2.1 tok/round | 500 tok | text e88ce6fb
+b3-on | task reason   | conversation  247020 tok | new     56 | write   84.0 tok/s |   77.1 ms/round |  6.5 tok/round | 233 tok | text e6501bd7
+b3-on | task sql      | conversation  247302 tok | new     50 | write   68.2 tok/s |   73.3 ms/round |  5.0 tok/round | 415 tok | text 00c87f9c
+b3-on | task list     | conversation  247741 tok | new     25 | write   39.0 tok/s |   64.8 ms/round |  2.5 tok/round | 260 tok | text 86a88bee
+b3-on | task code-js  | conversation  248027 tok | new     27 | write   84.1 tok/s |   71.7 ms/round |  6.0 tok/round | 500 tok | text a40c8cae
+b3-on | TOTAL at  248027 tok | read 172910 tok at 505 tok/s | write   54.4 tok/s over 3251 tok |   65.1 ms/round | 3.54 tok/round | 67 C | 1665 MHz
+b3-on memory 19725 MiB
+b3-on engine: [glimmer] cond_loop ready (pdl=0)
+b3-on engine: [glimmer] adapt_k: pos=1694 wide rounds=89 accepted=401, short rounds=0 accepted=0, p=0.95
+b3-on engine: [glimmer] adapt_k: pos=2223 wide rounds=102 accepted=391, short rounds=0 accepted=0, p=0.81
+b3-on engine: [glimmer] adapt_k: pos=2754 wide rounds=175 accepted=320, short rounds=0 accepted=0, p=0.70
+b3-on engine: [glimmer] adapt_k: pos=3206 wide rounds=198 accepted=220, short rounds=0 accepted=0, p=0.50
+b3-on engine: [glimmer] adapt_k: pos=3548 wide rounds=42 accepted=241, short rounds=0 accepted=0, p=0.94
+b3-on engine: [glimmer] adapt_k: pos=4097 wide rounds=78 accepted=417, short rounds=0 accepted=0, p=0.91
+b3-on engine: [glimmer] adapt_k: pos=4393 wide rounds=94 accepted=174, short rounds=0 accepted=0, p=0.64
+b3-on engine: [glimmer] adapt_k: pos=4821 wide rounds=76 accepted=322, short rounds=0 accepted=0, p=0.73
+b3-on engine: [glimmer] adapt_k: pos=72663 wide rounds=61 accepted=341, short rounds=30 accepted=64, p=0.93
+b3-on engine: [glimmer] adapt_k: pos=73192 wide rounds=87 accepted=385, short rounds=3 accepted=17, p=0.84
+b3-on engine: [glimmer] adapt_k: pos=73608 wide rounds=12 accepted=32, short rounds=134 accepted=201, p=0.58
+b3-on engine: [glimmer] adapt_k: pos=74046 wide rounds=8 accepted=23, short rounds=193 accepted=177, p=0.43
+b3-on engine: [glimmer] adapt_k: pos=74341 wide rounds=36 accepted=200, short rounds=0 accepted=0, p=0.94
+b3-on engine: [glimmer] adapt_k: pos=74826 wide rounds=60 accepted=326, short rounds=13 accepted=32, p=0.82
+b3-on engine: [glimmer] adapt_k: pos=75100 wide rounds=12 accepted=24, short rounds=80 accepted=130, p=0.57
+b3-on engine: [glimmer] adapt_k: pos=75629 wide rounds=84 accepted=342, short rounds=14 accepted=55, p=0.79
+b3-on engine: [glimmer] adapt_k: pos=245531 wide rounds=44 accepted=159, short rounds=88 accepted=209, p=0.87
+b3-on engine: [glimmer] adapt_k: pos=246060 wide rounds=37 accepted=137, short rounds=75 accepted=245, p=0.84
+b3-on engine: [glimmer] adapt_k: pos=246434 wide rounds=8 accepted=35, short rounds=119 accepted=177, p=0.64
+b3-on engine: [glimmer] adapt_k: pos=246964 wide rounds=8 accepted=27, short rounds=223 accepted=234, p=0.59
+b3-on engine: [glimmer] adapt_k: pos=247252 wide rounds=26 accepted=159, short rounds=9 accepted=36, p=0.94
+b3-on engine: [glimmer] adapt_k: pos=247717 wide rounds=48 accepted=221, short rounds=33 accepted=109, p=0.76
+b3-on engine: [glimmer] adapt_k: pos=248002 wide rounds=8 accepted=23, short rounds=93 accepted=132, p=0.58
+b3-on engine: [glimmer] adapt_k: pos=248529 wide rounds=64 accepted=358, short rounds=17 accepted=58, p=0.76
+b3-on cards after (index, MiB used): 0, 10 ; 1, 19725
+b3-on stopped
+ALLDONE

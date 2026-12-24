@@ -1,0 +1,16 @@
+Here is source file. Now separate task: list 12 practical tips for reviewing a pull request, one sentence each.
+
+We need output 12 tips, one sentence each. Probably numbered list. Ensure each is one sentence.
+=====
+1. Start by reading the PR description, linked issues, and diff summary to understand the intent before diving into code.
+2. Check that the change is scoped correctly and does not bundle unrelated refactors or formatting churn.
+3. Verify tests cover the new behavior, edge cases, and regressions, and confirm CI is passing.
+4. Look for correctness issues such as off-by-one errors, null handling, race conditions, and unhandled error paths.
+5. Assess readability by checking naming, function size, comments, and whether the logic matches existing project conventions.
+6. Review performance and resource usage for obvious inefficiencies, unnecessary allocations, or N+1 patterns.
+7. Confirm security-sensitive code validates input, handles authentication and authorization, and avoids leaking secrets.
+8. Check backward compatibility for APIs, configuration, data formats, and migrations that might break consumers.
+9. Ask clarifying questions instead of making assumptions when intent or trade-offs are unclear.
+10. Leave specific, actionable comments tied to lines, and distinguish blocking issues from optional suggestions.
+11. Test the change locally when feasible, especially for user-facing or high-risk behavior.
+12. Approve only when you understand the change well enough to explain it, and summarize remaining risks in your review.

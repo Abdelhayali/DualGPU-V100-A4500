@@ -1,0 +1,14 @@
+List 12 practical tips for reviewing pull request, one sentence each.
+=====
+1. Start by reading the pull request description and linked issue to understand what problem the change is trying to solve.
+2. Check that the change is focused and does not include unrelated refactoring or formatting changes.
+3. Review the tests first to confirm the new behavior is covered and existing behavior is not broken.
+4. Look for correctness issues, edge cases, and off-by-one errors before worrying about style.
+5. Verify that error handling, input validation, and security concerns like injection or exposed secrets are addressed.
+6. Check performance implications, especially for database queries, loops, and N+1 problems.
+7. Ensure the code follows the project's naming, structure, and style conventions for consistency.
+8. Ask clarifying questions when intent is unclear instead of assuming the author made a mistake.
+9. Be specific and actionable in comments, suggesting concrete fixes rather than vague criticism.
+10. Distinguish between blocking issues that must be fixed and optional suggestions that can be considered later.
+11. Review the full diff in context, including deleted code and changed configuration files, not just the new code.
+12. Approve only when you are confident the change is correct, tested, and safe to merge, and leave a summary of what you checked.

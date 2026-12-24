@@ -1,0 +1,42 @@
+Need write SQL query returns top 3 customers by total order value per country, given tables. Explain it.
+
+Provide query using ROW_NUMBER window function.
+=====
+```sql
+SELECT country, id, name, total_value
+FROM (
+    SELECT
+        c.id,
+        c.name,
+        c.country,
+        SUM(o.value) AS total_value,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.country
+            ORDER BY SUM(o.value) DESC
+        ) AS rn
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name, c.country
+) ranked
+WHERE rn <= 3
+ORDER BY country, total_value DESC;
+```
+
+### Explanation
+
+1.  **Join the tables**
+    `customers` is joined to `orders` on `customer_id`, so each order is associated with the customer who placed it.
+
+2.  **Aggregate by customer**
+    `GROUP BY c.id, c.name, c.country` groups all orders belonging to the same customer, and `SUM(o.value)` calculates that customer's total order value.
+
+3.  **Rank within each country**
+    `ROW_NUMBER() OVER (PARTITION BY c.country ORDER BY SUM(o.value) DESC)` assigns a rank to each customer *separately within their country*, starting at 1 for the highest-spending customer in that country.
+
+4.  **Filter to the top 3**
+    The outer query keeps only rows where `rn <= 3`, giving the top 3 customers for every country.
+
+5.  **Sort the final result**
+    The results are ordered by country, then by total value descending, for readability.
+
+Note: this uses a window function, which is supported in PostgreSQL, MySQL 8+, SQL Server, SQLite 3.25+, and most modern databases.

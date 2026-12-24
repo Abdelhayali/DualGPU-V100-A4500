@@ -1,0 +1,31 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+We need respond? Probably just provide function. No trick? Source file irrelevant? Maybe distraction. Provide parse_iso8601_duration.
+
+Handle weeks, days, hours, minutes, seconds, fractional, sign? Negative? P... T...
+
+Provide tests using pytest / unittest.
+
+Probably ensure handle P1W, PT0.5S etc.
+
+Provide code.
+
+
+=====
+```python
+import re
+from decimal import Decimal, InvalidOperation
+
+# ISO-8601 duration: P[n]Y[n]M[n]DT[n]H[n]M[n]S  /  P[n]W
+# Years and months are ambiguous in seconds (variable length), so they are
+# rejected unless explicitly converted by the caller. Weeks are exact: 7 days.
+_DURATION_RE = re.compile(
+    r"""
+    ^(?P<sign>[+-])?
+    P
+    (?:
+        (?:(?P<years>\d+(?:[.,]\d+)?)Y)?
+        (?:(?P<months>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<weeks>\d+(?:[.,]\d+)?)W)?
+        (?:(?P<days>\d+(?:[.,]\d+)?)D)?
+   

@@ -1,0 +1,86 @@
+We need respond? Previous assistant truncated? Now user asks next task: write C function reverses singly linked list in place, explain each line.
+
+Provide code and explanation.
+=====
+Here is a standard in-place reversal for a singly linked list in C:
+
+```c
+#include <stddef.h>  // for NULL
+
+struct ListNode {
+    int val;
+    struct ListNode *next;
+};
+
+struct ListNode *reverse_list(struct ListNode *head) {
+    struct ListNode *prev = NULL;
+    struct ListNode *curr = head;
+
+    while (curr != NULL) {
+        struct ListNode *next = curr->next;
+
+        curr->next = prev;
+
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stddef.h>  // for NULL
+```
+Includes the standard header that defines the `NULL` macro.
+
+```c
+struct ListNode {
+    int val;
+    struct ListNode *next;
+};
+```
+Defines a singly linked list node:
+
+- `val` stores the data.
+- `next` points to the following node, or `NULL` at the end of the list.
+
+```c
+struct ListNode *reverse_list(struct ListNode *head) {
+```
+Defines a function that takes the head of the list and returns the new head after reversal.
+
+```c
+    struct ListNode *prev = NULL;
+```
+`prev` will hold the node that should come *before* `curr` in the reversed list. Initially there is no previous node, so it is `NULL`.
+
+```c
+    struct ListNode *curr = head;
+```
+`curr` starts at the first node of the original list. This is the node currently being processed.
+
+```c
+    while (curr != NULL) {
+```
+Loop while there are still unprocessed nodes.
+
+```c
+        struct ListNode *next = curr->next;
+```
+Save the next node before overwriting `curr->next`. Without this, the rest of the list would be lost.
+
+```c
+        curr->next = prev;
+```
+Reverse the current link: instead of pointing forward, `curr` now points backward to `prev`.
+
+```c
+        prev = curr;
+```
+Advance `prev` to the node just processed. In the reversed list, this node is now the predecessor of the next node.
+
+```c
+        curr = next;

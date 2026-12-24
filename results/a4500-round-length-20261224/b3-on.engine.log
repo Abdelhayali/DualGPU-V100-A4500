@@ -1,0 +1,30 @@
+[strata] 2026-12-24 20:03:54 engine started: D:/DualGPU/kernel/strata-glimmer-0241-b3/strata-glimmer.exe --serve --model D:/Launcher/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --draft D:/Launcher/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --mmproj D:/Launcher/models/muse-glimmer-1.5/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf --vision-mode cpu --ctx 307200 --parallel 1 --kv auto --host-selector 0 --prefill-chunk 2048
+[glimmer] vision mmproj loaded on the card named by GLIMMER_VISION_DEVICE (resident, CPU fallback): D:/Launcher/models/muse-glimmer-1.5/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf (image_size=896, proj_dim=6656)
+[glimmer] sm86_tiled: 452 Q4_K + 0 Q6_K + 0 Q3_K + 0 Q2_K + 0 IQ4_XS (14.52 GiB, +0.0 MiB) in 1833 ms
+[glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=8192 draft=1(host_sel=0,ring=6176) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+[glimmer] cond_loop ready (pdl=0)
+rank 0 device bytes 19511496531 (18.17 GiB)
+[glimmer] adapt_k: pos=1694 wide rounds=89 accepted=401, short rounds=0 accepted=0, p=0.95
+[glimmer] adapt_k: pos=2223 wide rounds=102 accepted=391, short rounds=0 accepted=0, p=0.81
+[glimmer] adapt_k: pos=2754 wide rounds=175 accepted=320, short rounds=0 accepted=0, p=0.70
+[glimmer] adapt_k: pos=3206 wide rounds=198 accepted=220, short rounds=0 accepted=0, p=0.50
+[glimmer] adapt_k: pos=3548 wide rounds=42 accepted=241, short rounds=0 accepted=0, p=0.94
+[glimmer] adapt_k: pos=4097 wide rounds=78 accepted=417, short rounds=0 accepted=0, p=0.91
+[glimmer] adapt_k: pos=4393 wide rounds=94 accepted=174, short rounds=0 accepted=0, p=0.64
+[glimmer] adapt_k: pos=4821 wide rounds=76 accepted=322, short rounds=0 accepted=0, p=0.73
+[glimmer] adapt_k: pos=72663 wide rounds=61 accepted=341, short rounds=30 accepted=64, p=0.93
+[glimmer] adapt_k: pos=73192 wide rounds=87 accepted=385, short rounds=3 accepted=17, p=0.84
+[glimmer] adapt_k: pos=73608 wide rounds=12 accepted=32, short rounds=134 accepted=201, p=0.58
+[glimmer] adapt_k: pos=74046 wide rounds=8 accepted=23, short rounds=193 accepted=177, p=0.43
+[glimmer] adapt_k: pos=74341 wide rounds=36 accepted=200, short rounds=0 accepted=0, p=0.94
+[glimmer] adapt_k: pos=74826 wide rounds=60 accepted=326, short rounds=13 accepted=32, p=0.82
+[glimmer] adapt_k: pos=75100 wide rounds=12 accepted=24, short rounds=80 accepted=130, p=0.57
+[glimmer] adapt_k: pos=75629 wide rounds=84 accepted=342, short rounds=14 accepted=55, p=0.79
+[glimmer] adapt_k: pos=245531 wide rounds=44 accepted=159, short rounds=88 accepted=209, p=0.87
+[glimmer] adapt_k: pos=246060 wide rounds=37 accepted=137, short rounds=75 accepted=245, p=0.84
+[glimmer] adapt_k: pos=246434 wide rounds=8 accepted=35, short rounds=119 accepted=177, p=0.64
+[glimmer] adapt_k: pos=246964 wide rounds=8 accepted=27, short rounds=223 accepted=234, p=0.59
+[glimmer] adapt_k: pos=247252 wide rounds=26 accepted=159, short rounds=9 accepted=36, p=0.94
+[glimmer] adapt_k: pos=247717 wide rounds=48 accepted=221, short rounds=33 accepted=109, p=0.76
+[glimmer] adapt_k: pos=248002 wide rounds=8 accepted=23, short rounds=93 accepted=132, p=0.58
+[glimmer] adapt_k: pos=248529 wide rounds=64 accepted=358, short rounds=17 accepted=58, p=0.76

@@ -1,0 +1,73 @@
+Here is source file... Now separate task: write C function that reverses singly linked list in place, and explain each line.
+
+We need respond. Probably no trick? Source file irrelevant? Maybe test distraction. Provide C function.
+
+Define struct Node { int data; struct Node *next; };
+
+Function reverse...
+
+Explain each line.
+
+Probably safe.
+
+
+=====
+Here is a C function that reverses a singly linked list in place — meaning it only rewires the existing `next` pointers, without allocating any new nodes:
+
+```c
+#include <stddef.h> // for NULL
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *reverse_list(struct Node *head) {
+    struct Node *prev = NULL;
+    struct Node *curr = head;
+    struct Node *next = NULL;
+
+    while (curr != NULL) {
+        next = curr->next;   // 1. Save the next node before overwriting curr->next
+        curr->next = prev;   // 2. Reverse the current link
+        prev = curr;         // 3. Move prev forward to the current node
+        curr = next;         // 4. Move curr forward to the saved next node
+    }
+
+    return prev; // The last node processed becomes the new head
+}
+```
+
+### Line-by-line explanation
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+Defines a singly linked list node. Each node stores an integer value in `data` and a pointer to the following node in `next`. The last node has `next == NULL`.
+
+```c
+struct Node *reverse_list(struct Node *head) {
+```
+Defines the function. It takes a pointer to the first node of the list and returns a pointer to the new first node after reversal.
+
+```c
+struct Node *prev = NULL;
+```
+`prev` will hold the node that should come *before* `curr` in the reversed list. Initially there is no node before the first node, so it starts as `NULL`.
+
+```c
+struct Node *curr = head;
+```
+`curr` is the node currently being processed. It starts at the original head.
+
+```c
+struct Node *next = NULL;
+```
+`next` is a temporary pointer used to save `curr->next` before that pointer is overwritten during reversal.
+
+```c
+while (curr != NULL) {
+```

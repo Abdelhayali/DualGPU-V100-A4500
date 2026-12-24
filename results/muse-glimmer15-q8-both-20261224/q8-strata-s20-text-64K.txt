@@ -1,0 +1,37 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+Need provide function. Probably handle weeks? Years months? Ambiguous. Likely support Y M W D T H M S . Years/months approximate? Better raise? Common: Y=365.25? Or 365 days, month 30 days? Need decide, document.
+
+Provide parse_iso8601_duration, tests using pytest / unittest.
+
+Probably simple: regex.
+
+Handle sign? P... , -P...
+
+Return float? int if integral.
+
+Provide tests.
+
+
+=====
+```python
+"""
+ISO-8601 duration parser.
+
+Supported format (subset of ISO 8601):
+
+    [-]P[nY][nM][nW][nD][T[nH][nM][nS]]
+
+Examples:
+    P3DT4H12M      -> 3 days, 4 hours, 12 minutes
+    PT1H30M        -> 1 hour, 30 minutes
+    P1W            -> 1 week
+    PT0.5S         -> 0.5 seconds
+    -P1D           -> -86400 seconds
+
+Notes on calendar units
+-----------------------
+Years and months have no fixed length in ISO 8601.  For conversion
+to seconds this module uses the conventional approximations:
+
+    1 year  = 365

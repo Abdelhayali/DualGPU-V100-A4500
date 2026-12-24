@@ -1,0 +1,6 @@
+[strata] 2026-12-24 18:49:36 engine started: D:/DualGPU/kernel/strata-glimmer-0241-adaptk/strata-glimmer.exe --serve --model D:/Launcher/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --draft D:/Launcher/models/muse-glimmer-1.5/dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf --mmproj D:/Launcher/models/muse-glimmer-1.5/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf --vision-mode cpu --ctx 307200 --parallel 1 --kv auto --host-selector 0 --prefill-chunk 2048
+[glimmer] vision mmproj loaded on the card named by GLIMMER_VISION_DEVICE (resident, CPU fallback): D:/Launcher/models/muse-glimmer-1.5/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf (image_size=896, proj_dim=6656)
+[glimmer] sm86_tiled: 453 Q4_K + 0 Q6_K + 0 Q3_K + 0 Q2_K + 0 IQ4_XS (15.23 GiB, +0.0 MiB) in 2521 ms
+[glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=4096 draft=1(host_sel=0,ring=2080) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+[glimmer] cond_loop ready (pdl=0)
+rank 0 device bytes 19264032595 (17.94 GiB)

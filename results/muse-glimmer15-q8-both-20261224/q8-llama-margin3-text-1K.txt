@@ -1,0 +1,32 @@
+Here is source file. Now separate task: write Python function that parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+We need respond? Probably just provide function. No disallowed. Provide code.
+
+Probably trick? File irrelevant. Provide parse.
+
+Implement P...Y M W D T H M S . Support fractional? Decimal? Weeks. Return float? Or int? Example seconds.
+
+Provide tests using unittest.
+
+Ensure handle invalid.
+
+Provide final answer.
+=====
+```python
+import re
+from datetime import timedelta
+
+# ISO-8601 duration: P[n]Y[n]M[n]W[n]DT[n]H[n]M[n]S
+# e.g. P3DT4H12M, PT1H, P1W, P2Y3M4DT5H6M7.5S
+_DURATION_RE = re.compile(
+    r"""
+    ^P
+    (?:
+        (?:(?P<years>\d+(?:\.\d+)?)Y)?
+        (?:(?P<months>\d+(?:\.\d+)?)M)?
+        (?:(?P<weeks>\d+(?:\.\d+)?)W)?
+        (?:(?P<days>\d+(?:\.\d+)?)D)?
+    )
+    (?:
+        T
+        (?:(?P<hours>\d+(?:\.\d

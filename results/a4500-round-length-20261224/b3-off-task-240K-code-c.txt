@@ -1,0 +1,66 @@
+We need respond with C function reverses singly linked list in place, explain each line. Probably simple.
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers, allocating no new nodes:
+
+```c
+#include <stddef.h>  /* for NULL */
+
+struct ListNode {
+    int val;
+    struct ListNode *next;
+};
+
+struct ListNode *reverse_list(struct ListNode *head) {
+    struct ListNode *prev = NULL;
+    struct ListNode *curr = head;
+
+    while (curr != NULL) {
+        struct ListNode *next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stddef.h>  /* for NULL */
+```
+Includes the standard header that defines the `NULL` macro, used to mark the end of the list and to initialize the new head.
+
+```c
+struct ListNode {
+    int val;
+    struct ListNode *next;
+};
+```
+Defines the node type. Each node stores an integer value (`val`) and a pointer (`next`) to the following node. The `struct ListNode *` form is a self-referential pointer, allowing a chain of nodes.
+
+```c
+struct ListNode *reverse_list(struct ListNode *head) {
+```
+Defines the function. It takes a pointer to the first node of the list and returns a pointer to the first node of the reversed list.
+
+```c
+    struct ListNode *prev = NULL;
+```
+`prev` will hold the node that comes *before* `curr` in the reversed list. It starts as `NULL` because the first node processed will become the tail of the reversed list, and the tail's `next` must be `NULL`.
+
+```c
+    struct ListNode *curr = head;
+```
+`curr` is the node currently being processed. It starts at the original head.
+
+```c
+    while (curr != NULL) {
+```
+Loop while there are still unprocessed nodes. The loop ends when `curr` reaches the end of the original list.
+
+```c
+        struct ListNode *next = curr->next;
+```
+Save a pointer to the next node before overwriting `curr->next`. Without this, the rest of the list would be lost once the

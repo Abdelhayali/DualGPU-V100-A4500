@@ -1,0 +1,35 @@
+We need explain ring buffer plain words about 300 words. Probably ~300 words. Count roughly 280-320. Provide explanation.
+
+No trick? Previous tasks maybe distraction. Just do.
+
+Aim ~300 words. Let's draft ~295 words.
+
+Count approximate: Need not exact? About 300.
+
+Write paragraphs.
+
+Let's craft ~300 words: count roughly.
+
+Draft:
+
+"A ring buffer is a fixed-size container that stores items in a circle instead of a straight line. Imagine a circular track..."
+
+Count manually approximate 300. Acceptable about.
+
+Probably deliver ~290 words.
+
+Let's write about 300, not need exact count but close.
+
+
+=====
+A ring buffer is a fixed-size container that stores items in a circle instead of a straight line.
+
+Imagine a circular track with a set number of slots. You put items in at one end, and take them out at the other end. When you reach the last slot, you simply wrap around to the first slot and continue. That wrapping-around behavior is why it is called a ring buffer.
+
+Unlike a normal list or queue that grows as you add items, a ring buffer never grows. It has a maximum capacity decided in advance. Once it is full, adding a new item usually overwrites the oldest item, unless the design chooses to reject new items instead. This makes it predictable in both memory use and speed: adding or removing an item always takes the same amount of time, no matter how many items are stored.
+
+Internally, it typically keeps two pointers: one showing where the next item should be written, and one showing where the next item should be read. Both pointers move forward one step at a time and wrap back to the beginning when they reach the end. Because of this, the buffer can be implemented with a simple array and a few integer calculations.
+
+Ring buffers are useful when you need a stream of data, not a permanent record. Common examples include audio and video playback, where data arrives continuously and old samples are no longer needed once played; sensor data, where only the most recent readings matter; network packet handling, where incoming packets are processed in order; and logging systems that keep only the last few hundred messages for debugging.
+
+They are a good choice when memory is limited, when you want constant-time operations, and when losing or discarding old data is acceptable. They are a poor choice when you need random access to any item, when you must keep everything forever, or when

@@ -1,0 +1,53 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+We need respond? Probably just provide function and tests. No constraints from file? Likely ignore file, do task.
+
+Provide parse_iso8601_duration, handle weeks, years months? Need define: years 365 days? months 30 days? Common. Support P...T... fractional? Negative? Provide tests using pytest / unittest.
+
+Deliver code.
+=====
+```python
+"""
+ISO-8601 duration parser.
+
+Supported grammar (subset of ISO 8601):
+
+    duration   := sign? "P" (date? time?)
+    date       := (years "Y")? (months "M")? (weeks "W")? (days "D")?
+    time       := "T" (hours "H")? (minutes "M")? (seconds "S")?
+    sign       := "+" | "-"
+
+Notes:
+- Weeks may not be combined with other date components.
+- Fractional values are allowed only on the smallest (last) component,
+  e.g. ``PT1.5H`` or ``P1.5D``.
+- Years are counted as 365 days and months as 30 days, since
+  ISO-8601 durations have no calendar context.
+- At least one component is required.
+"""
+
+from __future__ import annotations
+
+import re
+from decimal import Decimal, InvalidOperation
+
+__all__ = ["parse_iso8601_duration", "Iso8601DurationError"]
+
+
+class Iso8601DurationError(ValueError):
+    """Raised when a string is not a valid ISO-8601 duration."""
+
+
+# Seconds per unit. Years/months use the conventional 365/30-day
+# approximation because a duration alone has no calendar anchor.
+_SECONDS_PER_UNIT = {
+    "Y": 365 * 24 * 60 * 60,
+    "M": 30 * 24 * 60 * 60,   # month (date part)
+    "W": 7 * 24 * 60 * 60,
+    "D": 24 * 60 * 60,
+    "H": 60 * 60,
+    "m": 60,                  # minute (time part) -- internal key
+    "S": 1,
+}
+
+_DURATION_RE = re.compile

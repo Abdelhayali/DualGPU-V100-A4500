@@ -1,0 +1,33 @@
+Need write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests. Probably provide code. No disallowed. Provide function.
+
+Should handle P... W? D H M S, fractional? Probably. Provide tests.
+
+Make robust.
+
+
+=====
+```python
+import re
+from fractions import Fraction
+
+# ISO-8601 duration: P[n]W[n]D[T[n]H[n]M[n]S]
+# e.g. P3DT4H12M, PT1H, P1W, P2DT3H4M5.5S
+# Weeks are only allowed alone (per ISO-8601) in strict mode, but we
+# accept them combined for convenience unless strict=True.
+
+_DURATION_RE = re.compile(
+    r"""
+    ^P
+    (?:(?P<weeks>\d+(?:[.,]\d+)?)W)?
+    (?:(?P<days>\d+(?:[.,]\d+)?)D)?
+    (?:T
+        (?:(?P<hours>\d+(?:[.,]\d+)?)H)?
+        (?:(?P<minutes>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<seconds>\d+(?:[.,]\d+)?)S)?
+    )?
+    $
+    """,
+    re.VERBOSE,
+)
+
+def _to

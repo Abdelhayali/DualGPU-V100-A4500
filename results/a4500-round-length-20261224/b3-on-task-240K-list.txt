@@ -1,0 +1,14 @@
+Need list 12 practical tips, one sentence each.
+=====
+1. Start by reading the pull request description and linked issue to understand what problem it is trying to solve.
+2. Check that the change is focused and does not include unrelated refactoring or formatting churn.
+3. Review the tests first to confirm the new behavior is covered and existing behavior is protected.
+4. Read the code in small chunks, following the logic from entry points to helpers rather than scanning randomly.
+5. Look for correctness issues such as off-by-one errors, null handling, race conditions, and unhandled edge cases.
+6. Verify that inputs are validated and that errors are handled gracefully and reported clearly.
+7. Check for security concerns, including injection risks, unsafe deserialization, and exposed secrets.
+8. Assess performance by watching for unnecessary loops, repeated queries, N+1 patterns, and avoidable allocations.
+9. Confirm the code follows the project's naming, style, and architectural conventions.
+10. Ask clarifying questions when intent is unclear instead of guessing what the author meant.
+11. Distinguish blocking issues from optional suggestions, and keep feedback specific, polite, and actionable.
+12. Test the change locally when possible, and re-review promptly after the author addresses your comments.

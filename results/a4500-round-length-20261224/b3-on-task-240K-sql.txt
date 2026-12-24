@@ -1,0 +1,42 @@
+Need write SQL query returns top 3 customers by total order value per country, given tables. Explain it.
+
+Provide query using ROW_NUMBER window function.
+=====
+```sql
+SELECT country, id, name, total_value
+FROM (
+    SELECT
+        c.id,
+        c.name,
+        c.country,
+        SUM(o.value) AS total_value,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.country
+            ORDER BY SUM(o.value) DESC
+        ) AS rn
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name, c.country
+) ranked
+WHERE rn <= 3
+ORDER BY country, total_value DESC;
+```
+
+### Explanation
+
+1.  **Join the tables**
+    `customers` is joined to `orders` on `customer_id`, so each order is associated with the customer who placed it and that customer's country.
+
+2.  **Aggregate by customer**
+    `GROUP BY c.id, c.name, c.country` groups all of a customer's orders together, and `SUM(o.value)` calculates their total order value.
+
+3.  **Rank within each country**
+    `ROW_NUMBER() OVER (PARTITION BY c.country ORDER BY SUM(o.value) DESC)` assigns a rank to each customer, restarting the count at 1 for each country. The highest-spending customer in a country gets rank 1, the next gets rank 2, and so on.
+
+4.  **Filter to the top 3**
+    The outer query keeps only rows where `rn <= 3`, giving the top 3 customers for every country.
+
+5.  **Sort the result**
+    The final `ORDER BY` presents the results grouped by country, with the biggest spenders first within each country.
+
+Note: this uses `ROW_NUMBER()`, so if two customers tie for 3rd place, only one of them is returned. If you want all tied customers included, use `RANK()` instead.

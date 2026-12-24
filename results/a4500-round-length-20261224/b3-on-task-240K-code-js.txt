@@ -1,0 +1,92 @@
+Need write JS debounce with leading-edge option and show two usage examples.
+=====
+```javascript
+function debounce(fn, wait = 300, options = {}) {
+  const { leading = false, trailing = true } = options;
+
+  let timeoutId = null;
+  let lastArgs = null;
+  let lastThis = null;
+  let lastCallTime = 0;
+  let result;
+
+  function invoke() {
+    const args = lastArgs;
+    const thisArg = lastThis;
+    lastArgs = lastThis = null;
+    result = fn.apply(thisArg, args);
+  }
+
+  function shouldInvoke(time) {
+    return timeoutId === null || time - lastCallTime >= wait;
+  }
+
+  function timerExpired() {
+    const time = Date.now();
+    if (shouldInvoke(time)) {
+      return leadingEdge(time);
+    }
+    // Reschedule for the remaining time
+    timeoutId = setTimeout(timerExpired, wait - (time - lastCallTime));
+  }
+
+  function leadingEdge(time) {
+    lastCallTime = time;
+    timeoutId = setTimeout(timerExpired, wait);
+    if (leading) {
+      invoke();
+    }
+    return result;
+  }
+
+  function trailingEdge() {
+    timeoutId = null;
+    if (trailing && lastArgs) {
+      invoke();
+    }
+    return result;
+  }
+
+  function debounced(...args) {
+    const time = Date.now();
+    const isInvoking = shouldInvoke(time);
+    lastArgs = args;
+    lastThis = this;
+    lastCallTime = time;
+
+    if (isInvoking) {
+      return leadingEdge(time);
+    }
+    if (timeoutId === null) {
+      timeoutId = setTimeout(timerExpired, wait);
+    }
+    return result;
+  }
+
+  debounced.cancel = function () {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+    }
+    timeoutId = null;
+    lastArgs = lastThis = null;
+  };
+
+  debounced.flush = function () {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      return trailingEdge();
+    }
+    return result;
+  };
+
+  return debounced;
+}
+```
+
+### Usage examples
+
+**1. Trailing edge only (default) — wait until typing stops**
+
+Useful for search-as-you-type, where you only want to query after the user pauses.
+
+```javascript

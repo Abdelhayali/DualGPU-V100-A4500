@@ -1,0 +1,81 @@
+Here is source file... Now separate task: write C function that reverses singly linked list in place, and explain each line.
+
+We need respond with function and explanation. Probably ignore source? It's separate task. Provide code.
+
+Define struct Node {int val; struct Node *next;};
+
+Function reverseList.
+
+Explain each line.
+
+Probably concise but thorough.
+
+
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers, with no new nodes allocated:
+
+```c
+struct Node {
+    int val;
+    struct Node *next;
+};
+
+struct Node *reverse_list(struct Node *head) {
+    struct Node *prev = NULL;
+    struct Node *curr = head;
+
+    while (curr != NULL) {
+        struct Node *next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+struct Node {
+    int val;
+    struct Node *next;
+};
+```
+Defines a singly linked list node. Each node stores a value and a pointer to the next node. The last node's `next` is `NULL`.
+
+```c
+struct Node *reverse_list(struct Node *head) {
+```
+Defines the function. It takes the head of the list and returns the new head of the reversed list.
+
+```c
+    struct Node *prev = NULL;
+```
+`prev` will hold the node that comes *before* `curr` in the reversed list. Initially there is no previous node, so it is `NULL` — this will become the new tail's `next`.
+
+```c
+    struct Node *curr = head;
+```
+`curr` starts at the first node. We will walk through the list one node at a time.
+
+```c
+    while (curr != NULL) {
+```
+Loop until we have processed every node. The loop ends when `curr` moves past the original tail.
+
+```c
+        struct Node *next = curr->next;
+```
+Save the next node before we overwrite `curr->next`. Without this, we would lose the rest of the list.
+
+```c
+        curr->next = prev;
+```
+Reverse the current node's link: instead of pointing forward, it now points backward to `prev`.
+
+```c
+        prev = curr;
+```
+Advance `prev` to the node we just

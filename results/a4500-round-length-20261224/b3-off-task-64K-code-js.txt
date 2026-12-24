@@ -1,0 +1,64 @@
+Provide JS debounce with leading-edge option, two usage examples.
+=====
+```javascript
+function debounce(fn, wait = 300, options = {}) {
+  const { leading = false } = options;
+  let timeoutId = null;
+
+  return function debounced(...args) {
+    const context = this;
+
+    const later = () => {
+      timeoutId = null;
+      if (!leading) {
+        fn.apply(context, args);
+      }
+    };
+
+    const callNow = leading && timeoutId === null;
+
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(later, wait);
+
+    if (callNow) {
+      fn.apply(context, args);
+    }
+  };
+}
+```
+
+### How it works
+
+- `wait` is the delay in milliseconds before the function runs after the last call.
+- `leading: true` runs `fn` immediately on the first call, then ignores subsequent calls until `wait` ms of quiet time passes.
+- `leading: false` (the default) waits until `wait` ms have passed since the *last* call, then runs `fn` once with the latest arguments.
+
+### Usage Examples
+
+**1. Trailing edge only (default) — search input**
+
+```javascript
+const onSearch = debounce((query) => {
+  console.log("Searching for:", query);
+  // fetch(`/api/search?q=${query}`)
+}, 300);
+
+searchInput.addEventListener("input", (e) => {
+  onSearch(e.target.value);
+});
+```
+
+Typing quickly only triggers one search, 300ms after the user stops typing.
+
+**2. Leading edge — button click**
+
+```javascript
+const onSave = debounce(() => {
+  console.log("Saving...");
+  // saveData()
+}, 1000, { leading: true });
+
+saveButton.addEventListener("click", onSave);
+```
+
+The first click saves immediately. Rapid extra clicks within 1 second are ignored, preventing duplicate saves.

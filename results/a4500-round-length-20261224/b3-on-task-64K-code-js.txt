@@ -1,0 +1,92 @@
+Provide JS debounce with leading-edge option, two usage examples.
+=====
+```javascript
+function debounce(fn, wait = 300, options = {}) {
+  const { leading = false, trailing = true } = options;
+
+  let timeoutId = null;
+  let lastArgs;
+  let lastThis;
+
+  function invoke() {
+    const args = lastArgs;
+    const thisArg = lastThis;
+    lastArgs = lastThis = undefined;
+    return fn.apply(thisArg, args);
+  }
+
+  function debounce(...args) {
+    lastArgs = args;
+    lastThis = this;
+
+    const callNow = leading && timeoutId === null;
+
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      timeoutId = null;
+      if (trailing && !callNow) {
+        invoke();
+      }
+    }, wait);
+
+    if (callNow) {
+      return invoke();
+    }
+  }
+
+  debounce.cancel = function () {
+    clearTimeout(timeoutId);
+    timeoutId = null;
+    lastArgs = lastThis = undefined;
+  };
+
+  debounce.flush = function () {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+      if (trailing) {
+        return invoke();
+      }
+    }
+  };
+
+  return debounce;
+}
+```
+
+### Usage Examples
+
+**1. Trailing-edge only (default) — wait until typing stops**
+
+Useful for search inputs, where you only want to search after the user pauses.
+
+```javascript
+const searchInput = document.querySelector('#search');
+
+const onSearch = debounce((query) => {
+  console.log('Searching for:', query);
+  // fetch(`/api/search?q=${query}`)
+}, 300);
+
+searchInput.addEventListener('input', (e) => {
+  onSearch(e.target.value);
+});
+```
+
+**2. Leading-edge — run immediately, then ignore calls for a while**
+
+Useful for buttons or resize handlers, where you want an instant response but don't want repeated triggers.
+
+```javascript
+const saveButton = document.querySelector('#save');
+
+const onSave = debounce(() => {
+  console.log('Saving...');
+  // saveData()
+}, 1000, { leading: true, trailing: false });
+
+saveButton.addEventListener('click', onSave);
+```
+
+With `{ leading: true, trailing: false }`, the first click runs immediately, and any clicks within the next 1

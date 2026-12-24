@@ -1,0 +1,52 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+Need provide function. Probably handle weeks? Years months ambiguous? Need define: years 365 days? months 30 days? Or reject? Provide reasonable, tests.
+
+Probably user expects just code. Provide parse_iso8601_duration, handle P... T... signs, fractional, weeks, negative? Raise ValueError.
+
+Include tests using unittest / pytest style runnable.
+
+Make clear assumptions: Y=365.25? Better 365 days, M month 30 days. Document.
+
+Provide final answer concise code.
+=====
+```python
+import re
+from fractions import Fraction
+
+# ISO-8601 duration: P[nY][nM][nW][nD][T[nH][nM][nS]]
+# Years are counted as 365 days and months as 30 days, since
+# ISO-8601 does not define a fixed length for them.
+_DURATION_RE = re.compile(
+    r"""
+    ^(?P<sign>[+-])?
+    P
+    (?:
+        (?:(?P<years>\d+(?:[.,]\d+)?)Y)?
+        (?:(?P<months>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<weeks>\d+(?:[.,]\d+)?)W)?
+        (?:(?P<days>\d+(?:[.,]\d+)?)D)?
+    )
+    (?:
+        T
+        (?:(?P<hours>\d+(?:[.,]\d+)?)H)?
+        (?:(?P<minutes>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<seconds>\d+(?:[.,]\d+)?)S)?
+    )?
+    $
+    """,
+    re.VERBOSE,
+)
+
+_SECONDS_PER = {
+    "years": 365 * 24 * 60 * 60,
+    "months": 30 * 24 * 60 * 60,
+    "weeks": 7 * 24 * 60 * 60,
+    "days": 24 * 60 * 60,
+    "hours": 60 * 60,
+    "minutes": 60,
+    "seconds": 1,
+}
+
+
+def _parse_number(text: str

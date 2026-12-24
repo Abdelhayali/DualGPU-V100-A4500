@@ -1,0 +1,71 @@
+We need respond with C function reverses singly linked list in place, explain each line. Probably simple.
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers, allocating no new nodes:
+
+```c
+#include <stddef.h>  // for NULL
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+Node *reverse_list(Node *head) {
+    Node *prev = NULL;
+    Node *curr = head;
+
+    while (curr != NULL) {
+        Node *next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stddef.h>  // for NULL
+```
+Includes the standard header that defines the `NULL` macro, used to mark the end of the list and to initialize the new tail.
+
+```c
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+```
+Defines the node type. Each node stores an `int` payload and a pointer to the next node. `struct Node *next` is used (rather than `Node *next`) because the struct is still being defined at that point.
+
+```c
+Node *reverse_list(Node *head) {
+```
+Defines the function. It takes the head of the list and returns the new head — which will be the old tail once the reversal is complete.
+
+```c
+    Node *prev = NULL;
+```
+`prev` tracks the node that should come *before* `curr` in the reversed list. It starts as `NULL` because the first node processed will become the new tail, and a tail's `next` must be `NULL`.
+
+```c
+    Node *curr = head;
+```
+`curr` is the node currently being processed. It starts at the original head.
+
+```c
+    while (curr != NULL) {
+```
+Loop while there are still unprocessed nodes. The loop ends when `curr` walks off the end of the original list.
+
+```c
+        Node *next = curr->next;
+```
+Save a pointer to the next node **before** overwriting `curr->next`. Without this, the rest of the list would be lost.
+
+```c
+        curr->next = prev;
+```
+Reverse the link: point

@@ -1,0 +1,1596 @@
+diff --git a/engine/src/glimmer/CMakeLists.txt b/engine/src/glimmer/CMakeLists.txt
+index 205950f..0b5eedf 100644
+--- a/engine/src/glimmer/CMakeLists.txt
++++ b/engine/src/glimmer/CMakeLists.txt
+@@ -486,6 +486,19 @@ set_target_properties(strata-glimmer PROPERTIES
+   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+ )
+ 
++option(GLIMMER_VISION_CARD_TEST "Build vision_card_test (picture reader: CPU against a card)" OFF)
++if(GLIMMER_VISION_CARD_TEST AND NOT STRATA_ENABLE_HIP)
++  add_executable(vision_card_test tests/vision_card_test.cpp glimmer_vision.cpp glimmer_vision_cuda.cu ${_glimmer_cpu_ffn_srcs})
++  target_include_directories(vision_card_test PRIVATE ${_glimmer_includes})
++  target_compile_definitions(vision_card_test PRIVATE GLIMMER_VERSION="${GLIMMER_VERSION}" STRATA_VISION_CUDA=1)
++  target_compile_options(vision_card_test PRIVATE $<$<COMPILE_LANGUAGE:CUDA>:--expt-relaxed-constexpr>)
++  target_link_libraries(vision_card_test PRIVATE ${_glimmer_libs})
++  set_target_properties(vision_card_test PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}" CUDA_RUNTIME_LIBRARY Shared)
++  if(MSVC)
++    target_link_options(vision_card_test PRIVATE /STACK:33554432)
++  endif()
++endif()
++
+ if(STRATA_BUILD_TESTS AND NOT STRATA_ENABLE_HIP)
+   add_executable(glimmer_unit_tests
+     tests/glimmer_unit_tests.cu
+diff --git a/engine/src/glimmer/glimmer_engine.cu b/engine/src/glimmer/glimmer_engine.cu
+index b110c8a..f476388 100644
+--- a/engine/src/glimmer/glimmer_engine.cu
++++ b/engine/src/glimmer/glimmer_engine.cu
+@@ -37,6 +37,7 @@
+ #include "glimmer_tiles70.hpp"
+ #include "glimmer_v70.hpp"
+ #include "glimmer_vision.hpp"
++#include "glimmer_volta_attn.cuh"
+ #include "nc_image_ids.hpp"
+ #include "nc_kernels.cuh"
+ 
+@@ -1453,6 +1454,7 @@ struct GlimmerEngine::Impl {
+     int target_sw_win = 0;
+     int target_swa_alloc_cap = 0;
+     int target_swa_ring_cap = 0;
++    int rewind_slack = 0;              // GLIMMER_REWIND: extra positions kept in the SWA and draft KV rings
+     int draft_sw_win = 0;
+     int draft_kv_alloc_cap = 0;
+     int draft_kv_ring_cap = 0;
+@@ -1983,9 +1985,14 @@ struct GlimmerEngine::Impl {
+             }
+             const bool vision_gpu = (plan.vision_mode == GlimmerVisionMode::GpuLazy);
+             const bool vision_gpu_fast = vision_gpu && flags.vision_gpu_fast;
+-            vision->set_use_gpu(vision_gpu);
+-            vision->set_gpu_options(vision_gpu_fast, flags.vision_gpu_resident);
+-            const char* vision_label = !vision_gpu ? "CPU/RAM (0 VRAM)"
++            // GLIMMER_VISION_DEVICE = index among the visible cards: that card reads the pictures and keeps the reader loaded (about 7.3 GB on
++            // a card without BF16 units, 3.7 GB on others)
++            const char* vision_dev = std::getenv("GLIMMER_VISION_DEVICE");
++            const bool vision_second = vision_dev && *vision_dev;
++            vision->set_use_gpu(vision_gpu && !vision_second);
++            vision->set_gpu_options(vision_gpu_fast || vision_second, flags.vision_gpu_resident || vision_second);
++            const char* vision_label = vision_second ? "the card named by GLIMMER_VISION_DEVICE (resident, CPU fallback)"
++                                     : !vision_gpu ? "CPU/RAM (0 VRAM)"
+                                      : !vision_gpu_fast ? "GPU (zero-cuBLAS BF16, CPU fallback)"
+                                      : flags.vision_gpu_resident ? "GPU (cuBLAS BF16, resident)"
+                                      : "GPU (cuBLAS BF16, stream-2slot)";
+@@ -2141,16 +2148,21 @@ struct GlimmerEngine::Impl {
+         }
+ 
+         // 7. Compute compact modulo SWA & draft KV ring capacities (NO power-of-2 4096 rounding!).
++        // GLIMMER_REWIND=N (our build, default 0 = unchanged): keep N more positions in both rings. A request whose prompt is
++        // shorter than where the last answer ended (the same turn asked again, an edited last message) can then reuse the
++        // conversation if it is at most N tokens shorter; without it the engine reads the whole conversation again.
++        // Costs N x (1 KiB per sliding-window layer + the draft layers' KV) of card memory.
++        if (const char* rw = std::getenv("GLIMMER_REWIND")) rewind_slack = std::clamp(std::atoi(rw), 0, 65536);
+         const int max_write_t = std::max(kMaxChunk, kMaxDraft);
+         target_sw_win = (cfg.sliding_window > 0) ? std::min(max_ctx, cfg.sliding_window) : 0;
+-        compute_compact_ring_caps(max_ctx, target_sw_win, max_write_t,
++        compute_compact_ring_caps(max_ctx, target_sw_win, max_write_t + rewind_slack,
+                                   target_swa_alloc_cap, target_swa_ring_cap);
+         if (model.df_cfg.enabled) {
+             draft_sw_win = (model.df_cfg.sliding_window > 0)
+                                ? std::min(max_ctx, model.df_cfg.sliding_window)
+                                : 0;
+             // Draft KV ring needs sliding_window + 32 (2080) to support fixed-T=16 CondLoop tap ingest safely.
+-            compute_compact_ring_caps(max_ctx, draft_sw_win, 2 * kMaxDraft,
++            compute_compact_ring_caps(max_ctx, draft_sw_win, 2 * kMaxDraft + rewind_slack,
+                                       draft_kv_alloc_cap, draft_kv_ring_cap);
+         }
+ 
+@@ -5161,6 +5173,16 @@ struct GlimmerEngine::Impl {
+ 
+         // 2. Attention compute (419-TFLOPS FA2 TC prefill / 16:1 GQA TC Split-K / fallbacks).
+         const bool gqa16_std = (cfg.n_head == 32 && cfg.n_kv == 2 && cfg.head_dim == 128);
++        // Volta: both products of attention on the FP16 tensor cores (glimmer_volta_attn.cuh), for the positions of a round, a wide check
++        // and a prompt chunk alike. GLIMMER_VOLTA_TC_ATTN=0 turns it off.
++        static const bool volta_tc_attn = std::getenv("GLIMMER_VOLTA_TC_ATTN") == nullptr || std::atoi(std::getenv("GLIMMER_VOLTA_TC_ATTN")) != 0;
++        if (volta_tc_attn && gqa16_std && use_kv_split && w.kv_part_o != nullptr && volta_attn::available(w.sm_major, w.sm_minor) &&
++            volta_attn::supports_kv_fmt(static_cast<int>(lfmt)) &&
++            volta_attn::launch(static_cast<int>(lfmt), w.q, ck_ptr, cv_ptr, w.attn_out, w.kv_part_o, w.kv_part_m, w.kv_part_l,
++                               kMaxDraft * DeviceWorkspace::kMaxKvSplits, w.d_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim, sw_win, kv_cap, true,
++                               attn_scale, w.stream)) {
++            return;
++        }
+         const bool do_split = use_kv_split && w.kv_part_o != nullptr && T >= 1 && T <= kMaxDraft && gqa16_std;
+         const int bw_big_t1_splits = (w.sm_major >= 12 && w.sm_count >= 128 &&
+                                       fatc::available(w.sm_major, w.sm_minor) &&
+@@ -8453,8 +8475,9 @@ std::vector<int32_t> GlimmerEngine::generate(
+     const bool prof = impl_->prof_rounds;
+     double prof_pp_target_s = 0.0, prof_pp_taps_s = 0.0;
+     int pos = (pos0_override >= 0) ? pos0_override : cached;
++    // The draft KV is built for the last window of the prompt, plus the GLIMMER_REWIND positions before it.
+     const int tap_start_pos = (use_dflash && impl_->draft_sw_win > 0)
+-        ? std::max(0, start_pos + n_prompt - impl_->draft_sw_win)
++        ? std::max(0, start_pos + n_prompt - impl_->draft_sw_win - impl_->rewind_slack)
+         : 0;
+ 
+     int chunk_cap = impl_->solo_prefill_chunk_cap();
+@@ -8639,7 +8662,29 @@ std::vector<int32_t> GlimmerEngine::generate(
+ 
+     if (use_dflash) {
+         const int df_verify_w = std::min(impl_->draft_offer_k + 1, impl_->model.df_cfg.block_size);
+-        const bool can_cond_loop =
++        // Round length by itself (GLIMMER_ADAPT_K=1, off by default). Every checked position reads the whole conversation in
++        // each global layer, so in a long conversation a 16-position round costs much more than an 8-position one, while text
++        // that is hard to draft keeps only the first few positions. Offer 7 proposals instead of 15 while the recent acceptance
++        // p says the second half of the block does not pay for itself: p^8 < 8g / (a + 8g), where a (GLIMMER_ADAPT_BASE_MS)
++        // is the fixed cost of a round and g = GLIMMER_ADAPT_POS_MS x thousands of tokens in the conversation is the cost of
++        // one more position. Below GLIMMER_ADAPT_MIN_POS tokens nothing changes. 8 positions is the only shorter width that
++        // has its own CUDA graph. GLIMMER_COND_LOOP=0 turns the on-card round loop off (to time the host loop).
++        static const auto env_num = [](const char* name, double dflt) {
++            const char* v = std::getenv(name);
++            return (v != nullptr && *v != '\0') ? std::atof(v) : dflt;
++        };
++        static const bool adapt_k_on = env_num("GLIMMER_ADAPT_K", 0.0) != 0.0;
++        static const int adapt_min_pos = static_cast<int>(env_num("GLIMMER_ADAPT_MIN_POS", 32768.0));
++        static const double adapt_base_ms = std::max(1.0, env_num("GLIMMER_ADAPT_BASE_MS", 41.0));
++        static const double adapt_pos_ms = std::max(0.0, env_num("GLIMMER_ADAPT_POS_MS", 0.0074));
++        static const double adapt_decay = std::clamp(env_num("GLIMMER_ADAPT_DECAY", 0.85), 0.0, 0.999);
++        static const bool adapt_log = env_num("GLIMMER_ADAPT_LOG", 0.0) != 0.0;
++        static const bool cond_loop_env = env_num("GLIMMER_COND_LOOP", 1.0) != 0.0;
++        const int adapt_narrow_w = 8;
++        const bool adapt_k = adapt_k_on && df_verify_w == Impl::kMaxDraft;
++        double adapt_acc = 9.0, adapt_rej = 1.0;   // decayed counts: accepted proposals, rounds that ended in a rejection
++        int adapt_wide_rounds = 0, adapt_narrow_rounds = 0, adapt_wide_acc = 0, adapt_narrow_acc = 0;
++        const bool can_cond_loop = cond_loop_env &&
+             condloop::available() && greedy_fast && !impl_->has_cpu_ffn &&
+             !impl_->model.selector_on_host && impl_->can_gpu_embed() && impl_->model.num_gpus == 1 &&
+             !impl_->paged_batch_active && df_verify_w == condloop::kBlockSize &&
+@@ -8705,10 +8750,19 @@ std::vector<int32_t> GlimmerEngine::generate(
+                 }
+             }
+ 
++            bool narrow_round = false;
++            if (adapt_k && !from_suffix && pos >= adapt_min_pos && max_allowed_width >= adapt_narrow_w) {
++                const double g = adapt_pos_ms * (static_cast<double>(pos) / 1000.0);
++                const double saved = static_cast<double>(Impl::kMaxDraft - adapt_narrow_w) * g;
++                const double p = adapt_acc / std::max(1e-9, adapt_acc + adapt_rej);
++                narrow_round = std::pow(p, static_cast<double>(adapt_narrow_w)) <
++                               saved / (adapt_base_ms + static_cast<double>(adapt_narrow_w) * g);
++            }
++
+             // CUDA 12.4+/13.0 Conditional Graph Speculative Loop: when SuffixDrafter has no high-confidence hit,
+             // launch the device-side While loop directly (zero per-round host launch overhead!) in adaptive bursts
+             // so SuffixDrafter still catches emergent generated repetition every 4..12 rounds.
+-            if (!from_suffix && can_cond_loop && rem_gen >= 16 &&
++            if (!from_suffix && !narrow_round && can_cond_loop && rem_gen >= 16 &&
+                 (impl_->cond_loop.ready() ||
+                  (impl_->graph_draft_state >= 1 &&
+                   impl_->graph_greedy_taps_state[width_to_graph_idx(condloop::kBlockSize)] >= 1))) {
+@@ -8780,6 +8834,10 @@ std::vector<int32_t> GlimmerEngine::generate(
+                     cs.sw_win = impl_->draft_sw_win;
+                     cs.min_remaining_round = 2;
+                     cs.max_rounds = suffix_active ? ((suffix_miss_streak >= 2) ? 12 : 4) : 0;
++                    if (adapt_k) {   // come back to the host often enough to look at the acceptance
++                        if (cs.max_rounds <= 0) cs.max_rounds = 12;
++                        if (pos >= adapt_min_pos) cs.max_rounds = std::min(cs.max_rounds, 4);
++                    }
+                     bool user_cancelled = false;
+                     std::vector<int32_t> burst_toks;
+                     if (suffix_active) burst_toks.reserve(192u);
+@@ -8805,6 +8863,17 @@ std::vector<int32_t> GlimmerEngine::generate(
+                         stats.rounds += cs.rounds;
+                         stats.drafts_accepted += cs.accepted_total;
+                         stats.drafts_offered += cs.offered_total;
++                        if (adapt_k) {
++                            // A burst reports totals only: count the accepted proposals as packed into full rounds first.
++                            const double r = static_cast<double>(cs.rounds);
++                            const double full = std::floor(static_cast<double>(cs.accepted_total) /
++                                                           static_cast<double>(condloop::kDraftOffer));
++                            const double d = std::pow(adapt_decay, r);
++                            adapt_acc = adapt_acc * d + static_cast<double>(cs.accepted_total);
++                            adapt_rej = adapt_rej * d + std::max(0.0, r - full);
++                            adapt_wide_rounds += cs.rounds;
++                            adapt_wide_acc += cs.accepted_total;
++                        }
+                         if (suffix_active && !burst_toks.empty()) {
+                             impl_->suffix.commit(static_cast<int>(burst_toks.size()), burst_toks.data(), -1);
+                             impl_->suffix.tick_dflash_round();
+@@ -8817,8 +8886,9 @@ std::vector<int32_t> GlimmerEngine::generate(
+             }
+             if (!from_suffix) {
+                 draft_ids = impl_->draft_propose(tok, pos);
+-                if (static_cast<int>(draft_ids.size()) > df_verify_w) {
+-                    draft_ids.resize(static_cast<size_t>(df_verify_w));
++                const int w_cap = narrow_round ? std::min(df_verify_w, adapt_narrow_w) : df_verify_w;
++                if (static_cast<int>(draft_ids.size()) > w_cap) {
++                    draft_ids.resize(static_cast<size_t>(w_cap));
+                 }
+             }
+             const int W = static_cast<int>(draft_ids.size());
+@@ -8850,6 +8920,12 @@ std::vector<int32_t> GlimmerEngine::generate(
+                 }
+             }
+             if (from_suffix) stats.suffix_accepted += accepted;
++            if (adapt_k && !from_suffix) {
++                adapt_acc = adapt_acc * adapt_decay + static_cast<double>(accepted);
++                adapt_rej = adapt_rej * adapt_decay + ((accepted < W - 1) ? 1.0 : 0.0);
++                if (narrow_round) { ++adapt_narrow_rounds; adapt_narrow_acc += accepted; }
++                else              { ++adapt_wide_rounds;   adapt_wide_acc += accepted; }
++            }
+ 
+             const double t2 = prof ? now_sec() : 0.0;
+             const int commit_n = accepted + 1;
+@@ -8908,6 +8984,11 @@ std::vector<int32_t> GlimmerEngine::generate(
+             if (on_delta && !step_tokens.empty() && !on_delta(step_tokens)) break;
+             if (hit_eos) break;
+         }
++        if (adapt_k && adapt_log) {
++            std::fprintf(stderr, "[glimmer] adapt_k: pos=%d wide rounds=%d accepted=%d, short rounds=%d accepted=%d, p=%.2f\n",
++                         pos, adapt_wide_rounds, adapt_wide_acc, adapt_narrow_rounds, adapt_narrow_acc,
++                         adapt_acc / std::max(1e-9, adapt_acc + adapt_rej));
++        }
+     } else if (suffix_active) {
+         // Standalone Adaptive Suffix Lookahead (W in {1, 2, 4, 8, 16, 32, 64}, ZERO DFlash-2 required!).
+         while (static_cast<int>(generated.size()) < max_tokens &&
+diff --git a/engine/src/glimmer/glimmer_vision.cpp b/engine/src/glimmer/glimmer_vision.cpp
+index 56a8abe..63e9c87 100644
+--- a/engine/src/glimmer/glimmer_vision.cpp
++++ b/engine/src/glimmer/glimmer_vision.cpp
+@@ -1288,6 +1288,12 @@ struct GlimmerVision::Impl {
+     }
+ };
+ 
++// GLIMMER_VISION_DEVICE names the card of the picture reader (index among the visible cards).
++static bool vision_on_second_card() {
++    const char* e = std::getenv("GLIMMER_VISION_DEVICE");
++    return e && *e;
++}
++
+ GlimmerVision::GlimmerVision() : impl_(std::make_unique<Impl>()) {}
+ GlimmerVision::~GlimmerVision() {
+     release_gpu_cache();
+@@ -1713,9 +1719,13 @@ bool GlimmerVision::encode_image_file_traced(const std::string& image_path, Visi
+             std::lock_guard<std::mutex> lk(impl_->gpu_mu);
+             if (!vision_detail::cuda_vision_encode(mv, x.data(), grid_w, grid_h, mode,
+                                                    trace != nullptr, impl_->gpu_state, gres, err)) {
+-                return false;
++                impl_->gpu_state.reset();
++                if (!vision_on_second_card()) return false;
++                std::fprintf(stderr, "[glimmer] vision card failed (%s): reading this picture on the CPU\n", err.c_str());
++                err.clear();
+             }
+         }
++        if (!gres.proj_out.empty()) {
+         const int nx = grid_w / M;
+         const int ny = grid_h / M;
+         out.n_tokens = nx * ny;
+@@ -1742,6 +1752,7 @@ bool GlimmerVision::encode_image_file_traced(const std::string& image_path, Visi
+             trace->proj_out = out.emb;
+         }
+         return true;
++        }
+     }
+ 
+     auto apply_rope_2d = [&](float* buf) {
+diff --git a/engine/src/glimmer/glimmer_vision_cuda.cu b/engine/src/glimmer/glimmer_vision_cuda.cu
+index dd6401f..24a47d9 100644
+--- a/engine/src/glimmer/glimmer_vision_cuda.cu
++++ b/engine/src/glimmer/glimmer_vision_cuda.cu
+@@ -6,6 +6,7 @@
+ 
+ #include "glimmer_vision.hpp"
+ #include "glimmer_vision_cuda.hpp"
++#include "glimmer_host_dequant.hpp"
+ 
+ #include <cublas_v2.h>
+ #include <cuda_bf16.h>
+@@ -19,7 +20,11 @@
+ #include <cstring>
+ #include <limits>
+ #include <mutex>
++#include <atomic>
++#include <cstdlib>
+ #include <string>
++#include <thread>
++#include <type_traits>
+ #include <unordered_map>
+ #include <vector>
+ 
+@@ -731,50 +736,71 @@ __device__ __forceinline__ uint16_t dev_f32_to_bf16_rn(float x) {
+     return static_cast<uint16_t>((u + 0x7FFFu + lsb) >> 16);
+ }
+ 
++// Working format A of activations and weights: BF16 (uint16_t) where the card multiplies it natively (compute capability >= 8.0), FP32
++// (float) elsewhere, e.g. Tesla V100 - there without any rounding between the steps, at twice the memory.
++__device__ __forceinline__ float dev_ld(uint16_t v) { return dev_bf16_to_f32(v); }
++__device__ __forceinline__ float dev_ld(float v) { return v; }
++template <class A> __device__ __forceinline__ A dev_st(float v) {
++    if constexpr (std::is_same_v<A, float>) return v; else return dev_f32_to_bf16_rn(v);
++}
++template <class A> A host_st(float v) {
++    if constexpr (std::is_same_v<A, float>) return v; else return host_f32_to_bf16_rn(v);
++}
++template <class A> constexpr cudaDataType_t kBlasType = std::is_same_v<A, float> ? CUDA_R_32F : CUDA_R_16BF;
++
+ __device__ __forceinline__ float dev_gelu_f32(float x) {
+     return 0.5f * x * (1.0f + erff(x * 0.70710678118654752440f));
+ }
+ 
+-bool stage_tensor_bf16(const TensorView& t, uint16_t* dst, const char* label, std::string& err) {
+-    if (!t.data || t.n_in <= 0 || t.n_out <= 0) {
+-        err = std::string("glimmer_vision_cuda: invalid tensor view for ") + label;
++bool can_unpack(const TensorView& t) {
++    if (t.type == 30 || t.type == 0 || t.type == 1) return true;
++    std::vector<float> row(static_cast<size_t>(t.n_in));
++    return t.row_bytes != 0 && dequant_row(t.type, t.data, row.data(), t.n_in);
++}
++
++// Unpacks a weight matrix of any type the host can read (BF16, F16, F32, Q4_K, Q8_0, ...) into the working format, on all cores.
++template <class A>
++bool stage_tensor(const TensorView& t, A* dst, const char* label, std::string& err) {
++    if (!t.data || t.n_in <= 0 || t.n_out <= 0 || !can_unpack(t)) {
++        err = std::string("glimmer_vision_cuda: cannot unpack ") + label + " (tensor type " + std::to_string(t.type) + ")";
+         return false;
+     }
+-    const size_t elems = static_cast<size_t>(t.n_in) * static_cast<size_t>(t.n_out);
+-    if (t.type == 30) {
+-        std::memcpy(dst, t.data, elems * sizeof(uint16_t));
++    const size_t n = static_cast<size_t>(t.n_in);
++    if (std::is_same_v<A, uint16_t> && t.type == 30) {
++        std::memcpy(dst, t.data, n * static_cast<size_t>(t.n_out) * sizeof(uint16_t));
+         return true;
+     }
+-    if (t.type == 0) {
+-        const float* src = reinterpret_cast<const float*>(t.data);
+-        for (size_t i = 0; i < elems; ++i) {
+-            dst[i] = host_f32_to_bf16_rn(src[i]);
+-        }
+-        return true;
+-    }
+-    if (t.type == 1) {
+-        const uint16_t* src = reinterpret_cast<const uint16_t*>(t.data);
+-        for (size_t i = 0; i < elems; ++i) {
+-            dst[i] = host_f32_to_bf16_rn(host_f16_to_f32(src[i]));
++    std::atomic<int> next{0};
++    auto work = [&] {
++        std::vector<float> row(n);
++        for (int r0; (r0 = next.fetch_add(64)) < t.n_out;) {
++            for (int r = r0; r < std::min(t.n_out, r0 + 64); ++r) {
++                const size_t e0 = static_cast<size_t>(r) * n;
++                A* d = dst + e0;
++                if (t.type == 0) {
++                    const float* src = reinterpret_cast<const float*>(t.data) + e0;
++                    for (size_t i = 0; i < n; ++i) d[i] = host_st<A>(src[i]);
++                } else if (t.type == 1 || t.type == 30) {
++                    const uint16_t* src = reinterpret_cast<const uint16_t*>(t.data) + e0;
++                    for (size_t i = 0; i < n; ++i) d[i] = host_st<A>(t.type == 1 ? host_f16_to_f32(src[i]) : bf16_bits_to_f32(src[i]));
++                } else {
++                    (void)dequant_row(t.type, t.data + static_cast<size_t>(r) * t.row_bytes, row.data(), t.n_in);
++                    for (size_t i = 0; i < n; ++i) d[i] = host_st<A>(row[i]);
++                }
++            }
+         }
+-        return true;
+-    }
+-    err = std::string("glimmer_vision_cuda: GLIMMER_VISION_GPU_FAST requires BF16/F16/F32 matmul weights for ") +
+-          label + " (got tensor type " + std::to_string(t.type) + ")";
+-    return false;
++    };
++    std::vector<std::thread> pool;
++    for (unsigned i = std::clamp(std::thread::hardware_concurrency(), 1u, 32u); i > 1; --i) pool.emplace_back(work);
++    work();
++    for (auto& th : pool) th.join();
++    return true;
+ }
+ 
+ bool validate_weight_type(const TensorView& t, const char* label, std::string& err) {
+-    if (!t.data || t.n_in <= 0 || t.n_out <= 0) {
+-        err = std::string("glimmer_vision_cuda: invalid weight tensor for ") + label;
+-        return false;
+-    }
+-    if (t.type != 30 && t.type != 0 && t.type != 1) {
+-        err = std::string("glimmer_vision_cuda: GLIMMER_VISION_GPU_FAST requires BF16/F16/F32 matmul weights for ") +
+-              label + " (got tensor type " + std::to_string(t.type) + ")";
+-        return false;
+-    }
+-    return true;
++    if (t.data && t.n_in > 0 && t.n_out > 0 && can_unpack(t)) return true;
++    err = std::string("glimmer_vision_cuda: cannot use weight tensor ") + label + " (tensor type " + std::to_string(t.type) + ")";
++    return false;
+ }
+ 
+ struct LayerOffsets {
+@@ -801,20 +827,22 @@ LayerOffsets compute_layer_offsets(int H, int I) noexcept {
+     return o;
+ }
+ 
+-bool stage_layer_bf16(const LayerView& lv, const LayerOffsets& off, uint16_t* dst, std::string& err) {
+-    return stage_tensor_bf16(lv.q_w, dst + off.q, "attn_q.weight", err) &&
+-           stage_tensor_bf16(lv.k_w, dst + off.k, "attn_k.weight", err) &&
+-           stage_tensor_bf16(lv.v_w, dst + off.v, "attn_v.weight", err) &&
+-           stage_tensor_bf16(lv.out_w, dst + off.out, "attn_out.weight", err) &&
+-           stage_tensor_bf16(lv.ffn_up_w, dst + off.up, "ffn_up.weight", err) &&
+-           stage_tensor_bf16(lv.ffn_down_w, dst + off.down, "ffn_down.weight", err);
++template <class A>
++bool stage_layer(const LayerView& lv, const LayerOffsets& off, A* dst, std::string& err) {
++    return stage_tensor(lv.q_w, dst + off.q, "attn_q.weight", err) &&
++           stage_tensor(lv.k_w, dst + off.k, "attn_k.weight", err) &&
++           stage_tensor(lv.v_w, dst + off.v, "attn_v.weight", err) &&
++           stage_tensor(lv.out_w, dst + off.out, "attn_out.weight", err) &&
++           stage_tensor(lv.ffn_up_w, dst + off.up, "ffn_up.weight", err) &&
++           stage_tensor(lv.ffn_down_w, dst + off.down, "ffn_down.weight", err);
+ }
+ 
+ // Each block handles one token row (t = blockIdx.x) with 256 threads.
++template <class A>
+ __global__ void k_layer_norm_f32(const float* __restrict__ x,
+                                  const float* __restrict__ w,
+                                  const float* __restrict__ b,
+-                                 uint16_t* __restrict__ out_bf16,
++                                 A* __restrict__ out_bf16,
+                                  float* __restrict__ out_f32,
+                                  int H, float eps) {
+     const int t = static_cast<int>(blockIdx.x);
+@@ -852,11 +880,11 @@ __global__ void k_layer_norm_f32(const float* __restrict__ x,
+     const float inv = 1.0f / sqrtf(static_cast<float>(s_red[0] / static_cast<double>(H)) + eps);
+     const float mean_f = static_cast<float>(mean);
+ 
+-    uint16_t* ybf = out_bf16 ? (out_bf16 + static_cast<size_t>(t) * static_cast<size_t>(H)) : nullptr;
++    A* ybf = out_bf16 ? (out_bf16 + static_cast<size_t>(t) * static_cast<size_t>(H)) : nullptr;
+     float* yf = out_f32 ? (out_f32 + static_cast<size_t>(t) * static_cast<size_t>(H)) : nullptr;
+     for (int i = static_cast<int>(threadIdx.x); i < H; i += 256) {
+         const float val = (xr[i] - mean_f) * inv * w[i] + (b ? b[i] : 0.0f);
+-        if (ybf) ybf[i] = dev_f32_to_bf16_rn(val);
++        if (ybf) ybf[i] = dev_st<A>(val);
+         if (yf) yf[i] = val;
+     }
+ }
+@@ -887,9 +915,10 @@ __global__ void k_rms_norm_no_weight_f32(float* __restrict__ x, int H, float eps
+ }
+ 
+ // Fuses bias add + 2D RoPE + [T, n_head, D] -> [n_head, T, D] transpose.
+-__global__ void k_bias_rope2d_transpose_bf16(const uint16_t* __restrict__ in,
++template <class A>
++__global__ void k_bias_rope2d_transpose_bf16(const A* __restrict__ in,
+                                              const float* __restrict__ bias,
+-                                             uint16_t* __restrict__ out,
++                                             A* __restrict__ out,
+                                              int T, int grid_w, int n_head, int head_dim) {
+     const int half_d = head_dim >> 1;
+     const int qtr_d = half_d >> 1;
+@@ -918,26 +947,27 @@ __global__ void k_bias_rope2d_transpose_bf16(const uint16_t* __restrict__ in,
+     const float aw = pos_w * freq;
+     const float cw = cosf(aw);
+     const float sw = sinf(aw);
+-    const float x0 = dev_bf16_to_f32(in[src_base + 2 * i]) + (bias ? bias[b_base + 2 * i] : 0.0f);
+-    const float x1 = dev_bf16_to_f32(in[src_base + 2 * i + 1]) + (bias ? bias[b_base + 2 * i + 1] : 0.0f);
+-    out[dst_base + 2 * i]     = dev_f32_to_bf16_rn(x0 * cw - x1 * sw);
+-    out[dst_base + 2 * i + 1] = dev_f32_to_bf16_rn(x0 * sw + x1 * cw);
++    const float x0 = dev_ld(in[src_base + 2 * i]) + (bias ? bias[b_base + 2 * i] : 0.0f);
++    const float x1 = dev_ld(in[src_base + 2 * i + 1]) + (bias ? bias[b_base + 2 * i + 1] : 0.0f);
++    out[dst_base + 2 * i]     = dev_st<A>(x0 * cw - x1 * sw);
++    out[dst_base + 2 * i + 1] = dev_st<A>(x0 * sw + x1 * cw);
+ 
+     const float ah = pos_h * freq;
+     const float ch = cosf(ah);
+     const float sh = sinf(ah);
+     const int hi0 = half_d + 2 * i;
+     const int hi1 = hi0 + 1;
+-    const float y0 = dev_bf16_to_f32(in[src_base + hi0]) + (bias ? bias[b_base + hi0] : 0.0f);
+-    const float y1 = dev_bf16_to_f32(in[src_base + hi1]) + (bias ? bias[b_base + hi1] : 0.0f);
+-    out[dst_base + hi0] = dev_f32_to_bf16_rn(y0 * ch - y1 * sh);
+-    out[dst_base + hi1] = dev_f32_to_bf16_rn(y0 * sh + y1 * ch);
++    const float y0 = dev_ld(in[src_base + hi0]) + (bias ? bias[b_base + hi0] : 0.0f);
++    const float y1 = dev_ld(in[src_base + hi1]) + (bias ? bias[b_base + hi1] : 0.0f);
++    out[dst_base + hi0] = dev_st<A>(y0 * ch - y1 * sh);
++    out[dst_base + hi1] = dev_st<A>(y0 * sh + y1 * ch);
+ }
+ 
+ // Fuses bias add + [T, n_head, D] -> [n_head, T, D] transpose (for V).
+-__global__ void k_bias_transpose_bf16(const uint16_t* __restrict__ in,
++template <class A>
++__global__ void k_bias_transpose_bf16(const A* __restrict__ in,
+                                       const float* __restrict__ bias,
+-                                      uint16_t* __restrict__ out,
++                                      A* __restrict__ out,
+                                       int T, int n_head, int head_dim) {
+     const int H = n_head * head_dim;
+     const size_t total = static_cast<size_t>(T) * static_cast<size_t>(H);
+@@ -949,20 +979,21 @@ __global__ void k_bias_transpose_bf16(const uint16_t* __restrict__ in,
+     const int t = static_cast<int>(idx / static_cast<size_t>(H));
+     const int hd = col / head_dim;
+     const int d = col % head_dim;
+-    const float val = dev_bf16_to_f32(in[idx]) + (bias ? bias[col] : 0.0f);
++    const float val = dev_ld(in[idx]) + (bias ? bias[col] : 0.0f);
+     const size_t dst = (static_cast<size_t>(hd) * static_cast<size_t>(T) +
+                         static_cast<size_t>(t)) * static_cast<size_t>(head_dim) +
+                        static_cast<size_t>(d);
+-    out[dst] = dev_f32_to_bf16_rn(val);
++    out[dst] = dev_st<A>(val);
+ }
+ 
+ // Row-wise softmax over scores [n_head * qt, T] FP32 -> probabilities BF16.
++template <class A>
+ __global__ void k_softmax_f32_to_bf16(const float* __restrict__ scores,
+-                                      uint16_t* __restrict__ probs,
++                                      A* __restrict__ probs,
+                                       int T) {
+     const size_t row = static_cast<size_t>(blockIdx.x);
+     const float* sr = scores + row * static_cast<size_t>(T);
+-    uint16_t* pr = probs + row * static_cast<size_t>(T);
++    A* pr = probs + row * static_cast<size_t>(T);
+     __shared__ float s_red[256];
+ 
+     float mx = -INFINITY;
+@@ -997,12 +1028,13 @@ __global__ void k_softmax_f32_to_bf16(const float* __restrict__ scores,
+     }
+     const float inv = (s_red[0] > 0.0f) ? (1.0f / s_red[0]) : 0.0f;
+     for (int s = static_cast<int>(threadIdx.x); s < T; s += 256) {
+-        pr[s] = dev_f32_to_bf16_rn(expf(sr[s] - mx) * inv);
++        pr[s] = dev_st<A>(expf(sr[s] - mx) * inv);
+     }
+ }
+ 
+-__global__ void k_transpose_bh_to_th_bf16(const uint16_t* __restrict__ in,
+-                                          uint16_t* __restrict__ out,
++template <class A>
++__global__ void k_transpose_bh_to_th_bf16(const A* __restrict__ in,
++                                          A* __restrict__ out,
+                                           int T, int n_head, int head_dim) {
+     const int H = n_head * head_dim;
+     const size_t total = static_cast<size_t>(T) * static_cast<size_t>(H);
+@@ -1020,8 +1052,9 @@ __global__ void k_transpose_bh_to_th_bf16(const uint16_t* __restrict__ in,
+     out[idx] = in[src];
+ }
+ 
++template <class A>
+ __global__ void k_add_bias_residual_f32(float* __restrict__ x,
+-                                        const uint16_t* __restrict__ branch_bf16,
++                                        const A* __restrict__ branch_bf16,
+                                         const float* __restrict__ bias,
+                                         int T, int H) {
+     const size_t total = static_cast<size_t>(T) * static_cast<size_t>(H);
+@@ -1029,10 +1062,11 @@ __global__ void k_add_bias_residual_f32(float* __restrict__ x,
+                        static_cast<size_t>(threadIdx.x);
+     if (idx >= total) return;
+     const int col = static_cast<int>(idx % static_cast<size_t>(H));
+-    x[idx] += dev_bf16_to_f32(branch_bf16[idx]) + (bias ? bias[col] : 0.0f);
++    x[idx] += dev_ld(branch_bf16[idx]) + (bias ? bias[col] : 0.0f);
+ }
+ 
+-__global__ void k_add_bias_gelu_bf16(uint16_t* __restrict__ buf,
++template <class A>
++__global__ void k_add_bias_gelu_bf16(A* __restrict__ buf,
+                                      const float* __restrict__ bias,
+                                      int T, int N) {
+     const size_t total = static_cast<size_t>(T) * static_cast<size_t>(N);
+@@ -1040,20 +1074,22 @@ __global__ void k_add_bias_gelu_bf16(uint16_t* __restrict__ buf,
+                        static_cast<size_t>(threadIdx.x);
+     if (idx >= total) return;
+     const int col = static_cast<int>(idx % static_cast<size_t>(N));
+-    const float val = dev_bf16_to_f32(buf[idx]) + (bias ? bias[col] : 0.0f);
+-    buf[idx] = dev_f32_to_bf16_rn(dev_gelu_f32(val));
++    const float val = dev_ld(buf[idx]) + (bias ? bias[col] : 0.0f);
++    buf[idx] = dev_st<A>(dev_gelu_f32(val));
+ }
+ 
+-__global__ void k_gelu_bf16(uint16_t* __restrict__ buf, size_t total) {
++template <class A>
++__global__ void k_gelu_bf16(A* __restrict__ buf, size_t total) {
+     const size_t idx = static_cast<size_t>(blockIdx.x) * static_cast<size_t>(blockDim.x) +
+                        static_cast<size_t>(threadIdx.x);
+     if (idx >= total) return;
+-    buf[idx] = dev_f32_to_bf16_rn(dev_gelu_f32(dev_bf16_to_f32(buf[idx])));
++    buf[idx] = dev_st<A>(dev_gelu_f32(dev_ld(buf[idx])));
+ }
+ 
+ // 2x2 (MxM) pixel-shuffle downsample: channel-outer out[c*(M*M)+s]
++template <class A>
+ __global__ void k_pixel_shuffle_f32_to_bf16(const float* __restrict__ x,
+-                                            uint16_t* __restrict__ out_bf16,
++                                            A* __restrict__ out_bf16,
+                                             float* __restrict__ out_f32,
+                                             int grid_w, int grid_h, int H, int M) {
+     const int nx = grid_w / M;
+@@ -1078,7 +1114,7 @@ __global__ void k_pixel_shuffle_f32_to_bf16(const float* __restrict__ x,
+                         static_cast<size_t>(mx * M + dx)) * static_cast<size_t>(H) +
+                        static_cast<size_t>(c);
+     const float val = x[src];
+-    out_bf16[idx] = dev_f32_to_bf16_rn(val);
++    out_bf16[idx] = dev_st<A>(val);
+     if (out_f32) out_f32[idx] = val;
+ }
+ 
+@@ -1088,10 +1124,11 @@ inline unsigned grid_for(size_t n, int block = 256) {
+ 
+ // Computes Y[T, N] = X[T, K] * W[N, K]^T in row-major order via column-major cuBLAS:
+ // Y_cm[N, T] = W_cm[K, N]^T * X_cm[K, T].
+-// Caller must verify compute capability >= 8.0 for CUDA_R_16BF Tensor Core support.
+-bool gemm_bf16_nt(cublasHandle_t blas,
+-                  const uint16_t* d_x,
+-                  const uint16_t* d_w,
++// A = A (BF16) needs compute capability >= 8.0.
++template <class A>
++bool gemm_nt(cublasHandle_t blas,
++                  const A* d_x,
++                  const A* d_w,
+                   void* d_y, cudaDataType_t y_type,
+                   int T, int N, int K,
+                   const char* label, std::string& err) {
+@@ -1102,8 +1139,8 @@ bool gemm_bf16_nt(cublasHandle_t blas,
+         CUBLAS_OP_T, CUBLAS_OP_N,
+         N, T, K,
+         &one,
+-        d_w, CUDA_R_16BF, K,
+-        d_x, CUDA_R_16BF, K,
++        d_w, kBlasType<A>, K,
++        d_x, kBlasType<A>, K,
+         &zero,
+         d_y, y_type, N,
+         CUBLAS_COMPUTE_32F,
+@@ -1165,7 +1202,12 @@ struct CudaVisionState {
+     CublasHandle blas;
+     CudaStream compute_stream;
+     DeviceBuf<float> d_pre_w, d_pre_b, d_post_w, d_post_b, d_vecs;
+-    DeviceBuf<uint16_t> d_all_layers, d_mm0, d_mm1, d_mm2;
++    template <class A> struct Weights { DeviceBuf<A> layers, mm0, mm1, mm2; };
++    Weights<uint16_t> bf16;
++    Weights<float> fp32;
++    template <class A> Weights<A>& weights() {
++        if constexpr (std::is_same_v<A, float>) return fp32; else return bf16;
++    }
+ 
+     ~CudaVisionState() {
+         int prev_dev = -1;
+@@ -1176,10 +1218,8 @@ struct CudaVisionState {
+         if (compute_stream.s) {
+             (void)cudaStreamSynchronize(compute_stream.s);
+         }
+-        d_mm2.reset();
+-        d_mm1.reset();
+-        d_mm0.reset();
+-        d_all_layers.reset();
++        bf16 = {};
++        fp32 = {};
+         d_vecs.reset();
+         d_post_b.reset();
+         d_post_w.reset();
+@@ -1249,18 +1289,19 @@ bool upload_vecs_buffer(const ModelView& model, DeviceBuf<float>& d_vecs,
+     return true;
+ }
+ 
+-bool upload_projector_bf16(const ModelView& model,
+-                           DeviceBuf<uint16_t>& d_mm0,
+-                           DeviceBuf<uint16_t>& d_mm1,
+-                           DeviceBuf<uint16_t>& d_mm2,
++template <class A>
++bool upload_projector(const ModelView& model,
++                           DeviceBuf<A>& d_mm0,
++                           DeviceBuf<A>& d_mm1,
++                           DeviceBuf<A>& d_mm2,
+                            std::string& err) {
+     const size_t mm0_elems = static_cast<size_t>(model.mm0.n_in) * static_cast<size_t>(model.mm0.n_out);
+     const size_t mm1_elems = static_cast<size_t>(model.mm1.n_in) * static_cast<size_t>(model.mm1.n_out);
+     const size_t mm2_elems = static_cast<size_t>(model.mm2.n_in) * static_cast<size_t>(model.mm2.n_out);
+-    std::vector<uint16_t> h_mm0(mm0_elems), h_mm1(mm1_elems), h_mm2(mm2_elems);
+-    if (!stage_tensor_bf16(model.mm0, h_mm0.data(), "mm.0.weight", err) ||
+-        !stage_tensor_bf16(model.mm1, h_mm1.data(), "mm.1.weight", err) ||
+-        !stage_tensor_bf16(model.mm2, h_mm2.data(), "mm.2.weight", err)) {
++    std::vector<A> h_mm0(mm0_elems), h_mm1(mm1_elems), h_mm2(mm2_elems);
++    if (!stage_tensor(model.mm0, h_mm0.data(), "mm.0.weight", err) ||
++        !stage_tensor(model.mm1, h_mm1.data(), "mm.1.weight", err) ||
++        !stage_tensor(model.mm2, h_mm2.data(), "mm.2.weight", err)) {
+         return false;
+     }
+     if (!d_mm0.alloc(mm0_elems, "d_mm0", err) ||
+@@ -1268,18 +1309,19 @@ bool upload_projector_bf16(const ModelView& model,
+         !d_mm2.alloc(mm2_elems, "d_mm2", err)) {
+         return false;
+     }
+-    cudaError_t e = cudaMemcpy(d_mm0.ptr, h_mm0.data(), mm0_elems * sizeof(uint16_t),
++    cudaError_t e = cudaMemcpy(d_mm0.ptr, h_mm0.data(), mm0_elems * sizeof(A),
+                                cudaMemcpyHostToDevice);
+     if (e != cudaSuccess) { err = cuda_err_str("mm0 H2D", e); return false; }
+-    e = cudaMemcpy(d_mm1.ptr, h_mm1.data(), mm1_elems * sizeof(uint16_t),
++    e = cudaMemcpy(d_mm1.ptr, h_mm1.data(), mm1_elems * sizeof(A),
+                    cudaMemcpyHostToDevice);
+     if (e != cudaSuccess) { err = cuda_err_str("mm1 H2D", e); return false; }
+-    e = cudaMemcpy(d_mm2.ptr, h_mm2.data(), mm2_elems * sizeof(uint16_t),
++    e = cudaMemcpy(d_mm2.ptr, h_mm2.data(), mm2_elems * sizeof(A),
+                    cudaMemcpyHostToDevice);
+     if (e != cudaSuccess) { err = cuda_err_str("mm2 H2D", e); return false; }
+     return true;
+ }
+ 
++template <class A>
+ bool ensure_resident_state(const ModelView& model, int cur_dev, const LayerOffsets& loff,
+                            size_t vec_stride, CudaVisionStatePtr& state, bool& did_upload,
+                            std::string& err) {
+@@ -1291,7 +1333,7 @@ bool ensure_resident_state(const ModelView& model, int cur_dev, const LayerOffse
+         state->H == H && state->I == I && state->L == L &&
+         state->mm0_in == model.mm0.n_in && state->mm0_out == model.mm0.n_out &&
+         state->mm1_out == model.mm1.n_out && state->proj_dim == model.proj_dim &&
+-        state->layer_elems == loff.total_elems && state->vec_stride == vec_stride) {
++        state->template weights<A>().layers.ptr && state->layer_elems == loff.total_elems && state->vec_stride == vec_stride) {
+         did_upload = false;
+         return true;
+     }
+@@ -1300,6 +1342,7 @@ bool ensure_resident_state(const ModelView& model, int cur_dev, const LayerOffse
+ 
+     const auto t_up0 = std::chrono::steady_clock::now();
+     CudaVisionStatePtr next(new CudaVisionState());
++    auto& nw = next->template weights<A>();
+     next->device = cur_dev;
+     next->H = H;
+     next->I = I;
+@@ -1327,22 +1370,22 @@ bool ensure_resident_state(const ModelView& model, int cur_dev, const LayerOffse
+         !upload_vecs_buffer(model, next->d_vecs, vec_stride, next->compute_stream.s, err)) {
+         return false;
+     }
+-    const size_t layer_bytes = loff.total_elems * sizeof(uint16_t);
+-    PinnedBuf<uint16_t> h_stage;
+-    if (!next->d_all_layers.alloc(static_cast<size_t>(L) * loff.total_elems, "d_all_layers", err) ||
++    const size_t layer_bytes = loff.total_elems * sizeof(A);
++    PinnedBuf<A> h_stage;
++    if (!nw.layers.alloc(static_cast<size_t>(L) * loff.total_elems, "d_all_layers", err) ||
+         !h_stage.alloc(loff.total_elems, "h_stage_res", err)) {
+         return false;
+     }
+     for (int l = 0; l < L; ++l) {
+-        if (!stage_layer_bf16(model.layers[l], loff, h_stage.ptr, err)) return false;
++        if (!stage_layer(model.layers[l], loff, h_stage.ptr, err)) return false;
+         const cudaError_t e = cudaMemcpyAsync(
+-            next->d_all_layers.ptr + static_cast<size_t>(l) * loff.total_elems,
++            nw.layers.ptr + static_cast<size_t>(l) * loff.total_elems,
+             h_stage.ptr, layer_bytes, cudaMemcpyHostToDevice, next->compute_stream.s);
+         if (e != cudaSuccess) { err = cuda_err_str("resident layer H2D", e); return false; }
+         const cudaError_t se = cudaStreamSynchronize(next->compute_stream.s);
+         if (se != cudaSuccess) { err = cuda_err_str("resident layer sync", se); return false; }
+     }
+-    if (!upload_projector_bf16(model, next->d_mm0, next->d_mm1, next->d_mm2, err)) {
++    if (!upload_projector(model, nw.mm0, nw.mm1, nw.mm2, err)) {
+         return false;
+     }
+     const cudaError_t se = cudaStreamSynchronize(next->compute_stream.s);
+@@ -1353,22 +1396,23 @@ bool ensure_resident_state(const ModelView& model, int cur_dev, const LayerOffse
+     next->resident_bytes =
+         (next->d_pre_w.count + next->d_pre_b.count + next->d_post_w.count + next->d_post_b.count +
+          next->d_vecs.count) * sizeof(float) +
+-        (next->d_all_layers.count + next->d_mm0.count + next->d_mm1.count + next->d_mm2.count) * sizeof(uint16_t);
++        (nw.layers.count + nw.mm0.count + nw.mm1.count + nw.mm2.count) * sizeof(A);
+     next->ready = true;
+     state = std::move(next);
+     did_upload = true;
+     const double up_ms = std::chrono::duration<double, std::milli>(
+         std::chrono::steady_clock::now() - t_up0).count();
+     std::fprintf(stderr,
+-                 "[glimmer] vision_gpu (resident): uploaded %d BF16 layers + projector in %.2f ms "
++                 "[glimmer] vision_gpu (resident): uploaded %d %s layers + projector in %.2f ms "
+                  "(holding %.1f MiB persistent VRAM until unload/mode-change)\n",
+-                 L, up_ms, static_cast<double>(state->resident_bytes) / (1024.0 * 1024.0));
++                 L, std::is_same_v<A, float> ? "FP32" : "BF16", up_ms, static_cast<double>(state->resident_bytes) / (1024.0 * 1024.0));
+     return true;
+ }
+ 
+ } // namespace
+ 
+-bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32, int grid_w, int grid_h,
++template <class A>
++static bool encode_as(const ModelView& model, const float* patch_plus_pos_f32, int grid_w, int grid_h,
+                         VisionGpuMode mode, bool capture_trace,
+                         CudaVisionStatePtr& state, GpuResult& out, std::string& err) {
+     if (mode == VisionGpuMode::Off) {
+@@ -1431,19 +1475,11 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     {
+         const cudaError_t e = cudaGetDevice(&cur_dev);
+         if (e != cudaSuccess) { err = cuda_err_str("cudaGetDevice", e); return false; }
+-        int cc_major = 0;
+-        const cudaError_t ae = cudaDeviceGetAttribute(&cc_major, cudaDevAttrComputeCapabilityMajor, cur_dev);
+-        if (ae != cudaSuccess) { err = cuda_err_str("cudaDeviceGetAttribute", ae); return false; }
+-        if (cc_major < 8) {
+-            err = "glimmer_vision_cuda: GLIMMER_VISION_GPU_FAST requires compute capability >= 8.0 "
+-                  "(BF16 cuBLAS Tensor Core support; got sm_" + std::to_string(cc_major) + "x)";
+-            return false;
+-        }
+     }
+ 
+     const auto t_start = std::chrono::steady_clock::now();
+     const LayerOffsets loff = compute_layer_offsets(H, I);
+-    const size_t layer_bytes = loff.total_elems * sizeof(uint16_t);
++    const size_t layer_bytes = loff.total_elems * sizeof(A);
+     const size_t vec_stride = static_cast<size_t>(H) * 9u + static_cast<size_t>(I);
+ 
+     // Mode switch from Resident -> Stream2Slot immediately releases persistent VRAM.
+@@ -1456,7 +1492,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     CudaStream local_compute_stream;
+     CudaStream copy_stream;
+     DeviceBuf<float> local_pre_w, local_pre_b, local_post_w, local_post_b, local_vecs;
+-    DeviceBuf<uint16_t> local_mm0, local_mm1, local_mm2;
++    DeviceBuf<A> local_mm0, local_mm1, local_mm2;
+ 
+     cublasHandle_t blas_h = nullptr;
+     cudaStream_t compute_s = nullptr;
+@@ -1465,12 +1501,12 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     const float* post_w_ptr = nullptr;
+     const float* post_b_ptr = nullptr;
+     const float* vecs_ptr = nullptr;
+-    const uint16_t* mm0_ptr = nullptr;
+-    const uint16_t* mm1_ptr = nullptr;
+-    const uint16_t* mm2_ptr = nullptr;
++    const A* mm0_ptr = nullptr;
++    const A* mm1_ptr = nullptr;
++    const A* mm2_ptr = nullptr;
+ 
+     if (resident) {
+-        if (!ensure_resident_state(model, cur_dev, loff, vec_stride, state, resident_did_upload, err)) {
++        if (!ensure_resident_state<A>(model, cur_dev, loff, vec_stride, state, resident_did_upload, err)) {
+             return false;
+         }
+         blas_h = state->blas.h;
+@@ -1480,9 +1516,9 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+         post_w_ptr = state->d_post_w.ptr;
+         post_b_ptr = state->d_post_b.ptr;
+         vecs_ptr = state->d_vecs.ptr;
+-        mm0_ptr = state->d_mm0.ptr;
+-        mm1_ptr = state->d_mm1.ptr;
+-        mm2_ptr = state->d_mm2.ptr;
++        mm0_ptr = state->template weights<A>().mm0.ptr;
++        mm1_ptr = state->template weights<A>().mm1.ptr;
++        mm2_ptr = state->template weights<A>().mm2.ptr;
+     } else {
+         if (!local_blas.create(err) ||
+             !local_compute_stream.create("compute_stream", err) ||
+@@ -1515,12 +1551,12 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     const int q_chunk = std::min(T, 256);
+ 
+     DeviceBuf<float> d_x, d_s_chunk;
+-    DeviceBuf<uint16_t> d_norm, d_q, d_k, d_v, d_q_bh, d_k_bh, d_v_bh;
+-    DeviceBuf<uint16_t> d_attn_bh, d_attn_th, d_branch, d_ffn, d_p_chunk;
+-    DeviceBuf<uint16_t> d_merged_bf16, d_h0, d_h1;
++    DeviceBuf<A> d_norm, d_q, d_k, d_v, d_q_bh, d_k_bh, d_v_bh;
++    DeviceBuf<A> d_attn_bh, d_attn_th, d_branch, d_ffn, d_p_chunk;
++    DeviceBuf<A> d_merged_bf16, d_h0, d_h1;
+     DeviceBuf<float> d_merged_f32, d_proj;
+-    DeviceBuf<uint16_t> d_slot[2];
+-    PinnedBuf<uint16_t> h_stage[2];
++    DeviceBuf<A> d_slot[2];
++    PinnedBuf<A> h_stage[2];
+     CudaEvent copied_ev[2];
+     CudaEvent done_ev[2];
+     bool stage_in_flight[2] = {false, false};
+@@ -1556,7 +1592,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     }
+ 
+     // Pre-LN in place on d_x
+-    k_layer_norm_f32<<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
++    k_layer_norm_f32<A><<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
+         d_x.ptr, pre_w_ptr, pre_b_ptr, nullptr, d_x.ptr, H, model.eps);
+     {
+         const cudaError_t e = cudaGetLastError();
+@@ -1574,7 +1610,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+             !done_ev[1].create("done_ev1", err)) {
+             return false;
+         }
+-        if (!stage_layer_bf16(model.layers[0], loff, h_stage[0].ptr, err)) return false;
++        if (!stage_layer<A>(model.layers[0], loff, h_stage[0].ptr, err)) return false;
+         cudaError_t e = cudaMemcpyAsync(d_slot[0].ptr, h_stage[0].ptr, layer_bytes,
+                                         cudaMemcpyHostToDevice, copy_stream.s);
+         if (e != cudaSuccess) { err = cuda_err_str("layer0 H2D", e); return false; }
+@@ -1592,10 +1628,10 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+                                     static_cast<size_t>(qtr_d);
+ 
+     for (int l = 0; l < L; ++l) {
+-        const uint16_t* lw_base = nullptr;
++        const A* lw_base = nullptr;
+         const int cur = l & 1;
+         if (resident) {
+-            lw_base = state->d_all_layers.ptr + static_cast<size_t>(l) * loff.total_elems;
++            lw_base = state->template weights<A>().layers.ptr + static_cast<size_t>(l) * loff.total_elems;
+         } else {
+             const int nxt = cur ^ 1;
+             if (l + 1 < L) {
+@@ -1603,7 +1639,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+                     const cudaError_t e = cudaEventSynchronize(copied_ev[nxt].ev);
+                     if (e != cudaSuccess) { err = cuda_err_str("wait h_stage", e); return false; }
+                 }
+-                if (!stage_layer_bf16(model.layers[l + 1], loff, h_stage[nxt].ptr, err)) {
++                if (!stage_layer<A>(model.layers[l + 1], loff, h_stage[nxt].ptr, err)) {
+                     return false;
+                 }
+                 if (slot_used[nxt]) {
+@@ -1634,20 +1670,20 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+         const float* d_up_b = lv_vec + 8 * H;
+         const float* d_down_b = lv_vec + 8 * H + I;
+ 
+-        k_layer_norm_f32<<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
++        k_layer_norm_f32<A><<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
+             d_x.ptr, d_ln1_w, d_ln1_b, d_norm.ptr, nullptr, H, model.eps);
+ 
+-        if (!gemm_bf16_nt(blas_h, d_norm.ptr, lw_base + loff.q, d_q.ptr, CUDA_R_16BF, T, H, H, "q_proj", err) ||
+-            !gemm_bf16_nt(blas_h, d_norm.ptr, lw_base + loff.k, d_k.ptr, CUDA_R_16BF, T, H, H, "k_proj", err) ||
+-            !gemm_bf16_nt(blas_h, d_norm.ptr, lw_base + loff.v, d_v.ptr, CUDA_R_16BF, T, H, H, "v_proj", err)) {
++        if (!gemm_nt<A>(blas_h, d_norm.ptr, lw_base + loff.q, d_q.ptr, kBlasType<A>, T, H, H, "q_proj", err) ||
++            !gemm_nt<A>(blas_h, d_norm.ptr, lw_base + loff.k, d_k.ptr, kBlasType<A>, T, H, H, "k_proj", err) ||
++            !gemm_nt<A>(blas_h, d_norm.ptr, lw_base + loff.v, d_v.ptr, kBlasType<A>, T, H, H, "v_proj", err)) {
+             return false;
+         }
+ 
+-        k_bias_rope2d_transpose_bf16<<<grid_for(total_rope_pairs), 256, 0, compute_s>>>(
++        k_bias_rope2d_transpose_bf16<A><<<grid_for(total_rope_pairs), 256, 0, compute_s>>>(
+             d_q.ptr, d_q_b, d_q_bh.ptr, T, grid_w, n_head, head_dim);
+-        k_bias_rope2d_transpose_bf16<<<grid_for(total_rope_pairs), 256, 0, compute_s>>>(
++        k_bias_rope2d_transpose_bf16<A><<<grid_for(total_rope_pairs), 256, 0, compute_s>>>(
+             d_k.ptr, d_k_b, d_k_bh.ptr, T, grid_w, n_head, head_dim);
+-        k_bias_transpose_bf16<<<grid_for(th_elems), 256, 0, compute_s>>>(
++        k_bias_transpose_bf16<A><<<grid_for(th_elems), 256, 0, compute_s>>>(
+             d_v.ptr, d_v_b, d_v_bh.ptr, T, n_head, head_dim);
+ 
+         const long long stride_qkv = static_cast<long long>(T) * static_cast<long long>(head_dim);
+@@ -1659,9 +1695,9 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+                 CUBLAS_OP_T, CUBLAS_OP_N,
+                 T, qt, head_dim,
+                 &attn_scale,
+-                d_k_bh.ptr, CUDA_R_16BF, head_dim, stride_qkv,
++                d_k_bh.ptr, kBlasType<A>, head_dim, stride_qkv,
+                 d_q_bh.ptr + static_cast<size_t>(qb) * static_cast<size_t>(head_dim),
+-                CUDA_R_16BF, head_dim, stride_qkv,
++                kBlasType<A>, head_dim, stride_qkv,
+                 &zero,
+                 d_s_chunk.ptr, CUDA_R_32F, T, stride_s,
+                 n_head,
+@@ -1671,18 +1707,18 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+                 err = cublas_err_str("attn_qk", st);
+                 return false;
+             }
+-            k_softmax_f32_to_bf16<<<static_cast<unsigned>(n_head * qt), 256, 0, compute_s>>>(
++            k_softmax_f32_to_bf16<A><<<static_cast<unsigned>(n_head * qt), 256, 0, compute_s>>>(
+                 d_s_chunk.ptr, d_p_chunk.ptr, T);
+             st = cublasGemmStridedBatchedEx(
+                 blas_h,
+                 CUBLAS_OP_N, CUBLAS_OP_N,
+                 head_dim, qt, T,
+                 &one,
+-                d_v_bh.ptr, CUDA_R_16BF, head_dim, stride_qkv,
+-                d_p_chunk.ptr, CUDA_R_16BF, T, stride_s,
++                d_v_bh.ptr, kBlasType<A>, head_dim, stride_qkv,
++                d_p_chunk.ptr, kBlasType<A>, T, stride_s,
+                 &zero,
+                 d_attn_bh.ptr + static_cast<size_t>(qb) * static_cast<size_t>(head_dim),
+-                CUDA_R_16BF, head_dim, stride_qkv,
++                kBlasType<A>, head_dim, stride_qkv,
+                 n_head,
+                 CUBLAS_COMPUTE_32F,
+                 CUBLAS_GEMM_DEFAULT);
+@@ -1692,28 +1728,28 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+             }
+         }
+ 
+-        k_transpose_bh_to_th_bf16<<<grid_for(th_elems), 256, 0, compute_s>>>(
++        k_transpose_bh_to_th_bf16<A><<<grid_for(th_elems), 256, 0, compute_s>>>(
+             d_attn_bh.ptr, d_attn_th.ptr, T, n_head, head_dim);
+-        if (!gemm_bf16_nt(blas_h, d_attn_th.ptr, lw_base + loff.out, d_branch.ptr, CUDA_R_16BF,
++        if (!gemm_nt<A>(blas_h, d_attn_th.ptr, lw_base + loff.out, d_branch.ptr, kBlasType<A>,
+                           T, H, H, "out_proj", err)) {
+             return false;
+         }
+-        k_add_bias_residual_f32<<<grid_for(th_elems), 256, 0, compute_s>>>(
++        k_add_bias_residual_f32<A><<<grid_for(th_elems), 256, 0, compute_s>>>(
+             d_x.ptr, d_branch.ptr, d_out_b, T, H);
+ 
+-        k_layer_norm_f32<<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
++        k_layer_norm_f32<A><<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
+             d_x.ptr, d_ln2_w, d_ln2_b, d_norm.ptr, nullptr, H, model.eps);
+-        if (!gemm_bf16_nt(blas_h, d_norm.ptr, lw_base + loff.up, d_ffn.ptr, CUDA_R_16BF,
++        if (!gemm_nt<A>(blas_h, d_norm.ptr, lw_base + loff.up, d_ffn.ptr, kBlasType<A>,
+                           T, I, H, "ffn_up", err)) {
+             return false;
+         }
+-        k_add_bias_gelu_bf16<<<grid_for(ti_elems), 256, 0, compute_s>>>(
++        k_add_bias_gelu_bf16<A><<<grid_for(ti_elems), 256, 0, compute_s>>>(
+             d_ffn.ptr, d_up_b, T, I);
+-        if (!gemm_bf16_nt(blas_h, d_ffn.ptr, lw_base + loff.down, d_branch.ptr, CUDA_R_16BF,
++        if (!gemm_nt<A>(blas_h, d_ffn.ptr, lw_base + loff.down, d_branch.ptr, kBlasType<A>,
+                           T, H, I, "ffn_down", err)) {
+             return false;
+         }
+-        k_add_bias_residual_f32<<<grid_for(th_elems), 256, 0, compute_s>>>(
++        k_add_bias_residual_f32<A><<<grid_for(th_elems), 256, 0, compute_s>>>(
+             d_x.ptr, d_branch.ptr, d_down_b, T, H);
+ 
+         if (!resident) {
+@@ -1733,7 +1769,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     }
+ 
+     // Post-LN in place on d_x
+-    k_layer_norm_f32<<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
++    k_layer_norm_f32<A><<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
+         d_x.ptr, post_w_ptr, post_b_ptr, nullptr, d_x.ptr, H, model.eps);
+     if (capture_trace && !download_f32(out.final_out, d_x.ptr, th_elems, compute_s, "trace_final", err)) {
+         return false;
+@@ -1743,7 +1779,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     const size_t merged_elems = static_cast<size_t>(n_tok) * static_cast<size_t>(merged_dim);
+     if (!d_merged_bf16.alloc(merged_elems, "d_merged_bf16", err)) return false;
+     if (capture_trace && !d_merged_f32.alloc(merged_elems, "d_merged_f32", err)) return false;
+-    k_pixel_shuffle_f32_to_bf16<<<grid_for(merged_elems), 256, 0, compute_s>>>(
++    k_pixel_shuffle_f32_to_bf16<A><<<grid_for(merged_elems), 256, 0, compute_s>>>(
+         d_x.ptr, d_merged_bf16.ptr, capture_trace ? d_merged_f32.ptr : nullptr, grid_w, grid_h, H, M);
+     if (capture_trace && !download_f32(out.merged_out, d_merged_f32.ptr, merged_elems, compute_s, "trace_merged", err)) {
+         return false;
+@@ -1754,7 +1790,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     const size_t h1_elems = static_cast<size_t>(n_tok) * static_cast<size_t>(model.mm1.n_out);
+     const size_t proj_elems = static_cast<size_t>(n_tok) * static_cast<size_t>(model.proj_dim);
+     if (!resident) {
+-        if (!upload_projector_bf16(model, local_mm0, local_mm1, local_mm2, err)) {
++        if (!upload_projector<A>(model, local_mm0, local_mm1, local_mm2, err)) {
+             return false;
+         }
+         mm0_ptr = local_mm0.ptr;
+@@ -1766,17 +1802,17 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+         !d_proj.alloc(proj_elems, "d_proj", err)) {
+         return false;
+     }
+-    if (!gemm_bf16_nt(blas_h, d_merged_bf16.ptr, mm0_ptr, d_h0.ptr, CUDA_R_16BF,
++    if (!gemm_nt<A>(blas_h, d_merged_bf16.ptr, mm0_ptr, d_h0.ptr, kBlasType<A>,
+                       n_tok, model.mm0.n_out, model.mm0.n_in, "mm0", err)) {
+         return false;
+     }
+-    k_gelu_bf16<<<grid_for(h0_elems), 256, 0, compute_s>>>(d_h0.ptr, h0_elems);
+-    if (!gemm_bf16_nt(blas_h, d_h0.ptr, mm1_ptr, d_h1.ptr, CUDA_R_16BF,
++    k_gelu_bf16<A><<<grid_for(h0_elems), 256, 0, compute_s>>>(d_h0.ptr, h0_elems);
++    if (!gemm_nt<A>(blas_h, d_h0.ptr, mm1_ptr, d_h1.ptr, kBlasType<A>,
+                       n_tok, model.mm1.n_out, model.mm1.n_in, "mm1", err)) {
+         return false;
+     }
+-    k_gelu_bf16<<<grid_for(h1_elems), 256, 0, compute_s>>>(d_h1.ptr, h1_elems);
+-    if (!gemm_bf16_nt(blas_h, d_h1.ptr, mm2_ptr, d_proj.ptr, CUDA_R_32F,
++    k_gelu_bf16<A><<<grid_for(h1_elems), 256, 0, compute_s>>>(d_h1.ptr, h1_elems);
++    if (!gemm_nt<A>(blas_h, d_h1.ptr, mm2_ptr, d_proj.ptr, CUDA_R_32F,
+                       n_tok, model.mm2.n_out, model.mm2.n_in, "mm2", err)) {
+         return false;
+     }
+@@ -1813,4 +1849,30 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+     return true;
+ }
+ 
++// Card for the picture encoder: GLIMMER_VISION_DEVICE = index among the visible cards; unset or not present = the current card.
++struct VisionDeviceScope {
++    int prev = -1;
++    VisionDeviceScope() {
++        const char* e = std::getenv("GLIMMER_VISION_DEVICE");
++        const int d = e && *e ? std::atoi(e) : -1;
++        int n = 0, cur = 0;
++        if (d >= 0 && cudaGetDeviceCount(&n) == cudaSuccess && d < n && cudaGetDevice(&cur) == cudaSuccess && cur != d &&
++            cudaSetDevice(d) == cudaSuccess) prev = cur;
++    }
++    ~VisionDeviceScope() { if (prev >= 0) (void)cudaSetDevice(prev); }
++};
++
++bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32, int grid_w, int grid_h,
++                        VisionGpuMode mode, bool capture_trace,
++                        CudaVisionStatePtr& state, GpuResult& out, std::string& err) {
++    const VisionDeviceScope on_vision_device;
++    int dev = 0, major = 0;
++    if (cudaGetDevice(&dev) != cudaSuccess || cudaDeviceGetAttribute(&major, cudaDevAttrComputeCapabilityMajor, dev) != cudaSuccess) {
++        err = "glimmer_vision_cuda: no CUDA card";
++        return false;
++    }
++    return major >= 8 ? encode_as<uint16_t>(model, patch_plus_pos_f32, grid_w, grid_h, mode, capture_trace, state, out, err)
++                      : encode_as<float>(model, patch_plus_pos_f32, grid_w, grid_h, mode, capture_trace, state, out, err);
++}
++
+ } // namespace strata::glimmer::vision_detail
+diff --git a/engine/src/glimmer/glimmer_volta_attn.cuh b/engine/src/glimmer/glimmer_volta_attn.cuh
+new file mode 100644
+index 0000000..40b3117
+--- /dev/null
++++ b/engine/src/glimmer/glimmer_volta_attn.cuh
+@@ -0,0 +1,460 @@
++#pragma once
++// Attention on Volta (sm_70) on the card's FP16 tensor cores: the positions being written (1..16 per round) and prompt chunks.
++//
++// The FP32 kernels this replaces spend ~20 scalar instructions per (position, head, earlier position); at 100,000 earlier positions
++// that is 11 ms per global layer and round on a V100, three times the time of all the weights. Here both products of attention go
++// through HMMA: scores S = Q * K^T (16 heads x 16 earlier positions x 128 dims) and outputs O = P * V.
++//
++// One thread block = one key/value head x one part of the earlier positions x 16 positions (all of a round; a prompt chunk is cut
++// into groups of 16), so the keys and values of a tile are read from memory and unpacked once for the 16 positions. 8 warps, each two positions: a key or value operand read
++// from shared memory then serves two multiplies (shared-memory reads are what bounds this kernel), and the four score sums a warp
++// keeps (2 positions x 2 key blocks) do not wait on each other. 256 threads with up to 255 registers: one thread block per SM.
++// Operands are kept in shared memory in the order HMMA reads them, 32 bytes per lane and operand:
++//   scores   A = Q   (16 heads x 16 dims)       B = K^T (16 dims x 16 keys, a lane = one key, as the cache stores it)
++//   outputs  A = V^T (16 dims x 16 keys)        B = P^T (16 keys x 16 heads, a lane = one head)
++// and placed so that a 16-byte read of a warp has no bank conflict (eight neighbouring lanes read eight different 16-byte
++// columns of the 128-byte bank row, or the same address): with the plain layouts the reads took 2 to 4 times as long and were
++// most of the kernel's time. The first and second 8 values of the A operands are stored apart, indexed by lane % 4 + 4*L2 + 8*L4;
++// the keys of position j are rotated by 32 * (j % 4) values.
++// Register layout of a 16x16 operand on sm_70 (column-major matrix_a / matrix_b, measured; see glimmer_volta_tc.cu):
++//   matrix_a    lane L, element e:  row 8*L2 + 4*L4 + e % 4,  column L % 4 + 4 * (e / 4)        (lanes L and L ^ 8 hold the same)
++//   matrix_b    lane L holds column L0 + 2*L1 + 4*L4 + 8*L3, element e = row e                  (lanes L and L ^ 4 hold the same)
++//   accumulator lane L, slot e:     row L0 + 8*L2 + 4*L4 + 2*e1,  column 2*L1 + 8*L3 + e0 + 4*e2
++// Outputs are the partial sums of the split kernels (part_o, part_m, part_l), which kernels::launch_gqa_split_reduce joins; a prompt
++// chunk long enough to fill the card with one thread block per 16 positions is not split and its results are written directly.
++
++#include <cuda_fp16.h>
++#include <cuda_runtime.h>
++#include <mma.h>
++#include <algorithm>
++#include <cstdint>
++#include "glimmer_kernels.cuh"
++
++namespace strata::glimmer::volta_attn {
++
++inline constexpr int kFmtFp16 = 0;   // the values of kernels::KvCacheFmt
++inline constexpr int kFmtQ4_1 = 4;
++inline constexpr int kRows = 16;     // positions per thread block
++inline constexpr int kWarps = 8;     // each takes two of them
++inline constexpr int kTile = 32;     // earlier positions staged at a time
++inline constexpr int kHeads = 16;    // query heads per key/value head
++inline constexpr int kDim = 128;
++inline constexpr int kSplits = 40;   // parts per key/value head: 2 heads x 40 = one thread block on each of the 80 SMs
++
++inline bool available(int sm_major, int sm_minor) noexcept { return sm_major == 7 && sm_minor == 0; }
++inline bool supports_kv_fmt(int fmt) noexcept { return fmt == kFmtFp16 || fmt == kFmtQ4_1; }
++
++#ifndef VA_ABL
++#define VA_ABL 0   // timing experiments: 1 = stage only the first tile, 2 = no exp, 4 = no score multiply, 8 = no output multiply,
++                   // 16 = stop after the queries, 32 = no tiles, 64 = no output copy, 128 = no queries
++#endif
++
++namespace detail {
++
++using FragA = nvcuda::wmma::fragment<nvcuda::wmma::matrix_a, 16, 16, 16, half, nvcuda::wmma::col_major>;
++using FragB = nvcuda::wmma::fragment<nvcuda::wmma::matrix_b, 16, 16, 16, half, nvcuda::wmma::col_major>;
++using FragC = nvcuda::wmma::fragment<nvcuda::wmma::accumulator, 16, 16, 16, float>;
++
++struct alignas(16) Smem {
++    __half q[kRows][8][2][16][8];  // [position][16-dim block][e / 8][index][e % 8]: head 4*dq + e % 4, dim c0 + 4 * (e / 4)
++    __half k[kTile][kDim];         // position j of the tile, its 128 values rotated by 32 * (j % 4)
++    __half v[8][2][2][16][8];      // [16-dim block][16-key block][e / 8][index][e % 8]: dim 4*dq + e % 4, key c0 + 4 * (e / 4)
++                                   // index = c0 + 4 * (dq / 2) + 8 * (dq % 2) = lane % 4 + 4*L2 + 8*L4
++    __half p[kRows][kHeads][16];   // weights of one 16-key block, scaled by 2^15
++    float cor[kRows][kHeads];      // factor for the running sums of a head whose largest score grew
++};
++static_assert(sizeof(Smem) <= 96 * 1024, "one thread block per SM");
++static_assert(2 * sizeof(Smem::q[0]) == kHeads * kDim * sizeof(float), "a warp's two query slots hold one position's outputs at the end");
++
++__device__ __forceinline__ int a_idx(int lane) { return (lane & 3) | (lane & 4) | (((lane >> 4) & 1) << 3); }
++__device__ __forceinline__ int a_idx(int c0, int dq) { return c0 | ((dq >> 1) << 2) | ((dq & 1) << 3); }
++__device__ __forceinline__ int b_col(int lane) { return (lane & 3) | ((lane >> 2) & 4) | (lane & 8); }
++
++template <class F>
++__device__ __forceinline__ void ld_frag(F& f, const __half* plo, const __half* phi) {
++    const uint4 lo = *reinterpret_cast<const uint4*>(plo), hi = *reinterpret_cast<const uint4*>(phi);
++    uint32_t* w = reinterpret_cast<uint32_t*>(&f);
++    w[0] = lo.x; w[1] = lo.y; w[2] = lo.z; w[3] = lo.w;
++    w[4] = hi.x; w[5] = hi.y; w[6] = hi.z; w[7] = hi.w;
++}
++
++template <class A, class B>
++__device__ __forceinline__ void mma(FragC& c, const A& a, const B& b, int tag, int abl) {
++    if (!(VA_ABL & abl)) nvcuda::wmma::mma_sync(c, a, b, c);
++    else c.x[tag & 7] += static_cast<float>(reinterpret_cast<const uint32_t*>(&a)[tag & 7] ^ reinterpret_cast<const uint32_t*>(&b)[7 - (tag & 7)]) * 1e-12f;
++}
++
++__device__ __forceinline__ uint32_t h2(float a, float b) {
++    const __half2 h = __floats2half2_rn(a, b);
++    return *reinterpret_cast<const uint32_t*>(&h);
++}
++
++__device__ __forceinline__ int ring_slot(int abs_pos, int cap, int mask) {
++    if (cap <= 0) return abs_pos;
++    if (mask > 0) return abs_pos & mask;
++    return static_cast<int>(static_cast<uint32_t>(abs_pos) % static_cast<uint32_t>(cap));
++}
++
++// 4-bit cache: the two units of a thread (8 of the 32 values of a block: its scale/offset word and one word of codes) for one tile.
++// Issued before a tile's multiplies and used after them, so that the wait for memory is spent multiplying.
++__device__ __forceinline__ void fetch_q4(uint32_t (&pre)[8], const void* cache_k, const void* cache_v, int tid, int tile, int sp_end, int min_p0,
++                                         int kv_cap, int kv_mask, int n_kv, int kvh) {
++#pragma unroll
++    for (int i = 0; i < 2; ++i) {
++        const int u = tid + 256 * i, j = u >> 4, b = (u >> 2) & 3, wq = u & 3;
++        if (tile + j < sp_end) {
++            const size_t slot = static_cast<size_t>(ring_slot(min_p0 + tile + j, kv_cap, kv_mask));
++            const size_t off = slot * static_cast<size_t>(n_kv * 80) + static_cast<size_t>(kvh * 4 + b) * 20;
++            const uint32_t* kb = reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(cache_k) + off);
++            const uint32_t* vb = reinterpret_cast<const uint32_t*>(static_cast<const uint8_t*>(cache_v) + off);
++            pre[4 * i] = __ldg(kb);
++            pre[4 * i + 1] = __ldg(kb + 1 + wq);
++            pre[4 * i + 2] = __ldg(vb);
++            pre[4 * i + 3] = __ldg(vb + 1 + wq);
++        }
++    }
++}
++
++template <int FMT>
++__global__ void __launch_bounds__(kWarps * 32, 1) k_attn(
++    const float* __restrict__ q, const void* __restrict__ cache_k, const void* __restrict__ cache_v,
++    float* __restrict__ part_o, float* __restrict__ part_m, float* __restrict__ part_l, float* __restrict__ out,
++    const int* __restrict__ d_pos, int T, int n_head, int n_kv, int sw_win, int kv_cap, bool causal, float scale,
++    int num_splits, int sp_stride) {
++    // out != nullptr: one part (num_splits == 1), the finished outputs go to out and the part_* arrays are not used
++    extern __shared__ __align__(16) unsigned char smem_raw[];
++    Smem& sm = *reinterpret_cast<Smem*>(smem_raw);
++
++    const int tid = static_cast<int>(threadIdx.x), warp = tid >> 5, lane = tid & 31;
++    const int rbase = kRows * static_cast<int>(blockIdx.y), lr = 2 * warp, r0 = rbase + lr;   // this warp: positions r0 and r0 + 1
++    const int kvh = static_cast<int>(blockIdx.x), sp = static_cast<int>(blockIdx.z);
++    const int pos0 = *d_pos;
++    const int min_end_p = causal ? pos0 + rbase + 1 : pos0;
++    const int max_end_p = causal ? pos0 + min(rbase + kRows, T) : pos0;
++    const int min_p0 = (sw_win > 0 && min_end_p > sw_win) ? min_end_p - sw_win : 0;
++    const int n_pos = max(0, max_end_p - min_p0);
++    const int chunk = max(kTile, (n_pos + num_splits - 1) / num_splits);   // a short conversation uses the first parts only
++    const int sp_start = sp * chunk, sp_end = min(sp_start + chunk, n_pos);
++    const int kv_mask = (kv_cap > 0 && (kv_cap & (kv_cap - 1)) == 0) ? kv_cap - 1 : 0;
++
++    const bool act[2] = {r0 < T, r0 + 1 < T};
++    const int hA = (lane & 1) | (((lane >> 2) & 1) << 3) | (((lane >> 4) & 1) << 2);   // accumulator rows hA and hA + 2
++    const int nb = (((lane >> 1) & 1) << 1) | (((lane >> 3) & 1) << 3);                // accumulator columns nb + {0, 1, 4, 5}
++    const bool owner = (lane & 10) == 0;                                               // one lane of the four that share a row
++    const int aidx = a_idx(lane), bcol = b_col(lane), krot = 32 * (lane & 3);
++    const size_t idx0 = (static_cast<size_t>(r0) * n_head + kvh * kHeads) * sp_stride + sp;   // + (r * n_head + head) * sp_stride
++    const size_t row_step = static_cast<size_t>(n_head) * sp_stride;
++
++    if (sp_start >= sp_end) {
++        if (owner && out == nullptr) {
++#pragma unroll
++            for (int r = 0; r < 2; ++r) {
++                if (!act[r]) continue;
++                const size_t ia = idx0 + r * row_step + static_cast<size_t>(hA) * sp_stride, ib = ia + 2 * static_cast<size_t>(sp_stride);
++                part_m[ia] = -INFINITY; part_l[ia] = 0.0f;
++                part_m[ib] = -INFINITY; part_l[ib] = 0.0f;
++            }
++        }
++        return;
++    }
++
++    // The queries of the two positions, scaled, as FP16 in HMMA order: a lane fills (16-dim block d, head quad dq).
++    if (act[0] && !(VA_ABL & 128)) {
++        const int d = lane >> 2, dq = lane & 3;
++        const float sl = scale * 1.4426950408889634f;
++#pragma unroll
++        for (int r = 0; r < 2; ++r) {
++            float qv[4][16];
++#pragma unroll
++            for (int hh = 0; hh < 4; ++hh) {
++                const float4* qp =
++                    reinterpret_cast<const float4*>(q + (static_cast<size_t>(r0 + r) * n_head + kvh * kHeads + 4 * dq + hh) * kDim + 16 * d);
++#pragma unroll
++                for (int i = 0; i < 4; ++i) {
++                    const float4 f = act[r] ? __ldg(qp + i) : make_float4(0.0f, 0.0f, 0.0f, 0.0f);
++                    qv[hh][4 * i] = f.x * sl; qv[hh][4 * i + 1] = f.y * sl; qv[hh][4 * i + 2] = f.z * sl; qv[hh][4 * i + 3] = f.w * sl;
++                }
++            }
++#pragma unroll
++            for (int c0 = 0; c0 < 4; ++c0) {
++                *reinterpret_cast<uint4*>(&sm.q[lr + r][d][0][a_idx(c0, dq)][0]) =
++                    make_uint4(h2(qv[0][c0], qv[1][c0]), h2(qv[2][c0], qv[3][c0]), h2(qv[0][c0 + 4], qv[1][c0 + 4]), h2(qv[2][c0 + 4], qv[3][c0 + 4]));
++                *reinterpret_cast<uint4*>(&sm.q[lr + r][d][1][a_idx(c0, dq)][0]) =
++                    make_uint4(h2(qv[0][c0 + 8], qv[1][c0 + 8]), h2(qv[2][c0 + 8], qv[3][c0 + 8]), h2(qv[0][c0 + 12], qv[1][c0 + 12]),
++                               h2(qv[2][c0 + 12], qv[3][c0 + 12]));
++            }
++        }
++    }
++
++    if (VA_ABL & 16) return;
++    int end_p[2], p0[2];
++    float mrA[2], mrB[2], lA[2], lB[2];
++    FragC o[2][8];
++#pragma unroll
++    for (int r = 0; r < 2; ++r) {
++        end_p[r] = causal ? pos0 + r0 + r + 1 : pos0;
++        p0[r] = (sw_win > 0 && end_p[r] > sw_win) ? end_p[r] - sw_win : 0;
++        mrA[r] = mrB[r] = -1e30f;
++        lA[r] = lB[r] = 0.0f;
++#pragma unroll
++        for (int np = 0; np < 8; ++np) nvcuda::wmma::fill_fragment(o[r][np], 0.0f);
++    }
++
++    uint32_t pre[8];
++    if constexpr (FMT == kFmtQ4_1) fetch_q4(pre, cache_k, cache_v, tid, sp_start, sp_end, min_p0, kv_cap, kv_mask, n_kv, kvh);
++
++    for (int tile = sp_start; tile < ((VA_ABL & 32) ? sp_start : sp_end); tile += kTile) {
++        // ---- keys and values of 32 earlier positions into shared memory, once for the 16 positions of the round
++        if ((VA_ABL & 1) && tile != sp_start) {
++        } else if constexpr (FMT == kFmtQ4_1) {
++            // a unit: 8 of the 32 values of one block (20 bytes: scale, offset, 16 bytes of 4-bit codes); 512 units per tile and cache
++#pragma unroll
++            for (int i = 0; i < 2; ++i) {
++                const int u = tid + 256 * i, j = u >> 4, b = (u >> 2) & 3, wq = u & 3;
++                uint2 klo = make_uint2(0u, 0u), khi = klo, vlo = klo, vhi = klo;
++                if (tile + j < sp_end) {
++                    const uint32_t kdm = pre[4 * i], kn = pre[4 * i + 1], vdm = pre[4 * i + 2], vn = pre[4 * i + 3];
++                    const float2 kf = __half22float2(*reinterpret_cast<const __half2*>(&kdm));
++                    const float2 vf = __half22float2(*reinterpret_cast<const __half2*>(&vdm));
++#define VA_DEQ(n, sh, f) fmaf(static_cast<float>(((n) >> (sh)) & 15u), (f).x, (f).y)
++                    klo = make_uint2(h2(VA_DEQ(kn, 0, kf), VA_DEQ(kn, 8, kf)), h2(VA_DEQ(kn, 16, kf), VA_DEQ(kn, 24, kf)));
++                    khi = make_uint2(h2(VA_DEQ(kn, 4, kf), VA_DEQ(kn, 12, kf)), h2(VA_DEQ(kn, 20, kf), VA_DEQ(kn, 28, kf)));
++                    vlo = make_uint2(h2(VA_DEQ(vn, 0, vf), VA_DEQ(vn, 8, vf)), h2(VA_DEQ(vn, 16, vf), VA_DEQ(vn, 24, vf)));
++                    vhi = make_uint2(h2(VA_DEQ(vn, 4, vf), VA_DEQ(vn, 12, vf)), h2(VA_DEQ(vn, 20, vf), VA_DEQ(vn, 28, vf)));
++#undef VA_DEQ
++                }
++                const int rot = 32 * (j & 3);
++                *reinterpret_cast<uint2*>(&sm.k[j][(32 * b + 4 * wq + rot) & 127]) = klo;
++                *reinterpret_cast<uint2*>(&sm.k[j][(32 * b + 16 + 4 * wq + rot) & 127]) = khi;
++                const int idx = a_idx(j & 3, wq), eg = (j & 15) >> 2;
++                *reinterpret_cast<uint2*>(&sm.v[2 * b][j >> 4][eg >> 1][idx][4 * (eg & 1)]) = vlo;
++                *reinterpret_cast<uint2*>(&sm.v[2 * b + 1][j >> 4][eg >> 1][idx][4 * (eg & 1)]) = vhi;
++            }
++        } else {
++            // a unit: 8 values of one position; 512 units per tile and cache
++#pragma unroll
++            for (int i = 0; i < 2; ++i) {
++                const int u = tid + 256 * i, j = u >> 4, i8 = u & 15;
++                uint4 kx = make_uint4(0u, 0u, 0u, 0u), vx = kx;
++                if (tile + j < sp_end) {
++                    const size_t slot = static_cast<size_t>(ring_slot(min_p0 + tile + j, kv_cap, kv_mask));
++                    const size_t off = (slot * n_kv + kvh) * kDim + 8 * i8;
++                    kx = __ldg(reinterpret_cast<const uint4*>(static_cast<const __half*>(cache_k) + off));
++                    vx = __ldg(reinterpret_cast<const uint4*>(static_cast<const __half*>(cache_v) + off));
++                }
++                *reinterpret_cast<uint4*>(&sm.k[j][(8 * i8 + 32 * (j & 3)) & 127]) = kx;
++                const int c0 = j & 3, eg = (j & 15) >> 2, dq = 2 * (i8 & 1);
++                *reinterpret_cast<uint2*>(&sm.v[i8 >> 1][j >> 4][eg >> 1][a_idx(c0, dq)][4 * (eg & 1)]) = make_uint2(vx.x, vx.y);
++                *reinterpret_cast<uint2*>(&sm.v[i8 >> 1][j >> 4][eg >> 1][a_idx(c0, dq + 1)][4 * (eg & 1)]) = make_uint2(vx.z, vx.w);
++            }
++        }
++        __syncthreads();
++        if constexpr (FMT == kFmtQ4_1) {
++            if (!(VA_ABL & 1) && tile + kTile < sp_end) fetch_q4(pre, cache_k, cache_v, tid, tile + kTile, sp_end, min_p0, kv_cap, kv_mask, n_kv, kvh);
++        }
++
++        if (act[0]) {
++            // ---- scores of 2 positions x 16 heads against 2 x 16 keys
++            FragC s[2][2];
++#pragma unroll
++            for (int i = 0; i < 4; ++i) nvcuda::wmma::fill_fragment(s[i >> 1][i & 1], 0.0f);
++#pragma unroll
++            for (int d = 0; d < 8; ++d) {
++                FragA a0, a1;
++                FragB b0, b1;
++                ld_frag(a0, &sm.q[lr][d][0][aidx][0], &sm.q[lr][d][1][aidx][0]);
++                ld_frag(a1, &sm.q[lr + 1][d][0][aidx][0], &sm.q[lr + 1][d][1][aidx][0]);
++                const int kx = (16 * d + krot) & 127;
++                ld_frag(b0, &sm.k[bcol][kx], &sm.k[bcol][kx + 8]);
++                ld_frag(b1, &sm.k[16 + bcol][kx], &sm.k[16 + bcol][kx + 8]);
++                mma(s[0][0], a0, b0, d, 4);
++                mma(s[0][1], a0, b1, d, 4);
++                mma(s[1][0], a1, b0, d, 4);
++                mma(s[1][1], a1, b1, d, 4);
++            }
++            // slot e of s[r][kk]: head hA + 2 * e1, key tile + 16 * kk + nb + e0 + 4 * e2 (counted from min_p0)
++            bool up = false;
++            float corA[2], corB[2];
++#pragma unroll
++            for (int r = 0; r < 2; ++r) {
++#pragma unroll
++                for (int kk = 0; kk < 2; ++kk) {
++                    const int t0 = tile + 16 * kk;
++                    const bool all_ok = (t0 + 16 <= sp_end) && (min_p0 + t0 >= p0[r]) && (min_p0 + t0 + 16 <= end_p[r]);
++                    if (!all_ok) {
++#pragma unroll
++                        for (int e = 0; e < 8; ++e) {
++                            const int rel = t0 + nb + (e & 1) + 4 * (e >> 2), abs_k = min_p0 + rel;
++                            if (!(rel < sp_end && abs_k >= p0[r] && abs_k < end_p[r])) s[r][kk].x[e] = -1e30f;
++                        }
++                    }
++                }
++                float mxA = fmaxf(fmaxf(fmaxf(s[r][0].x[0], s[r][0].x[1]), fmaxf(s[r][0].x[4], s[r][0].x[5])),
++                                  fmaxf(fmaxf(s[r][1].x[0], s[r][1].x[1]), fmaxf(s[r][1].x[4], s[r][1].x[5])));
++                float mxB = fmaxf(fmaxf(fmaxf(s[r][0].x[2], s[r][0].x[3]), fmaxf(s[r][0].x[6], s[r][0].x[7])),
++                                  fmaxf(fmaxf(s[r][1].x[2], s[r][1].x[3]), fmaxf(s[r][1].x[6], s[r][1].x[7])));
++                mxA = fmaxf(mxA, __shfl_xor_sync(0xffffffffu, mxA, 2));
++                mxB = fmaxf(mxB, __shfl_xor_sync(0xffffffffu, mxB, 2));
++                mxA = fmaxf(mxA, __shfl_xor_sync(0xffffffffu, mxA, 8));
++                mxB = fmaxf(mxB, __shfl_xor_sync(0xffffffffu, mxB, 8));
++                const bool upA = mxA > mrA[r], upB = mxB > mrB[r];
++                up = up || upA || upB;
++                const float mnA = upA ? mxA : mrA[r], mnB = upB ? mxB : mrB[r];
++                corA[r] = upA ? (mrA[r] > -1e29f ? exp2f(mrA[r] - mnA) : 0.0f) : 1.0f;
++                corB[r] = upB ? (mrB[r] > -1e29f ? exp2f(mrB[r] - mnB) : 0.0f) : 1.0f;
++                mrA[r] = mnA;
++                mrB[r] = mnB;
++                // weights in place of the scores, scaled by 2^15
++                float sumA = 0.0f, sumB = 0.0f;
++#pragma unroll
++                for (int kk = 0; kk < 2; ++kk) {
++#pragma unroll
++                    for (int e = 0; e < 8; ++e) {
++                        const float mn = (e & 2) ? mnB : mnA, sv = s[r][kk].x[e];
++                        const float pv = sv > -1e29f ? ((VA_ABL & 2) ? (sv - mn) * 4.0f + 32768.0f : exp2f(sv - mn + 15.0f)) : 0.0f;
++                        s[r][kk].x[e] = pv;
++                        if (e & 2) sumB += pv; else sumA += pv;
++                    }
++                }
++                lA[r] = lA[r] * corA[r] + sumA;
++                lB[r] = lB[r] * corB[r] + sumB;
++            }
++            const bool changed = __any_sync(0xffffffffu, up) != 0;
++            if (changed && owner) {
++#pragma unroll
++                for (int r = 0; r < 2; ++r) {
++                    sm.cor[lr + r][hA] = corA[r];
++                    sm.cor[lr + r][hA + 2] = corB[r];
++                }
++            }
++            // ---- outputs: 128 dims x 16 heads += V^T (dims x 16 keys) * P^T (16 keys x heads), one key block at a time
++#pragma unroll
++            for (int kk = 0; kk < 2; ++kk) {
++                if (kk == 1 && tile + 16 >= sp_end) break;
++#pragma unroll
++                for (int r = 0; r < 2; ++r) {
++                    *reinterpret_cast<uint32_t*>(&sm.p[lr + r][hA][nb]) = h2(s[r][kk].x[0], s[r][kk].x[1]);
++                    *reinterpret_cast<uint32_t*>(&sm.p[lr + r][hA][nb + 4]) = h2(s[r][kk].x[4], s[r][kk].x[5]);
++                    *reinterpret_cast<uint32_t*>(&sm.p[lr + r][hA + 2][nb]) = h2(s[r][kk].x[2], s[r][kk].x[3]);
++                    *reinterpret_cast<uint32_t*>(&sm.p[lr + r][hA + 2][nb + 4]) = h2(s[r][kk].x[6], s[r][kk].x[7]);
++                }
++                __syncwarp();
++                if (kk == 0 && changed) {   // rare after the first tiles: a head's largest score grew, its sums so far shrink
++#pragma unroll
++                    for (int r = 0; r < 2; ++r) {
++                        const float2 c01 = *reinterpret_cast<const float2*>(&sm.cor[lr + r][nb]);
++                        const float2 c45 = *reinterpret_cast<const float2*>(&sm.cor[lr + r][nb + 4]);
++#pragma unroll
++                        for (int np = 0; np < 8; ++np) {
++                            o[r][np].x[0] *= c01.x; o[r][np].x[1] *= c01.y; o[r][np].x[2] *= c01.x; o[r][np].x[3] *= c01.y;
++                            o[r][np].x[4] *= c45.x; o[r][np].x[5] *= c45.y; o[r][np].x[6] *= c45.x; o[r][np].x[7] *= c45.y;
++                        }
++                    }
++                }
++                FragB pb0, pb1;
++                ld_frag(pb0, &sm.p[lr][bcol][0], &sm.p[lr][bcol][8]);
++                ld_frag(pb1, &sm.p[lr + 1][bcol][0], &sm.p[lr + 1][bcol][8]);
++#pragma unroll
++                for (int np = 0; np < 8; ++np) {
++                    FragA va;
++                    ld_frag(va, &sm.v[np][kk][0][aidx][0], &sm.v[np][kk][1][aidx][0]);
++                    mma(o[0][np], va, pb0, np, 8);
++                    mma(o[1][np], va, pb1, np, 8);
++                }
++                __syncwarp();   // the weights of this key block are read before the next block's are stored
++            }
++        }
++        __syncthreads();
++    }
++
++    if (act[0]) {
++        constexpr float kLn2 = 0.6931471805599453f, kInv = 1.0f / 32768.0f;
++        float* so = reinterpret_cast<float*>(&sm.q[lr][0][0][0][0]);   // this warp's two query slots: [16 heads][128 dims] of one position
++#pragma unroll
++        for (int r = 0; r < 2; ++r) {
++            if (!act[r] || (VA_ABL & 64)) continue;
++            float la = lA[r], lb = lB[r];
++            la += __shfl_xor_sync(0xffffffffu, la, 2);
++            lb += __shfl_xor_sync(0xffffffffu, lb, 2);
++            la += __shfl_xor_sync(0xffffffffu, la, 8);
++            lb += __shfl_xor_sync(0xffffffffu, lb, 8);
++            const size_t ir = idx0 + r * row_step;
++            float f[4] = {kInv, kInv, kInv, kInv};   // for the heads nb + {0, 1, 4, 5} of this lane's output slots
++            if (out != nullptr) {   // the only part: divide by the sum of the weights here
++                if (owner) {
++                    sm.cor[lr + r][hA] = la > 0.0f ? 1.0f / la : 0.0f;
++                    sm.cor[lr + r][hA + 2] = lb > 0.0f ? 1.0f / lb : 0.0f;
++                }
++                __syncwarp();
++                const float2 c01 = *reinterpret_cast<const float2*>(&sm.cor[lr + r][nb]);
++                const float2 c45 = *reinterpret_cast<const float2*>(&sm.cor[lr + r][nb + 4]);
++                f[0] = c01.x; f[1] = c01.y; f[2] = c45.x; f[3] = c45.y;
++            } else if (owner) {
++                const size_t ia = ir + static_cast<size_t>(hA) * sp_stride, ib = ia + 2 * static_cast<size_t>(sp_stride);
++                part_m[ia] = mrA[r] > -1e29f ? mrA[r] * kLn2 : -INFINITY;
++                part_l[ia] = mrA[r] > -1e29f ? la * kInv : 0.0f;
++                part_m[ib] = mrB[r] > -1e29f ? mrB[r] * kLn2 : -INFINITY;
++                part_l[ib] = mrB[r] > -1e29f ? lb * kInv : 0.0f;
++            }
++            // slot e of block np: dim 16 * np + hA + 2 * e1, head nb + e0 + 4 * e2; through shared memory so that the card sees whole lines
++#pragma unroll
++            for (int e = 0; e < 8; ++e) {
++                float* sp_o = so + (nb + (e & 1) + 4 * (e >> 2)) * kDim + hA + 2 * ((e >> 1) & 1);
++#pragma unroll
++                for (int np = 0; np < 8; ++np) sp_o[16 * np] = o[r][np].x[e] * f[(e & 1) + 2 * (e >> 2)];
++            }
++            __syncwarp();
++            float* dst = out != nullptr ? out + (static_cast<size_t>(r0 + r) * n_head + kvh * kHeads) * kDim : part_o + ir * kDim;
++            const size_t hstep = out != nullptr ? static_cast<size_t>(kDim) : static_cast<size_t>(sp_stride) * kDim;
++#pragma unroll
++            for (int h = 0; h < kHeads; ++h) reinterpret_cast<float4*>(dst + h * hstep)[lane] = reinterpret_cast<const float4*>(so + h * kDim)[lane];
++            __syncwarp();
++        }
++    }
++}
++
++}   // namespace detail
++
++template <int FMT>
++inline bool launch_fmt(const float* q, const void* cache_k, const void* cache_v, float* part_o, float* part_m, float* part_l, float* out,
++                       const int* d_pos, int T, int n_head, int n_kv, int sw_win, int kv_cap, bool causal, float scale, int splits,
++                       cudaStream_t stream) {
++    static bool ready[16] = {};
++    int dev = 0;
++    cudaGetDevice(&dev);
++    const size_t smem = sizeof(detail::Smem);
++    if (!ready[dev & 15]) {
++        if (cudaFuncSetAttribute(detail::k_attn<FMT>, cudaFuncAttributeMaxDynamicSharedMemorySize, static_cast<int>(smem)) != cudaSuccess) return false;
++        ready[dev & 15] = true;
++    }
++    const dim3 grid(static_cast<unsigned>(n_kv), static_cast<unsigned>((T + kRows - 1) / kRows), static_cast<unsigned>(splits));
++    detail::k_attn<FMT><<<grid, kWarps * 32, smem, stream>>>(q, cache_k, cache_v, part_o, part_m, part_l, out, d_pos, T, n_head, n_kv, sw_win, kv_cap,
++                                                         causal, scale, splits, splits);
++    return true;
++}
++
++// Parts of the earlier positions for T positions: as many as fill the card (160 thread blocks) and fit the partial-sum arrays.
++inline int splits_for(int T, int n_kv, int part_rows) {
++    const int blocks = n_kv * ((T + kRows - 1) / kRows);
++    if (blocks >= 128 || T > part_rows) return 1;
++    return std::max(1, std::min({kSplits, part_rows / T, (160 + blocks - 1) / blocks}));
++}
++
++// Attention of T positions (those of a round, or a prompt chunk): out[T][n_head][128]. The key and value vectors of the T positions are
++// in the cache already. part_o/m/l: the partial-sum arrays of the split kernels with room for part_rows (position, part) pairs.
++// false = not handled here.
++inline bool launch(int fmt, const float* q, const void* cache_k, const void* cache_v, float* out, float* part_o, float* part_m, float* part_l,
++                   int part_rows, const int* d_pos, int T, int n_head, int n_kv, int head_dim, int sw_win, int kv_cap, bool causal, float scale,
++                   cudaStream_t stream, int force_splits = 0) {
++    if (T < 1 || n_head != n_kv * kHeads || head_dim != kDim || !supports_kv_fmt(fmt)) return false;
++    const int splits = force_splits > 0 ? force_splits : splits_for(T, n_kv, part_rows);
++    if (splits > 1 && (part_o == nullptr || T * splits > part_rows || splits > 64)) return false;
++    float* direct = splits == 1 ? out : nullptr;
++    const bool ok = fmt == kFmtQ4_1
++        ? launch_fmt<kFmtQ4_1>(q, cache_k, cache_v, part_o, part_m, part_l, direct, d_pos, T, n_head, n_kv, sw_win, kv_cap, causal, scale, splits, stream)
++        : launch_fmt<kFmtFp16>(q, cache_k, cache_v, part_o, part_m, part_l, direct, d_pos, T, n_head, n_kv, sw_win, kv_cap, causal, scale, splits, stream);
++    if (ok && splits > 1) kernels::launch_gqa_split_reduce(part_o, part_m, part_l, out, T, n_head, head_dim, splits, splits, stream);
++    return ok;
++}
++
++}   // namespace strata::glimmer::volta_attn
+diff --git a/engine/src/glimmer/tests/vision_card_test.cpp b/engine/src/glimmer/tests/vision_card_test.cpp
+new file mode 100644
+index 0000000..1f02724
+--- /dev/null
++++ b/engine/src/glimmer/tests/vision_card_test.cpp
+@@ -0,0 +1,45 @@
++// vision_card_test <mmproj.gguf> <image> ...: reads each picture on the CPU and on the card named by GLIMMER_VISION_DEVICE and compares the
++// picture tokens (cosine per token, largest relative error) and the times (first = with loading, second = loaded).
++#include "../glimmer_vision.hpp"
++#include <algorithm>
++#include <chrono>
++#include <cmath>
++#include <cstdio>
++#include <functional>
++#include <string>
++using namespace strata::glimmer;
++int main(int argc, char** argv) {
++    if (argc < 3) return 2;
++    GlimmerVision cpu, gpu;
++    std::string err;
++    if (!cpu.load(argv[1], err) || !gpu.load(argv[1], err)) { std::printf("load: %s\n", err.c_str()); return 1; }
++    cpu.set_use_gpu(false); cpu.set_gpu_options(false, false);
++    gpu.set_use_gpu(false); gpu.set_gpu_options(true, true);
++    int bad = 0;
++    for (int a = 2; a < argc; ++a) {
++        VisionImageResult r[3];
++        double ms[3] = {};
++        for (int i = 0; i < 3; ++i) {
++            const auto t0 = std::chrono::steady_clock::now();
++            if (!(i ? gpu : cpu).encode_image_file(argv[a], r[i], err, std::function<bool()>())) { std::printf("%s: %s\n", argv[a], err.c_str()); return 1; }
++            ms[i] = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
++        }
++        if (r[0].emb.size() != r[2].emb.size() || r[0].emb.empty()) { std::printf("size differs\n"); return 1; }
++        const size_t d = static_cast<size_t>(r[0].proj_dim), n = r[0].emb.size() / d;
++        double worst = 1.0, sum = 0.0, e2 = 0.0, v2 = 0.0;
++        for (size_t t = 0; t < n; ++t) {
++            double ab = 0, aa = 0, bb = 0;
++            for (size_t i = 0; i < d; ++i) {
++                const double x = r[0].emb[t * d + i], y = r[2].emb[t * d + i];
++                ab += x * y; aa += x * x; bb += y * y; e2 += (x - y) * (x - y); v2 += x * x;
++            }
++            const double c = ab / std::sqrt(aa * bb);
++            worst = std::min(worst, c); sum += c;
++        }
++        std::printf("%s: %zu tokens, CPU %.0f ms, card %.0f ms first / %.0f ms loaded, cosine mean %.6f worst %.6f, relative rms %.5f\n",
++                    argv[a], n, ms[0], ms[1], ms[2], sum / n, worst, std::sqrt(e2 / v2));
++        std::fflush(stdout);
++        if (!(worst > 0.99)) bad = 1;
++    }
++    return bad;
++}

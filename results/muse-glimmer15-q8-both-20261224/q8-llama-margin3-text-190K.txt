@@ -1,0 +1,23 @@
+We need write Python function parses ISO-8601 duration like P3DT4H12M into seconds, with tests. Probably just provide code.
+=====
+```python
+import re
+
+# ISO-8601 duration: P[nW][nY][nM][nD][T[nH][nM][nS]]
+# Seconds are returned as a float. Weeks are treated as 7 days.
+# Years/months are handled as fixed calendar approximations:
+#   1 year = 365.25 days, 1 month = 30.4375 days (365.25 / 12)
+# This is the only sane interpretation for a pure seconds conversion
+# without a reference date.
+
+_DURATION_RE = re.compile(
+    r"""
+    ^P
+    (?:(?P<weeks>\d+(?:\.\d+)?)W)?
+    (?:(?P<years>\d+(?:\.\d+)?)Y)?
+    (?:(?P<months>\d+(?:\.\d+)?)M)?
+    (?:(?P<days>\d+(?:\.\d+)?)D)?
+    (?:T
+        (?:(?P<hours>\d+(?:\.\d+)?)H)?
+        (?:(?P<minutes>\d+(?:\.\d+)?)M)?
+        (?:(?P<seconds>\d+(?:\.\d+)?)

@@ -1,0 +1,42 @@
+We need write Python function parses ISO-8601 duration like P3DT4H12M into seconds, with tests. Probably need provide code. No file editing? Task separate. Provide function.
+
+Probably handle P...W, D, H, M, S, fractional? ISO8601. Return seconds int/float.
+
+Provide tests using unittest.
+
+Ensure handle negative? P... maybe -P? Provide.
+
+Implement regex.
+
+Return seconds.
+
+Provide code block.
+=====
+```python
+import re
+from typing import Union
+
+
+_DURATION_RE = re.compile(
+    r"""
+    ^(?P<sign>[+-])?
+    P
+    (?:
+        (?P<weeks>\d+(?:\.\d+)?)W
+    |
+        (?:(?P<years>\d+(?:\.\d+)?)Y)?
+        (?:(?P<months>\d+(?:\.\d+)?)M)?
+        (?:(?P<days>\d+(?:\.\d+)?)D)?
+        (?:T
+            (?:(?P<hours>\d+(?:\.\d+)?)H)?
+            (?:(?P<minutes>\d+(?:\.\d+)?)M)?
+            (?:(?P<seconds>\d+(?:\.\d+)?)S)?
+        )?
+    )
+    $
+    """,
+    re.VERBOSE,
+)
+
+
+def parse_iso8601_duration(duration

@@ -1,0 +1,65 @@
+rw0-a: loaded in 59 s | cards (index, MiB used): 0, 10 ; 1, 19453 | env {'GLIMMER_VISION_DEVICE': '1'}
+rw0-a engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=4096 draft=1(host_sel=0,ring=2080) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+rw0-a: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+rw0-a | task code-py  | conversation    1195 tok | new   1195 | write  126.6 tok/s |   43.4 ms/round |  5.5 tok/round | 500 tok | text 67399ee3
+rw0-a | task code-c   | conversation    1724 tok | new     30 | write  106.7 tok/s |   43.8 ms/round |  4.7 tok/round | 500 tok | text e102ba83
+rw0-a | task explain  | conversation    2255 tok | new    477 | write   65.4 tok/s |   43.4 ms/round |  2.8 tok/round | 500 tok | text f4e8fd2a
+rw0-a | task story    | conversation    2786 tok | new    400 | write   48.2 tok/s |   43.9 ms/round |  2.1 tok/round | 421 tok | text 47b108ac
+rw0-a | task reason   | conversation    3261 tok | new     55 | write  136.5 tok/s |   47.9 ms/round |  6.5 tok/round | 288 tok | text 86d35ddc
+rw0-a | task sql      | conversation    3598 tok | new     50 | write  139.7 tok/s |   44.2 ms/round |  6.2 tok/round | 500 tok | text cd67f56a
+rw0-a | task list     | conversation    4123 tok | new     26 | write   63.3 tok/s |   45.0 ms/round |  2.9 tok/round | 271 tok | text 453a8807
+rw0-a | task code-js  | conversation    4420 tok | new     27 | write  110.3 tok/s |   46.7 ms/round |  5.2 tok/round | 402 tok | text 28c4385f
+rw0-a | TOTAL at    4420 tok | read 1195 tok at 683 tok/s | write   87.6 tok/s over 3382 tok |   44.3 ms/round | 3.88 tok/round | 68 C | 1890 MHz
+rw0-a memory 19463 MiB
+rw0-a engine: [glimmer] cond_loop ready (pdl=0)
+rw0-a cards after (index, MiB used): 0, 10 ; 1, 19463
+rw0-a stopped
+rw4k-a: loaded in 59 s | cards (index, MiB used): 0, 10 ; 1, 19689 | env {'GLIMMER_VISION_DEVICE': '1', 'GLIMMER_REWIND': '4096'}
+rw4k-a engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=8192 draft=1(host_sel=0,ring=6176) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+rw4k-a: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+rw4k-a | task code-py  | conversation    1195 tok | new   1195 | write  121.2 tok/s |   45.3 ms/round |  5.5 tok/round | 500 tok | text 67399ee3
+rw4k-a | task code-c   | conversation    1724 tok | new     30 | write  102.1 tok/s |   45.8 ms/round |  4.7 tok/round | 500 tok | text e102ba83
+rw4k-a | task explain  | conversation    2255 tok | new    477 | write   62.6 tok/s |   45.4 ms/round |  2.8 tok/round | 500 tok | text f4e8fd2a
+rw4k-a | task story    | conversation    2786 tok | new    400 | write   46.3 tok/s |   45.7 ms/round |  2.1 tok/round | 421 tok | text 47b108ac
+rw4k-a | task reason   | conversation    3261 tok | new     55 | write  130.5 tok/s |   50.2 ms/round |  6.5 tok/round | 288 tok | text 86d35ddc
+rw4k-a | task sql      | conversation    3598 tok | new     50 | write  133.6 tok/s |   46.2 ms/round |  6.2 tok/round | 500 tok | text cd67f56a
+rw4k-a | task list     | conversation    4123 tok | new     26 | write   60.7 tok/s |   47.0 ms/round |  2.9 tok/round | 271 tok | text 453a8807
+rw4k-a | task code-js  | conversation    4420 tok | new     27 | write  105.6 tok/s |   48.8 ms/round |  5.2 tok/round | 402 tok | text 28c4385f
+rw4k-a | TOTAL at    4420 tok | read 1195 tok at 670 tok/s | write   83.9 tok/s over 3382 tok |   46.3 ms/round | 3.88 tok/round | 69 C | 1875 MHz
+rw4k-a memory 19701 MiB
+rw4k-a engine: [glimmer] cond_loop ready (pdl=0)
+rw4k-a cards after (index, MiB used): 0, 10 ; 1, 19701
+rw4k-a stopped
+rw0-b: loaded in 59 s | cards (index, MiB used): 0, 10 ; 1, 19453 | env {'GLIMMER_VISION_DEVICE': '1'}
+rw0-b engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=4096 draft=1(host_sel=0,ring=2080) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+rw0-b: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+rw0-b | task code-py  | conversation    1195 tok | new   1195 | write  126.1 tok/s |   43.6 ms/round |  5.5 tok/round | 500 tok | text 67399ee3
+rw0-b | task code-c   | conversation    1724 tok | new     30 | write  106.3 tok/s |   43.9 ms/round |  4.7 tok/round | 500 tok | text e102ba83
+rw0-b | task explain  | conversation    2255 tok | new    477 | write   65.1 tok/s |   43.7 ms/round |  2.8 tok/round | 500 tok | text f4e8fd2a
+rw0-b | task story    | conversation    2786 tok | new    400 | write   48.1 tok/s |   44.0 ms/round |  2.1 tok/round | 421 tok | text 47b108ac
+rw0-b | task reason   | conversation    3261 tok | new     55 | write  135.8 tok/s |   48.2 ms/round |  6.5 tok/round | 288 tok | text 86d35ddc
+rw0-b | task sql      | conversation    3598 tok | new     50 | write  139.0 tok/s |   44.4 ms/round |  6.2 tok/round | 500 tok | text cd67f56a
+rw0-b | task list     | conversation    4123 tok | new     26 | write   63.0 tok/s |   45.3 ms/round |  2.9 tok/round | 271 tok | text 453a8807
+rw0-b | task code-js  | conversation    4420 tok | new     27 | write  109.9 tok/s |   46.9 ms/round |  5.2 tok/round | 402 tok | text 28c4385f
+rw0-b | TOTAL at    4420 tok | read 1195 tok at 704 tok/s | write   87.2 tok/s over 3382 tok |   44.5 ms/round | 3.88 tok/round | 69 C | 1890 MHz
+rw0-b memory 19465 MiB
+rw0-b engine: [glimmer] cond_loop ready (pdl=0)
+rw0-b cards after (index, MiB used): 0, 10 ; 1, 19465
+rw0-b stopped
+rw4k-b: loaded in 60 s | cards (index, MiB used): 0, 10 ; 1, 19691 | env {'GLIMMER_VISION_DEVICE': '1', 'GLIMMER_REWIND': '4096'}
+rw4k-b engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=8192 draft=1(host_sel=0,ring=6176) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+rw4k-b: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+rw4k-b | task code-py  | conversation    1195 tok | new   1195 | write  121.2 tok/s |   45.3 ms/round |  5.5 tok/round | 500 tok | text 67399ee3
+rw4k-b | task code-c   | conversation    1724 tok | new     30 | write  102.0 tok/s |   45.8 ms/round |  4.7 tok/round | 500 tok | text e102ba83
+rw4k-b | task explain  | conversation    2255 tok | new    477 | write   62.6 tok/s |   45.4 ms/round |  2.8 tok/round | 500 tok | text f4e8fd2a
+rw4k-b | task story    | conversation    2786 tok | new    400 | write   46.4 tok/s |   45.6 ms/round |  2.1 tok/round | 421 tok | text 47b108ac
+rw4k-b | task reason   | conversation    3261 tok | new     55 | write  130.7 tok/s |   50.1 ms/round |  6.5 tok/round | 288 tok | text 86d35ddc
+rw4k-b | task sql      | conversation    3598 tok | new     50 | write  134.0 tok/s |   46.1 ms/round |  6.2 tok/round | 500 tok | text cd67f56a
+rw4k-b | task list     | conversation    4123 tok | new     26 | write   60.8 tok/s |   46.9 ms/round |  2.9 tok/round | 271 tok | text 453a8807
+rw4k-b | task code-js  | conversation    4420 tok | new     27 | write  105.9 tok/s |   48.7 ms/round |  5.2 tok/round | 402 tok | text 28c4385f
+rw4k-b | TOTAL at    4420 tok | read 1195 tok at 697 tok/s | write   84.0 tok/s over 3382 tok |   46.2 ms/round | 3.88 tok/round | 69 C | 1875 MHz
+rw4k-b memory 19699 MiB
+rw4k-b engine: [glimmer] cond_loop ready (pdl=0)
+rw4k-b cards after (index, MiB used): 0, 10 ; 1, 19699
+rw4k-b stopped
+ALLDONE

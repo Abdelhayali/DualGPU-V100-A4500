@@ -1,0 +1,13 @@
+Explain in plain words what ring buffer is and when to use one, about 300 words. Probably ignore source? Task separate. Provide ~300 words explanation.
+=====
+A ring buffer is a fixed-size, circular storage area used to hold a stream of items in order, where the oldest items are overwritten by new ones once the buffer fills up.
+
+Imagine a circular track of slots. A write pointer moves forward, placing each new item in the next empty slot. A read pointer moves forward too, taking items out in the order they were written. When either pointer reaches the end of the array, it wraps around to the beginning — like a clock hand going from 12 back to 1. That wrap-around is what makes it a “ring.”
+
+Because the size never grows, a ring buffer uses constant memory. It does not need to shift all existing items to make room, and it does not need to allocate or free memory as items arrive and leave. In many implementations, the buffer is just an array plus two indices: `head` for writing and `tail` for reading. The number of stored items can be tracked by the distance between the two pointers, or by a separate count.
+
+Ring buffers are especially useful when data arrives continuously and only recent data matters. Common examples include audio and video streaming, sensor data, network packet queues, logging, and producer-consumer systems where one part of a program produces data and another consumes it at a different rate. They are also useful in embedded systems and real-time applications because their behavior is predictable: writes and reads are fast, bounded, and do not require expensive reallocation.
+
+The main trade-off is that a ring buffer cannot grow beyond its allocated size. If new data arrives faster than old data is consumed, the oldest data may be overwritten. That is acceptable — and often desirable — when only the latest window of data is needed, such as a sliding window of recent samples. If you need to keep everything indefinitely, or need random access to old items, a ring buffer is usually the wrong tool.
+
+In short: use a ring buffer when you have a steady stream, a fixed memory budget, and only need the most recent items in first-in, first-out order.

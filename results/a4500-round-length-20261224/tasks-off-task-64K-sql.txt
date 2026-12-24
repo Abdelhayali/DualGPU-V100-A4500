@@ -1,0 +1,64 @@
+Here is source file... Now separate task: write SQL query returns top 3 customers by total order value per country, given tables customers(id, name, country) and orders(id, customer_id, value). Then explain it.
+
+We need answer SQL query. Probably use window function RANK() OVER (PARTITION BY country ORDER BY total DESC) <=3. Or ROW_NUMBER. Explain.
+
+Provide query.
+
+Probably no trick? Source file irrelevant distraction. Just do task.
+
+Provide explanation: join, group, window.
+
+
+=====
+```sql
+SELECT
+    c.id,
+    c.name,
+    c.country,
+    SUM(o.value) AS total_order_value
+FROM customers AS c
+JOIN orders AS o
+    ON o.customer_id = c.id
+GROUP BY
+    c.id,
+    c.name,
+    c.country
+QUALIFY
+    RANK() OVER (
+        PARTITION BY c.country
+        ORDER BY SUM(o.value) DESC
+    ) <= 3;
+```
+
+### Explanation
+
+1.  **Join `customers` to `orders`**
+    ```sql
+    FROM customers AS c
+    JOIN orders AS o ON o.customer_id = c.id
+    ```
+    This matches each order to the customer who placed it. Customers with no orders are excluded.
+
+2.  **Aggregate total order value per customer**
+    ```sql
+    GROUP BY c.id, c.name, c.country
+    SUM(o.value) AS total_order_value
+    ```
+    All orders for the same customer are combined into one row with their total spend.
+
+3.  **Rank customers within each country**
+    ```sql
+    RANK() OVER (
+        PARTITION BY c.country
+        ORDER BY SUM(o.value) DESC
+    )
+    ```
+    `PARTITION BY c.country` restarts the ranking separately for each country. Customers are ranked from highest to lowest total order value.
+
+4.  **Keep only the top 3**
+    ```sql
+    QUALIFY RANK() ... <= 3
+    ```
+    `QUALIFY` filters on the window-function result without needing a subquery. Customers ranked 1, 2, or 3 in their country are returned.
+
+> **Note:** `RANK()` gives tied customers the same rank, so a country may return more than 3 rows if there is a tie at rank 3. Use `ROW_NUMBER()` instead of `RANK()` if you need exactly 3

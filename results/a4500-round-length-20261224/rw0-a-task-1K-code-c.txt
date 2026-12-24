@@ -1,0 +1,79 @@
+We need respond. Previous assistant gave incomplete? Now user asks next task: write C function reverses singly linked list in place, explain each line.
+
+Probably just do that. No trick? Source file irrelevant distraction. Provide code with explanation.
+
+Ensure define struct.
+
+
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers, without allocating any new nodes.
+
+### Code
+
+```c
+#include <stddef.h>  // for NULL
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+Node *reverse_linked_list(Node *head) {
+    Node *prev = NULL;
+    Node *curr = head;
+
+    while (curr != NULL) {
+        Node *next = curr->next;
+
+        curr->next = prev;
+
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stddef.h>  // for NULL
+```
+Includes the standard header that defines the `NULL` macro.
+
+```c
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+```
+Defines a singly linked list node:
+- `value` stores the data.
+- `next` is a pointer to the next node, or `NULL` at the end of the list.
+- `struct Node` is used inside the definition because the type is not fully defined yet when `next` is declared.
+
+```c
+Node *reverse_linked_list(Node *head) {
+```
+Defines the function. It takes a pointer to the first node (`head`) and returns a pointer to the new first node after reversal.
+
+```c
+    Node *prev = NULL;
+```
+`prev` will hold the node that should come *before* `curr` in the reversed list. Initially there is no previous node, so it starts as `NULL` — this will become the tail of the reversed list.
+
+```c
+    Node *curr = head;
+```
+`curr` is the node currently being processed. It starts at the head of the original list.
+
+```c
+    while (curr != NULL) {
+```
+Loop while there are still unprocessed nodes. The loop ends when `curr` moves past the last original node.
+
+```c
+        Node *next = curr->next;
+```
+Save a pointer to the next node **before** overwriting

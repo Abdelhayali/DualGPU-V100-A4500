@@ -1,0 +1,23 @@
+Here is source file. Now separate task: explain in plain words what a ring buffer is and when to use one, in about 300 words.
+
+We need respond. Probably no trick? Source file irrelevant? Maybe distraction. Just explain ring buffer ~300 words.
+
+Provide about 300 words. Count roughly 280-320.
+
+Write plain words.
+
+Ensure approx 300.
+=====
+A ring buffer is a fixed-size container that stores data in a circle instead of a straight line.
+
+Imagine a row of boxes, but the last box connects back to the first one. When you add a new item, you put it in the next empty box. When you reach the end, you don't stop — you wrap around to the beginning and keep going. That is why it is also called a circular buffer.
+
+It keeps track of two positions: where the next item should be written, and where the next item should be read from. As items are taken out, those spaces become free again for new items. The buffer never grows or shrinks. It just reuses the same memory over and over.
+
+This makes it very efficient. Adding and removing items is fast because you never have to shift everything around to make room, as you would with a regular list. You just move a pointer forward by one, and when it passes the end, it jumps back to the start.
+
+Ring buffers are useful whenever data flows continuously and you only need to keep a recent window of it. For example, audio and video systems use them to hold sound or frames briefly while they are played back, smoothing out small delays. Sensors and logging systems use them to store the latest readings, overwriting old ones when the buffer fills up. Network programs use them to pass packets between a receiver and a processor without losing data during short bursts.
+
+They are not ideal when you need random access to old data, when the amount of data is unpredictable and must be kept forever, or when you need to search or sort the contents. In those cases, a regular list, queue, or database is usually better.
+
+In short: use a ring buffer when you have a steady stream of data, limited memory, and only care about the most recent items.

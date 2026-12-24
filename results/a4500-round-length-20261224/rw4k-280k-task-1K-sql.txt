@@ -1,0 +1,61 @@
+Provide SQL query top 3 customers by total order value per country. Use window function ROW_NUMBER() OVER (PARTITION BY country ORDER BY total DESC). Join, group by. Explain.
+
+Probably need handle ties? Use ROW_NUMBER.
+
+Provide query and explanation.
+=====
+### SQL Query
+
+```sql
+SELECT country, customer_id, name, total_order_value
+FROM (
+    SELECT
+        c.country,
+        c.id AS customer_id,
+        c.name,
+        SUM(o.value) AS total_order_value,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.country
+            ORDER BY SUM(o.value) DESC
+        ) AS rn
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name, c.country
+) AS ranked
+WHERE rn <= 3
+ORDER BY country, total_order_value DESC;
+```
+
+### Explanation
+
+1.  **Join the tables**
+    ```sql
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    ```
+    This connects each order to the customer who placed it, so we can access the customer's `country` and `name` for each order.
+
+2.  **Calculate total order value per customer**
+    ```sql
+    SUM(o.value) AS total_order_value
+    ...
+    GROUP BY c.id, c.name, c.country
+    ```
+    Orders are grouped by customer. `SUM(o.value)` adds up all of that customer's orders into a single total. Grouping by `id`, `name`, and `country` ensures each customer appears once with their aggregate total.
+
+3.  **Rank customers within each country**
+    ```sql
+    ROW_NUMBER() OVER (
+        PARTITION BY c.country
+        ORDER BY SUM(o.value) DESC
+    ) AS rn
+    ```
+    This is a window function. `PARTITION BY c.country` restarts the ranking separately for each country. `ORDER BY SUM(o.value) DESC` ranks the highest-spending customer in each country as 1, the next as 2, and so on. `ROW_NUMBER()` assigns a unique sequential number to each row.
+
+4.  **Filter to the top 3**
+    ```sql
+    WHERE rn <= 3
+    ```
+    The outer query keeps only rows ranked 1, 2, or 3 in their country.
+
+5.  **Final ordering**

@@ -1,0 +1,36 @@
+Need write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests. Probably provide code.
+=====
+```python
+import re
+from datetime import timedelta
+
+# ISO-8601 duration: P[n]W / P[n]D T[n]H[n]M[n]S
+# Weeks are handled separately as they cannot be combined with other components
+# (per ISO-8601, P1W is valid, but P1W2D is not).
+_DURATION_RE = re.compile(r"""
+    ^P
+    (?:
+        (?P<weeks>\d+)W
+      |
+        (?:
+            (?P<days>\d+)D
+        )?
+        (?:
+            T
+            (?P<hours>\d+)H
+            (?P<minutes>\d+)M
+            (?P<seconds>\d+(?:\.\d+)?)S
+        )?
+    )
+    $
+""", re.VERBOSE)
+
+
+def parse_iso8601_duration_to_seconds(duration: str) -> float:
+    """
+    Parse an ISO-8601 duration string into seconds.
+
+    Examples:
+        "P3DT4H12M" -> 3*86400 + 4*3600 + 12*60
+        "PT1H30M" -> 5400.0
+        "P1W" -> 604800.0

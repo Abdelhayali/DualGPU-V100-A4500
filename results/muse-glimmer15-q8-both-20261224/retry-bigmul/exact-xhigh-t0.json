@@ -1,0 +1,20 @@
+{
+ "label": "q8-both-exact-bigmul",
+ "tasks": [
+  "bigmul"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": true,
+   "err": "",
+   "tokens": 2903,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8223,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.lstrip(\"0\")\n    b = b.lstrip(\"0\")\n    if not a or not b:\n        return \"0\"\n    n = len(a)\n    m = len(b)\n    res = [0] * (n + m)\n    for i in range(n - 1, -1, -1):\n        carry = 0\n        da = ord(a[i]) - 48\n        for j in range(m - 1, -1, -1):\n            total = da * (ord(b[j]) - 48) + res[i + j + 1] + carry\n            res[i + j + 1] = total % 10\n            carry = total // 10\n        res[i] += carry\n    return \"\".join(str(d) for d in res).lstrip(\"0\") or \"0\"\n```"
+  }
+ ]
+}

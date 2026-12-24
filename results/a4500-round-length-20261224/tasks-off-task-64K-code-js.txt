@@ -1,0 +1,83 @@
+Here is source file... Now separate task: write JavaScript debounce function with leading-edge option and show two usage examples.
+
+We need respond presumably just do task, ignore file? Probably trick? Provide debounce.
+
+Provide function debounce(fn, wait, {leading}) etc. Two usage examples: trailing only, leading.
+
+Ensure clear.
+
+
+=====
+```javascript
+/**
+ * Debounce a function.
+ *
+ * @param {Function} fn - Function to debounce
+ * @param {number} wait - Delay in milliseconds
+ * @param {Object} [options]
+ * @param {boolean} [options.leading=false] - Invoke on the leading edge
+ * @returns {Function} Debounced function with a .cancel() method
+ */
+function debounce(fn, wait = 300, { leading = false } = {}) {
+  let timeoutId = null;
+
+  function debounced(...args) {
+    const context = this;
+
+    const later = () => {
+      timeoutId = null;
+      if (!leading) {
+        fn.apply(context, args);
+      }
+    };
+
+    const callNow = leading && timeoutId === null;
+
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(later, wait);
+
+    if (callNow) {
+      fn.apply(context, args);
+    }
+  }
+
+  debounced.cancel = () => {
+    clearTimeout(timeoutId);
+    timeoutId = null;
+  };
+
+  return debounced;
+}
+```
+
+### Example 1: Trailing edge only (default)
+
+Invoke only after calls stop for `wait` ms:
+
+```javascript
+const onSearch = debounce((query) => {
+  console.log("Searching for:", query);
+}, 300);
+
+input.addEventListener("input", (e) => {
+  onSearch(e.target.value);
+});
+
+// Typing "hello" quickly only logs once, 300ms after the last keystroke:
+// Searching for: hello
+```
+
+### Example 2: Leading edge
+
+Invoke immediately on the first call, then ignore calls until `wait` ms of quiet:
+
+```javascript
+const onClick = debounce(() => {
+  console.log("Clicked!");
+}, 1000, { leading: true });
+
+button.addEventListener("click", onClick);
+
+// Clicking rapidly logs once immediately, then ignores further clicks
+// for 1 second. After 1s of no clicks, the next click logs again.
+```
