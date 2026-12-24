@@ -1,0 +1,9 @@
+tc-check: 6656 layer calls compared (GLIMMER_VOLTA_TC_ATTN=2 GLIMMER_PROFILE_OPS=1); T values [8, 16]
+  rounds, window layers           4992 calls: relative rms median 1.15e-04, worst 2.53e-04; largest difference 0.0102
+  rounds, global layers           1664 calls: relative rms median 2.66e-04, worst 6.96e-04; largest difference 0.0200
+tc-check2: 9761 layer calls compared (GLIMMER_VOLTA_TC_ATTN=2 GLIMMER_PROFILE_OPS=1); T values [16, 32, 60, 64, 168, 1024]
+  rounds, window layers           6318 calls: relative rms median 1.16e-04, worst 2.59e-04; largest difference 0.0124
+  rounds, global layers           2106 calls: relative rms median 2.75e-04, worst 8.08e-04; largest difference 0.0177
+  wide checks                      520 calls: relative rms median 1.31e-04, worst 2.71e-04; largest difference 0.0135
+  prompt chunks, window layers     624 calls: relative rms median 1.28e-04, worst 2.42e-04; largest difference 0.0110
+  prompt chunks, global layers     193 calls: relative rms median 1.97e-04, worst 3.40e-04; largest difference 0.0173

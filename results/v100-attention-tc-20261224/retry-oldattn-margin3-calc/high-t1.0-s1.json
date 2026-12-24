@@ -1,0 +1,28 @@
+{
+ "label": "high-t1.0-s1",
+ "tasks": [
+  "calc"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "calc",
+   "ok": true,
+   "err": "",
+   "tokens": 2520,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8834,
+   "reply": "```python\ndef evaluate(expr: str) -> float:\n    tokens = []\n    i = 0\n    n = len(expr)\n    while i < n:\n        c = expr[i]\n        if c.isspace():\n            i += 1\n            continue\n        if c in \"+-*/()\":\n            tokens.append(c)\n            i += 1\n            continue\n        if c.isdigit() or c == '.':\n            start = i\n            while i < n and (expr[i].isdigit() or expr[i] == '.'):\n                i += 1\n            tokens.append(float(expr[start:i]))\n            continue\n        raise ValueError(f\"invalid character: {c!r}\")\n\n    if not tokens:\n        raise ValueError(\"empty expression\")\n\n    pos = 0\n\n    def parse_expression():\n        nonlocal pos\n        value = parse_term()\n        while pos < len(tokens) and tokens[pos] in ('+', '-'):\n            op = tokens[pos]\n            pos += 1\n            rhs = parse_term()\n            value = value + rhs if op == '+' else value - rhs\n        return value\n\n    def parse_term():\n        nonlocal pos\n        value = parse_factor()\n        while pos < len(tokens) and tokens[pos] in ('*', '/'):\n            op = tokens[pos]\n            pos += 1\n            rhs = parse_factor()\n            value = value * rhs if op == '*' else value / rhs\n        return value\n\n    def parse_factor():\n        nonlocal pos\n        if pos < len(tokens) and tokens[pos] in ('+', '-'):\n            op = tokens[pos]\n            pos += 1\n            value = parse_factor()\n            return value if op == '+' else -value\n        if pos < len(tokens) and tokens[pos] == '(':\n            pos += 1\n            value = parse_expression()\n            if pos >= len(tokens) or tokens[pos] != ')':\n                raise ValueError(\"missing closing parenthesis\")\n            pos += 1\n            return value\n        if pos < len(tokens) and isinstance(tokens[pos], float):\n            value = tokens[pos]\n            pos += 1\n            return value\n        raise ValueError(\"unexpected token\")\n\n    result = parse_expression()\n    if pos != len(tokens):\n        raise ValueError(\"invalid expression\")\n    return float(result)\n```"
+  },
+  {
+   "cat": "search",
+   "task": "By how many people did Norvale's population grow between 201",
+   "ok": true,
+   "refused": false,
+   "searches": 1,
+   "reply": "27300"
+  }
+ ]
+}

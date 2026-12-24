@@ -1,0 +1,28 @@
+{
+ "label": "high-t1.0-s2",
+ "tasks": [
+  "calc"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "calc",
+   "ok": true,
+   "err": "",
+   "tokens": 2248,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 7655,
+   "reply": "```python\ndef evaluate(expr: str) -> float:\n    s = expr\n    n = len(s)\n    i = 0\n\n    def skip():\n        nonlocal i\n        while i < n and s[i].isspace():\n            i += 1\n\n    def parse_number():\n        nonlocal i\n        start = i\n        seen_digit = False\n        seen_dot = False\n        while i < n and (s[i].isdigit() or (s[i] == \".\" and not seen_dot)):\n            if s[i] == \".\":\n                seen_dot = True\n            else:\n                seen_digit = True\n            i += 1\n        if not seen_digit:\n            raise ValueError(\"Invalid number\")\n        return float(s[start:i])\n\n    def parse_factor():\n        nonlocal i\n        skip()\n        if i < n and s[i] == \"-\":\n            i += 1\n            return -parse_factor()\n        if i < n and s[i] == \"+\":\n            i += 1\n            return parse_factor()\n        if i < n and s[i] == \"(\":\n            i += 1\n            value = parse_expr()\n            skip()\n            if i >= n or s[i] != \")\":\n                raise ValueError(\"Missing ')'\")\n            i += 1\n            return value\n        return parse_number()\n\n    def parse_term():\n        nonlocal i\n        value = parse_factor()\n        while True:\n            skip()\n            if i < n and s[i] == \"*\":\n                i += 1\n                value = value * parse_factor()\n            elif i < n and s[i] == \"/\":\n                i += 1\n                value = value / parse_factor()\n            else:\n                break\n        return value\n\n    def parse_expr():\n        nonlocal i\n        value = parse_term()\n        while True:\n            skip()\n            if i < n and s[i] == \"+\":\n                i += 1\n                value = value + parse_term()\n            elif i < n and s[i] == \"-\":\n                i += 1\n                value = value - parse_term()\n            else:\n                break\n        return value\n\n    result = parse_expr()\n    skip()\n    if i != n:\n        raise ValueError(\"Invalid expression\")\n    return result\n```"
+  },
+  {
+   "cat": "search",
+   "task": "By how many people did Norvale's population grow between 201",
+   "ok": true,
+   "refused": false,
+   "searches": 4,
+   "reply": "27300"
+  }
+ ]
+}

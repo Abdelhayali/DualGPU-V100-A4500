@@ -1,0 +1,81 @@
+missed: calc;
+== effort xhigh, temperature 0, seed 1
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 2288 tokens, 110.8 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 51.1 tok/s  (2/2 right so far)
+  xhigh-t0-s1: 2 of 2 right
+== effort xhigh, temperature 1.0, seed 1
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 3260 tokens, 58.5 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 52.0 tok/s  (2/2 right so far)
+  xhigh-t1.0-s1: 2 of 2 right
+== effort xhigh, temperature 1.0, seed 2
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 2749 tokens, 54.2 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 92.6 tok/s  (2/2 right so far)
+  xhigh-t1.0-s2: 2 of 2 right
+== effort xhigh, temperature 1.0, seed 3
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 3350 tokens, 64.4 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 48.8 tok/s  (2/2 right so far)
+  xhigh-t1.0-s3: 2 of 2 right
+== effort high, temperature 1.0, seed 1
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 2520 tokens, 62.0 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 53.9 tok/s  (2/2 right so far)
+  high-t1.0-s1: 2 of 2 right
+== effort high, temperature 1.0, seed 2
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 2466 tokens, 53.3 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 95.5 tok/s  (2/2 right so far)
+  high-t1.0-s2: 2 of 2 right
+== effort high, temperature 1.0, seed 3
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 2396 tokens, 67.2 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 50.0 tok/s  (2/2 right so far)
+  high-t1.0-s3: 2 of 2 right
+== effort medium, temperature 1.0, seed 1
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     WRONG, 1191 tokens, 80.2 tok/s  (0/1 right so far)
+      why: {"err": "UnboundLocalError: cannot access local variable 'pos' where it is not associated with a value", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 3462, "reply": "```python\ndef evaluate(expr: str) -> float:\n    pos = 0\n    n = len(expr)\n\n    def skip():\n        nonlocal pos\n        while pos < n and expr[pos].isspace():\n            pos += 1\n\n    def parse_expr() -> float:\n        value = parse_term()\n        while True:\n            skip()\n            if pos < n and expr[pos] == '+':\n                pos += 1\n                value += parse_term()\n            elif pos < n and expr[pos] == '-':\n                pos += 1\n                value -= parse_term()\n            else:\n                break\n        return value\n\n    def parse_term() -> float:\n        value = parse_factor()\n        while True:\n            skip()\n            if pos < n and expr
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 131.3 tok/s  (1/2 right so far)
+  medium-t1.0-s1: 1 of 2 right
+== effort medium, temperature 1.0, seed 2
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 1110 tokens, 84.5 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 119.2 tok/s  (2/2 right so far)
+  medium-t1.0-s2: 2 of 2 right
+== effort medium, temperature 1.0, seed 3
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 1220 tokens, 90.6 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 48.3 tok/s  (2/2 right so far)
+  medium-t1.0-s3: 2 of 2 right
+== effort low, temperature 1.0, seed 1
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 498 tokens, 146.0 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 118.9 tok/s  (2/2 right so far)
+  low-t1.0-s1: 2 of 2 right
+== effort low, temperature 1.0, seed 2
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 543 tokens, 104.5 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 115.9 tok/s  (2/2 right so far)
+  low-t1.0-s2: 2 of 2 right
+== effort low, temperature 1.0, seed 3
+-- coding: calc (run 1 of 1)
+  [1] coding    calc                                     RIGHT, 607 tokens, 124.2 tok/s  (1/1 right so far)
+-- search: By how many people did Norvale's populat (run 1 of 1)
+  [2] search    By how many people did Norvale's populat RIGHT, 229.9 tok/s  (2/2 right so far)
+  low-t1.0-s3: 2 of 2 right
+RETRY DONE

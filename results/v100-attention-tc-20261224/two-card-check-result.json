@@ -1,0 +1,103 @@
+{
+ "label": "two-card-check",
+ "tasks": [
+  "calc",
+  "regex",
+  "bigmul",
+  "days",
+  "topo",
+  "vault code",
+  "Teo's daughter",
+  "h_table_sum"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "calc",
+   "ok": true,
+   "err": "",
+   "tokens": 1839,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 6274,
+   "reply": "```python\ndef evaluate(expr: str) -> float:\n    pos = 0\n    length = len(expr)\n\n    def skip_spaces():\n        nonlocal pos\n        while pos < length and expr[pos].isspace():\n            pos += 1\n\n    def parse_expression():\n        nonlocal pos\n        value = parse_term()\n        while True:\n            skip_spaces()\n            if pos < length and expr[pos] in '+-':\n                op = expr[pos]\n                pos += 1\n                rhs = parse_term()\n                if op == '+':\n                    value += rhs\n                else:\n                    value -= rhs\n            else:\n                break\n        return value\n\n    def parse_term():\n        nonlocal pos\n        value = parse_factor()\n        while True:\n            skip_spaces()\n            if pos < length and expr[pos] in '*/':\n                op = expr[pos]\n                pos += 1\n                rhs = parse_factor()\n                if op == '*':\n                    value *= rhs\n                else:\n                    value /= rhs\n            else:\n                break\n        return value\n\n    def parse_factor():\n        nonlocal pos\n        skip_spaces()\n        if pos < length and expr[pos] in '+-':\n            op = expr[pos]\n            pos += 1\n            value = parse_factor()\n            return -value if op == '-' else value\n        return parse_primary()\n\n    def parse_primary():\n        nonlocal pos\n        skip_spaces()\n        if pos < length and expr[pos] == '(':\n            pos += 1\n            value = parse_expression()\n            skip_spaces()\n            if pos < length and expr[pos] == ')':\n                pos += 1\n            return value\n        start = pos\n        has_digit = False\n        while pos < length and expr[pos].isdigit():\n            pos += 1\n            has_digit = True\n        if pos < length and expr[pos] == '.':\n            pos += 1\n            while pos < length and expr[pos].isdigit():\n                pos += 1\n                has_digit = True\n        if not has_digit:\n            raise ValueError(f\"Invalid expression at position {pos}\")\n        return float(expr[start:pos])\n\n    return float(parse_expression())\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "regex",
+   "ok": true,
+   "err": "",
+   "tokens": 3275,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 11035,
+   "reply": "```python\ndef match(pattern: str, text: str) -> bool:\n    tokens = []\n    for ch in pattern:\n        if ch == '*':\n            if tokens:\n                tokens[-1] = (tokens[-1][0], True)\n        else:\n            tokens.append((ch, False))\n\n    n = len(text)\n    prev = [False] * (n + 1)\n    prev[0] = True\n\n    for ch, starred in tokens:\n        cur = [False] * (n + 1)\n        if starred:\n            cur[0] = prev[0]\n            for j in range(1, n + 1):\n                if prev[j] or (cur[j - 1] and (ch == '.' or ch == text[j - 1])):\n                    cur[j] = True\n        else:\n            for j in range(1, n + 1):\n                if prev[j - 1] and (ch == '.' or ch == text[j - 1]):\n                    cur[j] = True\n        prev = cur\n\n    return prev[n]\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": true,
+   "err": "",
+   "tokens": 2721,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 7727,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.strip().lstrip('0')\n    b = b.strip().lstrip('0')\n    if not a or not b:\n        return '0'\n    n = len(a)\n    m = len(b)\n    res = [0] * (n + m)\n    for i in range(n - 1, -1, -1):\n        ai = ord(a[i]) - 48\n        if ai == 0:\n            continue\n        for j in range(m - 1, -1, -1):\n            res[i + j + 1] += ai * (ord(b[j]) - 48)\n    for k in range(n + m - 1, 0, -1):\n        res[k - 1] += res[k] // 10\n        res[k] %= 10\n    return ''.join(chr(d + 48) for d in res).lstrip('0') or '0'\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "topo",
+   "ok": true,
+   "err": "",
+   "tokens": 1058,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3551,
+   "reply": "```python\nimport heapq\n\ndef course_order(n: int, prereq: list[tuple[int, int]]) -> list[int]:\n    adj = [[] for _ in range(n)]\n    indeg = [0] * n\n    for a, b in prereq:\n        adj[b].append(a)\n        indeg[a] += 1\n    heap = [i for i in range(n) if indeg[i] == 0]\n    heapq.heapify(heap)\n    res = []\n    while heap:\n        u = heapq.heappop(heap)\n        res.append(u)\n        for v in adj[u]:\n            indeg[v] -= 1\n            if indeg[v] == 0:\n                heapq.heappush(heap, v)\n    return res if len(res) == n else []\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "days",
+   "ok": true,
+   "err": "",
+   "tokens": 1291,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3649,
+   "reply": "```python\ndef days_between(d1: str, d2: str) -> int:\n    def to_ordinal(s: str) -> int:\n        y, m, d = map(int, s.split('-'))\n        days = (y - 1) * 365 + (y - 1) // 4 - (y - 1) // 100 + (y - 1) // 400\n        month_days = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)\n        for month in range(1, m):\n            days += month_days[month - 1]\n        if m > 2 and y % 4 == 0 and (y % 100 != 0 or y % 400 == 0):\n            days += 1\n        days += d - 1\n        return days\n\n    return abs(to_ordinal(d1) - to_ordinal(d2))\n```"
+  },
+  {
+   "cat": "reasoning",
+   "task": "How many days are there from 15 March 2026 to 9 November 202",
+   "ok": true,
+   "final": "238"
+  },
+  {
+   "cat": "search",
+   "task": "By how many people did Norvale's population grow between 201",
+   "ok": true,
+   "refused": false,
+   "searches": 1,
+   "reply": "27300"
+  },
+  {
+   "cat": "vision",
+   "task": "h_table_sum",
+   "ok": true,
+   "final": "1167"
+  },
+  {
+   "cat": "longctx",
+   "task": "What is the full six-digit vault code? Digits only.",
+   "ok": true,
+   "final": "478219"
+  },
+  {
+   "cat": "longctx",
+   "task": "In which year was Teo's daughter born? Number only.",
+   "ok": true,
+   "final": "2027"
+  }
+ ]
+}
