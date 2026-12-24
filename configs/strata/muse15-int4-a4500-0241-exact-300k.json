@@ -1,5 +1,5 @@
 {
- "exe": "D:/DualGPU/kernel/dl-strata-0241/ex/strata-glimmer.exe",
+ "exe": "D:/DualGPU/kernel/strata-glimmer-0241-vis/strata-glimmer.exe",
  "args": [
   "--model",
   "D:/Launcher/models/muse-glimmer-1.5/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
@@ -25,10 +25,14 @@
  "model_name": "muse-glimmer-1.5",
  "log": "D:/DualGPU/results/logs/muse15-int4-a4500-0241-exact-300k.log",
  "gpu": [
-  1
+  1,
+  0
  ],
  "cuda": 12,
  "arch": "muse-glimmer",
  "answer_room": false,
- "env": {}
+ "env": {
+  "GLIMMER_VISION_DEVICE": "1"
+ },
+ "gpu_order": "as_given"
 }
