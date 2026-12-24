@@ -53,6 +53,9 @@ compared with the FP32 kernels (`tc-check-summary.txt`).
 | Margin 3, before | 76 | 90 | 84 | 61 | 37 | 104 | 66 |
 | Margin 3, after | 90 | 97 | 101 | 74 | 47 | 120 | 106 |
 
+The loop breaker acted once in the exact run (`loop-breaker-exact.txt`; engine of 12-23: never) and the answer was right. For the
+margin 3 run its count was not kept: the retry run that followed wrote over that engine log.
+
 The card was hotter in the new runs (81 C, clock held near 1,000 to 1,050 MHz of 1,530 by `sw_thermal_slowdown`) than a cool card would be,
 so the gain from the kernel alone is larger than these numbers show. Per question: `cmpq-exact.md`, `cmpq-margin3.md` (`cmpq.py`).
 
@@ -150,3 +153,9 @@ Below about 150 tokens of conversation the new kernel is slower (0.015 ms per la
   to about 45% on every number above; a higher power limit would not help while it is this hot.
 - **Weights.** 40 of the 44 ms of a short-conversation round. The kernel streams them at about 300 GB/s of the 880 GB/s the card can
   read; unpacking the 3-bit codes is the largest part of the gap (tested: bank conflicts of the table reads are 7% of it).
+
+## Published
+
+Public repo `Abdelhayali/strata-v100`, folder `muse`, release `muse-v1.2` (engine download `v100-muse-engine-win64.zip`, 631,650,719 bytes,
+sha256 8f400c451aa64149712f4cf9c2f3f848984869c18df498026eb2030a50094be3; the engine inside is the one tested here, sha256 b0163ce5...).
+`mkpub.py` writes that repo's accuracy-test pages from the logs of this folder.
