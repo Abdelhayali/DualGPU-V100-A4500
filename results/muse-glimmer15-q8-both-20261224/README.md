@@ -40,15 +40,33 @@ Reading the new part of the prompt, tok/s at 18.6K / 72K / 141K / 200K: llama.cp
 (`kernel/patches/strata-0238-glimmer-volta-tc-margin-vision-adapt-rewind.patch`) built for sm_70 and sm_86, so the layers
 on the V100 run on its FP16 tensor cores (weights and attention) and the layers on the A4500 on the engine's own paths.
 Config: `--gpus 2 --split-layer 20 --kv q4_1 --ctx 307200 --host-selector 0 --prefill-chunk 2048`, the V100 as the first
-card, `GLIMMER_REWIND=3072`, `--vision-mode cpu`. Launcher kernel `strata-glimmer-0238-both`, presets
+card, `GLIMMER_REWIND=3072`, `GLIMMER_VISION_DEVICE=1`, `GLIMMER_VISION_GPU_RESIDENT=0`. Launcher kernel `strata-glimmer-0238-both`, presets
 `glimmer15-q8-both-strata0238tc-exact-300k` and `...-margin3-300k`.
 
-## Pictures
+## Pictures (fixed 2026-12-25)
 
-Both cards are full (about 1 GiB free on each), and the picture reader takes about 7.7 GB when it runs on a card, so with
-Q8 it runs on the CPU. This engine is built on Strata 0.2.38, whose CPU reader is the slow one: a picture took 5 to 10
-minutes in the accuracy test. The llama.cpp preset reads a picture on the CPU in about 30 s, the 4-bit preset on the V100
-in about 2 s. For pictures use one of those.
+Both cards are full with Q8 (about 1 GiB free on each), and a picture reader that stays on a card takes 3.7 to 7.7 GB, so
+the reader ran on the CPU. The engine is built on Strata 0.2.38, whose CPU reader is the slow one: a picture took 5 to 12
+minutes in the accuracy test below.
+
+Fix: the picture reader of Strata 0.2.41 was moved into this engine (its seven files and `glimmer_runtime_flags.hpp`; the
+engine calls it the same way), and a streamed mode for a named card was added to the engine's setup:
+`GLIMMER_VISION_DEVICE=1` (the A4500, the second card of this setup) with `GLIMMER_VISION_GPU_RESIDENT=0` reads a picture
+through cuBLAS two layers at a time. It takes 141 MB of card memory while a picture is read and nothing in between, so it
+fits beside the model. If it fails, the CPU reads the picture with the new AVX2 kernels.
+
+| Reader | One new picture | The 8 picture questions | Card memory |
+|---|---|---|---|
+| Before: CPU reader of 0.2.38 (the accuracy run below) | 5 to 12 minutes | 2,702 s, 8 of 8 right | 0 |
+| **Now: streamed on the A4500** (`pic_time.py`, `pictures-stream/`) | **3.2-3.9 s** (28 s for the first one in one of two runs) | **129 s, 8 of 8 right** | 141 MB while reading |
+| Now: CPU fallback (`pictures-cpu/`) | 19 s (400x400) and 47 s (800x500) | not run, 2 of 2 right | 0 |
+| llama.cpp preset, CPU (`../muse-glimmer15-q8-20261223`) | about 30 s | 523 s, 8 of 8 right | 0 |
+| 4-bit preset, reader kept on the V100 | about 2 s | 104 s, 8 of 8 right | 7.7 GB |
+
+Text is not touched: the same task gives the same text as before the change (same text hashes at 1.2K and 18.6K, 59.6 and
+54.8 tok/s). Loaded through the Launcher the preset read two pictures in 3.9 and 3.3 s (the Launcher's engine log).
+The full accuracy test was not repeated on this build: its 64 text questions take the unchanged path and its 8 picture
+questions were asked again and are right.
 
 ## Accuracy test (thinking on, xhigh, temperature 0, EVAL_TOKEN_SCALE=50, no answer cut off)
 
@@ -75,4 +93,5 @@ minutes here, the section 2,702 s against 523 s), long text 103.0 / 96.0. The sp
 `strata_try.py` (starts a Strata setup from a Launcher run file with changed switches and measures it), `launcher_load.py`,
 `q8-llama-margin3.progress.txt`, `q8-strata-auto.*` (the automatic split: out of memory), `q8-strata-s20.*` (official 0.2.41),
 `q8-ours-s20.*`, `q8-ours-s20-m3.*`, `strata-hard.sh` + `strata-hard-q8-both-*.json`, `hard/`, `hard-*.log`, `hard-*.live.txt`,
-`before-after-20261224.png`, `speed-per-question.png`.
+`before-after-20261224.png`, `speed-per-question.png` + `speedq.py`, `muse-in-launcher.png` + `muse_table.py`,
+`pic_time.py`, `q8-pic-stream.config.json`, `q8-pic-cpu.config.json`, `pictures-stream/`, `pictures-cpu/`, `pictures-launcher/`.
