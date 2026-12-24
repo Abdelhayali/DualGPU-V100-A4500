@@ -1,0 +1,22 @@
+RTX A4500 while it read the 53,590-token part of the test (one sample every 2 s, 2026-12-24 about 15:05):
+nvidia-smi -i 1 --query-gpu=utilization.gpu,clocks.gr,clocks.mem,power.draw,enforced.power.limit,power.default_limit,temperature.gpu,clocks_throttle_reasons.active
+
+100 %, 1515 MHz, 7601 MHz, 167.91 W, 170.00 W, 200.00 W, 60, 0x0000000000000004
+100 %, 1305 MHz, 7601 MHz, 168.25 W, 170.00 W, 200.00 W, 60, 0x0000000000000004
+100 %, 1290 MHz, 7601 MHz, 168.50 W, 170.00 W, 200.00 W, 61, 0x0000000000000004
+100 %, 1560 MHz, 7601 MHz, 167.40 W, 170.00 W, 200.00 W, 62, 0x0000000000000004
+100 %, 1335 MHz, 7601 MHz, 168.47 W, 170.00 W, 200.00 W, 62, 0x0000000000000004
+100 %, 1590 MHz, 7601 MHz, 166.11 W, 170.00 W, 200.00 W, 63, 0x0000000000000004
+100 %, 1320 MHz, 7601 MHz, 169.30 W, 170.00 W, 200.00 W, 64, 0x0000000000000004
+100 %, 1305 MHz, 7601 MHz, 168.71 W, 170.00 W, 200.00 W, 65, 0x0000000000000004
+100 %, 1305 MHz, 7601 MHz, 168.17 W, 170.00 W, 200.00 W, 64, 0x0000000000000004
+100 %, 1305 MHz, 7601 MHz, 167.67 W, 170.00 W, 200.00 W, 65, 0x0000000000000004
+100 %, 1245 MHz, 7601 MHz, 167.58 W, 170.00 W, 200.00 W, 65, 0x0000000000000004
+100 %, 1350 MHz, 7601 MHz, 167.99 W, 170.00 W, 200.00 W, 66, 0x0000000000000004
+100 %, 1275 MHz, 7601 MHz, 168.94 W, 170.00 W, 200.00 W, 66, 0x0000000000000004
+100 %, 1590 MHz, 7601 MHz, 167.88 W, 170.00 W, 200.00 W, 67, 0x0000000000000004
+
+Throttle reason 0x4 = the software power cap. Limits at the time (nvidia-smi --query-gpu=power.limit,power.default_limit,power.max_limit):
+Tesla V100-SXM2-16GB: 230 W (default 300 W, max 300 W)
+RTX A4500:            170 W (default 200 W, max 200 W)
+The card's top clock is 2,100 MHz. Nothing was changed.
