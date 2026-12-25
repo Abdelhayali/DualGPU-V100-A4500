@@ -1,0 +1,37 @@
+# Mistral Vibe on this PC: it talks to the model that is loaded in the Launcher (http://127.0.0.1:8900).
+# The Launcher answers with whatever model is loaded, so the three entries below differ only in the
+# context length Vibe plans for. Pick one with:  vibe --model muse   (or /model inside Vibe)
+active_model = "nemochonk"
+enable_telemetry = false        # nothing is sent to Mistral
+enable_update_checks = false
+disabled_tools = ["web_search"] # this tool would call Mistral's own service
+
+[[providers]]
+name = "launcher"
+api_base = "http://127.0.0.1:8900/v1"
+api_style = "openai"
+backend = "generic"
+
+[[models]]
+name = "nemochonk-nano-95b-a7b"
+provider = "launcher"
+alias = "nemochonk"
+max_context_length = 524288
+input_price = 0.0
+output_price = 0.0
+
+[[models]]
+name = "muse-glimmer-1.5"
+provider = "launcher"
+alias = "muse"
+max_context_length = 307200
+input_price = 0.0
+output_price = 0.0
+
+[[models]]
+name = "local"
+provider = "launcher"
+alias = "local"
+max_context_length = 262144
+input_price = 0.0
+output_price = 0.0
