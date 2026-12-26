@@ -1,0 +1,22 @@
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 30.49 GiB packed experts)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH NVIDIA RTX A4500: sm_86, 56 SMs, L2 5 MiB, VRAM 20.0 GiB (discrete) -> class Ampere, table: RTX 3090 sm_86 (82 SMs, 6 MiB L2, PCIe4 x16) nc-sm86 12-18 | w1 rows/warp 2, w2 passes 2, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default on, tmax 2048, experts int8 dp4a, int8 activations
+[ncx] PLAN: context 0.78 + trunk 2.37 + state 0.34 (kv_max 0.31) + scratch 1.37 + experts 14.40 (pool 5717) = 19.25 GiB of budget 19.63 GiB
+[ncx] trunk uploaded: 2.66 GiB in 6.9s
+[ncx] peer card is sm_70: its prefill experts use the grouped dp4a kernels (GGUF i-quants)
+[ncx] peer hybrid: coldness from the pack's prior
+[ncx] peer hybrid: prefill chunks of >= 16 rows copy their RAM experts to GPU0 (192 MiB staging)
+[ncx] hybrid fast prefill: RAM experts read into pinned memory (held once, the CPU uses it too), 2.27 GiB in 8.2s (NCX_HYBRID_PIN_RAM=0: none)
+[ncx] hybrid fast prefill: chunks of >= 16 rows: RAM experts staged on a copy stream behind the mixer (deferred, pinned); peer returns partial sums [T,768] (NCX_HYBRID_PEER_PSUM)
+[ncx] peer hybrid: promotion cache on GPU0: 120 slots of 2.30 MiB (0 dedicated, the rest in the unused part of the context memory; lowest slot starts at row 4544)
+[ncx] peer hybrid: 1195 coldest experts (2.27 GiB) stay in host RAM, computed by 14 CPU threads (avx2)
+[ncx] experts: PEER EP-2 (host-staged), GPU0 13.39 GiB (47.5% of bytes, heat share 0.441, target 0.25) + GPU1 14.83 GiB; room was 13.80 / 14.85 GiB; load 112.6s
+[ncx] READY: trunk 2.66 GiB + experts 13.39 GiB (full) + state 0.34 GiB; GPU used 19.42 GiB of 19.99 GiB (plan 19.25 GiB, delta 170 MiB); load 119.5s
+[golden] code-py: 546 positions in 2.1s -> q3/code-py.bin
+[golden] code-c: 535 positions in 1.5s -> q3/code-c.bin
+[golden] explain: 538 positions in 1.4s -> q3/explain.bin
+[golden] story: 539 positions in 1.4s -> q3/story.bin
+[golden] reason: 567 positions in 1.5s -> q3/reason.bin
+[golden] sql: 555 positions in 1.5s -> q3/sql.bin
+[golden] list: 531 positions in 1.4s -> q3/list.bin
+[golden] code-js: 533 positions in 1.4s -> q3/code-js.bin

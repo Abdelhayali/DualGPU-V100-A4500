@@ -1,0 +1,16 @@
+[ncx] GGUF opened: 40 blocks (28 MoE x 512 experts = 22.64 GiB packed experts)
+[ncx] Section 1 (0.00 GiB) read sequentially in 0.0s
+[ncx] ARCH NVIDIA RTX A4500: sm_86, 56 SMs, L2 5 MiB, VRAM 20.0 GiB (discrete) -> class Ampere, table: RTX 3090 sm_86 (82 SMs, 6 MiB L2, PCIe4 x16) nc-sm86 12-18 | w1 rows/warp 2, w2 passes 2, graphs on (T<=8), scratch 1/8 [16..128] slots, reserve 0.375 GiB, drafting default on, tmax 2048, experts int8 dp4a, int8 activations
+[ncx] PLAN: context 0.78 + trunk 2.07 + state 0.34 (kv_max 0.31) + scratch 1.37 + experts 14.70 (pool 7830) = 19.25 GiB of budget 19.63 GiB
+[ncx] trunk uploaded: 2.72 GiB in 6.8s
+[ncx] peer card is sm_70: its prefill experts use the grouped dp4a kernels (GGUF i-quants)
+[ncx] experts: PEER EP-2 (host-staged), GPU0 7.83 GiB (34.6% of bytes, heat share 0.346, target 0.25) + GPU1 14.81 GiB; room was 13.78 / 14.85 GiB; load 17.8s
+[ncx] READY: trunk 2.72 GiB + experts 7.83 GiB (full) + state 0.34 GiB; GPU used 13.57 GiB of 19.99 GiB (plan 19.25 GiB, delta -5821 MiB); load 24.7s
+[golden] code-py: 546 positions in 1.8s -> q2/code-py.bin
+[golden] code-c: 535 positions in 1.2s -> q2/code-c.bin
+[golden] explain: 538 positions in 1.1s -> q2/explain.bin
+[golden] story: 539 positions in 1.1s -> q2/story.bin
+[golden] reason: 567 positions in 1.2s -> q2/reason.bin
+[golden] sql: 555 positions in 1.2s -> q2/sql.bin
+[golden] list: 531 positions in 1.1s -> q2/list.bin
+[golden] code-js: 533 positions in 1.2s -> q2/code-js.bin
