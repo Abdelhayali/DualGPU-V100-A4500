@@ -1,0 +1,84 @@
+Need write JS debounce function with leading-edge option and show two usage examples. Provide code.
+=====
+```javascript
+function debounce(fn, wait = 300, options = {}) {
+  const { leading = false, trailing = true } = options;
+
+  let timeoutId = null;
+  let lastArgs;
+  let lastThis;
+
+  function invoke() {
+    const args = lastArgs;
+    const thisArg = lastThis;
+    lastArgs = lastThis = undefined;
+    return fn.apply(thisArg, args);
+  }
+
+  function debounce(...args) {
+    lastArgs = args;
+    lastThis = this;
+
+    const callNow = leading && timeoutId === null;
+
+    clearTimeout(timeoutId);
+
+    timeoutId = setTimeout(() => {
+      timeoutId = null;
+      if (trailing && !callNow) {
+        invoke();
+      }
+    }, wait);
+
+    if (callNow) {
+      return invoke();
+    }
+  }
+
+  debounce.cancel = function () {
+    clearTimeout(timeoutId);
+    timeoutId = null;
+    lastArgs = lastThis = undefined;
+  };
+
+  debounce.flush = function () {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+      if (trailing) {
+        return invoke();
+      }
+    }
+  };
+
+  return debounce;
+}
+```
+
+### Usage examples
+
+**1. Trailing-edge only (default) — run once after typing stops**
+
+```javascript
+const onSearch = debounce((query) => {
+  console.log("Searching for:", query);
+  // fetch(`/api/search?q=${query}`)
+}, 300);
+
+searchInput.addEventListener("input", (e) => {
+  onSearch(e.target.value);
+});
+```
+
+**2. Leading-edge — run immediately on first call, then ignore repeats**
+
+```javascript
+const onResize = debounce(() => {
+  console.log("Resizing layout...");
+  // Recalculate layout here
+}, 200, { leading: true, trailing: false });
+
+window.addEventListener("resize", onResize);
+```
+
+You can also cancel a pending call with `debouncedFn.cancel()` or force it to run immediately with `debouncedFn.flush()`.

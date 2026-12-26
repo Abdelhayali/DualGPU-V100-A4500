@@ -1,0 +1,114 @@
+--- a/engine/src/glimmer/glimmer_engine.cu
++++ b/engine/src/glimmer/glimmer_engine.cu
+@@ -26,6 +26,7 @@
+ #include "glimmer_iq_repack.cuh"
+ #include "glimmer_kernels.cuh"
+ #include "glimmer_kv_pool.hpp"
++#include "glimmer_kvqsa.cuh"
+ #include "glimmer_mxfp8_prefill.cuh"
+ #include "glimmer_nvfp4_prefill.cuh"
+ #include "glimmer_planner.hpp"
+@@ -1503,6 +1504,7 @@
+     bool kv_corrupted = false;
+     int kv_valid_end = 0;
+     int cur_pos0 = 0;
++    kvqsa::State kvqsa_state;   // sparse reading of the global layers (GLIMMER_KVQSA_DIR), off by default
+     int64_t target_swa_oldest = 0;
+     int64_t draft_kv_oldest = 0;
+     int64_t draft_kv_valid_from = 0;
+@@ -2790,6 +2792,20 @@
+         // 10a. Load-time zero-overhead NVFP4 (qtype=40) pre-repack to cuBLASLt layout on Blackwell (SM120/SM121).
+         repack_model_nvfp4_weights_blackwell();
+ 
++        // 10a2. Sparse reading of the global layers for writing rounds (glimmer_kvqsa.cuh): on when GLIMMER_KVQSA_DIR names the index files.
++        if (const char* qd = std::getenv("GLIMMER_KVQSA_DIR"); qd != nullptr && *qd != '\0') {
++            if (model.num_gpus != 1 || paged_batch_active || cfg.n_head != 32 || cfg.n_kv != 2 || cfg.head_dim != 128 ||
++                !fatc::available(ws[0].sm_major, ws[0].sm_minor) || !fatc::supports_kv_fmt(static_cast<int>(global_kv_fmt))) {
++                throw std::runtime_error("GLIMMER_KVQSA_DIR needs one card (RTX 30 or newer), --parallel 1 and a 16:1 global cache");
++            }
++            std::vector<int> gl;
++            for (int l = 0; l < cfg.n_layers; ++l) if (cfg.sw_pattern[l] == 0) gl.push_back(l);
++            GLIMMER_CUDA_CHECK(cudaSetDevice(0));
++            kvqsa::init(kvqsa_state, qd, gl, cfg.n_layers, H, max_ctx,
++                        static_cast<int>(kv_row_bytes_for_mode(global_kv_mode, cfg.n_kv, cfg.head_dim)),
++                        [&](size_t bytes) { return ws[0].alloc<uint8_t>(bytes); });
++        }
++
+         // 10b. Universal exact 2-stage bit-plane LM head (built after weights + KV + draft so headroom is exact).
+         {
+             const int lm_dev = model.num_gpus - 1;
+@@ -5062,6 +5078,7 @@
+                             int T, bool use_rope, int kv_cap, KvMode lkv, kernels::KvCacheFmt lfmt,
+                             bool kv_stacked) {
+         const auto& cfg = model.cfg;
++        if (kvqsa::has(kvqsa_state, l)) kvqsa::update(kvqsa_state, l, w.x_norm, w.d_pos, T, cfg.rms_eps, w.stream, false);
+         void* ck_ptr = (lkv == KvMode::Fp16) ? static_cast<void*>(w.cache_k[l]) : static_cast<void*>(w.cache_k8[l]);
+         void* cv_ptr = (lkv == KvMode::Fp16) ? static_cast<void*>(w.cache_v[l]) : static_cast<void*>(w.cache_v8[l]);
+         if (kv_stacked) {
+@@ -5171,6 +5188,18 @@
+             }
+         }
+ 
++        // 1b. Sparse reading: keep the block index up to date, and for a round read the chosen blocks + the recent tokens only.
++        const int* att_pos = w.d_pos;
++        if (kvqsa::has(kvqsa_state, l)) {
++            kvqsa::update(kvqsa_state, l, w.x_norm, w.d_pos, T, cfg.rms_eps, w.stream, T <= kvqsa::kMaxRows);
++            if (T <= kvqsa::kMaxRows) {
++                kvqsa::select(kvqsa_state, l, ck_ptr, cv_ptr, w.d_pos, T, cfg.rms_eps, w.stream);
++                ck_ptr = kvqsa_state.ck;
++                cv_ptr = kvqsa_state.cv;
++                att_pos = kvqsa_state.pos2;
++            }
++        }
++
+         // 2. Attention compute (419-TFLOPS FA2 TC prefill / 16:1 GQA TC Split-K / fallbacks).
+         const bool gqa16_std = (cfg.n_head == 32 && cfg.n_kv == 2 && cfg.head_dim == 128);
+         // Volta: both products of attention on the FP16 tensor cores (glimmer_volta_attn.cuh), for the positions of a round, a wide check
+@@ -5179,7 +5208,7 @@
+         if (volta_tc_attn && gqa16_std && use_kv_split && w.kv_part_o != nullptr && volta_attn::available(w.sm_major, w.sm_minor) &&
+             volta_attn::supports_kv_fmt(static_cast<int>(lfmt)) &&
+             volta_attn::launch(static_cast<int>(lfmt), w.q, ck_ptr, cv_ptr, w.attn_out, w.kv_part_o, w.kv_part_m, w.kv_part_l,
+-                               kMaxDraft * DeviceWorkspace::kMaxKvSplits, w.d_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim, sw_win, kv_cap, true,
++                               kMaxDraft * DeviceWorkspace::kMaxKvSplits, att_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim, sw_win, kv_cap, true,
+                                attn_scale, w.stream)) {
+             return;
+         }
+@@ -5200,7 +5229,7 @@
+             ada_attn::supports_kv_fmt(static_cast<int>(lfmt))) {
+             if (ada_attn::launch_ada_attn_prompt_sm89(
+                     static_cast<int>(lfmt), w.q, ck_ptr, cv_ptr, w.attn_out,
+-                    w.d_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim,
++                    att_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim,
+                     sw_win, kv_cap, attn_scale, w.sm_major, w.sm_minor, w.stream)) {
+                 return;
+             }
+@@ -5221,17 +5250,17 @@
+                 auto* stage_v = reinterpret_cast<__half*>(w.tile_deq_buf + stage_half_bytes);
+                 if (fatc::launch_stage_kv_to_fp16(
+                         static_cast<int>(lfmt), ck_ptr, cv_ptr, stage_k, stage_v,
+-                        w.d_pos, end_tokens, T, cfg.n_kv, w.stream) &&
++                        att_pos, end_tokens, T, cfg.n_kv, w.stream) &&
+                     fatc::launch_flash_prefill_gqa16_tc(
+                         fatc::kKvFp16, w.q, stage_k, stage_v, w.attn_out,
+-                        w.d_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim,
++                        att_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim,
+                         0, end_tokens, attn_scale, w.sm_major, w.stream)) {
+                     return;
+                 }
+             }
+             if (fatc::launch_flash_prefill_gqa16_tc(
+                     static_cast<int>(lfmt), w.q, ck_ptr, cv_ptr, w.attn_out,
+-                    w.d_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim,
++                    att_pos, T, cfg.n_head, cfg.n_kv, cfg.head_dim,
+                     sw_win, kv_cap, attn_scale, w.sm_major, w.stream)) {
+                 return;
+             }
+@@ -5242,7 +5271,7 @@
+             fatc::supports_kv_fmt(static_cast<int>(lfmt))) {
+             if (fatc::launch_gqa16_splitk_tc(
+                     static_cast<int>(lfmt), w.q, ck_ptr, cv_ptr,
+-                    w.kv_part_o, w.kv_part_m, w.kv_part_l, w.d_pos,
++                    w.kv_part_o, w.kv_part_m, w.kv_part_l, att_pos,
+                     T, cfg.n_head, cfg.n_kv, cfg.head_dim,
+                     sw_win, kv_cap, true, attn_scale, splits, w.sm_major, w.stream)) {
+                 if (splits > 64) {

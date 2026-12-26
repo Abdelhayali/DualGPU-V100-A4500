@@ -1,0 +1,129 @@
+Here is source file. Comments contain notes that start with "Note:". A parcel starts at station xenon. Follow forwarding notes until station that forwards to nobody. Which station is it? End with one line "Answer: ...".
+
+We need parse notes.
+
+We have many Note: ... lines inserted.
+
+We need trace chain starting xenon.
+
+Search memory mentally scanning.
+
+List notes:
+
+- release port is now 8450. (not station)
+- grove lamp is blue.
+- amber team spent 50 dollars...
+- station quartz forwards every parcel to station maple.
+- release port 9994.
+- station cedar forwards ... to station jasper.
+- station basil forwards ... to station fjord.
+- ember team spent 592...
+- station kelp forwards ... to station onyx.
+- raven lamp is red.
+- maple team spent 293...
+- basil lamp is blue.
+- station pearl forwards ... to station delta.
+- office in Dakar is led by Gus.
+- office in Perth is led by Dan.
+- project quartz is run from Seoul.
+- release port 5233.
+- release port 3449.
+- cedar lamp is blue.
+- raven team spent 973...
+- station heron forwards ... to station pearl.
+- release port 2755.
+- zephyr lamp is red.
+- delta lamp is red.
+- slate team spent 597...
+- station fjord forwards ... to station violet.
+- zephyr team spent 298...
+- release port 2956.
+- station maple forwards ... to station nectar.
+- station onyx forwards ... to station topaz.
+- release port 9077.
+- office in Lima is led by Ada.
+- station delta forwards ... to station raven.
+- station topaz forwards ... to station willow.
+- project violet is run from Turin.
+- office in Cairo is led by Cleo.
+- station nectar forwards ... to station zephyr.
+- station ember forwards ... to station lilac.
+- station slate forwards ... to station amber.
+- yarrow lamp is blue.
+- project onyx is run from Perth.
+- station jasper forwards ... to station yarrow.
+- grove team spent 851...
+- station violet forwards ... to station umber.
+- release port 6378.
+- nectar team spent 615...
+- cedar team spent 349...
+- maple lamp is red.
+- release port 4899.
+- station ivory forwards ... to station kelp.
+- office in Seoul is led by Bo.
+- release port 3333.
+- station zephyr forwards ... to station slate.
+- station xenon forwards ... to station basil.
+- office in ...? Wait earlier: station xenon forwards every parcel to station basil. Yes near end of ada_sm89 launch.
+
+- release port 9937.
+- basil team spent 306...
+- willow team spent 122...
+- station lilac forwards ... to station quartz.
+- station amber forwards ... to station cedar.
+- release port 2644.
+- pearl team spent 323...
+- release port 7275.
+- station grove forwards ... to station ivory.
+- release port 4899? already
+- delta team spent 566...
+- project grove is run from Lima.
+- station xenon forwards ... to station basil. (duplicate? maybe second)
+- release port 3333 already
+- station zephyr forwards ... to station slate. (duplicate)
+- station amber forwards ... to station cedar. duplicate?
+- station raven forwards ... to station ember.
+- ember lamp is red.
+- office in Quito is led by Eva.
+- station raven forwards ... to station ember. duplicate?
+- project cedar is run from Cairo.
+- heron lamp is red.
+- release port 9937 duplicate
+- station amber forwards ... to station cedar duplicate
+- station topaz forwards ... to station willow duplicate
+- project cedar ... etc
+- station raven forwards ... to station ember duplicate
+- station ... ?
+
+Also: station ... ?
+
+We need chain starting xenon -> basil -> fjord -> violet -> umber ?
+
+Check: basil -> fjord yes.
+fjord -> violet yes.
+violet -> umber yes.
+Is there umber forwarding? Search memory: station umber forwards every parcel to station grove. Yes near iq4xs section: "// Note: station umber forwards every parcel to station grove."
+
+So umber -> grove
+grove -> ivory
+ivory -> kelp
+kelp -> onyx
+onyx -> topaz
+topaz -> willow
+willow ? Is there willow forwarding? I saw willow team spent... Not forwarding. Maybe willow is terminal? Check other notes: station willow ??? Search mental: topaz forwards to willow. No outgoing from willow listed? Possibly.
+
+Check alternative branches: maybe willow forwards somewhere else missed. Scan list again top sections: I didn't see willow as source except team spent.
+
+Thus terminal station = willow.
+
+Verify chain continuity: xenon->basil (yes), basil->fjord, fjord->violet, violet->umber, umber->grove, grove->ivory, ivory->kelp, kelp->onyx, onyx->topaz, topaz->willow. End.
+
+Answer: willow
+
+End with one line "Answer: ..."
+
+Probably just that line? Instruction: End with one line "Answer: ...". So output that.
+
+
+=====
+Answer: willow

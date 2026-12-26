@@ -1,0 +1,27 @@
+ to=self<|message|>Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+Need provide function. Probably handle weeks, days, hours, minutes, seconds, fractional? Negative? Validate.
+
+Provide code with tests using unittest / pytest style.
+
+Probably just output code.
+
+Ensure robust: regex ^([+-])?P(?:(\d+(?:\.\d+)?)W)?(?:(\d+(?:\.\d+)?)Y)?... But years/months ambiguous seconds? ISO duration years/months not fixed seconds. Should reject Y/M date part? Or treat? Common parser: reject Y and M in date part because variable. Or maybe convert? Better raise ValueError for Y/M date, allow only W D and T H M S.
+
+Also handle P1W, PT0S, fractional seconds.
+
+Provide parse_iso8601_duration_to_seconds.
+
+Add tests.
+
+<|eom|><|start|>assistant to=user<|message|>```python
+"""
+ISO-8601 duration parser.
+
+Converts a duration string such as ``P3DT4H12M`` into a number of seconds.
+
+Supported grammar (a practical subset of ISO 8601):
+
+    duration   := sign? "P" (date-part time-part?)
+    date-part  := (number "W")? (number "D")?
+    time-part  := "T" (number "H")? (number "M")?

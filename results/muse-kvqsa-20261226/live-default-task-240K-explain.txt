@@ -1,0 +1,19 @@
+Need explain ring buffer plain words, when to use, about 300 words. Probably ~280-320 words. Count roughly. Aim 300.
+
+Write paragraph ~300 words. Need approximate. Let's draft ~300 words, count mentally? Approx 290-310 acceptable "about".
+
+Draft:
+
+"A ring buffer is a fixed-size..."
+
+Count roughly: Let's write about 300 words, maybe 295.
+
+I'll produce ~300 words text.
+=====
+A ring buffer is a fixed-size container that behaves like a circle instead of a straight line. Imagine a strip of paper joined end to end into a loop. You write data at one position, then move forward to the next position. When you reach the end, you simply wrap around to the beginning and continue. Because the storage never grows or shrinks, the buffer always uses the same amount of memory.
+
+This works because the buffer keeps track of two positions: where the next item should be written, and where the next item should be read. Writing advances the write position; reading advances the read position. When either position passes the end of the array, it wraps back to zero. If the buffer is full, new data may overwrite the oldest unread data, depending on the design. If it is empty, there is nothing to read.
+
+Ring buffers are useful when data arrives continuously and must be consumed at a different rate than it is produced. A classic example is audio or video streaming: sound is captured constantly, but playback may pause or lag slightly. The ring buffer absorbs those small timing differences. They are also common in embedded systems, serial ports, network packet handling, logging, and sensor data collection, where a producer and a consumer run independently and need a simple, predictable handoff.
+
+Their main advantages are efficiency and simplicity. Writing and reading are constant-time operations, there is no shifting of data, and no repeated allocation. The main disadvantages are limited capacity and possible data loss if the producer outruns the consumer. A ring buffer is a good choice when you need fast, bounded, streaming storage, but not when you need random access, unlimited growth, or guaranteed delivery of every item.

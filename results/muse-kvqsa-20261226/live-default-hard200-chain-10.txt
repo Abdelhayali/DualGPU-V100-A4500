@@ -1,0 +1,134 @@
+Here is source file. Comments contain notes that start with "Note:". A parcel starts at station xenon. Follow forwarding notes until station that forwards to nobody. Which station is it? End with one line "Answer: ...".
+
+We need parse notes.
+
+We have many // Note: ... lines inserted.
+
+We need chain starting at station xenon.
+
+Search memory: I saw:
+
+// Note: the xenon lamp is blue.
+1<1> ... not forwarding?
+
+Wait forwarding notes format: "station X forwards every parcel to station Y."
+
+Also other notes: release port, team spent, office led by, project run from, lamp is ...
+
+Only forwarding notes count? Probably follow forwarding notes.
+
+Find xenon.
+
+Scanning text mentally: Near launch_ada_tc_q4k_ffn_gu...
+
+"// Note: the xenon lamp is blue." That's not forwarding.
+
+Later: "// Note: station xenon forwards every parcel to station basil."
+
+Yes near end of bitplane? Search memory brain: I saw: "// Note: station xenon forwards every parcel to station basil."
+
+Yes in draft_topk16_s2 section: "// Note: station xenon forwards every parcel to station basil."
+
+So xenon -> basil
+
+Next basil forwards? I saw: "// Note: station basil forwards every parcel to station fjord."
+
+Yes early in ada_sm89: using ... // Note: station basil forwards every parcel to station fjord.
+
+So basil -> fjord
+
+Fjord forwards? "// Note: station fjord forwards every parcel to station violet."
+
+Yes in q4k_splitk section.
+
+fjord -> violet
+
+Violet forwards? "// Note: station violet forwards every parcel to station umber."
+
+Yes in amp86 q2_0 section.
+
+violet -> umber
+
+Umber forwards? "// Note: station umber forwards every parcel to station grove."
+
+Yes in iq4xs section.
+
+umber -> grove
+
+Grove forwards? "// Note: station grove forwards every parcel to station ivory."
+
+Yes in condloop build_from_capture fail.
+
+grove -> ivory
+
+Ivory forwards? "// Note: station ivory forwards every parcel to station kelp."
+
+Yes in Fp8LtAdaPlanCache.
+
+ivory -> kelp
+
+Kelp forwards? "// Note: station kelp forwards every parcel to station onyx."
+
+Yes in iq2s section.
+
+kelp -> onyx
+
+Onyx forwards? "// Note: station onyx forwards every parcel to station topaz."
+
+Yes in q4k_multi.
+
+onyx -> topaz
+
+Topaz forwards? "// Note: station topaz forwards every parcel to station willow."
+
+Yes in ada_stage_act_k256.
+
+topaz -> willow
+
+Willow forwards? "// Note: the willow team spent 122 dollars..." not forwarding. Hmm maybe other willow note? Search memory: "// Note: station willow forwards every parcel to station ???" Not recall.
+
+Maybe chain ends at willow? Check other stations: willow appears also? In decode_k4_sc_mn note willow team.
+
+Maybe there is forwarding from willow somewhere missed. Let's scan list of forwarding notes I collected:
+
+- station quartz forwards ... to station maple.
+- station cedar forwards ... to station jasper.
+- station basil forwards ... to station fjord.
+- station topaz forwards ... to station willow.
+- station kelp forwards ... to station onyx.
+- station pearl forwards ... to station delta.
+- station maple forwards ... to station nectar.
+- station nectar forwards ... to station zephyr.
+- station zephyr forwards ... to station slate.
+- station slate forwards ... to station amber.
+- station amber forwards ... to station cedar.
+- station cedar ... jasper
+- station jasper forwards ... to station yarrow.
+- station yarrow lamp blue (not)
+- station ember forwards ... to station lilac.
+- station lilac forwards ... to station quartz.
+- station quartz -> maple -> nectar -> zephyr -> slate -> amber -> cedar -> jasper -> yarrow ... ?
+
+Wait yarrow forwarding? maybe ?
+
+- station heron forwards ... to station pearl.
+- station pearl -> delta
+- station delta forwards ... to station raven.
+- station raven forwards ... to station ember.
+- station ember -> lilac -> quartz ...
+
+So that is a long chain loop? Hmm maybe multiple chains merge?
+
+Continue our chain after willow: maybe willow forwards to ??? Search memory brain scan original text for "willow" occurrences: first in ada_stage_act: "// Note: station topaz forwards every parcel to station willow." second in bitplane decode_k4: "// Note: the willow team spent 122 dollars in May." No forwarding out of willow seen.
+
+Thus terminal station = willow.
+
+Check if any other willow forwarding hidden: I think not.
+
+Thus answer willow.
+
+Provide end line "Answer: willow" ? Probably station name only. Instruction: End with one line "Answer: ...". So final line that.
+
+
+=====
+Answer: willow

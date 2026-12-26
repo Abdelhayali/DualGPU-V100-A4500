@@ -1,0 +1,90 @@
+Write JS debounce with leading-edge option and show two usage examples.
+=====
+### Debounce Function
+
+```javascript
+function debounce(fn, wait = 300, options = {}) {
+  const { leading = false, trailing = true } = options;
+
+  let timeoutId = null;
+  let lastArgs = null;
+  let lastThis = null;
+  let lastCallTime = 0;
+  let result;
+
+  function invoke() {
+    const args = lastArgs;
+    const thisArg = lastThis;
+    lastArgs = lastThis = null;
+    result = fn.apply(thisArg, args);
+    return result;
+  }
+
+  function shouldInvoke(time) {
+    const timeSinceLastCall = time - lastCallTime;
+    return timeSinceLastCall >= wait;
+  }
+
+  function timerExpired() {
+    timeoutId = null;
+    if (trailing && lastArgs) {
+      invoke();
+    }
+  }
+
+  function debounced(...args) {
+    const time = Date.now();
+    const isInvokingNow = shouldInvoke(time);
+
+    lastArgs = args;
+    lastThis = this;
+    lastCallTime = time;
+
+    if (isInvokingNow && leading) {
+      // Leading edge: invoke immediately, then start the cooldown timer
+      invoke();
+      timeoutId = setTimeout(timerExpired, wait);
+    } else if (!timeoutId) {
+      // Start the timer for the trailing edge
+      timeoutId = setTimeout(timerExpired, wait);
+    } else {
+      // Reset the timer on each subsequent call
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(timerExpired, wait);
+    }
+
+    return result;
+  }
+
+  debounced.cancel = function () {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+    lastArgs = lastThis = null;
+  };
+
+  debounced.flush = function () {
+    if (timeoutId) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+      if (trailing && lastArgs) {
+        return invoke();
+      }
+    }
+    return result;
+  };
+
+  return debounced;
+}
+```
+
+### Usage Examples
+
+**1. Trailing edge only (default) — wait until typing stops**
+
+Useful for search inputs, where you only want to query after the user pauses.
+
+```javascript
+const onSearch = debounce((query) => {
+  console.log

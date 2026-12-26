@@ -1,0 +1,55 @@
+ to=self<|message|>Here is source file. Comments contain notes that start with "Note:". For each of projects onyx, ivory, amber, topaz, kelp, jasper, maple, cedar, who leads the office it is run from? Give 8 names in that order, separated by commas. End with one line "Answer: ...".
+
+We need parse notes.
+
+Search memory:
+
+- Note: project kelp is run from Turin. ??? Wait earlier: "Note: project kelp is run from Turin." Actually text: // Note: project kelp is run from Turin. ??? Let's scan mentally.
+
+List occurrences:
+
+1. // Note: the office in Turin is led by Gus.
+That was near h_df_gate. So Turin -> Gus
+
+2. // Note: project kelp is run from Turin.
+So kelp -> Turin -> Gus
+
+3. // Note: project ivory is run from Oslo.
+And later: // Note: the office in Oslo is led by Bo.
+So ivory -> Oslo -> Bo
+
+4. // Note: project onyx is run from Lima.
+And: // Note: the office in Lima is led by Hana.
+So onyx -> Lima -> Hana
+
+5. // Note: project maple is run from Seoul.
+And: // Note: the office in Seoul is led by Ada.
+So maple -> Seoul -> Ada
+
+6. // Note: project cedar is run from Cairo.
+And: // Note: the office in Cairo is led by Cleo.
+So cedar -> Cairo -> Cleo
+
+7. // Note: project jasper is run from Dakar.
+And: // Note: the office in Dakar is led by Finn.
+So jasper -> Dakar -> Finn
+
+8. // Note: project amber is run from Perth.
+And: // Note: the office in Perth is led by Eva.
+So amber -> Perth -> Eva
+
+9. // Note: project topaz is run from Quito.
+And: // Note: the office in Quito is led by Dan.
+So topaz -> Quito -> Dan
+
+Check also other notes: maybe ... That's 8 projects requested: onyx, ivory, amber, topaz, kelp, jasper, maple, cedar
+
+Order given: onyx, ivory, amber, topaz, kelp, jasper, maple, cedar
+
+Names: Hana, Bo, Eva, Dan, Gus, Finn, Ada, Cleo
+
+Provide answer line.
+
+Probably need just that? Instruction: Give the 8 names in that order, separated by commas. End with one line "Answer: ...".
+
+So output Answer: Hana, Bo, Eva, Dan, Gus, Finn, Ada, Cleo<|eom|><|start|>assistant to=user<|message|>Answer: Hana, Bo, Eva, Dan, Gus, Finn, Ada, Cleo<|eot|>

@@ -1,0 +1,72 @@
+We need respond with C function reverses singly linked list in place, explain each line. Probably previous context irrelevant. Provide code and explanation.
+
+Define struct Node { int data; struct Node *next; };
+
+Function reverseList.
+
+Explain each line.
+
+Ensure concise but thorough.
+
+
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers and does not allocate any new nodes.
+
+### Code
+
+```c
+#include <stddef.h>  // for NULL
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *reverse_list(struct Node *head) {
+    struct Node *prev = NULL;
+    struct Node *curr = head;
+    struct Node *next = NULL;
+
+    while (curr != NULL) {
+        next = curr->next;   // 1. Save the next node before overwriting curr->next
+        curr->next = prev;   // 2. Reverse the current node's pointer
+        prev = curr;         // 3. Move prev forward to the current node
+        curr = next;         // 4. Move curr forward to the next node
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stddef.h>  // for NULL
+```
+Includes the standard header that defines the `NULL` macro, used to mark the end of the list.
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+Defines a singly linked list node. Each node stores an integer value in `data` and a pointer to the following node in `next`. The last node's `next` is `NULL`.
+
+```c
+struct Node *reverse_list(struct Node *head) {
+```
+Defines the function. It takes a pointer to the first node of the list and returns a pointer to the new first node (which was originally the last node).
+
+```c
+struct Node *prev = NULL;
+```
+`prev` will hold the node that comes *before* `curr` in the reversed list. Initially there is no previous node, so it starts as `NULL` — this also becomes the `next` value for the original head, correctly terminating the reversed list.
+
+```c
+struct Node *curr = head;
+```
+`curr` is the node currently being processed. It starts at the head of the list.
+
+```c
+struct

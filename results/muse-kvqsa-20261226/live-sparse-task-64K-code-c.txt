@@ -1,0 +1,84 @@
+We need respond with C function reverses singly linked list in place, explain each line. Probably previous context irrelevant. Provide code and explanation.
+
+Define struct Node { int data; struct Node *next; };
+
+Function reverseList.
+
+Explain each line.
+
+Ensure concise but thorough.
+
+
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers and does not allocate any new nodes.
+
+### Code
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node* reverseList(struct Node* head) {
+    struct Node *prev = NULL;
+    struct Node *curr = head;
+    struct Node *next = NULL;
+
+    while (curr != NULL) {
+        next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+```
+Include standard headers. `stdio.h` is for `printf` if you test the function, and `stdlib.h` is for `malloc`/`free` when creating nodes.
+
+```c
+struct Node {
+    int data;
+    struct Node *next;
+};
+```
+Defines a singly linked list node. Each node stores an integer value in `data` and a pointer to the next node in `next`. The last node has `next == NULL`.
+
+```c
+struct Node* reverseList(struct Node* head) {
+```
+Defines the function. It takes a pointer to the first node (`head`) and returns a pointer to the new first node after reversal.
+
+```c
+struct Node *prev = NULL;
+```
+`prev` will hold the node that comes *before* `curr` in the reversed list. Initially there is no previous node, so it is `NULL`.
+
+```c
+struct Node *curr = head;
+```
+`curr` is the node currently being processed. It starts at the original head.
+
+```c
+struct Node *next = NULL;
+```
+`next` temporarily saves the node after `curr`, so we don't lose the rest of the list when we overwrite `curr->next`.
+
+```c
+while (curr != NULL) {
+```
+Loop through every node until we reach the end of the list.
+
+```c
+    next = curr->

@@ -1,0 +1,47 @@
+ to=self<|message|>Here is source file. Comments contain notes that start with "Note:". For each of projects onyx, ivory, amber, topaz, kelp, jasper, maple, cedar, who leads the office it is run from? Give 8 names in that order, separated by commas. End with one line "Answer: ...".
+
+We need parse notes.
+
+Search memory scanning text.
+
+List notes seen:
+
+- Note: the office in Turin is led by Gus.
+- Note: project kelp is run from Turin.
+- Note: project ivory is run from Oslo.
+- Note: project onyx is run from Lima.
+- Note: project maple is run from Seoul.
+- Note: project cedar is run from Cairo.
+- Note: project jasper is run from Dakar.
+- Note: the office in Perth is led by Eva.
+- Note: project amber is run from Perth.
+- Note: project topaz is run from Quito.
+- Note: the office in Lima is led by Hana.
+- Note: the office in Oslo is led by Bo.
+- Note: the office in Quito is led by Dan.
+- Note: the office in Dakar is led by Finn.
+- Note: the office in Cairo is led by Cleo.
+- Note: the office in Seoul is led by Ada.
+
+Also maybe others? Check: project ... ?
+
+We need mapping:
+
+onyx -> Lima -> Hana
+ivory -> Oslo -> Bo
+amber -> Perth -> Eva
+topaz -> Quito -> Dan
+kelp -> Turin -> Gus
+jasper -> Dakar -> Finn
+maple -> Seoul -> Ada
+cedar -> Cairo -> Cleo
+
+Order requested: onyx, ivory, amber, topaz, kelp, jasper, maple, cedar
+
+So: Hana, Bo, Eva, Dan, Gus, Finn, Ada, Cleo
+
+End with one line "Answer: ..."
+
+Probably just output that line? Instruction: Give the 8 names ... End with one line "Answer: ...". Safer to just output Answer line only.
+
+<|eom|><|start|>assistant to=user<|message|>Answer: Hana, Bo, Eva, Dan, Gus, Finn, Ada, Cleo<|eot|>

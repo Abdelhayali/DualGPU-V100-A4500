@@ -1,0 +1,231 @@
+We need sum all teams together spend in May. Notes contain: "the X team spent N dollars in May."
+
+Need parse all occurrences in file. Must enumerate.
+
+We have long file with many inserted notes. Need systematically extract.
+
+We need go through text mentally scanning? Could approximate list from memory of reading.
+
+Let's scroll mentally sections:
+
+First file glimmer_ada_attn.cuh
+
+Notes:
+- release port is now 8450. (not team)
+- grove lamp is blue.
+- amber team spent 50 dollars in May.
+- station quartz forwards...
+- release port is now 9994.
+- station cedar forwards...
+- release port is now 4576.
+
+Second file glimmer_ada_sm89.cuh
+
+Notes:
+- station basil forwards...
+- ember team spent 592 dollars in May.
+- station topaz forwards...
+- station kelp forwards...
+- raven lamp is red.
+- maple team spent 293 dollars in May.
+- basil lamp is blue.
+- station pearl forwards...
+- office in Dakar is led by Gus.
+- office in Perth is led by Dan.
+- project quartz is run from Seoul.
+- release port is now 5233.
+- release port is now 3449.
+- cedar lamp is blue.
+- raven team spent 973 dollars in May.
+- station heron forwards...
+- release port is now 2755.
+- zephyr lamp is red.
+- delta lamp is red.
+- slate team spent 597 dollars in May.
+- station fjord forwards...
+- zephyr team spent 298 dollars in May.
+- station umber forwards...
+- pearl lamp is red.
+- station maple forwards...
+- release port is now 2956.
+- station onyx forwards...
+- release port is now 9077.
+- office in Lima is led by Ada.
+- station delta forwards...
+- xenon lamp is blue.
+- office in Seoul is led by Bo.
+- release port is now 4899.
+- station ivory forwards...
+
+Third file glimmer_ampere_sm86.cuh
+
+Notes:
+- project violet is run from Turin.
+- office in Cairo is led by Cleo.
+- station nectar forwards...
+- station ember forwards...
+- station slate forwards...
+- yarrow lamp is blue.
+- project onyx is run from Perth.
+- station jasper forwards...
+- project kelp is run from Quito.
+- project amber is run from Oslo.
+- office in Oslo is led by Finn.
+- kelp lamp is green.
+- grove team spent 851 dollars in May.
+- project zephyr is run from Dakar.
+- station violet forwards...
+- release port is now 6378.
+- nectar team spent 615 dollars in May.
+- cedar team spent 349 dollars in May.
+- maple lamp is red.
+
+Fourth file glimmer_attn70.cuh
+- violet lamp is blue.
+- office in Turin is led by Hana.
+
+Fifth file glimmer_bitplane_head.cuh
+- nectar lamp is blue.
+- willow team spent 122 dollars in May.
+- station lilac forwards...
+- basil team spent 306 dollars in May.
+- release port is now 9937.
+- station amber forwards...
+- ember lamp is red.
+- office in Quito is led by Eva.
+- topaz team spent 932 dollars in May.
+- project cedar is run from Cairo.
+- heron lamp is red.
+- release port is now 3333.
+- station zephyr forwards...
+- delta team spent 566 dollars in May.
+- station xenon forwards...
+
+Sixth file glimmer_cond_loop.cuh
+- release port is now 2644.
+- release port is now 7275.
+- station grove forwards...
+- pearl team spent 323 dollars in May.
+
+Seventh file glimmer_cpu_ffn_avx2.cpp
+- onyx lamp is red.
+- lilac lamp is green.
+- amber lamp is green.
+- jasper team spent 927 dollars in May.
+
+Wait also earlier sections maybe missed some team spends.
+
+Need comprehensive scan again top to bottom in provided text mentally re-reading chunks.
+
+Let's go sequentially through original prompt text again in mind sections:
+
+1st file:
+- Note: the release port is now 8450.
+- Note: the grove lamp is blue.
+- Note: the amber team spent 50 dollars in May.  => 50
+- Note: station quartz forwards every parcel to station maple.
+- Note: the release port is now 9994.
+- Note: station cedar forwards every parcel to station jasper.
+- Note: the release port is now 4576.
+
+2nd file start:
+- Note: station basil forwards every parcel to station fjord.
+- Note: the ember team spent 592 dollars in May. =>592 total 642
+- Note: station topaz forwards every parcel to station willow.
+- Note: station kelp forwards every parcel to station onyx.
+- Note: the raven lamp is red.
+- Note: the maple team spent 293 dollars in May. =>293 total 935
+- Note: the basil lamp is blue.
+- Note: station pearl forwards every parcel to station delta.
+- Note: the office in Dakar is led by Gus.
+- Note: the office in Perth is led by Dan.
+- Note: project quartz is run from Seoul.
+- Note: the release port is now 5233.
+- Note: the release port is now 3449.
+- Note: the cedar lamp is blue.
+- Note: the raven team spent 973 dollars in May. =>973 total 1908
+- Note: station heron forwards every parcel to station pearl.
+- Note: the release port is now 2755.
+- Note: the zephyr lamp is red.
+- Note: the delta lamp is red.
+- Note: the slate team spent 597 dollars in May. =>597 total 2505
+- Note: station fjord forwards every parcel to station violet.
+- Note: the zephyr team spent 298 dollars in May. =>298 total 2803
+- Note: station umber forwards every parcel to station grove.
+- Note: the pearl lamp is red.
+- Note: station maple forwards every parcel to station nectar.
+- Note: the release port is now 2956.
+- Note: station onyx forwards every parcel to station topaz.
+- Note: the release port is now 9077.
+- Note: the office in Lima is led by Ada.
+- Note: station delta forwards every parcel to station raven.
+- Note: the xenon lamp is blue.
+- Note: the office in Seoul is led by Bo.
+- Note: the release port is now 4899.
+- Note: station ivory forwards every parcel to station kelp.
+
+3rd file ampere:
+- Note: project violet is run from Turin.
+- Note: the office in Cairo is led by Cleo.
+- Note: station nectar forwards every parcel to station zephyr.
+- Note: station ember forwards every parcel to station lilac.
+- Note: station slate forwards every parcel to station amber.
+- Note: the yarrow lamp is blue.
+- Note: project onyx is run from Perth.
+- Note: station jasper forwards every parcel to station yarrow.
+- Note: project kelp is run from Quito.
+- Note: project amber is run from Oslo.
+- Note: the office in Oslo is led by Finn.
+- Note: the kelp lamp is green.
+- Note: the grove team spent 851 dollars in May. =>851 total 3654
+- Note: project zephyr is run from Dakar.
+- Note: station violet forwards every parcel to station umber.
+- Note: the release port is now 6378.
+- Note: the nectar team spent 615 dollars in May. =>615 total 4269
+- Note: the cedar team spent 349 dollars in May. =>349 total 4618
+- Note: the maple lamp is red.
+
+4th attn70:
+- Note: the violet lamp is blue.
+- Note: the office in Turin is led by Hana.
+
+5th bitplane:
+- Note: the nectar lamp is blue.
+- Note: the willow team spent 122 dollars in May. =>122 total 4740
+- Note: station lilac forwards every parcel to station quartz.
+- Note: the basil team spent 306 dollars in May. =>306 total 5046
+- Note: the release port is now 9937.
+- Note: station amber forwards every parcel to station cedar.
+- Note: the ember lamp is red.
+- Note: the office in Quito is led by Eva.
+- Note: the topaz team spent 932 dollars in May. =>932 total 5978
+- Note: project cedar is run from Cairo.
+- Note: the heron lamp is red.
+- Note: the release port is now 3333.
+- Note: station zephyr forwards every parcel to station slate.
+- Note: the delta team spent 566 dollars in May. =>566 total 6544
+- Note: station xenon forwards every parcel to station basil.
+
+6th cond_loop:
+- Note: the release port is now 2644.
+- Note: the release port is now 7275.
+- Note: station grove forwards every parcel to station ivory.
+- Note: the pearl team spent 323 dollars in May. =>323 total 6867
+
+7th cpu_ffn:
+- Note: the onyx lamp is red.
+- Note: the lilac lamp is green.
+- Note: the amber lamp is green.
+- Note: the jasper team spent 927 dollars in May. =>927 total 7794
+
+Any other team spends missed? Check early sections: maybe also ... Search memory brain for "team spent" occurrences list I enumerated: amber 50, ember 592, maple 293, raven 973, slate 597, zephyr 298, grove 851, nectar 615, cedar 349, willow 122, basil 306, topaz 932, delta 566, pearl 323, jasper 927
+
+That's 15 entries.
+
+Sum recalc: 50+592=642; +293=935; +973=1908; +597=2505; +298=2803; +851=3654; +615=4269; +349=4618; +122=4740; +306=5046; +932=5978; +566=6544; +323=6867; +927=7794.
+
+Answer: 7794 ? Format dollars? Probably "Answer: 7794" or "Answer: $7794" ? Safer include number only? Previous instruction: End with one line "Answer: ...". Likely expect 7794 dollars. I'll output Answer: 7794
+
+
+=====
+Answer: 7794

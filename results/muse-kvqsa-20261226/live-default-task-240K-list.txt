@@ -1,0 +1,18 @@
+Need list 12 practical tips for reviewing a pull request, one sentence each. Ensure each bullet one sentence. Probably numbered list. Each item exactly one sentence. Avoid extra sentences in intro? Intro maybe not sentence? Safer: just list, no intro sentence? Could have heading? Probably list only. Ensure each tip one sentence: ends with period, no abbreviations that add periods. Avoid "e.g." That counts? Safer avoid.
+
+Provide 12.
+
+
+=====
+1. Start by reading the pull request description and linked issue to understand the intended change before looking at the code.
+2. Check that the change is focused and does not include unrelated refactoring or formatting churn.
+3. Verify that new behavior is covered by tests and that existing tests still pass.
+4. Look for edge cases, error handling, and boundary conditions that the tests may not cover.
+5. Check for security issues such as unvalidated input, injection risks, and exposed secrets.
+6. Confirm that performance-sensitive code does not introduce obvious inefficiencies or unnecessary work.
+7. Read the code in logical order and ask whether each function does one clear thing with a clear name.
+8. Check consistency with the surrounding codebase, including naming, style, and established patterns.
+9. Look for duplicated logic that could be extracted into a shared helper.
+10. Verify that configuration, migrations, and documentation are updated when the change requires them.
+11. Leave specific, actionable comments tied to lines of code rather than vague general concerns.
+12. Approve only when you understand the change well enough to explain it and are confident it is safe to merge.

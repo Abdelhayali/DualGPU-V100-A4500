@@ -1,0 +1,91 @@
+We need respond with C function reverses singly linked list in place, explain each line. Probably previous context irrelevant. Provide code and explanation.
+
+Ensure definition struct Node.
+
+Provide function.
+
+Explain each line.
+
+
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers and does not allocate any new nodes.
+
+```c
+#include <stddef.h>  // for NULL
+
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+
+Node *reverse_list(Node *head) {
+    Node *prev = NULL;
+    Node *curr = head;
+
+    while (curr != NULL) {
+        Node *next = curr->next;
+
+        curr->next = prev;
+
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+#include <stddef.h>  // for NULL
+```
+Includes the standard header that defines the `NULL` macro.
+
+```c
+typedef struct Node {
+    int value;
+    struct Node *next;
+} Node;
+```
+Defines a singly linked list node:
+
+- `value` stores the data.
+- `next` points to the following node, or `NULL` at the end of the list.
+
+```c
+Node *reverse_list(Node *head) {
+```
+Defines the function. It takes the head of the list and returns the new head after reversal.
+
+```c
+    Node *prev = NULL;
+```
+`prev` will hold the node that should come **before** `curr` in the reversed list. Initially there is no previous node, so it is `NULL`.
+
+```c
+    Node *curr = head;
+```
+`curr` starts at the first node of the original list.
+
+```c
+    while (curr != NULL) {
+```
+Processes nodes until the end of the list is reached.
+
+```c
+        Node *next = curr->next;
+```
+Saves the next node before overwriting `curr->next`. This prevents losing the rest of the list.
+
+```c
+        curr->next = prev;
+```
+Reverses the current link: instead of pointing forward, `curr` now points backward to `prev`.
+
+```c
+        prev = curr;
+```
+Moves `prev` forward to the node just processed. In the reversed list, this node is now the predecessor of the next node.
+
+```c

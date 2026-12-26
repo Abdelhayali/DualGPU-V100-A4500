@@ -1,0 +1,60 @@
+Need release port changes in order of file. Notes: "the release port is now X."
+
+Enumerate in order scanning file.
+
+First file glimmer_ada_attn.cuh:
+- 8450. (1st)
+- 9994. (2nd)
+- 4576. (3rd)
+
+Second file glimmer_ada_sm89.cuh:
+Continue:
+- 5233. (4th)
+- 3449. (5th)
+- 2755. (6th)
+- 2956. (7th)
+- 9077. (8th)
+- 4899. (9th)
+
+Check if any others in that file missed? Also ... search memory: after 4899 end. Yes.
+
+Third file ampere:
+- 6378. (10th)
+
+Fourth attn70: none? I think none.
+
+Fifth bitplane:
+- 9937. (11th)
+- 3333. (12th)
+
+Sixth cond_loop:
+- 2644. (13th)
+- 7275. (14th)
+
+Seventh cpu_ffn: none?
+
+So fifth change = 3449. End of file = last = 7275.
+
+Need give two numbers separated by comma. End with one line "Answer: ..."
+
+Probably "Answer: 3449, 7275"
+
+Ensure counting correct: Did we miss a release port in first file between? Let's re-scan mentally first file sections: after decode_kv_piece... Note 8450. Then later prompt kernel: grove lamp, amber team, station quartz, then ... Note 9994 in batched decode p_off. Then station cedar. Then launch prompt: case kKvQ4_1 Note 4576. Yes 3.
+
+Second file: after iq3 section Note 5233, then Note 3449 in iq3_s ls1. Yes.
+
+Any release port before 5233 in ada_sm89? I don't recall. Check early: basil, ember, topaz, kelp, raven lamp, maple, basil lamp, pearl, Dakar, Perth, Seoul, then 5233. Good.
+
+After 3449, cedar lamp, raven team, heron, then 2755 in q2_0 hoist. Then zephyr lamp, delta lamp, slate team, fjord, zephyr team, umber, pearl lamp, maple, 2956 in ffn, onyx, 9077 in iq3_k512, Lima, delta, xenon, Seoul Bo, 4899 in iq3_k512 dispatch. Good.
+
+Ampere file: only 6378 in iq4xs stage. Yes.
+
+Bitplane: 9937 in stage1, 3333 in estimate_bytes. Yes.
+
+Cond_loop: 2644 in capture bindings, 7275 in build fail. Yes.
+
+Thus answer.
+
+
+=====
+Answer: 3449, 7275

@@ -1,0 +1,32 @@
+live-default: loaded in 64 s | cards (index, MiB used): 0, 10 ; 1, 19483 | env {'GLIMMER_VISION_DEVICE': '1', 'GLIMMER_ADAPT_K': '1', 'GLIMMER_REWIND': '3072'}
+live-default engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=7168 draft=1(host_sel=0,ring=5152) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+live-default: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+live-default | task code-py  | conversation   72164 tok | new  72164 | write   77.2 tok/s |   45.6 ms/round |  3.5 tok/round | 500 tok | text 82e2ccce
+live-default | task code-c   | conversation   72693 tok | new     30 | write   82.8 tok/s |   53.4 ms/round |  4.4 tok/round | 500 tok | text 5ffe0681
+live-default | task explain  | conversation   73224 tok | new    475 | write   55.5 tok/s |   44.8 ms/round |  2.5 tok/round | 361 tok | text bb74d97f
+live-default | task story    | conversation   73615 tok | new     31 | write   48.6 tok/s |   44.4 ms/round |  2.2 tok/round | 473 tok | text e0322038
+live-default | task reason   | conversation   74142 tok | new     55 | write  105.5 tok/s |   55.6 ms/round |  5.9 tok/round | 252 tok | text 681193fe
+live-default | task sql      | conversation   74443 tok | new     50 | write   99.9 tok/s |   54.4 ms/round |  5.4 tok/round | 467 tok | text 2171afb1
+live-default | task list     | conversation   74934 tok | new    423 | write   56.9 tok/s |   45.6 ms/round |  2.6 tok/round | 327 tok | text 0d4a9bab
+live-default | task code-js  | conversation   75287 tok | new     27 | write   87.4 tok/s |   61.5 ms/round |  5.4 tok/round | 500 tok | text c8b771b4
+live-default | TOTAL at   75287 tok | read 72164 tok at 898 tok/s | write   71.5 tok/s over 3380 tok |   48.9 ms/round | 3.50 tok/round | 78 C | 1410 MHz
+live-default | task code-py  | conversation  245014 tok | new 172892 | write   77.3 tok/s |   57.8 ms/round |  4.5 tok/round | 500 tok | text ef4ac830
+live-default | task code-c   | conversation  245543 tok | new     30 | write   79.8 tok/s |   62.6 ms/round |  5.0 tok/round | 500 tok | text 670b6452
+live-default | task explain  | conversation  246074 tok | new    489 | write   45.6 tok/s |   56.5 ms/round |  2.6 tok/round | 441 tok | text 630aaf5b
+live-default | task story    | conversation  246545 tok | new     31 | write   41.3 tok/s |   55.9 ms/round |  2.3 tok/round | 487 tok | text 0149823e
+live-default | task reason   | conversation  247086 tok | new     55 | write   86.3 tok/s |   69.5 ms/round |  6.0 tok/round | 270 tok | text 247f020b
+live-default | task sql      | conversation  247405 tok | new     50 | write   70.7 tok/s |   67.2 ms/round |  4.8 tok/round | 456 tok | text 6047e598
+live-default | task list     | conversation  247885 tok | new     25 | write   44.0 tok/s |   63.2 ms/round |  2.8 tok/round | 331 tok | text e3963878
+live-default | task code-js  | conversation  248242 tok | new    262 | write   88.7 tok/s |   67.6 ms/round |  6.0 tok/round | 456 tok | text 0c3cc54e
+live-default | TOTAL at  248242 tok | read 172892 tok at 540 tok/s | write   61.0 tok/s over 3441 tok |   60.7 ms/round | 3.70 tok/round | 70 C | 1875 MHz
+live-default memory 19567 MiB
+live-default | hard200 chain-10 | RIGHT got 'willow' want 'willow' | read 198256 | 1041 tok at 72.1 tok/s, 54.7 ms/round
+live-default | hard200 chain-14 | RIGHT got 'yarrow' want 'yarrow' | read 62 | 574 tok at 82.0 tok/s, 63.7 ms/round
+live-default | hard200 sum-16   | WRONG got '7794' want '8183' | read 35 | 2278 tok at 124.2 tok/s, 59.0 ms/round
+live-default | hard200 last-14  | RIGHT got '3449, 7275' want '3449, 7275' | read 80 | 615 tok at 76.2 tok/s, 56.9 ms/round
+live-default | hard200 count-18 | RIGHT got '8' want '8' | read 48 | 415 tok at 105.6 tok/s, 65.5 ms/round
+live-default | hard200 join-8   | RIGHT got 'Gus, Ada, Finn, Bo, Cleo, Eva, Dan, Hana' want 'Gus, Ada, Finn, Bo, Cleo, Eva, Dan, Hana' | read 74 | 463 tok at 101.4 tok/s, 64.3 ms/round
+live-default | HARD200 5 of 6 | 95.6 tok/s | 58.8 ms/round
+live-default engine: [glimmer] cond_loop ready (pdl=0)
+live-default cards after (index, MiB used): 0, 10 ; 1, 19568
+live-default stopped

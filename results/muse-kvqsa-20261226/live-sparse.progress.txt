@@ -1,0 +1,33 @@
+live-sparse: loaded in 65 s | cards (index, MiB used): 0, 10 ; 1, 19918 | env {'GLIMMER_VISION_DEVICE': '1', 'GLIMMER_ADAPT_K': '0', 'GLIMMER_REWIND': '3072', 'GLIMMER_KVQSA_DIR': 'D:/DualGPU/models/kvqsa-muse-glimmer-1.5', 'GLIMMER_KVQSA_TOPK': '8192'}
+live-sparse engine: [glimmer] kvqsa on: 13 layers, 8192 chosen + 12288 recent tokens per round, 391.7 MiB
+live-sparse engine: [glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=7168 draft=1(host_sel=0,ring=5152) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+live-sparse: running server http://127.0.0.1:8931, model muse-glimmer-1.5, card 1 (NVIDIA RTX A4500), up to 500 tokens per answer, effort low, 8 tasks per length
+live-sparse | task code-py  | conversation   72164 tok | new  72164 | write   76.0 tok/s |   46.4 ms/round |  3.5 tok/round | 500 tok | text b8133396
+live-sparse | task code-c   | conversation   72693 tok | new     30 | write  103.4 tok/s |   47.9 ms/round |  5.0 tok/round | 500 tok | text 66b7dc91
+live-sparse | task explain  | conversation   73224 tok | new    475 | write   56.5 tok/s |   47.6 ms/round |  2.7 tok/round | 371 tok | text ba760c45
+live-sparse | task story    | conversation   73625 tok | new     31 | write   42.2 tok/s |   47.1 ms/round |  2.0 tok/round | 459 tok | text bdfe35d8
+live-sparse | task reason   | conversation   74138 tok | new     55 | write  116.6 tok/s |   51.6 ms/round |  6.0 tok/round | 253 tok | text a92dfc34
+live-sparse | task sql      | conversation   74440 tok | new     50 | write  114.0 tok/s |   50.1 ms/round |  5.7 tok/round | 434 tok | text 171c74f8
+live-sparse | task list     | conversation   74898 tok | new     25 | write   54.2 tok/s |   47.7 ms/round |  2.6 tok/round | 282 tok | text 268f2ba0
+live-sparse | task code-js  | conversation   75206 tok | new     27 | write  102.6 tok/s |   49.7 ms/round |  5.1 tok/round | 413 tok | text cace09c1
+live-sparse | TOTAL at   75206 tok | read 72164 tok at 897 tok/s | write   72.9 tok/s over 3212 tok |   47.9 ms/round | 3.49 tok/round | 78 C | 1380 MHz
+live-sparse | task code-py  | conversation  245014 tok | new 172892 | write   99.5 tok/s |   47.0 ms/round |  4.7 tok/round | 500 tok | text 7ee891ec
+live-sparse | task code-c   | conversation  245543 tok | new     30 | write  102.9 tok/s |   47.6 ms/round |  4.9 tok/round | 500 tok | text 81ee5691
+live-sparse | task explain  | conversation  246074 tok | new    473 | write   55.5 tok/s |   47.5 ms/round |  2.6 tok/round | 467 tok | text a6df6fc6
+live-sparse | task story    | conversation  246571 tok | new    398 | write   48.9 tok/s |   47.1 ms/round |  2.3 tok/round | 500 tok | text abad004b
+live-sparse | task reason   | conversation  247126 tok | new     56 | write  124.9 tok/s |   49.0 ms/round |  6.1 tok/round | 251 tok | text 474a7485
+live-sparse | task sql      | conversation  247426 tok | new     50 | write  110.0 tok/s |   50.0 ms/round |  5.5 tok/round | 407 tok | text d012a06c
+live-sparse | task list     | conversation  247857 tok | new     25 | write   57.6 tok/s |   47.6 ms/round |  2.7 tok/round | 332 tok | text a46db374
+live-sparse | task code-js  | conversation  248215 tok | new    267 | write  122.2 tok/s |   48.2 ms/round |  5.9 tok/round | 500 tok | text 667e658f
+live-sparse | TOTAL at  248215 tok | read 172892 tok at 538 tok/s | write   78.4 tok/s over 3457 tok |   47.7 ms/round | 3.74 tok/round | 69 C | 1485 MHz
+live-sparse memory 19938 MiB
+live-sparse | hard200 chain-10 | RIGHT got 'willow' want 'willow' | read 198256 | 1145 tok at 82.8 tok/s, 47.2 ms/round
+live-sparse | hard200 chain-14 | RIGHT got 'yarrow' want 'yarrow' | read 62 | 301 tok at 125.1 tok/s, 50.1 ms/round
+live-sparse | hard200 sum-16   | RIGHT got '8183' want '8183' | read 35 | 2470 tok at 93.8 tok/s, 48.9 ms/round
+live-sparse | hard200 last-14  | WRONG got '2755, 7275' want '3449, 7275' | read 80 | 922 tok at 91.1 tok/s, 49.1 ms/round
+live-sparse | hard200 count-18 | WRONG got '7' want '8' | read 32 | 709 tok at 97.8 tok/s, 47.7 ms/round
+live-sparse | hard200 join-8   | RIGHT got 'Gus, Ada, Finn, Bo, Cleo, Eva, Dan, Hana' want 'Gus, Ada, Finn, Bo, Cleo, Eva, Dan, Hana' | read 85 | 387 tok at 139.3 tok/s, 49.6 ms/round
+live-sparse | HARD200 4 of 6 | 94.6 tok/s | 48.5 ms/round
+live-sparse engine: [glimmer] cond_loop ready (pdl=0)
+live-sparse cards after (index, MiB used): 0, 10 ; 1, 19938
+live-sparse stopped

@@ -1,0 +1,48 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+We need respond? Probably just provide function. No constraints from file? Likely ignore file, do task.
+
+Provide parse_iso8601_duration, handle weeks, days, hours minutes seconds, fractional seconds, sign? Tests using pytest / unittest.
+
+Provide code.
+=====
+```python
+import re
+from decimal import Decimal, InvalidOperation
+
+# ISO-8601 duration: P[nW][nD][T[nH][nM][nS]]
+# Weeks are mutually exclusive with the date/time components in strict ISO-8601,
+# but many producers emit e.g. P1W2D. We accept both, summing them.
+_DURATION_RE = re.compile(
+    r"""
+    ^\s*
+    (?P<sign>[+-])?
+    P
+    (?:
+        (?:(?P<weeks>\d+(?:[.,]\d+)?)W)
+      |
+        (?:(?P<years>\d+(?:[.,]\d+)?)Y)?
+        (?:(?P<months>\d+(?:[.,]\d+)?)M)?
+        (?:(?P<days>\d+(?:[.,]\d+)?)D)?
+        (?:
+            T
+            (?:(?P<hours>\d+(?:[.,]\d+)?)H)?
+            (?:(?P<minutes>\d+(?:[.,]\d+)?)M)?
+            (?:(?P<seconds>\d+(?:[.,]\d+)?)S)?
+        )?
+    )
+    \s*$
+    """,
+    re.VERBOSE,
+)
+
+# Fixed-length conversions. Years/months have no fixed length in ISO-8601;
+# use the conventional 365.25-day year and 30.44-day month (365.25/12).
+_SECONDS_PER = {
+    "years": Decimal("31557600"),    # 365.25 * 86400
+    "months": Decimal("2629800"),    # 31557600 / 12
+    "weeks": Decimal("604800"),      # 7 * 86400
+    "days": Decimal("86400"),
+    "hours": Decimal("3600"),
+    "minutes": Decimal("60"),
+    "

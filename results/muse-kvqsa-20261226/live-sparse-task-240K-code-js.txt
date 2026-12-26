@@ -1,0 +1,94 @@
+Need write JS debounce function with leading-edge option and show two usage examples.
+
+Provide function debounce(fn, wait, options = {leading:false, trailing:true}) etc. Handle timer, lastArgs, lastThis, invoke.
+
+Show two usage examples: trailing only search input, leading+trailing button click.
+
+Ensure code correct.
+
+Probably include clear? Keep simple but robust.
+
+Provide explanation brief? Probably code + examples.
+
+
+=====
+```javascript
+function debounce(fn, wait = 300, options = {}) {
+  const { leading = false, trailing = true } = options;
+
+  let timerId = null;
+  let lastArgs;
+  let lastThis;
+
+  function invoke() {
+    const args = lastArgs;
+    const thisArg = lastThis;
+    lastArgs = lastThis = undefined;
+    return fn.apply(thisArg, args);
+  }
+
+  function debounced(...args) {
+    lastArgs = args;
+    lastThis = this;
+
+    const callNow = leading && timerId === null;
+
+    if (timerId !== null) {
+      clearTimeout(timerId);
+    }
+
+    timerId = setTimeout(() => {
+      timerId = null;
+      if (trailing) {
+        invoke();
+      }
+    }, wait);
+
+    if (callNow) {
+      return invoke();
+    }
+  }
+
+  debounced.cancel = function () {
+    if (timerId !== null) {
+      clearTimeout(timerId);
+      timerId = null;
+    }
+    lastArgs = lastThis = undefined;
+  };
+
+  return debounced;
+}
+```
+
+### Example 1: Trailing-edge only (search input)
+
+The function runs only after typing stops for 300ms:
+
+```javascript
+const searchInput = document.querySelector('#search');
+
+const onSearch = debounce((query) => {
+  console.log('Searching for:', query);
+  // fetch(`/api/search?q=${encodeURIComponent(query)}`);
+}, 300);
+
+searchInput.addEventListener('input', (event) => {
+  onSearch(event.target.value);
+});
+```
+
+### Example 2: Leading + trailing edge (button click)
+
+The function runs immediately on the first click, then again after clicks stop:
+
+```javascript
+const saveButton = document.querySelector('#save');
+
+const onSave = debounce(() => {
+  console.log('Saving...');
+}, 1000, { leading: true, trailing: true });
+
+saveButton.addEventListener('click', onSave);
+```
+

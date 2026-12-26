@@ -1,0 +1,26 @@
+ to=self<|message|>Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+Need provide function. Probably handle weeks, years months? Ambiguous. Define years=365.25? Or 365 days, months 30 days? Need document. Support P...W, Y M D, T H M S, fractional seconds. Validate.
+
+Provide tests using pytest / unittest.
+
+Probably just output code.
+
+<|eom|><|start|>assistant to=user<|message|>```python
+"""
+ISO-8601 duration parser.
+
+Converts a duration string such as ``P3DT4H12M`` into a number of seconds.
+
+Supported grammar (ISO-8601, subset):
+
+    duration = "P" ( date ["T" time] | time )
+    date     = [ <number> "Y" ] [ <number> "M" ] [ <number> "W" ] [ <number> "D" ]
+    time     = [ <number> "H" ] [ <number> "M" ] [ <number> "S" ]
+
+Notes
+-----
+* ``P`` and ``T`` are case-sensitive, as in ISO-8601.
+* Components must appear in the order shown above, at most once each.
+* ``W`` (weeks) may not be combined with other date components.
+* Only seconds may be fractional, e.g. ``PT1.5S``

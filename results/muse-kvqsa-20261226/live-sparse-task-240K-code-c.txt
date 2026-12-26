@@ -1,0 +1,93 @@
+We need respond with C function reverses singly linked list in place, explain each line. Probably define struct Node. Provide code and explanation.
+
+No constraints? Just do.
+
+Ensure explanation each line.
+
+Probably include main example? Focus function.
+
+Provide prev, curr, next.
+
+Explain.
+
+
+=====
+Here is a C function that reverses a singly linked list **in place** — meaning it only rewires the existing `next` pointers and does not allocate any new nodes:
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+typedef struct Node {
+    int data;
+    struct Node *next;
+} Node;
+
+Node *reverse_list(Node *head) {
+    Node *prev = NULL;
+    Node *curr = head;
+    Node *next = NULL;
+
+    while (curr != NULL) {
+        next = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = next;
+    }
+
+    return prev;
+}
+```
+
+### Line-by-line explanation
+
+```c
+typedef struct Node {
+    int data;
+    struct Node *next;
+} Node;
+```
+
+Defines a singly linked list node. Each node stores an integer value in `data` and a pointer to the next node in `next`.
+
+```c
+Node *reverse_list(Node *head) {
+```
+
+Defines the function. It takes a pointer to the first node of the list and returns a pointer to the new first node after reversal.
+
+```c
+Node *prev = NULL;
+```
+
+`prev` will hold the node that should come **before** `curr` in the reversed list. Initially there is no previous node, so it is `NULL`.
+
+```c
+Node *curr = head;
+```
+
+`curr` starts at the first node of the original list. This is the node currently being processed.
+
+```c
+Node *next = NULL;
+```
+
+`next` temporarily saves the pointer to the node after `curr`, so it is not lost when `curr->next` is changed.
+
+```c
+while (curr != NULL) {
+```
+
+The loop continues until all nodes have been processed. When `curr` becomes `NULL`, the end of the list has been reached.
+
+```c
+next = curr->next;
+```
+
+Save the next node before modifying `curr->next`. Without this, the rest of the list would be lost.
+
+```c
+curr->next = prev;
+```
+
+Reverse the current link: instead of pointing forward to

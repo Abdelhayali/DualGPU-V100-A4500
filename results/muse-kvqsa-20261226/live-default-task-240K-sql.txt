@@ -1,0 +1,52 @@
+We need write SQL query returns top 3 customers by total order value per country, given tables. Then explain it.
+
+Provide query. Use window function ROW_NUMBER() OVER (PARTITION BY country ORDER BY total_value DESC). Join, group by customer, country, name. Filter rn <=3.
+
+Explain.
+
+Probably need handle ties? Use ROW_NUMBER.
+
+Provide final answer.
+=====
+```sql
+SELECT
+    country,
+    customer_id,
+    name,
+    total_value
+FROM (
+    SELECT
+        c.country,
+        c.id AS customer_id,
+        c.name,
+        SUM(o.value) AS total_value,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.country
+            ORDER BY SUM(o.value) DESC
+        ) AS rn
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name, c.country
+) ranked
+WHERE rn <= 3
+ORDER BY country, total_value DESC;
+```
+
+### Explanation
+
+1.  **Join the tables**
+    `customers` is joined to `orders` on `customer_id`, so each order is associated with the customer and country who placed it.
+
+2.  **Aggregate by customer**
+    `GROUP BY c.id, c.name, c.country` groups all orders belonging to the same customer. `SUM(o.value)` calculates that customer's total order value.
+
+3.  **Rank within each country**
+    `ROW_NUMBER() OVER (PARTITION BY c.country ORDER BY SUM(o.value) DESC)` assigns a rank to each customer, restarting the ranking for every country. Rank 1 is the highest-spending customer in that country, rank 2 is the second-highest, and so on.
+
+4.  **Filter to the top 3**
+    The outer query keeps only rows where `rn <= 3`, giving the top 3 customers for each country.
+
+5.  **Sort the result**
+    The final `ORDER BY` presents the results grouped by country, with the highest spender first in each group.
+
+Note: `ROW_NUMBER()` breaks ties arbitrarily. If you want all customers tied for 3rd place to be included, use `RANK()` instead.

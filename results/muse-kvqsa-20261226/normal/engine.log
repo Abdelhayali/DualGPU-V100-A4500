@@ -1,0 +1,11 @@
+[glimmer] sm86_tiled: 453 Q4_K + 0 Q6_K + 0 Q3_K + 0 Q2_K + 0 IQ4_XS (15.23 GiB, +0.0 MiB) in 1684 ms
+[glimmer] ready: arch=ampere kv_global=q4_1(res=13/13,host_mib=0.0) kv_swa=fp16 ctx=307200 parallel=1 chunk=2048 swa_ring=4096 draft=1(host_sel=0,ring=2080) suffix=1 fp8_pf=0 nvfp4_pf=0 tile_mib=64 bp_head=0 gpu_emb=1 cpu_ffn=0/0 paged_pages=0
+[glimmer] cond_loop ready (pdl=0)
+rank 0 device bytes 19264032595 (17.94 GiB)
+[jobs] 1 chain-10 tf=0 gen=443 pp=905.2tok/s dec=111.7tok/s draft=369/1206
+[jobs] 2 chain-14 tf=0 gen=453 pp=890.3tok/s dec=109.6tok/s draft=382/1257
+[jobs] 3 sum-16 tf=0 gen=628 pp=888.2tok/s dec=84.5tok/s draft=538/2262
+[jobs] 4 last-14 tf=0 gen=637 pp=889.4tok/s dec=97.5tok/s draft=520/1995
+[jobs] 5 count-18 tf=0 gen=533 pp=890.5tok/s dec=138.1tok/s draft=461/1176
+[jobs] 6 join-8 tf=0 gen=583 pp=892.1tok/s dec=106.7tok/s draft=504/1665
+[jobs] summary: total=6 ok=6 failed=0 nan=0 out=D:\DualGPU\results\muse-kvqsa-20261226\normal

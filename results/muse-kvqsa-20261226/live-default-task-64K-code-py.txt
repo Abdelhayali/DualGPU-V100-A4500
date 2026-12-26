@@ -1,0 +1,49 @@
+Here is source file... Now separate task: write Python function parses ISO-8601 duration string like P3DT4H12M into seconds, with tests.
+
+Need provide function. Probably handle weeks, years months? Ambiguous. Define: P... Y M W D T H M S . Years=365.25? Or 365? Months 30.44? Need decide, document. Probably tests expect simple: Y=365 days, M month=30 days? Or maybe only support D H M S and W. Safer support all with constants, fractional.
+
+Provide parse_iso8601_duration, raise ValueError.
+
+Include tests using unittest / pytest style runnable.
+
+Provide code.
+=====
+```python
+"""
+ISO-8601 duration parser.
+
+Supported grammar (subset of ISO 8601-1:2019):
+
+    duration = "P" (date-part ["T" time-part] | time-part)
+    date-part = [number "Y"] [number "M"] [number "W"] [number "D"]
+    time-part = [number "H"] [number "M"] [number "S"]
+    number    = integer | decimal (e.g. "1", "1.5", ".5")
+
+Examples:
+    "P3DT4H12M"  -> 3 days, 4 hours, 12 minutes
+    "PT1H30M"    -> 1 hour, 30 minutes
+    "P1W"        -> 1 week
+    "PT0.5S"     -> half a second
+    "-P1D"       -> -1 day (leading sign)
+
+Calendar units are ambiguous in ISO 8601 (a year/month has no fixed
+length), so fixed conventional approximations are used:
+
+    1 Y = 365.25 days   (Julian year)
+    1 M = 30.4375 days  (365.25 / 12, average Gregorian month)
+    1 W = 7 days
+    1 D = 24 hours
+
+If you need calendar-accurate arithmetic, parse the components
+separately instead of converting to seconds.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Union
+
+__all__ = ["parse_iso8601_duration", "SECONDS_PER_YEAR", "SECONDS_PER_MONTH"]
+
+SECONDS_PER_DAY = 86_400.0
+SECONDS_PER_YEAR =

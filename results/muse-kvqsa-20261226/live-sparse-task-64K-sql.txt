@@ -1,0 +1,39 @@
+Write SQL query top 3 customers by total order value per country, tables customers(id,name,country) and orders(id,customer_id,value). Explain.
+
+Provide query using ROW_NUMBER window function.
+=====
+### SQL Query
+
+```sql
+SELECT country, customer_id, name, total_value
+FROM (
+    SELECT
+        c.country,
+        c.id AS customer_id,
+        c.name,
+        SUM(o.value) AS total_value,
+        ROW_NUMBER() OVER (
+            PARTITION BY c.country
+            ORDER BY SUM(o.value) DESC
+        ) AS rn
+    FROM customers c
+    JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name, c.country
+) ranked
+WHERE rn <= 3
+ORDER BY country, total_value DESC;
+```
+
+### Explanation
+
+1.  **Join the tables:** `customers` is joined to `orders` on `customer_id = id`, so each order is associated with the customer who placed it.
+
+2.  **Aggregate by customer:** `GROUP BY c.id, c.name, c.country` groups all orders for the same customer together, and `SUM(o.value)` calculates that customer's total order value.
+
+3.  **Rank within each country:** The window function `ROW_NUMBER() OVER (PARTITION BY c.country ORDER BY SUM(o.value) DESC)` assigns a rank `1, 2, 3, ...` to each customer, separately for each country, starting with the highest total value.
+
+4.  **Filter to the top 3:** The outer query keeps only rows where `rn <= 3`, giving the top 3 customers per country.
+
+5.  **Sort the result:** The final `ORDER BY` presents the results grouped by country, highest value first.
+
+> **Note:** This uses `ROW_NUMBER()`, which is supported in PostgreSQL, MySQL 8+, SQL Server, and SQLite 3.25+. If you need ties to be included (e.g., two customers tied for 3rd), use `RANK()` instead of `ROW_NUMBER()`.

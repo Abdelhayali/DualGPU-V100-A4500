@@ -1,0 +1,18 @@
+Need list 12 practical tips for reviewing a pull request, one sentence each. Ensure each bullet one sentence. Probably numbered list 1-12 each one sentence. Avoid extra sentences in intro? Intro maybe not sentence? Safer: just list? Instruction: list 12 practical tips, one sentence each. Probably intro okay but risk. Provide just list, each one sentence ending period. Ensure no extra sentences elsewhere.
+
+Make 12 items.
+
+
+=====
+1. Start by reading the pull request description and linked issue to understand the intended change before looking at the code.
+2. Check that the change is focused and does not include unrelated refactoring or formatting churn.
+3. Verify that new behavior is covered by tests and that existing tests still pass.
+4. Look for edge cases, error handling, and boundary conditions that the tests may miss.
+5. Confirm that database queries, loops, and API calls do not introduce obvious performance problems.
+6. Check for security issues such as unvalidated input, exposed secrets, or unsafe permissions.
+7. Read the code as if you had to maintain it later, and flag unclear names, comments, or overly complex logic.
+8. Be specific and actionable in comments, explaining what should change and why.
+9. Distinguish blocking issues from optional suggestions so the author knows what must be fixed.
+10. Review the diff in sections, checking configuration files, migrations, and generated files carefully.
+11. Ask clarifying questions when the intent of a change is unclear instead of guessing.
+12. Approve only when you understand the change, the tests are adequate, and no significant risks remain.
