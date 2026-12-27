@@ -44,8 +44,8 @@
           ""
         ]
       ],
-      "summary": "A4500 512K, PICTURES ON THE V100 | hard suite NOT RUN yet | code 88-106 tok/s in short tests - model, drafter and context on the A4500, no margin",
-      "bench": "Short tests 2026-12-27, one answer each: code 106, reasoning 163, story 51, copy 212 tok/s; reading 1,034 tok/s on a 15K prompt and 840 on an 81K prompt; writing after 81K 80 tok/s. Pictures about 2-4 s each on the V100 after the first (6-7 s). Uses 19.5 of 20.5 GB on the A4500. The hard suite has not been run on this setup. A conversation that fills 512K has not been tested."
+      "summary": "A4500 512K, PICTURES ON THE V100 | score 99.1 (hard suite, 71 of 72, before the loop breaker); the missed question is right with it, the full suite was not repeated | 104 tok/s in the suite - model, drafter and context on the A4500, no margin",
+      "bench": "Short tests 2026-12-27, one answer each: code 106, reasoning 163, story 51, copy 212 tok/s; reading 1,034 tok/s on a 15K prompt and 840 on an 81K prompt; writing after 81K 80 tok/s. Pictures about 2-4 s each on the V100 after the first (6-7 s). Uses 19.5 of 20.5 GB on the A4500. Hard suite 2026-12-28: 99.1, 71 of 72, thinking on, xhigh, temperature 0, 104.3 tok/s over all tokens without the runaway answer. The miss (roman_parse): the model repeated the same 630 tokens until the limit. The engine now has a loop breaker; asked again in the order where the old engine got stuck, the question is right. A conversation that fills 512K has not been tested."
     },
     {
       "name": "ora31-a4500-exact-1m",
@@ -57,7 +57,7 @@
           ""
         ]
       ],
-      "summary": "A4500 1M (THE MODEL'S FULL CONTEXT), PICTURES ON THE V100 | hard suite NOT RUN yet | code 78-84 tok/s in short tests - slower because the longer context leaves less room for unpacked weights, no margin",
+      "summary": "A4500 1M (THE MODEL'S FULL CONTEXT), PICTURES ON THE V100 | hard suite NOT RUN on this option | code 78-84 tok/s in short tests - slower because the longer context leaves less room for unpacked weights, no margin",
       "bench": "Short tests 2026-12-27, one answer each: code 84, reasoning 124, story 35, copy 179 tok/s; reading 979 tok/s on a 15K prompt and 833 on an 81K prompt; writing after 81K 69 tok/s. Pictures about 2-5 s each on the V100 after the first (6 s). Moving the drafter and 1-4 layers to the V100 was not better (code 44-77 tok/s). The hard suite has not been run on this setup. A conversation that fills 1M has not been tested."
     }
   ]

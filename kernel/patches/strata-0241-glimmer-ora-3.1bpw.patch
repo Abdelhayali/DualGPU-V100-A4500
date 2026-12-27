@@ -23,7 +23,7 @@ index 205950f..0b5eedf 100644
    add_executable(glimmer_unit_tests
      tests/glimmer_unit_tests.cu
 diff --git a/engine/src/glimmer/glimmer_engine.cu b/engine/src/glimmer/glimmer_engine.cu
-index b110c8a..c410a69 100644
+index b110c8a..ad47092 100644
 --- a/engine/src/glimmer/glimmer_engine.cu
 +++ b/engine/src/glimmer/glimmer_engine.cu
 @@ -37,6 +37,7 @@
@@ -68,7 +68,58 @@ index b110c8a..c410a69 100644
          if (T <= 0 || n_embd <= 0 || (n_embd & 255) != 0) return;
          k_gather_embed_q4k_q6k_f32<<<static_cast<unsigned>(T), 512, 0, stream>>>(
              static_cast<const uint8_t*>(emb_table), emb_qtype, d_tok_ids, out_f32,
-@@ -1453,6 +1463,7 @@ struct GlimmerEngine::Impl {
+@@ -1353,6 +1363,50 @@ struct BatchSlotRuntime {
+ 
+ } // namespace
+ 
++__global__ void k_top2(const float* __restrict__ logits, int32_t* __restrict__ id2, float* __restrict__ gap,
++                              int vocab, float scale, float cap) {
++    __shared__ float s_v[256];
++    __shared__ int s_i[256];
++    const int t = blockIdx.x, tid = threadIdx.x;
++    const float* row = logits + static_cast<size_t>(t) * vocab;
++    float best = 0.0f;
++    int best_i = -1;
++    for (int pass = 0; pass < 2; ++pass) {
++        float m = -INFINITY;
++        int mi = -1;
++        for (int i = tid; i < vocab; i += 256) {
++            const float v = row[i];
++            if (i != best_i && (v > m || mi < 0)) { m = v; mi = i; }
++        }
++        s_v[tid] = m;
++        s_i[tid] = mi;
++        __syncthreads();
++        for (int n = 128; n > 0; n >>= 1) {
++            if (tid < n) {
++                const float v = s_v[tid + n];
++                const int j = s_i[tid + n];
++                if (j >= 0 && (s_i[tid] < 0 || v > s_v[tid] || (v == s_v[tid] && j < s_i[tid]))) { s_v[tid] = v; s_i[tid] = j; }
++            }
++            __syncthreads();
++        }
++        const float top = s_v[0];
++        const int top_i = s_i[0];
++        __syncthreads();
++        if (pass == 0) {
++            best = top;
++            best_i = top_i;
++        } else if (tid == 0) {
++            float a = best, b = top;
++            if (scale > 0.0f) {   // raw logits
++                a *= scale; b *= scale;
++                if (cap > 0.0f) { a = cap * tanhf(a / cap); b = cap * tanhf(b / cap); }
++            }
++            id2[t] = top_i;
++            gap[t] = a - b;
++        }
++    }
++}
++
+ struct GlimmerEngine::Impl {
+     static constexpr int kMaxDraft = 16;
+     static constexpr int kMaxSoloVerify = 64;   // Wide-64 linear suffix max verify width
+@@ -1453,6 +1507,7 @@ struct GlimmerEngine::Impl {
      int target_sw_win = 0;
      int target_swa_alloc_cap = 0;
      int target_swa_ring_cap = 0;
@@ -76,7 +127,7 @@ index b110c8a..c410a69 100644
      int draft_sw_win = 0;
      int draft_kv_alloc_cap = 0;
      int draft_kv_ring_cap = 0;
-@@ -1578,9 +1589,9 @@ struct GlimmerEngine::Impl {
+@@ -1578,9 +1633,9 @@ struct GlimmerEngine::Impl {
  
      bool can_gpu_embed() const noexcept {
          const int qt = model.tok_embd.qtype;
@@ -88,7 +139,7 @@ index b110c8a..c410a69 100644
      }
  
      void gather_embed_gpu(DeviceWorkspace& w, const int32_t* d_ids, float* out_f32,
-@@ -1983,9 +1994,14 @@ struct GlimmerEngine::Impl {
+@@ -1983,9 +2038,14 @@ struct GlimmerEngine::Impl {
              }
              const bool vision_gpu = (plan.vision_mode == GlimmerVisionMode::GpuLazy);
              const bool vision_gpu_fast = vision_gpu && flags.vision_gpu_fast;
@@ -106,7 +157,7 @@ index b110c8a..c410a69 100644
                                       : !vision_gpu_fast ? "GPU (zero-cuBLAS BF16, CPU fallback)"
                                       : flags.vision_gpu_resident ? "GPU (cuBLAS BF16, resident)"
                                       : "GPU (cuBLAS BF16, stream-2slot)";
-@@ -2141,16 +2157,21 @@ struct GlimmerEngine::Impl {
+@@ -2141,16 +2201,21 @@ struct GlimmerEngine::Impl {
          }
  
          // 7. Compute compact modulo SWA & draft KV ring capacities (NO power-of-2 4096 rounding!).
@@ -130,7 +181,7 @@ index b110c8a..c410a69 100644
                                        draft_kv_alloc_cap, draft_kv_ring_cap);
          }
  
-@@ -2715,9 +2736,9 @@ struct GlimmerEngine::Impl {
+@@ -2715,9 +2780,9 @@ struct GlimmerEngine::Impl {
          h_out_acc.alloc(static_cast<size_t>(kMaxSoloVerify));
          {
              const int emb_qt = model.tok_embd.qtype;
@@ -142,7 +193,7 @@ index b110c8a..c410a69 100644
              if (emb_qt_ok && !model.tok_embd.data.empty()) {
                  int can_map = 0;
                  if (cudaDeviceGetAttribute(&can_map, cudaDevAttrCanMapHostMemory, 0) == cudaSuccess && can_map) {
-@@ -3374,7 +3395,8 @@ struct GlimmerEngine::Impl {
+@@ -3374,7 +3439,8 @@ struct GlimmerEngine::Impl {
              // Keep enough Windows WDDM headroom for DWM, cuBLASLt prefill caches, and cond_loop graph upload
              // so VidMm does not page allocations out on 16 GB discrete GPUs.
              const size_t cond_extra = (model.num_gpus == 1 && model.df_cfg.enabled) ? (384ull << 20) : 0u;
@@ -152,7 +203,7 @@ index b110c8a..c410a69 100644
  #else
              const size_t reserve = (arch == GlimmerArchClass::Gb10)
                                         ? std::max<size_t>(4096ull << 20, total_b / 10u)
-@@ -3415,7 +3437,10 @@ struct GlimmerEngine::Impl {
+@@ -3415,7 +3481,10 @@ struct GlimmerEngine::Impl {
          for (const auto& c : cands) {
              const bool use_r4t = (d_r4_tmp[c.dev] != nullptr && (c.mat->n_out & 15) == 0 && c.rbytes <= tmp_cap[c.dev]);
              if (!use_r4t || !c.mat->owns_mem) continue;
@@ -164,7 +215,7 @@ index b110c8a..c410a69 100644
              const size_t alloc_b = static_cast<size_t>(c.mat->n_out >> 4) *
                                     static_cast<size_t>(c.mat->n_in >> 8) * sizeof(tiled86::R4TiledChunk);
              const size_t raw_b = c.mat->bytes;
-@@ -5161,6 +5186,16 @@ struct GlimmerEngine::Impl {
+@@ -5161,6 +5230,16 @@ struct GlimmerEngine::Impl {
  
          // 2. Attention compute (419-TFLOPS FA2 TC prefill / 16:1 GQA TC Split-K / fallbacks).
          const bool gqa16_std = (cfg.n_head == 32 && cfg.n_kv == 2 && cfg.head_dim == 128);
@@ -181,7 +232,119 @@ index b110c8a..c410a69 100644
          const bool do_split = use_kv_split && w.kv_part_o != nullptr && T >= 1 && T <= kMaxDraft && gqa16_std;
          const int bw_big_t1_splits = (w.sm_major >= 12 && w.sm_count >= 128 &&
                                        fatc::available(w.sm_major, w.sm_minor) &&
-@@ -8453,8 +8488,9 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -6376,6 +6455,111 @@ struct GlimmerEngine::Impl {
+             d_pen_rep, d_pen_freq, d_pen_pres);
+     }
+ 
++    // Loop breaker (GLIMMER_LOOP_BREAK=0 turns it off). A greedy answer can fall into a cycle that the model then continues as its
++    // own first choice for ever: the same lines again and again until the token limit. The answer's tokens are watched for a period
++    // p <= 2048 that has repeated for max(2p, 64) tokens (three copies in a row). From then on each checked position whose second
++    // choice is within tau logits of the first takes the second choice, once; tau starts at 0.5 and grows by 1 per 256 repeated
++    // tokens, so text the model is sure about (a requested copy, a table) is left alone for a long time while a real loop is left
++    // at the first place where the model itself was nearly undecided. Nothing changes in an answer that never repeats like that.
++    // It acts only inside the model's private reasoning (a message whose header names "self"), never in the text for the user,
++    // where a repetition can be what was asked for (a requested 150-line copy has first choices only 8 to 12 logits ahead).
++    bool loop_break_on = !(std::getenv("GLIMMER_LOOP_BREAK") && std::atoi(std::getenv("GLIMMER_LOOP_BREAK")) == 0);
++    static constexpr int kLoopMaxPeriod = 2048, kLoopMinSpan = 64;
++    float loop_slope = std::getenv("GLIMMER_LOOP_SLOPE") ? static_cast<float>(std::atof(std::getenv("GLIMMER_LOOP_SLOPE"))) : 1.0f / 64.0f;
++    // Muse message framing: <|start|>assistant to=self<|message|>reasoning<|eom|><|start|>assistant to=user<|message|>answer<|eot|>
++    static constexpr int32_t kTokStart = 200022, kTokMessage = 200023, kTokEom = 200007, kTokSelfA = 19669, kTokSelfB = 2540, kTokSelfC = 1154;
++    bool loop_in_header = true, loop_hdr_self = false, loop_thinking = false;
++    bool loop_log = std::getenv("GLIMMER_LOOP_LOG") != nullptr;
++    std::vector<int32_t> loop_hist;
++    std::vector<int32_t> loop_run = std::vector<int32_t>(static_cast<size_t>(kLoopMaxPeriod + 1), 0);
++    int loop_period = 0, loop_span = 0, loop_breaks = 0;
++    int32_t* d_top2_ids = nullptr;
++    float* d_top2_gap = nullptr;
++
++    void loop_clear_runs() {
++        std::fill(loop_run.begin(), loop_run.end(), 0);
++        loop_period = 0;
++        loop_span = 0;
++    }
++    void loop_reset() {
++        loop_hist.clear();
++        loop_clear_runs();
++        loop_breaks = 0;
++        loop_in_header = true;   // an answer starts right after "<|start|>assistant"
++        loop_hdr_self = false;
++        loop_thinking = false;
++    }
++    bool loop_active() const noexcept { return loop_period > 0 && loop_thinking; }
++    void loop_push(int32_t t) {
++        if (!loop_break_on) return;
++        if (t == kTokStart || t == kTokEom) {
++            loop_in_header = true;
++            loop_hdr_self = false;
++            loop_thinking = false;
++            loop_clear_runs();
++        } else if (t == kTokMessage) {
++            loop_thinking = loop_hdr_self;
++            loop_in_header = false;
++            if (loop_log) std::fprintf(stderr, "[loop] message starts at answer token %zu, reasoning=%d\n", loop_hist.size(), loop_thinking ? 1 : 0);
++            loop_clear_runs();
++        } else if (loop_in_header && (t == kTokSelfA || t == kTokSelfB || t == kTokSelfC)) {
++            loop_hdr_self = true;
++        }
++        loop_hist.push_back(t);
++        const int n = static_cast<int>(loop_hist.size());
++        const int pmax = std::min(kLoopMaxPeriod, n - 1);
++        loop_period = 0;
++        loop_span = 0;
++        for (int p = 1; p <= pmax; ++p) {
++            int32_t& r = loop_run[static_cast<size_t>(p)];
++            r = (loop_hist[static_cast<size_t>(n - 1)] == loop_hist[static_cast<size_t>(n - 1 - p)]) ? r + 1 : 0;
++            if (loop_period == 0 && r >= std::max(2 * p, kLoopMinSpan)) {
++                loop_period = p;
++                loop_span = r;
++            }
++        }
++    }
++    // In a detected loop: verified[r] (the model's own token after `r` accepted drafts) becomes the row's second choice at the
++    // first row r <= accepted where that choice is within tau. Returns true if it changed the round.
++    bool loop_try_break(std::vector<int32_t>& verified, int& accepted, bool raw_logits) {
++        if (!loop_active()) return false;
++        const auto& cfg = model.cfg;
++        auto& w = ws[model.num_gpus - 1];
++        const int rows = accepted + 1;
++        GLIMMER_CUDA_CHECK(cudaSetDevice(w.dev));
++        if (!d_top2_ids) {
++            d_top2_ids = w.alloc<int32_t>(static_cast<size_t>(kMaxSoloVerify));
++            d_top2_gap = w.alloc<float>(static_cast<size_t>(kMaxSoloVerify));
++        }
++        std::vector<int32_t> id2(static_cast<size_t>(rows));
++        std::vector<float> gap(static_cast<size_t>(rows));
++        k_top2<<<static_cast<unsigned>(rows), 256, 0, w.stream>>>(w.logits, d_top2_ids, d_top2_gap, cfg.vocab_size,
++                                                                  raw_logits ? cfg.logit_scale : 0.0f, cfg.logit_softcap);
++        GLIMMER_CUDA_CHECK(cudaMemcpyAsync(id2.data(), d_top2_ids, id2.size() * sizeof(int32_t), cudaMemcpyDeviceToHost, w.stream));
++        GLIMMER_CUDA_CHECK(cudaMemcpyAsync(gap.data(), d_top2_gap, gap.size() * sizeof(float), cudaMemcpyDeviceToHost, w.stream));
++        GLIMMER_CUDA_CHECK(cudaStreamSynchronize(w.stream));
++        const float tau = 0.5f + static_cast<float>(loop_span) * loop_slope;
++        if (loop_log) {
++            float lo = INFINITY;
++            for (float g : gap) lo = std::min(lo, g);
++            std::fprintf(stderr, "[loop] period %d span %d rows %d smallest gap %.2f limit %.2f\n", loop_period, loop_span, rows, lo, tau);
++        }
++        for (int r = 0; r < rows; ++r) {
++            const int32_t alt = id2[static_cast<size_t>(r)];
++            if (alt < 0 || alt == cfg.eos_id || alt == cfg.eot_id || !(gap[static_cast<size_t>(r)] < tau)) continue;
++            std::fprintf(stderr, "[glimmer] loop breaker: period %d repeated for %d tokens; at answer token %zu took the second choice "
++                                 "%d instead of %d (%.2f logits below, limit %.2f)\n",
++                         loop_period, loop_span, loop_hist.size() + static_cast<size_t>(r), alt, verified[static_cast<size_t>(r)],
++                         gap[static_cast<size_t>(r)], tau);
++            verified[static_cast<size_t>(r)] = alt;
++            accepted = r;
++            ++loop_breaks;
++            loop_clear_runs();
++            return true;
++        }
++        return false;
++    }
++
+     std::vector<int32_t> read_argmax_ids(int count) {
+         const int td = model.num_gpus - 1;
+         auto& w = ws[td];
+@@ -8453,8 +8637,9 @@ std::vector<int32_t> GlimmerEngine::generate(
      const bool prof = impl_->prof_rounds;
      double prof_pp_target_s = 0.0, prof_pp_taps_s = 0.0;
      int pos = (pos0_override >= 0) ? pos0_override : cached;
@@ -192,7 +355,24 @@ index b110c8a..c410a69 100644
          : 0;
  
      int chunk_cap = impl_->solo_prefill_chunk_cap();
-@@ -8639,7 +8675,29 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8598,6 +8783,8 @@ std::vector<int32_t> GlimmerEngine::generate(
+         impl_->suffix.reset(prompt_ids, tok);
+     }
+ 
++    impl_->loop_reset();
++    impl_->loop_push(tok);
+     auto emit_one_width1 = [&](bool capture_taps) -> bool {
+         impl_->ensure_kv_mapped(pos + 1);
+         impl_->forward_target(&tok, 1, pos,
+@@ -8628,6 +8815,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+         generated.push_back(tok);
+         if (pen_on) pen_hist.push_back(tok);
+         if (suffix_active) impl_->suffix.commit(1, &tok, -1);
++        impl_->loop_push(tok);
+         ++stats.rounds;
+         if (on_delta && !on_delta({tok})) return false;
+         return true;
+@@ -8639,7 +8827,29 @@ std::vector<int32_t> GlimmerEngine::generate(
  
      if (use_dflash) {
          const int df_verify_w = std::min(impl_->draft_offer_k + 1, impl_->model.df_cfg.block_size);
@@ -223,7 +403,7 @@ index b110c8a..c410a69 100644
              condloop::available() && greedy_fast && !impl_->has_cpu_ffn &&
              !impl_->model.selector_on_host && impl_->can_gpu_embed() && impl_->model.num_gpus == 1 &&
              !impl_->paged_batch_active && df_verify_w == condloop::kBlockSize &&
-@@ -8705,10 +8763,19 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8705,10 +8915,19 @@ std::vector<int32_t> GlimmerEngine::generate(
                  }
              }
  
@@ -240,11 +420,11 @@ index b110c8a..c410a69 100644
              // launch the device-side While loop directly (zero per-round host launch overhead!) in adaptive bursts
              // so SuffixDrafter still catches emergent generated repetition every 4..12 rounds.
 -            if (!from_suffix && can_cond_loop && rem_gen >= 16 &&
-+            if (!from_suffix && !narrow_round && can_cond_loop && rem_gen >= 16 &&
++            if (!from_suffix && !narrow_round && can_cond_loop && rem_gen >= 16 && !impl_->loop_active() &&
                  (impl_->cond_loop.ready() ||
                   (impl_->graph_draft_state >= 1 &&
                    impl_->graph_greedy_taps_state[width_to_graph_idx(condloop::kBlockSize)] >= 1))) {
-@@ -8780,6 +8847,10 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8780,6 +8999,10 @@ std::vector<int32_t> GlimmerEngine::generate(
                      cs.sw_win = impl_->draft_sw_win;
                      cs.min_remaining_round = 2;
                      cs.max_rounds = suffix_active ? ((suffix_miss_streak >= 2) ? 12 : 4) : 0;
@@ -255,7 +435,24 @@ index b110c8a..c410a69 100644
                      bool user_cancelled = false;
                      std::vector<int32_t> burst_toks;
                      if (suffix_active) burst_toks.reserve(192u);
-@@ -8805,6 +8876,17 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8788,6 +9011,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+                         cs, impl_->ws[0].stream,
+                         [&](int32_t t) -> bool {
+                             generated.push_back(t);
++                            impl_->loop_push(t);
+                             if (suffix_active) burst_toks.push_back(t);
+                             tok = t;
+                             if (on_delta && !on_delta({t})) {
+@@ -8796,7 +9020,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+                             }
+                             return true;
+                         },
+-                        [&]() -> bool { return user_cancelled; },
++                        [&]() -> bool { return user_cancelled || impl_->loop_active(); },
+                         &rerr);
+                     if (ran && cs.produced > 0) {
+                         impl_->note_target_kv_write(pos, cs.pos - pos + condloop::kBlockSize);
+@@ -8805,6 +9029,17 @@ std::vector<int32_t> GlimmerEngine::generate(
                          stats.rounds += cs.rounds;
                          stats.drafts_accepted += cs.accepted_total;
                          stats.drafts_offered += cs.offered_total;
@@ -273,7 +470,7 @@ index b110c8a..c410a69 100644
                          if (suffix_active && !burst_toks.empty()) {
                              impl_->suffix.commit(static_cast<int>(burst_toks.size()), burst_toks.data(), -1);
                              impl_->suffix.tick_dflash_round();
-@@ -8817,8 +8899,9 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8817,8 +9052,9 @@ std::vector<int32_t> GlimmerEngine::generate(
              }
              if (!from_suffix) {
                  draft_ids = impl_->draft_propose(tok, pos);
@@ -285,9 +482,11 @@ index b110c8a..c410a69 100644
                  }
              }
              const int W = static_cast<int>(draft_ids.size());
-@@ -8850,6 +8933,12 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8849,7 +9085,14 @@ std::vector<int32_t> GlimmerEngine::generate(
+                     verified = impl_->verify_tokens_leviathan(W, opts, rng, static_cast<uint32_t>(stats.rounds), accepted);
                  }
              }
++            if (greedy_fast) impl_->loop_try_break(verified, accepted, true);
              if (from_suffix) stats.suffix_accepted += accepted;
 +            if (adapt_k && !from_suffix) {
 +                adapt_acc = adapt_acc * adapt_decay + static_cast<double>(accepted);
@@ -298,7 +497,15 @@ index b110c8a..c410a69 100644
  
              const double t2 = prof ? now_sec() : 0.0;
              const int commit_n = accepted + 1;
-@@ -8908,6 +8997,11 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8884,6 +9127,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+                     step_tokens.push_back(t);
+                     if (i < accepted) ++retained_accepted;
+                     if (pen_on) pen_hist.push_back(t);
++                    impl_->loop_push(t);
+                 }
+                 tok = t;
+                 if (t == cfg.eos_id || t == cfg.eot_id) { hit_eos = true; break; }
+@@ -8908,6 +9152,11 @@ std::vector<int32_t> GlimmerEngine::generate(
              if (on_delta && !step_tokens.empty() && !on_delta(step_tokens)) break;
              if (hit_eos) break;
          }
