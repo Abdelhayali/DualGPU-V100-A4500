@@ -1,0 +1,11 @@
+Tesla V100-SXM2-16GB, 15221 MiB
+NVIDIA RTX A4500, 151 MiB
+  [1] coding    calc                                     RIGHT, 4070 tokens, 88.8 tok/s  (1/1 right so far)
+  [2] coding    regex                                    RIGHT, 2039 tokens, 66.2 tok/s  (2/2 right so far)
+  [3] coding    dijkstra_path                            RIGHT, 10882 tokens, 61.2 tok/s  (3/3 right so far)
+  [4] coding    intervals                                WRONG, 1413 tokens, 60.6 tok/s  (3/4 right so far)
+      why: {"err": "AssertionError", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 5340, "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = sum(1 for s, e in iv if s >= e)\n    intervals = sorted((s, e) for s, e in iv if s < e)\n    last_end = None\n    for s, e in intervals:\n        if last_end is None or s >= last_end:\n            count += 1\n            last_end = e\n    return count\n```"}
+  [5] coding    bigmul                                   RIGHT, 1547 tokens, 82.4 tok/s  (4/5 right so far)
+  [6] coding    lru_ttl                                  RIGHT, 2356 tokens, 63.3 tok/s  (5/6 right so far)
+  [7] coding    topo                                     RIGHT, 1003 tokens, 84.9 tok/s  (6/7 right so far)
+HARD DONE

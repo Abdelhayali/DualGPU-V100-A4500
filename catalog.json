@@ -159,6 +159,20 @@
                                                 "exe":  "strata-glimmer.exe",
                                                 "dir":  "dl-strata-0241\\ex"
                                             },
+                    "strata-glimmer-0241-ora":  {
+                                                    "name":  "Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), our A4500 build for the Ora 3.1-bit file (CUDA 12.9)",
+                                                    "desc":  "Niko1221/Strata v0.2.41 engine/src/glimmer with our changes: 2-bit matrices unpacked in place, IQ3_XXS word table read by the card, picture reader on a second card; runs through the Strata 0.2.41 Control server (kernel\\dl-strata-0241\\control).",
+                                                    "type":  "strata-cfg",
+                                                    "exe":  "strata-glimmer.exe",
+                                                    "dir":  "strata-glimmer-0241-ora"
+                                                },
+                    "strata-glimmer-0238-v100-q5":  {
+                                                        "name":  "Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build for the Ora 3.1-bit file (CUDA 12.9, sm_70)",
+                                                        "desc":  "The strata-glimmer-0238-v100 build plus: Q5_K weights on the FP16 tensor cores, an IQ3_XXS word table read by the card, and a picture reader that needs about 600 MB less so it fits next to the model on the V100; runs through the Strata 0.2.38 Control server (kernel\\dl-strata-0238\\control).",
+                                                        "type":  "strata-cfg",
+                                                        "exe":  "strata-glimmer.exe",
+                                                        "dir":  "strata-glimmer-0238-v100-q5"
+                                                    },
                     "strata-glimmer-0238-v100":  {
                                                      "name":  "Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build (CUDA 12.9, sm_70)",
                                                      "desc":  "Niko1221/Strata v0.2.38 engine/src/glimmer built by kernel\\build-strata-0238-v100.bat with kernel\\patches\\strata-0238-glimmer-volta-tc-margin-vision.patch (FP16 tensor-core kernels for the V100, prompt reading through cuBLAS, picture reader on a second card); runs through the Strata 0.2.38 Control server (kernel\\dl-strata-0238\\control).",
@@ -10476,6 +10490,81 @@
                                        }
                                    ],
                        "mmproj":  "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf"
+                   },
+                   {
+                       "id":  "muse-ora-3.1bpw",
+                       "name":  "Muse Ora 3.1-bit (Muse Glimmer 1.5 30B, Ora 3.1bpw file: V100 alone, hard suite 100; or A4500 up to 1M context)",
+                       "desc":  "Oracomputing\u0027s 3.1-bit file of Muse Glimmer 1.5 30B (oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF, 10.7 GB, D:\\Launcher\\models\\muse-ora-3.1bpw) with its DFlash-2 drafter. Engine: Strata v0.2.38 with our V100 code, extended for this file (kernel\\strata-glimmer-0238-v100-q5). V100 options: exact drafting, no margin, on-card round loop off (GLIMMER_COND_LOOP=0). A4500 options: Strata v0.2.41 with our changes for this file (kernel\\strata-glimmer-0241-ora), exact drafting, no margin, pictures on the V100. See results/muse-ora-3.1bpw-20261227.",
+                       "files":  [
+
+                                 ],
+                       "model":  null,
+                       "presets":  [
+                                       {
+                                           "id":  "ora31-v100-alone-exact-448k",
+                                           "name":  "ora31-v100-alone-exact-448k: DEFAULT V100 ALONE 448K, PICTURES ON THE V100 | score 100 (hard suite, 72 of 72) | 62 tok/s in the suite, code 98 tok/s in a short test - the A4500 stays free, no margin",
+                                           "kernel":  "strata-glimmer-0238-v100-q5",
+                                           "kernels":  [
+                                                           "strata-glimmer-0238-v100-q5"
+                                                       ],
+                                           "bench":  "Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 448K context, no cut-offs, 2026-12-27: 62.1 tok/s over all tokens (GSQ IQ3_XXS on the same card: 72.2 counted the same way), 79.2 tok/s as the mean per section. The card was at 82 C and held its clock at 945-990 of 1,530 MHz. Short tests (loop off, 512K): code 98, reasoning 143, story 38, copy 183 tok/s. Reading about 790 tok/s on a 40K prompt (464K, loop on). Pictures: about 4-5 s each. With the on-card round loop on, code is about 6% faster but one coding question (intervals) was wrong 3 of 3 times. A conversation that fills 448K has not been tested.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-ora31-v100solo-loopoff-448k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "ora31-v100-pictures-a4500-exact-600k",
+                                           "name":  "ora31-v100-pictures-a4500-exact-600k: V100 600K, PICTURES ON THE A4500 | score 100 for text comes from the 448K option (same engine and settings); 9 of 9 checked here (8 pictures, 1 coding) | code 98 tok/s in a short test - more context, no margin",
+                                           "kernel":  "strata-glimmer-0238-v100-q5",
+                                           "kernels":  [
+                                                           "strata-glimmer-0238-v100-q5"
+                                                       ],
+                                           "bench":  "Same model, engine, drafter and settings as the 448K option; only the context (600K) and the card that reads pictures differ. The full hard suite was not repeated: all 8 picture questions and the coding question \u0027intervals\u0027 were asked here, 9 of 9 right. Pictures: about 0.4-3 s each after the first (5-6 s). Code 98 tok/s in a short test at 512K, reading about 780 tok/s on a 40K prompt (loop on). The picture reader takes about 4 GB on the A4500. A conversation that fills 600K has not been tested.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-ora31-v100-loopoff-600k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "ora31-a4500-exact-512k",
+                                           "name":  "ora31-a4500-exact-512k: A4500 512K, PICTURES ON THE V100 | hard suite NOT RUN yet | code 88-106 tok/s in short tests - model, drafter and context on the A4500, no margin",
+                                           "kernel":  "strata-glimmer-0241-ora",
+                                           "kernels":  [
+                                                           "strata-glimmer-0241-ora"
+                                                       ],
+                                           "bench":  "Short tests 2026-12-27, one answer each: code 106, reasoning 163, story 51, copy 212 tok/s; reading 1,034 tok/s on a 15K prompt and 840 on an 81K prompt; writing after 81K 80 tok/s. Pictures about 2-4 s each on the V100 after the first (6-7 s). Uses 19.5 of 20.5 GB on the A4500. The hard suite has not been run on this setup. A conversation that fills 512K has not been tested.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-ora31-a4500-0241-exact-512k.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "ora31-a4500-exact-1m",
+                                           "name":  "ora31-a4500-exact-1m: A4500 1M (THE MODEL\u0027S FULL CONTEXT), PICTURES ON THE V100 | hard suite NOT RUN yet | code 78-84 tok/s in short tests - slower because the longer context leaves less room for unpacked weights, no margin",
+                                           "kernel":  "strata-glimmer-0241-ora",
+                                           "kernels":  [
+                                                           "strata-glimmer-0241-ora"
+                                                       ],
+                                           "bench":  "Short tests 2026-12-27, one answer each: code 84, reasoning 124, story 35, copy 179 tok/s; reading 979 tok/s on a 15K prompt and 833 on an 81K prompt; writing after 81K 69 tok/s. Pictures about 2-5 s each on the V100 after the first (6 s). Moving the drafter and 1-4 layers to the V100 was not better (code 44-77 tok/s). The hard suite has not been run on this setup. A conversation that fills 1M has not been tested.",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/muse15-ora31-a4500-0241-exact-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       }
+                                   ]
                    },
                    {
                        "id":  "nanbeige4.3-3b",

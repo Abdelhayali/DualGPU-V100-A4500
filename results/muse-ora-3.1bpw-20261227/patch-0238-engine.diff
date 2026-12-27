@@ -1,0 +1,60 @@
+--- results/muse-ora-3.1bpw-20261227/glimmer_engine_0238.before.cu	2026-12-27 21:09:30.514185000 +0300
++++ kernel/src-strata-0238/engine/src/glimmer/glimmer_engine.cu	2026-12-27 21:09:42.468378700 +0300
+@@ -558,7 +558,7 @@
+     if (tok < 0 || tok >= vocab_size) tok = 0;
+ 
+     const int n_sb = n_embd >> 8;
+-    const size_t sb_bytes = (emb_qtype == 12) ? 144u : 210u;
++    const size_t sb_bytes = (emb_qtype == 12) ? 144u : (emb_qtype == 18) ? 98u : 210u;
+     const uint8_t* row = emb_table + static_cast<size_t>(tok) * static_cast<size_t>(n_sb) * sb_bytes;
+     float* dst = out_f32 + static_cast<size_t>(t) * static_cast<size_t>(n_embd);
+ 
+@@ -588,6 +588,15 @@
+             const uint8_t qb = blk[16 + 32 * j + l];
+             const int q = hi ? (qb >> 4) : (qb & 0xF);
+             v = fmaf(d * static_cast<float>(sc), static_cast<float>(q), -dmin * static_cast<float>(mn));
++        } else if (emb_qtype == 18) {   // IQ3_XXS: fp16 d | 64 B grid indexes | 8 x u32 (4 x 7 sign bits + 4-bit scale)
++            const float d = __half2float(__ushort_as_half(static_cast<uint16_t>(blk[0] | (blk[1] << 8))));
++            const int ib = el >> 5, l = (el >> 3) & 3, j = el & 7;
++            const uint8_t* a = blk + 66 + ib * 4;
++            const uint32_t aux = a[0] | (static_cast<uint32_t>(a[1]) << 8) | (static_cast<uint32_t>(a[2]) << 16) | (static_cast<uint32_t>(a[3]) << 24);
++            const uint32_t s7 = (aux >> (7 * l)) & 127u, sgn = s7 | ((__popc(s7) & 1u) << 7);
++            const uint32_t g = strata::nemochonk::iq::c_iq3xxs_grid[blk[2 + ib * 8 + l * 2 + (j >> 2)]];
++            const float m = d * (0.5f + static_cast<float>(aux >> 28)) * 0.5f * static_cast<float>((g >> (8 * (j & 3))) & 255u);
++            v = ((sgn >> j) & 1u) ? -m : m;
+         } else {
+             const uint16_t d_u16 = static_cast<uint16_t>(blk[208]) | (static_cast<uint16_t>(blk[209]) << 8);
+             const float d = __half2float(__ushort_as_half(d_u16));
+@@ -629,7 +638,7 @@
+     const void* emb_table, int emb_qtype, const int32_t* d_tok_ids, float* out_f32,
+     int T, int n_embd, int vocab_size, cudaStream_t stream,
+     bool rms_norm = false, float rms_eps = 1e-5f) {
+-    if (emb_qtype == 12 || emb_qtype == 14) {
++    if (emb_qtype == 12 || emb_qtype == 14 || emb_qtype == 18) {
+         if (T <= 0 || n_embd <= 0 || (n_embd & 255) != 0) return;
+         k_gather_embed_q4k_q6k_f32<<<static_cast<unsigned>(T), 512, 0, stream>>>(
+             static_cast<const uint8_t*>(emb_table), emb_qtype, d_tok_ids, out_f32,
+@@ -1354,9 +1363,9 @@
+ 
+     bool can_gpu_embed() const noexcept {
+         const int qt = model.tok_embd.qtype;
+-        return d_emb_table != nullptr && (qt == 0 || qt == 1 || qt == 8 || qt == 12 || qt == 14 || qt == 30) &&
++        return d_emb_table != nullptr && (qt == 0 || qt == 1 || qt == 8 || qt == 12 || qt == 14 || qt == 18 || qt == 30) &&
+                (qt != 8 || (model.cfg.n_embd >= 32 && (model.cfg.n_embd & 31) == 0)) &&
+-               ((qt != 12 && qt != 14) || (model.cfg.n_embd >= 256 && (model.cfg.n_embd & 255) == 0));
++               ((qt != 12 && qt != 14 && qt != 18) || (model.cfg.n_embd >= 256 && (model.cfg.n_embd & 255) == 0));
+     }
+ 
+     void gather_embed_gpu(DeviceWorkspace& w, const int32_t* d_ids, float* out_f32,
+@@ -2364,9 +2373,9 @@
+         h_out_acc.alloc(static_cast<size_t>(kMaxSoloVerify));
+         {
+             const int emb_qt = model.tok_embd.qtype;
+-            const bool emb_qt_ok = (emb_qt == 0 || emb_qt == 1 || emb_qt == 8 || emb_qt == 12 || emb_qt == 14 || emb_qt == 30) &&
++            const bool emb_qt_ok = (emb_qt == 0 || emb_qt == 1 || emb_qt == 8 || emb_qt == 12 || emb_qt == 14 || emb_qt == 18 || emb_qt == 30) &&
+                                    (emb_qt != 8 || (cfg.n_embd >= 32 && (cfg.n_embd & 31) == 0)) &&
+-                                   ((emb_qt != 12 && emb_qt != 14) || (cfg.n_embd >= 256 && (cfg.n_embd & 255) == 0));
++                                   ((emb_qt != 12 && emb_qt != 14 && emb_qt != 18) || (cfg.n_embd >= 256 && (cfg.n_embd & 255) == 0));
+             if (emb_qt_ok && !model.tok_embd.data.empty()) {
+                 int can_map = 0;
+                 if (cudaDeviceGetAttribute(&can_map, cudaDevAttrCanMapHostMemory, 0) == cudaSuccess && can_map) {

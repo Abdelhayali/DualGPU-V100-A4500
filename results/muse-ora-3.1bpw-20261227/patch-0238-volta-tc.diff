@@ -1,0 +1,82 @@
+--- results/muse-ora-3.1bpw-20261227/glimmer_volta_tc.before.cu	2026-12-27 20:32:46.548753200 +0300
++++ kernel/src-strata-0238/engine/src/glimmer/glimmer_volta_tc.cu	2026-12-27 20:32:46.770012800 +0300
+@@ -34,11 +34,11 @@
+ constexpr size_t kRepackScratch = 64u << 20;
+ 
+ // GGUF type ids
+-enum : int { Q8_0 = 8, Q2_K = 10, Q3_K = 11, Q4_K = 12, Q6_K = 14, IQ2_XXS = 16, IQ2_XS = 17, IQ3_XXS = 18, IQ1_S = 19, IQ3_S = 21,
++enum : int { Q8_0 = 8, Q2_K = 10, Q3_K = 11, Q4_K = 12, Q5_K = 13, Q6_K = 14, IQ2_XXS = 16, IQ2_XS = 17, IQ3_XXS = 18, IQ1_S = 19, IQ3_S = 21,
+              IQ2_S = 22, IQ4_XS = 23, IQ1_M = 29, Q2_0 = 42 };
+ 
+ template <int QT> constexpr int block_bytes() {   // per 256 weights
+-    return QT == Q8_0 ? 272 : QT == Q2_K ? 84 : QT == Q3_K ? 110 : QT == Q4_K ? 144 : QT == Q6_K ? 210 : QT == IQ2_XXS ? 66 : QT == IQ2_XS ? 74
++    return QT == Q8_0 ? 272 : QT == Q2_K ? 84 : QT == Q3_K ? 110 : QT == Q4_K ? 144 : QT == Q5_K ? 176 : QT == Q6_K ? 210 : QT == IQ2_XXS ? 66 : QT == IQ2_XS ? 74
+          : QT == IQ3_XXS ? 98 : QT == IQ1_S ? 50 : QT == IQ3_S ? 110 : QT == IQ2_S ? 82 : QT == IQ4_XS ? 136 : QT == IQ1_M ? 56 : 72;
+ }
+ 
+@@ -70,7 +70,7 @@
+ // Weight addressing inside a row: chunk c (128 weights), half h, step m: the 8 weights at c * 128 + m * 16 + h * 8.
+ // 1/2/4-bit codes of weight e (0..63 in (c, h) order m * 8 + k): the pair (2j, 2j+1) sits at bit j * width and 16 above it.
+ template <int QT> constexpr int half_bytes() {   // one chunk of a group
+-    return QT == Q8_0 ? 2176 : QT == Q2_K ? 640 : QT == Q3_K ? 864 : QT == Q4_K ? 1024 : QT == Q6_K ? 1664 : QT == IQ2_XXS ? 512 : QT == IQ2_XS ? 576
++    return QT == Q8_0 ? 2176 : QT == Q2_K ? 640 : QT == Q3_K ? 864 : QT == Q4_K ? 1024 : QT == Q5_K ? 1280 : QT == Q6_K ? 1664 : QT == IQ2_XXS ? 512 : QT == IQ2_XS ? 576
+          : QT == IQ3_XXS ? 768 : QT == IQ1_S ? 384 : QT == IQ3_S ? 864 : QT == IQ2_S ? 640 : QT == IQ4_XS ? 1024 : QT == IQ1_M ? 384 : 576;
+ }
+ // Where Volta's HMMA keeps a 16x16 operand (measured, sm_70): a column-major matrix_b lane holds one whole column, lanes L and L ^ 4 the
+@@ -180,6 +180,10 @@
+     } else if constexpr (QT == Q4_K) {        // lane: 32 B codes || block: 16 B scales
+         put_codes<4>(lane32, [&](int e) { return s.u8(16 + 32 * (e >> 6) + (e & 31)) >> (4 * ((e >> 5) & 1)); });
+         for (int i = 0; i < 8; ++i) put16(d.blk(16) + i * 2, s.u16(i * 2));
++    } else if constexpr (QT == Q5_K) {        // lane: 32 B low code bits | lane: 8 B high code bits || block: 16 B scales
++        put_codes<4>(lane32, [&](int e) { return s.u8(48 + 32 * (e >> 6) + (e & 31)) >> (4 * ((e >> 5) & 1)); });
++        put_codes<1>([&](int ch) { return d.lane(ch, 1024, 8); }, [&](int e) { return s.u8(16 + (e & 31)) >> (e >> 5); });
++        for (int i = 0; i < 8; ++i) put16(d.blk(16) + i * 2, s.u16(i * 2));
+     } else if constexpr (QT == Q6_K) {        // lane: 32 B low code bits | lane: 16 B high code bits | row: 8 B scales || 2 B scale
+         put_codes<4>(lane32, [&](int e) { return s.u8(64 * (e >> 7) + (e & 63)) >> (4 * ((e >> 6) & 1)); });
+         put_codes<2>([&](int ch) { return d.lane(ch, 1024, 16); }, [&](int e) { return s.u8(128 + 32 * (e >> 7) + (e & 31)) >> (2 * ((e >> 5) & 3)); });
+@@ -307,9 +311,10 @@
+         } else if constexpr (QT == Q2_0) {
+             q = ldp<uint4>(hp + lp * 16);
+             a = ldp<uint32_t>(hp + 512 + row * 4);
+-        } else if constexpr (QT == Q4_K) {
++        } else if constexpr (QT == Q4_K || QT == Q5_K) {
+             q = ldp<uint4>(hp + lp * 32);
+             r = ldp<uint4>(hp + lp * 32 + 16);
++            if constexpr (QT == Q5_K) u = ldp<uint2>(hp + 1024 + lp * 8);
+             const uint4 t = ldp<uint4>(bp + row * 16);
+             d = h2f(t.x & 0xFFFFu) * kScale;
+             dm = h2f(t.x >> 16) * -kScale;
+@@ -417,12 +422,12 @@
+                 if constexpr (QT == Q2_K) o[j] = as_u(__hfma2(code_h2(x, bias), mul, add));
+                 else o[j] = as_u(__hmul2(code_h2(x, bias), mul));
+             }
+-        } else if constexpr (QT == Q4_K || QT == IQ4_XS || QT == Q6_K) {
++        } else if constexpr (QT == Q4_K || QT == Q5_K || QT == IQ4_XS || QT == Q6_K) {
+             if constexpr (QT == Q6_K) {
+                 mul = dup(d * static_cast<float>(static_cast<int8_t>(((m < 4 ? a : b) >> ((m & 3) * 8)) & 0xFFu)));
+             } else if (!(m & 1)) {
+                 const int e = m >> 1;
+-                if constexpr (QT == Q4_K) {
++                if constexpr (QT == Q4_K || QT == Q5_K) {
+                     mul = dup(d * static_cast<float>((a >> (8 * e)) & 0xFFu));
+                     add = dup(dm * static_cast<float>((b >> (8 * e)) & 0xFFu));
+                 } else {
+@@ -436,6 +441,9 @@
+                 uint32_t x = (w >> (4 * j)) & 0x000F000Fu;
+                 if constexpr (QT == Q4_K) {
+                     o[j] = as_u(__hfma2(code_h2(x, as_h2(0x4C004C00u)), mul, add));
++                } else if constexpr (QT == Q5_K) {   // 0..31: base 32
++                    x |= ((word(u, m >> 2) >> ((m & 3) * 4 + j)) & 0x00010001u) << 4;
++                    o[j] = as_u(__hfma2(__hsub2(as_h2(0x50005000u | (x << 5)), as_h2(0x50005000u)), mul, add));
+                 } else if constexpr (QT == Q6_K) {   // 0..63: base 64, bias 64 + 32
+                     x |= (((m < 4 ? word(u, m >> 1) : word(v, (m >> 1) & 1)) >> ((m & 1) * 8 + 2 * j)) & 0x00030003u) << 4;
+                     o[j] = as_u(__hmul2(__hsub2(as_h2(0x54005400u | (x << 4)), as_h2(0x56005600u)), mul));
+@@ -815,7 +823,7 @@
+ #elif defined(VTC_QUICK)
+ #define VTC_ALL(X) X(18) X(11) X(22)
+ #else
+-#define VTC_ALL(X) X(8) X(10) X(11) X(12) X(14) X(16) X(17) X(18) X(19) X(21) X(22) X(23) X(29) X(42)
++#define VTC_ALL(X) X(8) X(10) X(11) X(12) X(13) X(14) X(16) X(17) X(18) X(19) X(21) X(22) X(23) X(29) X(42)
+ #endif
+ 
+ }  // namespace

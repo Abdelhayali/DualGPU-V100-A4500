@@ -1,0 +1,97 @@
+{
+ "label": "t1-int4",
+ "tasks": [
+  "intervals"
+ ],
+ "reps": 8,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": false,
+   "err": "SyntaxError: Generator expression must be parenthesized",
+   "tokens": 1873,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 7224,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    for start, end in sorted((s, e) for s, e in iv if s < e, key=lambda x: (x[1], x[0])):\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count + sum(1 for s, e in iv if s >= e)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1986,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8227,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n    intervals = []\n    for start, end in iv:\n        if start < end:\n            intervals.append((end, start))\n        else:\n            count += 1\n    intervals.sort()\n    for end, start in intervals:\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n    return count\n```"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+37c37
+< enum : int { Q8_0 = 8, Q2_K = 10, Q3_K = 11, Q4_K = 12, Q6_K = 14, IQ2_XXS = 16, IQ2_XS = 17, IQ3_XXS = 18, IQ1_S = 19, IQ3_S = 21,
+---
+> enum : int { Q8_0 = 8, Q2_K = 10, Q3_K = 11, Q4_K = 12, Q5_K = 13, Q6_K = 14, IQ2_XXS = 16, IQ2_XS = 17, IQ3_XXS = 18, IQ1_S = 19, IQ3_S = 21,
+41c41
+<     return QT == Q8_0 ? 272 : QT == Q2_K ? 84 : QT == Q3_K ? 110 : QT == Q4_K ? 144 : QT == Q6_K ? 210 : QT == IQ2_XXS ? 66 : QT == IQ2_XS ? 74
+---
+>     return QT == Q8_0 ? 272 : QT == Q2_K ? 84 : QT == Q3_K ? 110 : QT == Q4_K ? 144 : QT == Q5_K ? 176 : QT == Q6_K ? 210 : QT == IQ2_XXS ? 66 : QT == IQ2_XS ? 74
+73c73
+<     return QT == Q8_0 ? 2176 : QT == Q2_K ? 640 : QT == Q3_K ? 864 : QT == Q4_K ? 1024 : QT == Q6_K ? 1664 : QT == IQ2_XXS ? 512 : QT == IQ2_XS ? 576
+---
+>     return QT == Q8_0 ? 2176 : QT == Q2_K ? 640 : QT == Q3_K ? 864 : QT == Q4_K ? 1024 : QT == Q5_K ? 1280 : QT == Q6_K ? 1664 : QT == IQ2_XXS ? 512 : QT == IQ2_XS ? 576
+182a183,186
+>     } else if constexpr (QT == Q5_K) {        // lane: 32 B low code bits | lane: 8 B high code bits || block: 16 B scales
+>         put_codes<4>(lane32, [&](int e) { return s.u8(48 + 32 * (e >> 6) + (e & 31)) >> (4 * ((e >> 5) & 1)); });
+>         put_codes<1>([&](int ch) { return d.lane(ch, 1024, 8); }, [&](int e) { return s.u8(16 + (e & 31)) >> (e >> 5); });
+>         for (int i = 0; i < 8; ++i) put16(d.blk(16) + i * 2, s.u16(i * 2));
+310c314
+<         } else if constexpr (QT == Q4_K) {
+---
+>         } else if constexpr (QT == Q4_K || QT == Q5_K) {
+312a317
+>             if constexpr (QT == Q5_K) u = ldp<uint2>(hp + 1024 + lp * 8);
+420c425
+<         } else if constexpr (QT == Q4_K || QT == IQ4_XS || QT == Q6_K) {
+---
+>         } else if constexpr (QT == Q4_K || QT == Q5_K || QT == IQ4_XS || QT == Q6_K) {
+425c430
+<                 if constexpr (QT == Q4_K) {
+---
+>                 if constexpr (QT == Q4_K || QT == Q5_K) {
+438a444,446
+>                 } else if constexpr (QT == Q5_K) {   // 0..31: base 32
+>                     x |= ((word(u, m >> 2) >> ((m & 3) * 4 + j)) & 0x00010001u) << 4;
+>                     o[j] = as_u(__hfma2(__hsub2(as_h2(0x50005000u | (x << 5)), as_h2(0x50005000u)), mul, add));
+818c826
+< #define VTC_ALL(X) X(8) X(10) X(11) X(12) X(14) X(16) X(17) X(18) X(19) X(21) X(22) X(23) X(29) X(42)
+---
+> #define VTC_ALL(X) X(8) X(10) X(11) X(12) X(13) X(14) X(16) X(17) X(18) X(19) X(21) X(22) X(23) X(29) X(42)

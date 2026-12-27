@@ -1,0 +1,76 @@
+{
+ "label": "opt2-600k",
+ "tasks": [
+  "intervals",
+  "h_table_sum",
+  "h_table_lookup",
+  "h_chart_value",
+  "h_count_dots",
+  "h_small_text",
+  "h_spatial",
+  "h_clock",
+  "h_receipt"
+ ],
+ "reps": 1,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 1492,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 5392,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    intervals = []\n    for s, e in iv:\n        if s >= e:\n            count += 1\n        else:\n            intervals.append((s, e))\n    intervals.sort(key=lambda x: (x[1], x[0]))\n    last_end = None\n    for s, e in intervals:\n        if last_end is None or s >= last_end:\n            count += 1\n            last_end = e\n    return count\n```"
+  },
+  {
+   "cat": "vision",
+   "task": "h_table_sum",
+   "ok": true,
+   "final": "1167"
+  },
+  {
+   "cat": "vision",
+   "task": "h_table_lookup",
+   "ok": true,
+   "final": "Delta"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  },
+  {
+   "cat": "vision",
+   "task": "h_count_dots",
+   "ok": true,
+   "final": "17"
+  },
+  {
+   "cat": "vision",
+   "task": "h_small_text",
+   "ok": true,
+   "final": "SN-4471-XQ"
+  },
+  {
+   "cat": "vision",
+   "task": "h_spatial",
+   "ok": true,
+   "final": "yellow"
+  },
+  {
+   "cat": "vision",
+   "task": "h_clock",
+   "ok": true,
+   "final": "4:50"
+  },
+  {
+   "cat": "vision",
+   "task": "h_receipt",
+   "ok": true,
+   "final": "38.70"
+  }
+ ]
+}

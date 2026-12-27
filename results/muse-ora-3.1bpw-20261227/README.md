@@ -1,0 +1,58 @@
+# Muse Glimmer 1.5 30B, Ora 3.1-bit file (oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF, 10.7 GB), 2026-12-27
+
+Tesla V100 SXM2 16 GB and RTX A4500 20 GB. DFlash-2 drafter (INT4 file), temperature 0. Speeds in tok/s, one answer per text unless noted.
+
+## Result
+
+| Setup | Context | Pictures | Hard suite | Suite speed | Code | Reasoning | Story | Copy | Reading |
+|---|---|---|---|---|---|---|---|---|---|
+| **V100 alone, exact, loop off (Launcher default for this file)** | 448K | V100 | **100 (72 of 72)** | 62.1 | 100.0 | 147.3 | 38.5 | 184.7 | 873 |
+| V100, exact, loop off | 600K | A4500 | not run in full; 8 pictures + `intervals` 9 of 9 | - | same engine and settings | | | | |
+| V100 alone, margin 2, loop off | 448K | V100 | not run | - | 102.5 | 152.8 | 84.9 | 196.3 | 886 |
+| A4500, exact | 512K | V100 | not run | - | 106.0 | 163.3 | 50.7 | 212.3 | 1034 |
+| A4500, exact | 1M | V100 | not run | - | 83.6 | 123.8 | 34.9 | 178.7 | 979 |
+| GSQ IQ3_XXS on the V100 (before), exact | 512K | A4500 | 100 | 72.2 | 76-79 | 160-164 | 38 | 235-240 | 903-912 |
+
+Suite speed = all tokens written / writing time over the 118 requests. The mean per section (the suite's own figure) is 79.2 for this file and
+89.6 for GSQ IQ3_XXS. In the suite this file is slower than GSQ IQ3_XXS; the V100 ran at 82 C and 945-990 of 1,530 MHz.
+
+## Engine changes
+
+- V100: Q5_K weights on the FP16 tensor cores; an IQ3_XXS word table read by the card (27,262,976 values compared with the host code: 0 different);
+  streamed picture reader with shared buffers (about 600 MB less at its peak).
+- A4500: 2-bit matrices unpacked in place (`GLIMMER_IQ2_INPLACE=1`), reserve set with `GLIMMER_IQ_RESERVE_MIB`, the same word table reader.
+- Patches against Strata v0.2.38 and v0.2.41: `kernel/patches/strata-0238-glimmer-ora-3.1bpw.patch`, `kernel/patches/strata-0241-glimmer-ora-3.1bpw.patch`.
+
+V100 code speed 77 -> 104 tok/s with the on-card round loop, 98-100 with it off. A4500 at 300K 77 -> 117.
+
+## The question that failed with the round loop on (`intervals`)
+
+The word table reader lets the engine's on-card round loop run with this file. With it on, `intervals` was wrong 3 of 3 times (the sort key is
+missing in the final code); with it off right 4 of 4 times, and right in the first run of the day (15 of 15 before it was stopped).
+
+- Wrong answer read back word by word on the V100: 2 of 1,413 words were not the best word (at most 0.05 below). Right answer (loop off): 17 of 1,492
+  (at most 0.37 below).
+- The two answers split at word 201, a near tie; both cards prefer the word the loop chose. On the wrong line both cards give the wrong code 77-78%.
+
+So no fault was found in the loop, and loop off is not more accurate in general; it lands on the other side of near ties. The source of the small
+differences with the loop off was not found. The 100 above belongs to the loop-off setup only.
+
+## Context limits
+
+- V100 alone with pictures: 464K works (99 MiB free at the lowest), set to 448K. From 480K the largest pictures fall back to the CPU (about 104 s).
+- Pictures on the A4500: 600K; 640K loads but code drops to 76-81 tok/s.
+- Longest prompts tried: 41K tokens on the V100, 81K on the A4500. A filled context was not tested.
+
+## Model on the A4500, context on the V100
+
+The engine keeps the context of a layer on the card that computes the layer, so the context alone cannot move. Tried at 1M instead (`ctxmax-both.txt`):
+
+| Layout at 1M | Code (two answers) | Writing after 41K | Reading 41K |
+|---|---|---|---|
+| Drafter + 1 layer on the V100 (V100 first) | 43.5 / 55.7 | 48.4 | 987 |
+| Drafter + 4 layers on the V100 (V100 first) | 65.5 / 58.1 | 59.9 | 976 |
+| Drafter + 1 layer on the V100 (A4500 first, all weights unpacked) | 63.9 / 77.3 | 63.1 | 858 |
+| Drafter + 4 layers on the V100 (A4500 first) | 59.8 / 75.9 | 62.2 | 858 |
+| **All on the A4500, pictures on the V100** | 77.9-84.1 / 60.1-78.8 | 71.4 | 927 |
+
+Configs: `configs/strata/muse15-ora31-*.json`. Scripts: `vq.py` (speed), `ctxmax.py` (context and pictures), `strata-hard.sh` (suite), `tie/` (word check).

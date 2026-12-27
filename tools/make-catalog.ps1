@@ -198,6 +198,14 @@ $cat = [ordered]@{
         name = 'Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), official build (CUDA 12, sm_61-sm_120)'
         desc = 'Niko1221/Strata v0.2.41 release files strata-glimmer-0.1.93-windows-x86_64-cuda-cuda12 and strata-control-0.1.93, unchanged; runs through its own Control server (kernel\dl-strata-0241\control).'
         type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'dl-strata-0241\ex' }
+      'strata-glimmer-0241-ora' = [ordered]@{
+        name = 'Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), our A4500 build for the Ora 3.1-bit file (CUDA 12.9)'
+        desc = 'Niko1221/Strata v0.2.41 engine/src/glimmer with our changes: 2-bit matrices unpacked in place, IQ3_XXS word table read by the card, picture reader on a second card; runs through the Strata 0.2.41 Control server (kernel\dl-strata-0241\control).'
+        type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0241-ora' }
+      'strata-glimmer-0238-v100-q5' = [ordered]@{
+        name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build for the Ora 3.1-bit file (CUDA 12.9, sm_70)'
+        desc = 'The strata-glimmer-0238-v100 build plus: Q5_K weights on the FP16 tensor cores, an IQ3_XXS word table read by the card, and a picture reader that needs about 600 MB less so it fits next to the model on the V100; runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'
+        type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0238-v100-q5' }
       'strata-glimmer-0238-v100' = [ordered]@{
         name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build (CUDA 12.9, sm_70)'
         desc = 'Niko1221/Strata v0.2.38 engine/src/glimmer built by kernel\build-strata-0238-v100.bat with kernel\patches\strata-0238-glimmer-volta-tc-margin-vision.patch (FP16 tensor-core kernels for the V100, prompt reading through cuBLAS, picture reader on a second card); runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'
