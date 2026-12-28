@@ -23,7 +23,7 @@ index 205950f..0b5eedf 100644
    add_executable(glimmer_unit_tests
      tests/glimmer_unit_tests.cu
 diff --git a/engine/src/glimmer/glimmer_engine.cu b/engine/src/glimmer/glimmer_engine.cu
-index b110c8a..ad47092 100644
+index b110c8a..8492c01 100644
 --- a/engine/src/glimmer/glimmer_engine.cu
 +++ b/engine/src/glimmer/glimmer_engine.cu
 @@ -37,6 +37,7 @@
@@ -139,7 +139,7 @@ index b110c8a..ad47092 100644
      }
  
      void gather_embed_gpu(DeviceWorkspace& w, const int32_t* d_ids, float* out_f32,
-@@ -1983,9 +2038,14 @@ struct GlimmerEngine::Impl {
+@@ -1983,9 +2038,18 @@ struct GlimmerEngine::Impl {
              }
              const bool vision_gpu = (plan.vision_mode == GlimmerVisionMode::GpuLazy);
              const bool vision_gpu_fast = vision_gpu && flags.vision_gpu_fast;
@@ -147,17 +147,21 @@ index b110c8a..ad47092 100644
 -            vision->set_gpu_options(vision_gpu_fast, flags.vision_gpu_resident);
 -            const char* vision_label = !vision_gpu ? "CPU/RAM (0 VRAM)"
 +            // GLIMMER_VISION_DEVICE = index among the visible cards: that card reads the pictures and keeps the reader loaded (about 7.3 GB on
-+            // a card without BF16 units, 3.7 GB on others)
++            // a card without BF16 units, 3.7 GB on others). GLIMMER_VISION_GPU_RESIDENT=0 streams it instead, two layers at a time, and
++            // holds nothing between pictures: for a card that is full.
 +            const char* vision_dev = std::getenv("GLIMMER_VISION_DEVICE");
 +            const bool vision_second = vision_dev && *vision_dev;
++            const char* vision_res = std::getenv("GLIMMER_VISION_GPU_RESIDENT");
++            const bool vision_second_resident = vision_second && !(vision_res && *vision_res && std::atoi(vision_res) == 0);
 +            vision->set_use_gpu(vision_gpu && !vision_second);
-+            vision->set_gpu_options(vision_gpu_fast || vision_second, flags.vision_gpu_resident || vision_second);
-+            const char* vision_label = vision_second ? "the card named by GLIMMER_VISION_DEVICE (resident, CPU fallback)"
++            vision->set_gpu_options(vision_gpu_fast || vision_second, flags.vision_gpu_resident || vision_second_resident);
++            const char* vision_label = vision_second_resident ? "the card named by GLIMMER_VISION_DEVICE (resident, CPU fallback)"
++                                     : vision_second ? "the card named by GLIMMER_VISION_DEVICE (streamed, CPU fallback)"
 +                                     : !vision_gpu ? "CPU/RAM (0 VRAM)"
                                       : !vision_gpu_fast ? "GPU (zero-cuBLAS BF16, CPU fallback)"
                                       : flags.vision_gpu_resident ? "GPU (cuBLAS BF16, resident)"
                                       : "GPU (cuBLAS BF16, stream-2slot)";
-@@ -2141,16 +2201,21 @@ struct GlimmerEngine::Impl {
+@@ -2141,16 +2205,21 @@ struct GlimmerEngine::Impl {
          }
  
          // 7. Compute compact modulo SWA & draft KV ring capacities (NO power-of-2 4096 rounding!).
@@ -181,7 +185,7 @@ index b110c8a..ad47092 100644
                                        draft_kv_alloc_cap, draft_kv_ring_cap);
          }
  
-@@ -2715,9 +2780,9 @@ struct GlimmerEngine::Impl {
+@@ -2715,9 +2784,9 @@ struct GlimmerEngine::Impl {
          h_out_acc.alloc(static_cast<size_t>(kMaxSoloVerify));
          {
              const int emb_qt = model.tok_embd.qtype;
@@ -193,7 +197,7 @@ index b110c8a..ad47092 100644
              if (emb_qt_ok && !model.tok_embd.data.empty()) {
                  int can_map = 0;
                  if (cudaDeviceGetAttribute(&can_map, cudaDevAttrCanMapHostMemory, 0) == cudaSuccess && can_map) {
-@@ -3374,7 +3439,8 @@ struct GlimmerEngine::Impl {
+@@ -3374,7 +3443,8 @@ struct GlimmerEngine::Impl {
              // Keep enough Windows WDDM headroom for DWM, cuBLASLt prefill caches, and cond_loop graph upload
              // so VidMm does not page allocations out on 16 GB discrete GPUs.
              const size_t cond_extra = (model.num_gpus == 1 && model.df_cfg.enabled) ? (384ull << 20) : 0u;
@@ -203,7 +207,7 @@ index b110c8a..ad47092 100644
  #else
              const size_t reserve = (arch == GlimmerArchClass::Gb10)
                                         ? std::max<size_t>(4096ull << 20, total_b / 10u)
-@@ -3415,7 +3481,10 @@ struct GlimmerEngine::Impl {
+@@ -3415,7 +3485,10 @@ struct GlimmerEngine::Impl {
          for (const auto& c : cands) {
              const bool use_r4t = (d_r4_tmp[c.dev] != nullptr && (c.mat->n_out & 15) == 0 && c.rbytes <= tmp_cap[c.dev]);
              if (!use_r4t || !c.mat->owns_mem) continue;
@@ -215,7 +219,7 @@ index b110c8a..ad47092 100644
              const size_t alloc_b = static_cast<size_t>(c.mat->n_out >> 4) *
                                     static_cast<size_t>(c.mat->n_in >> 8) * sizeof(tiled86::R4TiledChunk);
              const size_t raw_b = c.mat->bytes;
-@@ -5161,6 +5230,16 @@ struct GlimmerEngine::Impl {
+@@ -5161,6 +5234,16 @@ struct GlimmerEngine::Impl {
  
          // 2. Attention compute (419-TFLOPS FA2 TC prefill / 16:1 GQA TC Split-K / fallbacks).
          const bool gqa16_std = (cfg.n_head == 32 && cfg.n_kv == 2 && cfg.head_dim == 128);
@@ -232,7 +236,7 @@ index b110c8a..ad47092 100644
          const bool do_split = use_kv_split && w.kv_part_o != nullptr && T >= 1 && T <= kMaxDraft && gqa16_std;
          const int bw_big_t1_splits = (w.sm_major >= 12 && w.sm_count >= 128 &&
                                        fatc::available(w.sm_major, w.sm_minor) &&
-@@ -6376,6 +6455,111 @@ struct GlimmerEngine::Impl {
+@@ -6376,6 +6459,111 @@ struct GlimmerEngine::Impl {
              d_pen_rep, d_pen_freq, d_pen_pres);
      }
  
@@ -344,7 +348,7 @@ index b110c8a..ad47092 100644
      std::vector<int32_t> read_argmax_ids(int count) {
          const int td = model.num_gpus - 1;
          auto& w = ws[td];
-@@ -8453,8 +8637,9 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8453,8 +8641,9 @@ std::vector<int32_t> GlimmerEngine::generate(
      const bool prof = impl_->prof_rounds;
      double prof_pp_target_s = 0.0, prof_pp_taps_s = 0.0;
      int pos = (pos0_override >= 0) ? pos0_override : cached;
@@ -355,7 +359,7 @@ index b110c8a..ad47092 100644
          : 0;
  
      int chunk_cap = impl_->solo_prefill_chunk_cap();
-@@ -8598,6 +8783,8 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8598,6 +8787,8 @@ std::vector<int32_t> GlimmerEngine::generate(
          impl_->suffix.reset(prompt_ids, tok);
      }
  
@@ -364,7 +368,7 @@ index b110c8a..ad47092 100644
      auto emit_one_width1 = [&](bool capture_taps) -> bool {
          impl_->ensure_kv_mapped(pos + 1);
          impl_->forward_target(&tok, 1, pos,
-@@ -8628,6 +8815,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8628,6 +8819,7 @@ std::vector<int32_t> GlimmerEngine::generate(
          generated.push_back(tok);
          if (pen_on) pen_hist.push_back(tok);
          if (suffix_active) impl_->suffix.commit(1, &tok, -1);
@@ -372,7 +376,7 @@ index b110c8a..ad47092 100644
          ++stats.rounds;
          if (on_delta && !on_delta({tok})) return false;
          return true;
-@@ -8639,7 +8827,29 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8639,7 +8831,29 @@ std::vector<int32_t> GlimmerEngine::generate(
  
      if (use_dflash) {
          const int df_verify_w = std::min(impl_->draft_offer_k + 1, impl_->model.df_cfg.block_size);
@@ -403,7 +407,7 @@ index b110c8a..ad47092 100644
              condloop::available() && greedy_fast && !impl_->has_cpu_ffn &&
              !impl_->model.selector_on_host && impl_->can_gpu_embed() && impl_->model.num_gpus == 1 &&
              !impl_->paged_batch_active && df_verify_w == condloop::kBlockSize &&
-@@ -8705,10 +8915,19 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8705,10 +8919,19 @@ std::vector<int32_t> GlimmerEngine::generate(
                  }
              }
  
@@ -424,7 +428,7 @@ index b110c8a..ad47092 100644
                  (impl_->cond_loop.ready() ||
                   (impl_->graph_draft_state >= 1 &&
                    impl_->graph_greedy_taps_state[width_to_graph_idx(condloop::kBlockSize)] >= 1))) {
-@@ -8780,6 +8999,10 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8780,6 +9003,10 @@ std::vector<int32_t> GlimmerEngine::generate(
                      cs.sw_win = impl_->draft_sw_win;
                      cs.min_remaining_round = 2;
                      cs.max_rounds = suffix_active ? ((suffix_miss_streak >= 2) ? 12 : 4) : 0;
@@ -435,7 +439,7 @@ index b110c8a..ad47092 100644
                      bool user_cancelled = false;
                      std::vector<int32_t> burst_toks;
                      if (suffix_active) burst_toks.reserve(192u);
-@@ -8788,6 +9011,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8788,6 +9015,7 @@ std::vector<int32_t> GlimmerEngine::generate(
                          cs, impl_->ws[0].stream,
                          [&](int32_t t) -> bool {
                              generated.push_back(t);
@@ -443,7 +447,7 @@ index b110c8a..ad47092 100644
                              if (suffix_active) burst_toks.push_back(t);
                              tok = t;
                              if (on_delta && !on_delta({t})) {
-@@ -8796,7 +9020,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8796,7 +9024,7 @@ std::vector<int32_t> GlimmerEngine::generate(
                              }
                              return true;
                          },
@@ -452,7 +456,7 @@ index b110c8a..ad47092 100644
                          &rerr);
                      if (ran && cs.produced > 0) {
                          impl_->note_target_kv_write(pos, cs.pos - pos + condloop::kBlockSize);
-@@ -8805,6 +9029,17 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8805,6 +9033,17 @@ std::vector<int32_t> GlimmerEngine::generate(
                          stats.rounds += cs.rounds;
                          stats.drafts_accepted += cs.accepted_total;
                          stats.drafts_offered += cs.offered_total;
@@ -470,7 +474,7 @@ index b110c8a..ad47092 100644
                          if (suffix_active && !burst_toks.empty()) {
                              impl_->suffix.commit(static_cast<int>(burst_toks.size()), burst_toks.data(), -1);
                              impl_->suffix.tick_dflash_round();
-@@ -8817,8 +9052,9 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8817,8 +9056,9 @@ std::vector<int32_t> GlimmerEngine::generate(
              }
              if (!from_suffix) {
                  draft_ids = impl_->draft_propose(tok, pos);
@@ -482,7 +486,7 @@ index b110c8a..ad47092 100644
                  }
              }
              const int W = static_cast<int>(draft_ids.size());
-@@ -8849,7 +9085,14 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8849,7 +9089,14 @@ std::vector<int32_t> GlimmerEngine::generate(
                      verified = impl_->verify_tokens_leviathan(W, opts, rng, static_cast<uint32_t>(stats.rounds), accepted);
                  }
              }
@@ -497,7 +501,7 @@ index b110c8a..ad47092 100644
  
              const double t2 = prof ? now_sec() : 0.0;
              const int commit_n = accepted + 1;
-@@ -8884,6 +9127,7 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8884,6 +9131,7 @@ std::vector<int32_t> GlimmerEngine::generate(
                      step_tokens.push_back(t);
                      if (i < accepted) ++retained_accepted;
                      if (pen_on) pen_hist.push_back(t);
@@ -505,7 +509,7 @@ index b110c8a..ad47092 100644
                  }
                  tok = t;
                  if (t == cfg.eos_id || t == cfg.eot_id) { hit_eos = true; break; }
-@@ -8908,6 +9152,11 @@ std::vector<int32_t> GlimmerEngine::generate(
+@@ -8908,6 +9156,11 @@ std::vector<int32_t> GlimmerEngine::generate(
              if (on_delta && !step_tokens.empty() && !on_delta(step_tokens)) break;
              if (hit_eos) break;
          }
@@ -558,7 +562,7 @@ index 56a8abe..63e9c87 100644
  
      auto apply_rope_2d = [&](float* buf) {
 diff --git a/engine/src/glimmer/glimmer_vision_cuda.cu b/engine/src/glimmer/glimmer_vision_cuda.cu
-index dd6401f..24a47d9 100644
+index dd6401f..a4e01f4 100644
 --- a/engine/src/glimmer/glimmer_vision_cuda.cu
 +++ b/engine/src/glimmer/glimmer_vision_cuda.cu
 @@ -6,6 +6,7 @@
@@ -1125,15 +1129,21 @@ index dd6401f..24a47d9 100644
      } else {
          if (!local_blas.create(err) ||
              !local_compute_stream.create("compute_stream", err) ||
-@@ -1515,12 +1551,12 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
-     const int q_chunk = std::min(T, 256);
+@@ -1512,15 +1548,17 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+ 
+     const size_t th_elems = static_cast<size_t>(T) * static_cast<size_t>(H);
+     const size_t ti_elems = static_cast<size_t>(T) * static_cast<size_t>(I);
+-    const int q_chunk = std::min(T, 256);
++    const int q_chunk = std::min(T, resident ? 256 : 64);   // streamed reader: smaller score buffers, it shares the card with the model
  
      DeviceBuf<float> d_x, d_s_chunk;
 -    DeviceBuf<uint16_t> d_norm, d_q, d_k, d_v, d_q_bh, d_k_bh, d_v_bh;
 -    DeviceBuf<uint16_t> d_attn_bh, d_attn_th, d_branch, d_ffn, d_p_chunk;
 -    DeviceBuf<uint16_t> d_merged_bf16, d_h0, d_h1;
-+    DeviceBuf<A> d_norm, d_q, d_k, d_v, d_q_bh, d_k_bh, d_v_bh;
-+    DeviceBuf<A> d_attn_bh, d_attn_th, d_branch, d_ffn, d_p_chunk;
++    // Buffers that are never in use at the same moment share memory (a full-size picture needs about 210 MB less):
++    // branch = norm, attn_bh = q, attn_th = k, and ffn lies over q..v_bh, which are done with when the FFN starts.
++    DeviceBuf<A> d_norm, d_p_chunk, d_share;
++    struct View { A* ptr = nullptr; } d_q, d_k, d_v, d_q_bh, d_k_bh, d_v_bh, d_attn_bh, d_attn_th, d_branch, d_ffn;
 +    DeviceBuf<A> d_merged_bf16, d_h0, d_h1;
      DeviceBuf<float> d_merged_f32, d_proj;
 -    DeviceBuf<uint16_t> d_slot[2];
@@ -1143,8 +1153,37 @@ index dd6401f..24a47d9 100644
      CudaEvent copied_ev[2];
      CudaEvent done_ev[2];
      bool stage_in_flight[2] = {false, false};
-@@ -1556,7 +1592,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1538,25 +1576,26 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+ 
+     if (!upload_f32_async(d_x, patch_plus_pos_f32, th_elems, compute_s, "d_x", err) ||
+         !d_norm.alloc(th_elems, "d_norm", err) ||
+-        !d_q.alloc(th_elems, "d_q", err) ||
+-        !d_k.alloc(th_elems, "d_k", err) ||
+-        !d_v.alloc(th_elems, "d_v", err) ||
+-        !d_q_bh.alloc(th_elems, "d_q_bh", err) ||
+-        !d_k_bh.alloc(th_elems, "d_k_bh", err) ||
+-        !d_v_bh.alloc(th_elems, "d_v_bh", err) ||
+-        !d_attn_bh.alloc(th_elems, "d_attn_bh", err) ||
+-        !d_attn_th.alloc(th_elems, "d_attn_th", err) ||
+-        !d_branch.alloc(th_elems, "d_branch", err) ||
+-        !d_ffn.alloc(ti_elems, "d_ffn", err) ||
++        !d_share.alloc(std::max(ti_elems, 6 * th_elems), "d_share", err) ||
+         !d_s_chunk.alloc(static_cast<size_t>(n_head) * static_cast<size_t>(q_chunk) * static_cast<size_t>(T),
+                          "d_s_chunk", err) ||
+         !d_p_chunk.alloc(static_cast<size_t>(n_head) * static_cast<size_t>(q_chunk) * static_cast<size_t>(T),
+                          "d_p_chunk", err)) {
+         return false;
      }
++    d_q.ptr = d_share.ptr;
++    d_k.ptr = d_q.ptr + th_elems;
++    d_v.ptr = d_k.ptr + th_elems;
++    d_q_bh.ptr = d_v.ptr + th_elems;
++    d_k_bh.ptr = d_q_bh.ptr + th_elems;
++    d_v_bh.ptr = d_k_bh.ptr + th_elems;
++    d_attn_bh.ptr = d_q.ptr;
++    d_attn_th.ptr = d_k.ptr;
++    d_branch.ptr = d_norm.ptr;
++    d_ffn.ptr = d_share.ptr;
  
      // Pre-LN in place on d_x
 -    k_layer_norm_f32<<<static_cast<unsigned>(T), 256, 0, compute_s>>>(
@@ -1152,7 +1191,7 @@ index dd6401f..24a47d9 100644
          d_x.ptr, pre_w_ptr, pre_b_ptr, nullptr, d_x.ptr, H, model.eps);
      {
          const cudaError_t e = cudaGetLastError();
-@@ -1574,7 +1610,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1574,7 +1613,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
              !done_ev[1].create("done_ev1", err)) {
              return false;
          }
@@ -1161,7 +1200,7 @@ index dd6401f..24a47d9 100644
          cudaError_t e = cudaMemcpyAsync(d_slot[0].ptr, h_stage[0].ptr, layer_bytes,
                                          cudaMemcpyHostToDevice, copy_stream.s);
          if (e != cudaSuccess) { err = cuda_err_str("layer0 H2D", e); return false; }
-@@ -1592,10 +1628,10 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1592,10 +1631,10 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
                                      static_cast<size_t>(qtr_d);
  
      for (int l = 0; l < L; ++l) {
@@ -1174,7 +1213,7 @@ index dd6401f..24a47d9 100644
          } else {
              const int nxt = cur ^ 1;
              if (l + 1 < L) {
-@@ -1603,7 +1639,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1603,7 +1642,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
                      const cudaError_t e = cudaEventSynchronize(copied_ev[nxt].ev);
                      if (e != cudaSuccess) { err = cuda_err_str("wait h_stage", e); return false; }
                  }
@@ -1183,7 +1222,7 @@ index dd6401f..24a47d9 100644
                      return false;
                  }
                  if (slot_used[nxt]) {
-@@ -1634,20 +1670,20 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1634,20 +1673,20 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
          const float* d_up_b = lv_vec + 8 * H;
          const float* d_down_b = lv_vec + 8 * H + I;
  
@@ -1211,7 +1250,7 @@ index dd6401f..24a47d9 100644
              d_v.ptr, d_v_b, d_v_bh.ptr, T, n_head, head_dim);
  
          const long long stride_qkv = static_cast<long long>(T) * static_cast<long long>(head_dim);
-@@ -1659,9 +1695,9 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1659,9 +1698,9 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
                  CUBLAS_OP_T, CUBLAS_OP_N,
                  T, qt, head_dim,
                  &attn_scale,
@@ -1223,7 +1262,7 @@ index dd6401f..24a47d9 100644
                  &zero,
                  d_s_chunk.ptr, CUDA_R_32F, T, stride_s,
                  n_head,
-@@ -1671,18 +1707,18 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1671,18 +1710,18 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
                  err = cublas_err_str("attn_qk", st);
                  return false;
              }
@@ -1246,7 +1285,7 @@ index dd6401f..24a47d9 100644
                  n_head,
                  CUBLAS_COMPUTE_32F,
                  CUBLAS_GEMM_DEFAULT);
-@@ -1692,28 +1728,28 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1692,28 +1731,28 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
              }
          }
  
@@ -1283,7 +1322,7 @@ index dd6401f..24a47d9 100644
              d_x.ptr, d_branch.ptr, d_down_b, T, H);
  
          if (!resident) {
-@@ -1733,7 +1769,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1733,7 +1772,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
      }
  
      // Post-LN in place on d_x
@@ -1292,7 +1331,7 @@ index dd6401f..24a47d9 100644
          d_x.ptr, post_w_ptr, post_b_ptr, nullptr, d_x.ptr, H, model.eps);
      if (capture_trace && !download_f32(out.final_out, d_x.ptr, th_elems, compute_s, "trace_final", err)) {
          return false;
-@@ -1743,7 +1779,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1743,7 +1782,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
      const size_t merged_elems = static_cast<size_t>(n_tok) * static_cast<size_t>(merged_dim);
      if (!d_merged_bf16.alloc(merged_elems, "d_merged_bf16", err)) return false;
      if (capture_trace && !d_merged_f32.alloc(merged_elems, "d_merged_f32", err)) return false;
@@ -1301,16 +1340,24 @@ index dd6401f..24a47d9 100644
          d_x.ptr, d_merged_bf16.ptr, capture_trace ? d_merged_f32.ptr : nullptr, grid_w, grid_h, H, M);
      if (capture_trace && !download_f32(out.merged_out, d_merged_f32.ptr, merged_elems, compute_s, "trace_merged", err)) {
          return false;
-@@ -1754,7 +1790,7 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1754,7 +1793,15 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
      const size_t h1_elems = static_cast<size_t>(n_tok) * static_cast<size_t>(model.mm1.n_out);
      const size_t proj_elems = static_cast<size_t>(n_tok) * static_cast<size_t>(model.proj_dim);
      if (!resident) {
 -        if (!upload_projector_bf16(model, local_mm0, local_mm1, local_mm2, err)) {
++        // The layer buffers are not needed any more: free them before the projector (about 340 MB) goes up, so the peak stays lower.
++        if (cudaStreamSynchronize(compute_s) != cudaSuccess || cudaStreamSynchronize(copy_stream.s) != cudaSuccess) {
++            err = "glimmer_vision_cuda: sync before projector";
++            return false;
++        }
++        for (auto* b : {&d_norm, &d_share, &d_p_chunk, &d_slot[0], &d_slot[1]}) b->reset();
++        d_x.reset();
++        d_s_chunk.reset();
 +        if (!upload_projector<A>(model, local_mm0, local_mm1, local_mm2, err)) {
              return false;
          }
          mm0_ptr = local_mm0.ptr;
-@@ -1766,17 +1802,17 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1766,17 +1813,17 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
          !d_proj.alloc(proj_elems, "d_proj", err)) {
          return false;
      }
@@ -1333,7 +1380,7 @@ index dd6401f..24a47d9 100644
                        n_tok, model.mm2.n_out, model.mm2.n_in, "mm2", err)) {
          return false;
      }
-@@ -1813,4 +1849,30 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
+@@ -1813,4 +1860,30 @@ bool cuda_vision_encode(const ModelView& model, const float* patch_plus_pos_f32,
      return true;
  }
  
