@@ -1,0 +1,306 @@
+--- a/engine/src/glimmer/glimmer_engine.cu
++++ b/engine/src/glimmer/glimmer_engine.cu
+@@ -1284,6 +1284,10 @@
+ 
+     // Solo prompt prefix cache state
+     std::vector<int32_t> cached_prompt;
++    std::vector<int32_t> stream_prefix;          // see set_stream_prefix
++    int stream_cached = 0;
++    std::unordered_map<uint64_t, int> image_lengths;   // picture file hash -> KV positions
++    int32_t unhashed_images = 0;
+     bool kv_corrupted = false;
+     int kv_valid_end = 0;
+     int64_t target_swa_oldest = 0;
+@@ -6872,6 +6876,57 @@
+     impl_->invalidate_cache();
+ }
+ 
++bool GlimmerEngine::image_stream_ids(const std::string& image_path, int n_tokens, std::vector<int32_t>& ids) {
++    uint64_t hash = 0;
++    const bool have_hash = nc_file_hash(image_path, hash);
++    if (n_tokens <= 0) {
++        if (!have_hash) return false;
++        const auto it = impl_->image_lengths.find(hash);
++        if (it == impl_->image_lengths.end()) return false;
++        n_tokens = it->second;
++    } else if (have_hash) {
++        impl_->image_lengths[hash] = n_tokens;
++    } else {
++        hash = 0x9E3779B97F4A7C15ull ^ static_cast<uint64_t>(++impl_->unhashed_images);   // never matches a later request
++    }
++    for (int i = 0; i < n_tokens; ++i) {
++        uint64_t x = hash + (static_cast<uint64_t>(i) + 1u) * 0x9E3779B97F4A7C15ull;
++        x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
++        x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
++        x ^= x >> 31;
++        ids.push_back(-2 - static_cast<int32_t>(x & 0x3FFFFFFFull));
++    }
++    return true;
++}
++
++int GlimmerEngine::stream_reuse(const std::vector<int32_t>& ids, bool complete, int n_total_min) const {
++    if (impl_->kv_corrupted || impl_->paged_batch_active || impl_->cached_prompt.empty() || ids.empty()) return 0;
++    const int n = static_cast<int>(ids.size());
++    const int lim = std::min({complete ? n - 1 : n, static_cast<int>(impl_->cached_prompt.size()), impl_->kv_valid_end});
++    int cached = 0;
++    while (cached < lim && impl_->cached_prompt[static_cast<size_t>(cached)] == ids[static_cast<size_t>(cached)]) ++cached;
++    if (cached < n && ids[static_cast<size_t>(cached)] < 0) {
++        while (cached > 0 && ids[static_cast<size_t>(cached - 1)] < 0) --cached;   // a picture is reused whole or read again
++    }
++    // The same two window checks as generate()'s own prefix reuse.
++    if (cached > 0 && impl_->target_swa_ring_cap > 0 && impl_->target_swa_oldest > 0 &&
++        std::max<int64_t>(0, static_cast<int64_t>(cached) + 1 - impl_->target_sw_win) < impl_->target_swa_oldest) {
++        return 0;
++    }
++    if (cached > 0 && impl_->model.df_cfg.enabled) {
++        const int64_t earliest_df = (impl_->draft_sw_win > 0)
++            ? std::max<int64_t>(0, static_cast<int64_t>(n_total_min) + impl_->model.df_cfg.block_size - impl_->draft_sw_win)
++            : 0;
++        if (earliest_df < std::max(impl_->draft_kv_oldest, impl_->draft_kv_valid_from)) return 0;
++    }
++    return cached;
++}
++
++void GlimmerEngine::set_stream_prefix(std::vector<int32_t> ids, int cached) {
++    impl_->stream_prefix = std::move(ids);
++    impl_->stream_cached = cached;
++}
++
+ bool GlimmerEngine::encode_and_ingest_image(const std::string& image_path, int pos0,
+                                             int& out_tokens, std::string& err,
+                                             const std::function<bool(int done, int total)>& on_chunk) {
+@@ -7187,6 +7242,13 @@
+     const auto& cfg = impl_->model.cfg;
+     const int n_prompt = static_cast<int>(prompt_ids.size());
+     const int start_pos = (pos0_override >= 0) ? pos0_override : 0;
++    // A prompt with pictures: prompt_ids is the text after the last picture, stream_prefix the ids of the positions before it.
++    std::vector<int32_t> stream_prefix;
++    stream_prefix.swap(impl_->stream_prefix);
++    const bool have_stream = pos0_override > 0 && stream_prefix.size() == static_cast<size_t>(pos0_override);
++    const int stream_skip = have_stream ? std::max(0, std::min(impl_->stream_cached - pos0_override, n_prompt - 1)) : 0;
++    impl_->stream_cached = 0;
++    if (!have_stream) stream_prefix.clear();
+     if (n_prompt <= 0 || start_pos + n_prompt + max_tokens > impl_->max_ctx) {
+         throw std::runtime_error("Prompt + max_tokens exceeds max_context");
+     }
+@@ -7201,7 +7263,7 @@
+             throw std::runtime_error("Explicit pos0 exceeds initialized KV extent");
+         }
+         if (impl_->target_swa_ring_cap > 0 && impl_->target_swa_oldest > 0 &&
+-            std::max<int64_t>(0, static_cast<int64_t>(pos0_override) + 1 - impl_->target_sw_win) < impl_->target_swa_oldest) {
++            std::max<int64_t>(0, static_cast<int64_t>(pos0_override) + stream_skip + 1 - impl_->target_sw_win) < impl_->target_swa_oldest) {
+             throw std::runtime_error("Explicit pos0 needs SWA keys older than the live ring");
+         }
+     }
+@@ -7214,7 +7276,7 @@
+     const bool greedy_fast = (opts.temperature <= 0.0f && !pen_on);
+     impl_->ensure_kv_mapped(start_pos + n_prompt + max_tokens + (use_dflash ? impl_->model.df_cfg.block_size : 0));
+ 
+-    int cached = 0;
++    int cached = stream_skip;
+     if (!impl_->kv_corrupted && !impl_->paged_batch_active && pos0_override < 0 &&
+         reuse_prefix && !impl_->cached_prompt.empty()) {
+         const int lim = std::min(n_prompt - 1, static_cast<int>(impl_->cached_prompt.size()));
+@@ -7252,14 +7314,14 @@
+     // Prefill remaining prompt tokens in chunks of kMaxChunk (always computing logits only on final token!).
+     const bool prof = impl_->prof_rounds;
+     double prof_pp_target_s = 0.0, prof_pp_taps_s = 0.0;
+-    int pos = (pos0_override >= 0) ? pos0_override : cached;
++    int pos = start_pos + cached;
+     // The draft KV is built for the last window of the prompt, plus the GLIMMER_REWIND positions before it.
+     const int tap_start_pos = (use_dflash && impl_->draft_sw_win > 0)
+         ? std::max(0, start_pos + n_prompt - impl_->draft_sw_win - impl_->rewind_slack)
+         : 0;
+ 
+     const int chunk_cap = impl_->solo_prefill_chunk_cap();
+-    for (int off = (pos0_override >= 0 ? 0 : cached); off < n_prompt; off += chunk_cap) {
++    for (int off = cached; off < n_prompt; off += chunk_cap) {
+         const int chunk = std::min(chunk_cap, n_prompt - off);
+         const bool is_last = (off + chunk == n_prompt);
+         const bool need_taps = use_dflash && (pos + chunk > tap_start_pos);
+@@ -7348,8 +7410,10 @@
+     stats.rounds = 1;
+ 
+     if (on_delta && !on_delta({tok})) {
+-        if (pos0_override < 0 && !impl_->paged_batch_active) {
+-            impl_->cached_prompt = prompt_ids;
++        if ((pos0_override < 0 || have_stream) && !impl_->paged_batch_active) {
++            impl_->cached_prompt = std::move(stream_prefix);
++            impl_->cached_prompt.insert(impl_->cached_prompt.end(), prompt_ids.begin(), prompt_ids.end());
++            impl_->kv_valid_end = static_cast<int>(impl_->cached_prompt.size());
+         } else {
+             impl_->release_solo_paged_slot0();
+             impl_->cached_prompt.clear();
+@@ -7955,8 +8019,9 @@
+         }
+     }
+ 
+-    if (pos0_override < 0 && !impl_->paged_batch_active) {
+-        impl_->cached_prompt = prompt_ids;
++    if ((pos0_override < 0 || have_stream) && !impl_->paged_batch_active) {
++        impl_->cached_prompt = std::move(stream_prefix);
++        impl_->cached_prompt.insert(impl_->cached_prompt.end(), prompt_ids.begin(), prompt_ids.end());
+         impl_->cached_prompt.insert(impl_->cached_prompt.end(), generated.begin(), generated.end() - 1);
+         impl_->kv_valid_end = static_cast<int>(impl_->cached_prompt.size());
+     } else {
+--- a/engine/src/glimmer/glimmer_engine.hpp
++++ b/engine/src/glimmer/glimmer_engine.hpp
+@@ -156,6 +156,15 @@
+     // Invalidate cached prompt prefix.
+     void invalidate_cache();
+ 
++    // Prefix reuse for prompts with pictures. A prompt is compared as one id per KV position: a text position is its token id,
++    // a picture position is a negative id made from the picture file's hash and the offset inside the picture.
++    // image_stream_ids appends the ids of one picture; n_tokens = 0 looks the length up and returns false for a picture not read yet.
++    bool image_stream_ids(const std::string& image_path, int n_tokens, std::vector<int32_t>& ids);
++    // Positions of `ids` still valid in the KV cache (whole pictures only); complete = false: more positions follow, n_total_min in all.
++    int stream_reuse(const std::vector<int32_t>& ids, bool complete, int n_total_min) const;
++    // For the next generate(): the ids of the positions before its pos0, and how many positions of the whole prompt are cached.
++    void set_stream_prefix(std::vector<int32_t> ids, int cached);
++
+     // Solo generation (C1: supports DFlash-2, standalone adaptive Suffix Lookahead, hybrid CPU+GPU FFN, CUDA Graphs).
+     std::vector<int32_t> generate(const std::vector<int32_t>& prompt_ids, int max_tokens,
+                                   const SampleOptions& opts, bool reuse_prefix,
+--- a/engine/src/glimmer/glimmer_main.cpp
++++ b/engine/src/glimmer/glimmer_main.cpp
+@@ -860,6 +860,43 @@
+             void arm() { active = true; }
+             void disarm() { active = false; }
+         } img_inv_guard{engine};
++        std::vector<int32_t> stream;   // one id per KV position read so far (GlimmerEngine::image_stream_ids)
++        int stream_cached = 0;         // positions of this prompt already in the KV cache
++        int resume_ids = 0;            // the same, counted in prompt ids (a picture is one id)
++        // The whole prompt as such ids, up to the first picture that was not read before; then how much of it is cached.
++        auto find_stream_reuse = [&]() {
++            if (!r.cache_prompt || r.pos0_override >= 0) return;
++            constexpr int32_t kImg = 200090, kPatch = 200092, kStart = 200080, kEnd = 200081;
++            std::vector<int32_t> v;
++            v.reserve(r.ids.size() + 4096u * r.images.size());
++            size_t k = 0;
++            bool complete = true;
++            int rest = 0;
++            for (size_t i = 0; i < r.ids.size(); ++i) {
++                if ((r.ids[i] == kPatch || r.ids[i] == kImg) && k < r.images.size()) {
++                    if (v.empty() || v.back() != kStart) v.push_back(kStart);
++                    if (!engine.image_stream_ids(r.images[k++], 0, v)) {
++                        complete = false;
++                        rest = static_cast<int>(r.ids.size() - i);
++                        break;
++                    }
++                    if (i + 1 >= r.ids.size() || r.ids[i + 1] != kEnd) v.push_back(kEnd);
++                } else {
++                    v.push_back(r.ids[i]);
++                }
++            }
++            if (k == 0) return;   // no placeholder in the prompt: read it all
++            stream_cached = engine.stream_reuse(v, complete, static_cast<int>(v.size()) + rest);
++            for (int i = 0; i < stream_cached; ++i) {
++                if (v[static_cast<size_t>(i)] >= 0 || v[static_cast<size_t>(i - 1)] >= 0) ++resume_ids;
++            }
++            resume_ids = std::min(resume_ids, static_cast<int>(r.ids.size()) - 1);
++            if (resume_ids > 0) {
++                std::printf("RESUME %d\n", resume_ids);
++                std::fflush(stdout);
++                std::fprintf(stderr, "[glimmer] pictures: %d of the prompt's positions are kept from the last request\n", stream_cached);
++            }
++        };
+         try {
+             if (!r.images.empty()) {
+                 if (!engine.has_mmproj()) {
+@@ -886,6 +923,8 @@
+                 }
+                 pen_prompt_ptr = &text_hist;
+                 int cur_pos = (r.pos0_override >= 0) ? r.pos0_override : 0;
++                find_stream_reuse();
++                img_inv_guard.arm();
+                 size_t img_idx = 0;
+                 std::vector<int32_t> seg;
+                 bool img_err = false;
+@@ -899,13 +938,17 @@
+                         const int seg_n = static_cast<int>(seg.size());
+                         const int rem_after_seg = std::max(1, static_cast<int>(r.ids.size() - i));
+                         img_inv_guard.arm();
+-                        engine.prefill_tokens(seg.data(), seg_n, cur_pos, [&](int cdone, int /*ctotal*/) -> bool {
+-                            if (control()) return false;
+-                            const int cur_done = prior_pp_done + cdone;
+-                            const int cur_total = prior_pp_done + seg_n + rem_after_seg;
+-                            emit_pp(cur_done, cur_total, 0);
+-                            return !control();
+-                        });
++                        const int skip = std::max(0, std::min(stream_cached - cur_pos, seg_n));
++                        if (skip < seg_n) {
++                            engine.prefill_tokens(seg.data() + skip, seg_n - skip, cur_pos + skip, [&](int cdone, int /*ctotal*/) -> bool {
++                                if (control()) return false;
++                                const int cur_done = prior_pp_done + skip + cdone;
++                                const int cur_total = prior_pp_done + seg_n + rem_after_seg;
++                                emit_pp(cur_done, cur_total, stream_cached);
++                                return !control();
++                            });
++                        }
++                        stream.insert(stream.end(), seg.begin(), seg.end());
+                         if (cancelled) { img_cancelled = true; break; }
+                         cur_pos += seg_n;
+                         prior_pp_done += seg_n;
+@@ -915,13 +958,17 @@
+                         int n_img = 0;
+                         std::string verr;
+                         const int rem_after_img = std::max(1, static_cast<int>(r.ids.size() - i));
+-                        if (!engine.encode_and_ingest_image(
+-                                r.images[img_idx++], cur_pos, n_img, verr,
++                        const std::string& img_path = r.images[img_idx++];
++                        const size_t before = stream.size();
++                        if (cur_pos < stream_cached && engine.image_stream_ids(img_path, 0, stream)) {
++                            n_img = static_cast<int>(stream.size() - before);   // still in the KV cache
++                        } else if (!engine.encode_and_ingest_image(
++                                img_path, cur_pos, n_img, verr,
+                                 [&](int cdone, int ctotal) -> bool {
+                                     if (control()) return false;
+                                     const int cur_done = prior_pp_done + cdone;
+                                     const int cur_total = prior_pp_done + ctotal + rem_after_img;
+-                                    emit_pp(cur_done, cur_total, 0);
++                                    emit_pp(cur_done, cur_total, stream_cached);
+                                     return !control();
+                                 })) {
+                             if (cancelled) {
+@@ -934,6 +981,7 @@
+                             break;
+                         }
+                         if (cancelled) { img_cancelled = true; break; }
++                        if (stream.size() == before) engine.image_stream_ids(img_path, n_img, stream);
+                         cur_pos += n_img;
+                         prior_pp_done += n_img;
+                         if (i + 1 >= r.ids.size() || r.ids[i + 1] != kImgEndId) {
+@@ -1006,8 +1054,9 @@
+                     continue;
+                 }
+                 prep_ms = req_elapsed_ms();
++                if (r.cache_prompt && r.pos0_override < 0) engine.set_stream_prefix(std::move(stream), stream_cached);
+             }
+-            bool emitted_resume = false;
++            bool emitted_resume = !r.images.empty();   // a prompt with pictures printed its own RESUME line
+             engine.generate(gen_ids, r.max_new, r.smp, r.images.empty() && r.cache_prompt, stats,
+                 [&](const std::vector<int32_t>& delta) -> bool {
+                     if (control()) return false;
+@@ -1031,11 +1080,11 @@
+                         std::printf("RESUME %d\n", stats.cached_tokens);
+                         emitted_resume = true;
+                     }
+-                    emit_pp(prior_pp_done + done, prior_pp_done + total, stats.cached_tokens);
++                    emit_pp(prior_pp_done + done, prior_pp_done + total, r.images.empty() ? stats.cached_tokens : stream_cached);
+                     return !control();
+                 }, pen_prompt_ptr);
+ 
+-            if (!cancelled) img_inv_guard.disarm();
++            img_inv_guard.disarm();
+ 
+             if (!emitted_resume && stats.cached_tokens > 0) {
+                 std::printf("RESUME %d\n", stats.cached_tokens);
+@@ -1048,7 +1097,7 @@
+             const double decode_ms = stats.decode_s * 1000.0;
+             std::printf("DONE %lld %d %.1f %.1f %s %d %d %d\n",
+                         produced, static_cast<int>(r.ids.size()), prompt_ms, decode_ms, finish,
+-                        stats.drafts_accepted, stats.drafts_offered, stats.cached_tokens);
++                        stats.drafts_accepted, stats.drafts_offered, r.images.empty() ? stats.cached_tokens : resume_ids);
+         } catch (const CudaError&) {
+             throw;
+         } catch (const std::exception& e) {

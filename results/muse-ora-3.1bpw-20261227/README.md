@@ -69,6 +69,23 @@ The A4500's answers can differ between two starts (calc: 2,835 tokens in the sui
 - A4500 alone with pictures (2026-12-28, `ctxmax-a45solo.txt`): the model's full 1M works. 940 MiB free after loading, 510 at the lowest with the largest
   picture. The picture reader is streamed (`GLIMMER_VISION_GPU_RESIDENT=0`): 4.5-5.6 s a picture. Code 78.8 and 80.1 tok/s, writing after 47K 55.2.
 
+## Chats with pictures (2026-12-28)
+
+Before: any picture in a chat switched the prefix reuse off, so every step read the whole chat again (V100, a real 193K-token chat: about 390 s a step).
+Now a picture is compared by its file's hash and its positions, and only new text and new pictures are read. `picture_reuse.py`, A4500 alone 1M, 18K-token
+chat (`picture_reuse-a4500.txt`): 8 of 8 right; the two requests repeated from the start gave the same answers; a swapped picture was read again.
+
+| Step | Read again | Reading | Writing tok/s |
+|---|---|---|---|
+| First text, 17,855 tokens | all | 17.3 s | 129.8 |
+| First picture added | the picture and the new text | 5.3 s | 114.1 |
+| Text after the picture | 17 tokens | 0.1 s | 48.9 |
+| Second picture added | the picture and the new text | 4.3 s | 159.3 |
+| The same first-picture request read from the start | nearly all | 18.1 s | 110.9 |
+
+Patches: `kernel/patches/strata-0238-glimmer-picture-chat-reuse.patch` and `strata-0241-...`, on top of the Ora patches. In the V100 engine and the
+A4500-alone engine; the A4500 options with pictures on the V100 (512K, 1M) still use the engine before it.
+
 ## Model on the A4500, context on the V100
 
 The engine keeps the context of a layer on the card that computes the layer, so the context alone cannot move. Tried at 1M instead (`ctxmax-both.txt`):
