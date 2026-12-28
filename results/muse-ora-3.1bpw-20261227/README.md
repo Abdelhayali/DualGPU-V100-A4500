@@ -9,7 +9,7 @@ Tesla V100 SXM2 16 GB and RTX A4500 20 GB. DFlash-2 drafter (INT4 file), tempera
 | **V100 alone, exact, loop off (Launcher default for this file)** | 448K | V100 | **100 (72 of 72)** | 62.1 | 100.0 | 147.3 | 38.5 | 184.7 | 873 |
 | V100, exact, loop off | 600K | A4500 | not run in full; 8 pictures + `intervals` 9 of 9 | - | same engine and settings | | | | |
 | V100 alone, margin 2, loop off | 448K | V100 | not run | - | 102.5 | 152.8 | 84.9 | 196.3 | 886 |
-| A4500, exact | 512K | V100 | 99.1 (71 of 72), before the loop breaker | 104.3 | 106.0 | 163.3 | 50.7 | 212.3 | 1034 |
+| A4500, exact | 512K | V100 | 100 (72 of 72), current engine; 99.1 (71 of 72) before the loop breaker | 103.7; 104.3 before | 106.0 | 163.3 | 50.7 | 212.3 | 1034 |
 | A4500, exact | 1M | V100 | not run | - | 83.6 | 123.8 | 34.9 | 178.7 | 979 |
 | GSQ IQ3_XXS on the V100 (before), exact | 512K | A4500 | 100 | 72.2 | 76-79 | 160-164 | 38 | 235-240 | 903-912 |
 
@@ -51,7 +51,11 @@ Same questions, same order, one fresh start each (tokens per answer):
 | With the loop breaker | 2,264 | 2,863 | 4,603 | 922 | **right**, 6,462 (the breaker acted twice) |
 
 Asked as the first question after loading, `roman_parse` is right without the breaker acting. The suite's 104.3 tok/s leaves the runaway answer out
-(157.5 with it, because repeated text is written fast). The full suite was not repeated with the new engine.
+(157.5 with it, because repeated text is written fast). 
+
+The full suite was then repeated with the new engine: **72 of 72**, 103.7 tok/s over all 102,778 tokens. The loop breaker did not act once in that run:
+the model did not start repeating itself, and `roman_parse` took 2,102 tokens. So that run gives the score of the engine in use; the evidence that the
+breaker works is the table above.
 
 The A4500's answers can differ between two starts (calc: 2,835 tokens in the suite, 2,264 in both later starts).
 
