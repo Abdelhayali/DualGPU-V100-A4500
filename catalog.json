@@ -1186,6 +1186,185 @@
                                    ]
                    },
                    {
+                       "id":  "qwen3-1.7b-wsp-clinical",
+                       "name":  "Qwen3-1.7B WSP Clinical Q8_0 (OpenMed, medical exam model, thinks then answers, research only - not for clinical use)",
+                       "desc":  "OpenMed Qwen3-1.7B WSP Clinical (Apache-2.0). Card: research on model editing and evaluation, not for clinical use. Sampling from the card: temp 0.6, top-p 0.95, top-k 20, presence penalty 1.5; 16K context covers its longest exam reply (10,272 tokens). Small enough for one card.",
+                       "files":  [
+                                     {
+                                         "name":  "qwen3-1.7b-wsp-clinical-q8_0.gguf",
+                                         "repo":  "OpenMed/Qwen3-1.7B-WSP-Clinical-GGUF",
+                                         "size":  2165040160,
+                                         "sha256":  "ccfa8d70d13bcb1c357f8e1a33e66cc7a44cab1775bf952785bd618a3b4f6522",
+                                         "url":  "https://huggingface.co/OpenMed/Qwen3-1.7B-WSP-Clinical-GGUF/resolve/main/qwen3-1.7b-wsp-clinical-q8_0.gguf"
+                                     }
+                                 ],
+                       "model":  "qwen3-1.7b-wsp-clinical-q8_0.gguf",
+                       "presets":  [
+                                       {
+                                           "id":  "a4500-32k",
+                                           "name":  "a4500-32k: A4500, 32K context, card sampling",
+                                           "kernel":  "dualgpu",
+                                           "kernels":  [
+                                                           "dualgpu"
+                                                       ],
+                                           "bench":  "not benchmarked",
+                                           "params":  [
+                                                          [
+                                                              "-c",
+                                                              "32768",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-np",
+                                                              "1",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-fa",
+                                                              "on",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-b",
+                                                              "2048",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ub",
+                                                              "512",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--jinja",
+                                                              "",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--cache-ram",
+                                                              "2048",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ngl",
+                                                              "all",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--temp",
+                                                              "0.6",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--top-k",
+                                                              "20",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--top-p",
+                                                              "0.95",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--presence-penalty",
+                                                              "1.5",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-sm",
+                                                              "none",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-mg",
+                                                              "0",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       },
+                                       {
+                                           "id":  "a4500-16k",
+                                           "name":  "a4500-16k: A4500, 16K context (the card\u0027s setting)",
+                                           "kernel":  "dualgpu",
+                                           "kernels":  [
+                                                           "dualgpu"
+                                                       ],
+                                           "bench":  "not benchmarked",
+                                           "params":  [
+                                                          [
+                                                              "-c",
+                                                              "16384",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-np",
+                                                              "1",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-fa",
+                                                              "on",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-b",
+                                                              "2048",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ub",
+                                                              "512",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--jinja",
+                                                              "",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--cache-ram",
+                                                              "2048",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-ngl",
+                                                              "all",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--temp",
+                                                              "0.6",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--top-k",
+                                                              "20",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--top-p",
+                                                              "0.95",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "--presence-penalty",
+                                                              "1.5",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-sm",
+                                                              "none",
+                                                              ""
+                                                          ],
+                                                          [
+                                                              "-mg",
+                                                              "0",
+                                                              ""
+                                                          ]
+                                                      ]
+                                       }
+                                   ]
+                   },
+                   {
                        "id":  "qwen4-35b-a3b-uncensored",
                        "name":  "Qwen4-35B-A3B Uncensored (AtomicChat abliteration LoRA baked in, MoE 35B / 3B active, vision) on the Strata engine",
                        "desc":  "AtomicChat AD-IQ4_XS (imatrix, the uncensoring LoRA at scale 1.1 baked in). Strata needs it split and packed (qwen4_split_gguf.py, iq_pack.py --compat-bf16 into models/qwen4-35b-a3b-uncensored/strata). The LoRA does not touch the engram table, so unsloth\u0027s base table (Qwen4-35B-A3B-UD-IQ2_XS-00002-of-00002.gguf, IQ4_NL) is used: this file\u0027s own table is Q4_1, which the engine does not read. MTP drafter and image reader file come from the base model folder.",
