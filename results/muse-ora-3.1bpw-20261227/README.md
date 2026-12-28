@@ -11,10 +11,10 @@ Tesla V100 SXM2 16 GB and RTX A4500 20 GB. DFlash-2 drafter (INT4 file), tempera
 | V100 alone, margin 2, loop off | 448K | V100 | not run | - | 102.5 | 152.8 | 84.9 | 196.3 | 886 |
 | A4500, exact | 512K | V100 | 100 (72 of 72), current engine; 99.1 (71 of 72) before the loop breaker | 103.7; 104.3 before | 106.0 | 163.3 | 50.7 | 212.3 | 1034 |
 | A4500, exact | 1M | V100 | not run | - | 83.6 | 123.8 | 34.9 | 178.7 | 979 |
-| **A4500 alone, exact** | 1M | A4500 | not run in full; 8 pictures + `intervals` 9 of 9 | - | 76.1 | 162.8 | 37.0 | 178.4 | 973 |
+| **A4500 alone, exact** | 1M | A4500 | **100 (72 of 72)** | 79.4 | 76.1 | 162.8 | 37.0 | 178.4 | 973 |
 | GSQ IQ3_XXS on the V100 (before), exact | 512K | A4500 | 100 | 72.2 | 76-79 | 160-164 | 38 | 235-240 | 903-912 |
 
-Suite speed = all tokens written / writing time over the 118 requests. The mean per section (the suite's own figure) is 79.2 for this file and
+Suite speed = all tokens written / writing time over the finished requests, 116 to 118 per run (`suite_speed.py`). The mean per section (the suite's own figure) is 79.2 for this file and
 89.6 for GSQ IQ3_XXS. In the suite this file is slower than GSQ IQ3_XXS; the V100 ran at 82 C and 945-990 of 1,530 MHz.
 
 ## Engine changes
