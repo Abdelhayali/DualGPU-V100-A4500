@@ -1,0 +1,51 @@
+{
+  "id": "muse-coder393-q3",
+  "name": "Muse Coder393 Q3 (Muse Glimmer 1.5 30B trained for coding and shorter thinking, 3.96-bit file: hard suite 100 on the A4500 alone and on the V100 alone)",
+  "files": [],
+  "notes": "nerkyor/Muse-Glimmer-1.5-30B-Coder393-EfficientThink, Strata/...-Q3_LynnStyle-BF16emb.gguf (15.7 GB, the word table stays in PC RAM; D:\\Launcher\\models\\muse-coder393) with its own DFlash-2 drafter. Engine on the A4500: Strata v0.2.41 with our changes (kernel\\strata-glimmer-0241-ora-solo). Engine on the V100: Strata v0.2.38 with our changes (kernel\\strata-glimmer-0238-v100-lend). Exact drafting, no margin. See results/muse-coder393-20261229.",
+  "configs": [],
+  "sets": {},
+  "strata_first": true,
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "coder393-q3-a4500-alone-exact-448k",
+      "kernel": "strata-glimmer-0241-ora-solo",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/muse15-coder393q3-a4500solo-0241-exact-448k.json",
+          ""
+        ]
+      ],
+      "summary": "A4500 ALONE 448K, PICTURES ON THE A4500 TOO | score 100 (hard suite, 72 of 72), coding 100 | 95 tok/s in the suite, 22% fewer tokens than Muse Ora | code 85-118 tok/s in short tests - the V100 stays free, no margin",
+      "bench": "Hard suite 2026-12-29: 72 of 72, thinking on, xhigh, temperature 0, no cut-offs, 95.1 tok/s over all 80,002 tokens (Ora 3.1-bit: 102,778 tokens at 512K). Short tests, one answer each: code 85-118, reasoning 203, story 63, copy 224 tok/s; reading 1,066 tok/s on a 16K prompt (300K). Pictures 4-5 s each. Lowest free memory seen on the card: 596 MiB. 1M context loads but code drops to 17 tok/s. A conversation that fills 448K has not been tested."
+    },
+    {
+      "name": "coder393-q3-v100-alone-exact-256k",
+      "kernel": "strata-glimmer-0238-v100-lend",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/muse15-coder393q3-v100solo-loopoff-256k.json",
+          ""
+        ]
+      ],
+      "summary": "V100 ALONE 256K, PICTURES ON THE V100 TOO | score 100 (hard suite, 72 of 72), coding 100 | 60 tok/s in the suite | code about 68 tok/s in a short test - the A4500 stays free, no margin",
+      "bench": "Hard suite 2026-12-29: 72 of 72, thinking on, xhigh, temperature 0, no cut-offs, 60.1 tok/s over all 87,769 tokens. Short tests, one answer each: code 68 tok/s; after a 45K-token prompt 60 tok/s, reading about 500 tok/s. Pictures 5-6 s each: the picture reader borrows the draft model's card memory (GLIMMER_DRAFT_LEND=1). About 320 MB of the context lies in PC RAM. A conversation that fills 256K has not been tested."
+    },
+    {
+      "name": "coder393-q3-v100-pictures-a4500-exact-256k",
+      "kernel": "strata-glimmer-0238-v100-lend",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/muse15-coder393q3-v100-loopoff-256k.json",
+          ""
+        ]
+      ],
+      "summary": "V100 256K, PICTURES ON THE A4500 | picture questions 8 of 8, full suite not run on this one (same model, engine and settings as V100 alone, which has 100) | code 61-69 tok/s in short tests | pictures 1-3 s - no margin",
+      "bench": "2026-12-29: 8 of 8 on the picture part of the hard suite. Short tests, one answer each: code 69.1 and 60.8 tok/s; after a 45K-token prompt 60.8 tok/s, reading 492 tok/s. Pictures 1.2-2.9 s, the first one 5.9 s. Lowest free memory seen on the V100: 3 MiB. A conversation that fills 256K has not been tested. The picture reader holds 3.7 GB on the A4500."
+    }
+  ]
+}

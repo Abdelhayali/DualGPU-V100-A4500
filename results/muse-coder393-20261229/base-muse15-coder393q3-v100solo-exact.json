@@ -1,0 +1,38 @@
+{
+ "exe": "D:/DualGPU/kernel/strata-glimmer-0238-v100-q5-pic/strata-glimmer.exe",
+ "args": [
+  "--model",
+  "D:/Launcher/models/muse-coder393/Muse-Glimmer-1.5-30B-Coder393-EfficientThink-Q3_LynnStyle-BF16emb.gguf",
+  "--draft",
+  "D:/Launcher/models/muse-coder393/dflash-Muse-Glimmer-1.5-30B-Coder393-Assistant-Q4_K_M.gguf",
+  "--mmproj",
+  "E:/Launcher/models/muse-glimmer-1.5/mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+  "--vision-mode",
+  "gpu",
+  "--ctx",
+  "458752",
+  "--parallel",
+  "1",
+  "--kv",
+  "q4_1",
+  "--host-selector",
+  "0",
+  "--prefill-chunk",
+  "512"
+ ],
+ "cwd": "D:/DualGPU/kernel/dl-strata-0238/control",
+ "tokenizer": "D:/DualGPU/models/muse-glimmer-1.5/gsq-rco/tokenizer",
+ "model_name": "muse-glimmer-1.5",
+ "log": "D:/DualGPU/results/logs/muse15-ora31-v100solo-loopoff-448k.log",
+ "gpu": [
+  0
+ ],
+ "cuda": 12,
+ "arch": "muse-glimmer",
+ "answer_room": false,
+ "env": {
+  "GLIMMER_COND_LOOP": "0",
+  "GLIMMER_VISION_DEVICE": "0",
+  "GLIMMER_VISION_GPU_RESIDENT": "0"
+ }
+}

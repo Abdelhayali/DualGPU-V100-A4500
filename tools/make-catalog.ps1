@@ -206,6 +206,10 @@ $cat = [ordered]@{
         name = 'Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), our A4500 build for the Ora 3.1-bit file, pictures on the same card (CUDA 12.9)'
         desc = 'The strata-glimmer-0241-ora build plus a picture reader that streams on the model''s own card and holds no memory between pictures (GLIMMER_VISION_GPU_RESIDENT=0); runs through the Strata 0.2.41 Control server (kernel\dl-strata-0241\control).'
         type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0241-ora-solo' }
+      'strata-glimmer-0238-v100-lend' = [ordered]@{
+        name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build that lends the draft model''s memory to pictures (CUDA 12.9, sm_70)'
+        desc = 'The strata-glimmer-0238-v100-q5 build plus GLIMMER_DRAFT_LEND=1: while a picture is read the picture reader uses the card memory of the draft model, which is copied back from PC RAM right after. Made for Muse Coder393 Q3 on the V100 alone; runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'
+        type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0238-v100-lend' }
       'strata-glimmer-0238-v100-q5' = [ordered]@{
         name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build for the Ora 3.1-bit file (CUDA 12.9, sm_70)'
         desc = 'The strata-glimmer-0238-v100 build plus: Q5_K weights on the FP16 tensor cores, an IQ3_XXS word table read by the card, and a picture reader that needs about 600 MB less so it fits next to the model on the V100; runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'

@@ -1,0 +1,250 @@
+--- a/engine/src/glimmer/glimmer_model.hpp
++++ b/engine/src/glimmer/glimmer_model.hpp
+@@ -218,7 +218,46 @@
+         vram_bytes[1] = 0;
+     }
+ 
++    // GLIMMER_DRAFT_LEND=1: the drafter's weights lie in one block (copied to PC RAM before the first picture, as the engine may repack weights in place after loading), so that the picture reader can use that
++    // card memory while a picture is read; the drafter does not run then and is copied back afterwards.
++    bool lend_draft = false;
++    uint8_t* draft_block = nullptr;
++    size_t draft_block_bytes = 0, draft_block_used = 0;
++    std::vector<uint8_t> draft_host;
++    bool loading_draft = false;
++
++    void make_draft_block(const GgufReader& dm, int dev, bool host_selector) {
++        size_t need = 0;
++        for (size_t si = 0; si < dm.shard_count(); ++si) for (const auto& ti : dm.shard(si).tensors()) {
++            if (ti.name.rfind("token_embd", 0) == 0 || ti.name == "output.weight") continue;
++            const bool sel = ti.name.rfind("selector_predecessor", 0) == 0 || ti.name.rfind("selector_successor", 0) == 0;
++            if (sel && host_selector) continue;
++            size_t count = 1;
++            for (uint64_t d : ti.dims) count *= static_cast<size_t>(d);
++            const bool vec = ti.dims.size() < 2 || ti.name.find("_base") != std::string::npos;
++            const size_t b = sel ? count * 2u : vec ? count * 4u : static_cast<size_t>(tensor_payload_bytes(ti.qtype, ti.dims));
++            need += (b + 255u) & ~static_cast<size_t>(255u);
++        }
++        GLIMMER_CUDA_CHECK(cudaSetDevice(dev));
++        void* p = nullptr;
++        GLIMMER_CUDA_CHECK(cudaMalloc(&p, need));
++        ((dev == 0) ? allocs_dev0_ : allocs_dev1_).push_back(p);
++        draft_block = static_cast<uint8_t*>(p);
++        draft_block_bytes = need;
++        draft_block_used = 0;
++    }
++
+     void* gpu_alloc_upload(int dev, const void* host_ptr, size_t bytes) {
++        if (loading_draft && draft_block != nullptr && bytes > 0) {
++            const size_t at = (draft_block_used + 255u) & ~static_cast<size_t>(255u);
++            if (at + bytes <= draft_block_bytes) {
++                GLIMMER_CUDA_CHECK(cudaSetDevice(dev));
++                GLIMMER_CUDA_CHECK(cudaMemcpy(draft_block + at, host_ptr, bytes, cudaMemcpyHostToDevice));
++                draft_block_used = at + bytes;
++                vram_bytes[dev] += bytes;
++                return draft_block + at;
++            }
++        }
+         auto& vec = (dev == 0) ? allocs_dev0_ : allocs_dev1_;
+         vec.reserve(vec.size() + 1);
+         GLIMMER_CUDA_CHECK(cudaSetDevice(dev));
+@@ -817,6 +856,8 @@
+         if (arch != "dflash") {
+             throw std::runtime_error("Expected draft GGUF general.architecture='dflash'");
+         }
++        if (lend_draft) make_draft_block(dm, dev, host_selector);
++        loading_draft = true;
+ 
+         df_cfg.enabled        = true;
+         df_cfg.n_layers       = dm.get_i32("dflash.block_count", 5);
+@@ -878,6 +919,11 @@
+             dl.ffn_conv_base  = load_vec(dm, p + "ffn_conv_base", dev);
+             dl.ffn_conv_proj  = load_mat(dm, p + "ffn_conv_proj.weight", dev, df_cfg.n_embd, 1664);
+         }
++        loading_draft = false;
++        if (draft_block != nullptr) {
++            std::fprintf(stderr, "[glimmer] draft_lend: drafter block %.0f MiB (%.0f used)\n",
++                         draft_block_bytes / 1048576.0, draft_block_used / 1048576.0);
++        }
+     }
+ 
+     void dequant_embeddings_to_f32(const int32_t* ids, int count, float* dst_host, bool rms_norm = true) const {
+--- a/engine/src/glimmer/glimmer_engine.cu
++++ b/engine/src/glimmer/glimmer_engine.cu
+@@ -64,6 +64,11 @@
+ #include <utility>
+ #include <vector>
+ 
++namespace strata::glimmer::vision_detail {
++void set_lent_memory(void* p, size_t bytes) noexcept;   // glimmer_vision_cuda.cu
++bool keep_blas_handle() noexcept;
++}
++
+ namespace strata::glimmer {
+ 
+ namespace {
+@@ -1793,6 +1798,12 @@
+         }
+ 
+         // 4. Load target (+ optional DFlash-2 draft) weights with placement options.
++        if (const char* e = std::getenv("GLIMMER_DRAFT_LEND"); e && std::atoi(e) != 0 && opts.gpus == 1 && vision) {
++            model.lend_draft = true;
++            // The reader's cuBLAS handle takes 12 MB of its own: created now, before the model fills the card.
++            GLIMMER_CUDA_CHECK(cudaSetDevice(0));
++            if (!vision_detail::keep_blas_handle()) std::fprintf(stderr, "[glimmer] draft_lend: no cuBLAS handle at load\n");
++        }
+         model.load(opts.target_gguf, opts.draft_gguf, opts.gpus, split_override, load_opts);
+ 
+         // 5. Validate loaded model dimensions & contracts.
+@@ -6961,7 +6972,35 @@
+         }
+     }
+     VisionImageResult res;
+-    if (!impl_->vision->encode_image_file(image_path, res, err)) return false;
++    {
++        auto& m = impl_->model;
++        const bool lend = m.draft_block != nullptr && m.draft_device == 0;
++        if (lend) {
++            GLIMMER_CUDA_CHECK(cudaSetDevice(0));
++            GLIMMER_CUDA_CHECK(cudaDeviceSynchronize());
++            if (m.draft_host.empty()) {
++                m.draft_host.resize(m.draft_block_used);
++                GLIMMER_CUDA_CHECK(cudaMemcpy(m.draft_host.data(), m.draft_block, m.draft_block_used, cudaMemcpyDeviceToHost));
++            }
++            vision_detail::set_lent_memory(m.draft_block, m.draft_block_bytes);
++        }
++        const auto give_back = [&] {
++            if (!lend) return;
++            vision_detail::set_lent_memory(nullptr, 0);
++            GLIMMER_CUDA_CHECK(cudaSetDevice(0));
++            GLIMMER_CUDA_CHECK(cudaDeviceSynchronize());
++            GLIMMER_CUDA_CHECK(cudaMemcpy(m.draft_block, m.draft_host.data(), m.draft_block_used, cudaMemcpyHostToDevice));
++        };
++        bool enc_ok = false;
++        try {
++            enc_ok = impl_->vision->encode_image_file(image_path, res, err);
++        } catch (...) {
++            give_back();
++            throw;
++        }
++        give_back();
++        if (!enc_ok) return false;
++    }
+     if (res.proj_dim != impl_->model.cfg.n_embd) {
+         err = "mmproj proj_dim mismatch: got " + std::to_string(res.proj_dim) +
+               " expected " + std::to_string(impl_->model.cfg.n_embd);
+--- a/engine/src/glimmer/glimmer_vision_cuda.cu
++++ b/engine/src/glimmer/glimmer_vision_cuda.cu
+@@ -8,6 +8,7 @@
+ #include "glimmer_vision_cuda.hpp"
+ #include "glimmer_host_dequant.hpp"
+ 
++#include <map>
+ #include <cublas_v2.h>
+ #include <cuda_bf16.h>
+ #include <cuda_runtime.h>
+@@ -552,6 +553,35 @@
+            std::to_string(static_cast<int>(st));
+ }
+ 
++// Card memory the engine lends for the time of one picture (GLIMMER_DRAFT_LEND=1). First-fit; what does not fit uses cudaMalloc.
++// A block may be handed out again only after the streams were synchronized, as before every reset() in this file.
++struct LentMemory {
++    char* base = nullptr;
++    size_t bytes = 0;
++    int device = -1;
++    std::map<size_t, size_t> used;   // offset -> size
++    void* take(size_t n) {
++        int dev = -1;
++        if (!base || cudaGetDevice(&dev) != cudaSuccess || dev != device) return nullptr;
++        n = (n + 255u) & ~static_cast<size_t>(255u);
++        size_t at = 0;
++        for (const auto& [o, s] : used) {
++            if (o - at >= n) break;
++            at = o + s;
++        }
++        if (at + n > bytes) return nullptr;
++        used[at] = n;
++        return base + at;
++    }
++    bool give(void* p) {
++        const char* q = static_cast<const char*>(p);
++        if (!base || q < base || q >= base + bytes) return false;
++        used.erase(static_cast<size_t>(q - base));
++        return true;
++    }
++};
++LentMemory g_lent;
++
+ template <typename T>
+ struct DeviceBuf {
+     T* ptr = nullptr;
+@@ -577,7 +607,7 @@
+     }
+     void reset() noexcept {
+         if (ptr) {
+-            (void)cudaFree(ptr);
++            if (!g_lent.give(ptr)) (void)cudaFree(ptr);
+             ptr = nullptr;
+             count = 0;
+         }
+@@ -589,6 +619,11 @@
+             err = std::string("glimmer_vision_cuda: byte size overflow for ") + label;
+             return false;
+         }
++        if (void* l = g_lent.take(n * sizeof(T))) {
++            ptr = static_cast<T*>(l);
++            count = n;
++            return true;
++        }
+         const cudaError_t e = cudaMalloc(reinterpret_cast<void**>(&ptr), n * sizeof(T));
+         if (e != cudaSuccess) {
+             err = cuda_err_str(label, e);
+@@ -1185,6 +1220,8 @@
+ 
+ } // namespace
+ 
++CublasHandle g_kept_blas;   // GLIMMER_DRAFT_LEND=1: made at load, used by the streamed reader
++
+ struct CudaVisionState {
+     int device = -1;
+     int H = 0;
+@@ -1520,17 +1557,17 @@
+         mm1_ptr = state->template weights<A>().mm1.ptr;
+         mm2_ptr = state->template weights<A>().mm2.ptr;
+     } else {
+-        if (!local_blas.create(err) ||
++        if ((g_kept_blas.h == nullptr && !local_blas.create(err)) ||
+             !local_compute_stream.create("compute_stream", err) ||
+             !copy_stream.create("copy_stream", err)) {
+             return false;
+         }
+-        const cublasStatus_t s_st = cublasSetStream(local_blas.h, local_compute_stream.s);
++        blas_h = g_kept_blas.h != nullptr ? g_kept_blas.h : local_blas.h;
++        const cublasStatus_t s_st = cublasSetStream(blas_h, local_compute_stream.s);
+         if (s_st != CUBLAS_STATUS_SUCCESS) {
+             err = cublas_err_str("cublasSetStream", s_st);
+             return false;
+         }
+-        blas_h = local_blas.h;
+         compute_s = local_compute_stream.s;
+         if (!upload_f32_async(local_pre_w, model.pre_ln_w, static_cast<size_t>(H), compute_s, "d_pre_w", err) ||
+             !upload_f32_async(local_pre_b, model.pre_ln_b, static_cast<size_t>(H), compute_s, "d_pre_b", err) ||
+@@ -1860,6 +1897,18 @@
+     return true;
+ }
+ 
++bool keep_blas_handle() noexcept {
++    std::string err;
++    return g_kept_blas.h != nullptr || g_kept_blas.create(err);
++}
++
++void set_lent_memory(void* p, size_t bytes) noexcept {
++    g_lent.base = static_cast<char*>(p);
++    g_lent.bytes = bytes;
++    g_lent.used.clear();
++    if (cudaGetDevice(&g_lent.device) != cudaSuccess) g_lent.device = -1;
++}
++
+ // Card for the picture encoder: GLIMMER_VISION_DEVICE = index among the visible cards; unset or not present = the current card.
+ struct VisionDeviceScope {
+     int prev = -1;
