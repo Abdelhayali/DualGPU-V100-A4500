@@ -20,19 +20,6 @@
       ],
       "summary": "DEFAULT V100 512K EXACT | score 100 (hard suite, 72 of 72) | 73 tok/s in the suite | 2-3x faster in long conversations - GSQ-RCO 3-bit (IQ3_XXS) on the V100 alone, Strata 0.2.38 + our tensor-core build (weights and attention), exact DFlash-2 drafting, 512K context, pictures on A4500",
       "bench": "Strata v0.2.38 Muse engine with our V100 code: FP16 tensor-core kernels for the weights and, since 2026-12-24, for attention as well (writing rounds, checks of copied text, prompt reading) (kernel\\patches\\strata-0238-glimmer-volta-tc-margin-vision.patch). Hard suite 100 on every section, 72 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 74, reasoning 77, instructions 75, search 65, agent 40, pictures 89, long text 91 tok/s per question (89.6 tok/s over all tokens; before the attention change 74.2). Long conversations, exact, same prompts, before -> after: writing after 18.6K tokens 43 -> 75 tok/s, after 36K 27 -> 66, after 72K 17 -> 49; reading the part of a prompt between 36K and 72K 403 -> 651 tok/s. Quick tests (card at 76 C): code 69, reasoning 129, prose 37, copy 167 tok/s. Official Strata 0.2.38 on this card: code 12, reasoning 20, reading 320. Uses 15.4 GB of the V100; the picture reader takes 5 GB on the A4500. The card was at 78-81 C in these runs and the driver then holds its clock at about two thirds (its memory at 84 of 85 C): a cooler card is faster (code 86-88 tok/s measured cool with the earlier engine). See results/v100-attention-tc-20261224 and results/muse-glimmer15-gsq-rco-20261222."
-    },
-    {
-      "name": "glimmer15-gsq-iq3xxs-v100-strata0238tc-margin3-512k",
-      "kernel": "strata-glimmer-0238-v100",
-      "params": [
-        [
-          "--strata-config",
-          "configs/strata/muse15-gsq-iq3xxs-v100-0238tc-margin3-512k.json",
-          ""
-        ]
-      ],
-      "summary": "SECOND CHOICE V100 512K MARGIN 3 | score 99.1 (hard suite, 71 of 72) | 92 tok/s in the suite - same setup with margin 3 drafting: about 25% faster, answers can differ from exact",
-      "bench": "Same engine and files as the exact setup, with margin 3 drafting (GLIMMER_MARGIN=3): a drafted token within 3 logits of the model's own choice is kept. Hard suite with the engine of 2026-12-24 (attention on the tensor cores): 99.1, 71 of 72, thinking on, xhigh, temperature 0, 512K context, no cut-offs: coding 90, reasoning 97, instructions 101, search 74, agent 47, pictures 120, long text 106 tok/s per question (110.6 tok/s over all tokens; exact: 89.6). The miss: one coding answer (calc) left out a 'nonlocal' line; asked again at temperature 1.0 it was right in 10 of 12 runs, and in 11 of 12 with the old attention kernels, so the slip comes from margin drafting. Engine of 12-23: 100, 72 of 72, 93.7 tok/s. Not the same text as exact: kept tokens can change meaning (seen: 'cannot' for 'can', another Roman numeral), and the model fell into repeating lines in its reasoning more often; the loop breaker steps in then. Use exact when the answer must be the model's own. See results/v100-attention-tc-20261224 and results/muse-glimmer15-gsq-rco-20261222."
     }
   ]
 }
