@@ -1,0 +1,25 @@
+{
+  "id": "muse-ora-2.5bpw",
+  "name": "Muse Ora 2.5-bit (Muse Glimmer 1.5 30B, Ora 2.5bpw v2 file: V100 alone, 1M context, hard suite 100)",
+  "files": [],
+  "notes": "Oracomputing's 2.5-bit file of Muse Glimmer 1.5 30B, v2 of 2026-12-28 (oracomputing/Muse-Glimmer-1.5-30B-Ora-GGUF, 8.9 GB, D:\\Launcher\\models\\muse-ora-2.5bpw) with the DFlash-2 drafter. Engine: Strata v0.2.38 with our V100 code (kernel\\strata-glimmer-0238-v100-lend). Exact drafting, no margin, on-card round loop off. See results/muse-ora-2.5bpw-20261229.",
+  "configs": [],
+  "sets": {},
+  "strata_first": true,
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "ora25-v100-alone-exact-1m",
+      "kernel": "strata-glimmer-0238-v100-lend",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/muse15-ora25-v100solo-loopoff-1m.json",
+          ""
+        ]
+      ],
+      "summary": "V100 ALONE 1M (THE MODEL'S FULL CONTEXT), PICTURES ON THE V100 TOO | score 100 (hard suite, 72 of 72), coding 100 | 69 tok/s in the suite | code 87 tok/s in a short test - the A4500 stays free, no margin",
+      "bench": "Hard suite 2026-12-29: 72 of 72, thinking on, xhigh, temperature 0, no cut-offs, 68.8 tok/s over all 140,722 tokens, with the card at 82 C and slowed to about 1,010 of 1,530 MHz. Short tests, one answer each: code 87 tok/s; a 198K-token prompt read at 503 tok/s, writing after it 52 tok/s. Pictures 4-6 s each. Lowest free memory seen: 616 MiB. A conversation that fills 1M has not been tested. The makers' own tests: 98.9% of the original's accuracy (3.1-bit: 100.1%)."
+    }
+  ]
+}
