@@ -206,10 +206,6 @@ $cat = [ordered]@{
         name = 'Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), our A4500 build for the Ora 3.1-bit file, pictures on the same card (CUDA 12.9)'
         desc = 'The strata-glimmer-0241-ora build plus a picture reader that streams on the model''s own card and holds no memory between pictures (GLIMMER_VISION_GPU_RESIDENT=0); runs through the Strata 0.2.41 Control server (kernel\dl-strata-0241\control).'
         type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0241-ora-solo' }
-      'strata-hy4-0245' = [ordered]@{
-        name = 'Strata v0.2.45 Hy4.1 engine (strata-hy4 0.1.97), official build (CUDA 12, sm_60-sm_120)'
-        desc = 'Niko1221/Strata v0.2.45 release files strata-hy4-0.1.97-windows-x86_64-cuda-cuda12 and strata-control-0.1.97; the engine is unchanged, the Control server has our load helper (read-ahead and RAM hand-back while loading, kernel\patches\strata-0245-hy4-load-helper.patch).'
-        type = 'strata-cfg'; exe = 'strata-hy4.exe'; dir = 'dl-strata-0245\hy4' }
       'strata-glimmer-0238-v100-lend' = [ordered]@{
         name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build that lends the draft model''s memory to pictures (CUDA 12.9, sm_70)'
         desc = 'The strata-glimmer-0238-v100-q5 build plus GLIMMER_DRAFT_LEND=1: while a picture is read the picture reader uses the card memory of the draft model, which is copied back from PC RAM right after. Made for Muse Coder393 Q3 on the V100 alone; runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'

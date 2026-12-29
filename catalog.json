@@ -173,13 +173,6 @@
                                                          "exe":  "strata-glimmer.exe",
                                                          "dir":  "strata-glimmer-0241-ora-solo"
                                                      },
-                    "strata-hy4-0245":  {
-                                            "name":  "Strata v0.2.45 Hy4.1 engine (strata-hy4 0.1.97), official build (CUDA 12, sm_60-sm_120)",
-                                            "desc":  "Niko1221/Strata v0.2.45 release files strata-hy4-0.1.97-windows-x86_64-cuda-cuda12 and strata-control-0.1.97; the engine is unchanged, the Control server has our load helper (read-ahead and RAM hand-back while loading, kernel\\patches\\strata-0245-hy4-load-helper.patch).",
-                                            "type":  "strata-cfg",
-                                            "exe":  "strata-hy4.exe",
-                                            "dir":  "dl-strata-0245\\hy4"
-                                        },
                     "strata-glimmer-0238-v100-lend":  {
                                                           "name":  "Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our V100 build that lends the draft model\u0027s memory to pictures (CUDA 12.9, sm_70)",
                                                           "desc":  "The strata-glimmer-0238-v100-q5 build plus GLIMMER_DRAFT_LEND=1: while a picture is read the picture reader uses the card memory of the draft model, which is copied back from PC RAM right after. Made for Muse Coder393 Q3 on the V100 alone; runs through the Strata 0.2.38 Control server (kernel\\dl-strata-0238\\control).",
@@ -241,49 +234,6 @@
                 },
     "default_model":  "muse-glimmer-1.5",
     "models":  [
-                   {
-                       "id":  "hy4.1-flash-iq2xxs",
-                       "name":  "Hy4.1 Flash IQ2_XXS (Tencent 220B MoE, 2.25-bit: both cards + PC RAM)",
-                       "desc":  "ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF IQ2_XXS (44.4 GB, D:\\Launcher\\models\\hy4.1-flash) with Tencent\u0027s half-size lookup table (AngelSlim IQ2_CH shard 2, 63.4 GB, on the SSD E:). Engine: official Strata v0.2.45 (strata-hy4 0.1.97), A4500 main, V100 holds 15 of 41 expert layers, the rest of the experts in PC RAM. The drafter is off: on these cards it made writing slower (21 against 34-37 tok/s). See results/hy41-flash-20261229.",
-                       "files":  [
-
-                                 ],
-                       "model":  null,
-                       "presets":  [
-                                       {
-                                           "id":  "hy41-iq2xxs-both-256k",
-                                           "name":  "hy41-iq2xxs-both-256k: BOTH CARDS + 13 GB RAM, 256K, FAST READING, PICTURES ON THE PROCESSOR | code 26 tok/s, reads 495 tok/s | not scored yet | loading 6-8 minutes",
-                                           "kernel":  "strata-hy4-0245",
-                                           "kernels":  [
-                                                           "strata-hy4-0245"
-                                                       ],
-                                           "bench":  "2026-12-29, one answer each: code 25.5 and 26.8 tok/s, text 26.0; a 23.7K-token prompt read at 495 tok/s, writing after it 24.7. Through the Launcher: code 25.9, two of two pictures read correctly at about 30 s each. Hard suite not run. A chat that fills 256K was not tested.",
-                                           "params":  [
-                                                          [
-                                                              "--strata-config",
-                                                              "configs/strata/hy41-iq2xxs-both-0245-nodraft-256k.json",
-                                                              ""
-                                                          ]
-                                                      ]
-                                       },
-                                       {
-                                           "id":  "hy41-iq2xxs-both-fast-64k",
-                                           "name":  "hy41-iq2xxs-both-fast-64k: BOTH CARDS + 9 GB RAM, 64K, FASTEST WRITING, PICTURES ON THE PROCESSOR | code 34-37 tok/s, reads 128 tok/s (slow) | not scored yet | loading 6-8 minutes",
-                                           "kernel":  "strata-hy4-0245",
-                                           "kernels":  [
-                                                           "strata-hy4-0245"
-                                                       ],
-                                           "bench":  "2026-12-29, one answer each: code 34.3 and 36.6 tok/s, text 33.4; a 23.7K-token prompt read at only 128 tok/s, writing after it 32.6. Hard suite not run.",
-                                           "params":  [
-                                                          [
-                                                              "--strata-config",
-                                                              "configs/strata/hy41-iq2xxs-both-0245-nodraft-fast-64k.json",
-                                                              ""
-                                                          ]
-                                                      ]
-                                       }
-                                   ]
-                   },
                    {
                        "id":  "muse-coder393-q3",
                        "name":  "Muse Coder393 Q3 (Muse Glimmer 1.5 30B trained for coding and shorter thinking, 3.96-bit file: hard suite 100 on the A4500 alone and on the V100 alone)",

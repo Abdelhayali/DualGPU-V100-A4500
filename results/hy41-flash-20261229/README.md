@@ -29,3 +29,5 @@ Not tested: the hard suite, and a chat that fills 256K.
 Through the Launcher (256K option, `launcher-256k.txt`): loaded in 461 s, code 25.9 tok/s, two of two pictures read correctly at about 30 s each
 (picture reader on the CPU), lowest free RAM 7.5 GB. The fast 64K option was measured with the script, without the picture reader.
 Configs: `configs/strata/hy41-iq2xxs-both-0245-nodraft-256k.json`, `configs/strata/hy41-iq2xxs-both-0245-nodraft-fast-64k.json`; raw lines: `speed.txt`; scripts: `hy.py`, `launcher_test.py`.
+
+The model files and the engine were removed from this PC on 2026-12-29 after these tests; the Launcher options are gone.
