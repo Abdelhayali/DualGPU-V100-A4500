@@ -1,0 +1,62 @@
+--- a/serve/server.py
++++ b/serve/server.py
+@@ -5277,6 +5277,8 @@
+         return args
+     if hy4_kind.is_hy4(cfg):                     # the Hy4-Flash engine takes none of the Flash-Next flags below (serve/hy4_kind.py)
+         hy_args = hy4_kind.engine_args(cfg, exe, announce=announce)
++        if announce:
++            from serve import hy4_loadhelper; hy4_loadhelper.start(cfg, hy_args)       # local addition: read-ahead + RAM hand-back while loading
+         if cfg.get("arch") == "hy4-flash" and str(cfg.get("backend") or "cuda").strip().lower() == "cuda":
+             engine_exe = exe or cfg.get("exe")
+             hy_args = conversation_cache_budget_args(hy_args, engine_exe, announce, cwd=cfg.get("cwd"), min_mib=0)
+--- /dev/null
++++ b/serve/hy4_loadhelper.py
+@@ -0,0 +1,48 @@
++"""Local addition (not Strata's): helps a big Hy4-Flash GGUF load from a hard disk on a Windows PC with little RAM.
++On when the run config's env has HY4_LOAD_HELPER=1.
++1. Read-ahead: once the second card is filled, read the model file in order, so the engine's scattered reads come from the file cache.
++2. Trim: while free RAM is under 8 GB, hand the engine's file-backed pages back to Windows (its pinned memory stays)."""
++import ctypes, os, subprocess, threading, time
++_started = False
++
++def _free_gb():
++    class M(ctypes.Structure): _fields_ = [("l", ctypes.c_ulong), ("p", ctypes.c_ulong)] + [(k, ctypes.c_ulonglong) for k in ("tot", "av", "a", "b", "c", "d", "e")]
++    m = M(); m.l = ctypes.sizeof(M); ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)); return m.av / 2**30
++
++def _trim():
++    k = ctypes.windll.kernel32; k.OpenProcess.restype = ctypes.c_void_p; k.CloseHandle.argtypes = [ctypes.c_void_p]
++    k.SetProcessWorkingSetSize.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t]; all_ = ctypes.c_size_t(-1).value
++    out = subprocess.run('tasklist /FI "IMAGENAME eq strata-hy4.exe" /FO CSV /NH', capture_output=True, text=True, creationflags=0x08000000).stdout
++    for line in out.splitlines():
++        if line.startswith('"strata-hy4'):
++            h = k.OpenProcess(0x0100 | 0x0400, False, int(line.split('","')[1]))      # set quota, query information
++            if h: k.SetProcessWorkingSetSize(h, all_, all_); k.CloseHandle(h)
++
++def _keep_ram():
++    while True:
++        try:
++            if _free_gb() < 8: _trim(); time.sleep(4)
++        except Exception: pass
++        time.sleep(1)
++
++def _ahead(log, model, skip):
++    end = time.time() + 1500
++    while time.time() < end:
++        try:
++            with open(log, errors="ignore") as f: f.seek(skip if os.path.getsize(log) >= skip else 0); text = f.read()
++            if "HY4_FLASH_RESIDENT transport" in text: break
++        except OSError: pass
++        time.sleep(1)
++    else: return
++    t = time.time()
++    with open(model, "rb", buffering=0) as g:
++        while g.read(1 << 24): pass
++    print(f"[strata] load helper: read the model file ahead in {time.time() - t:.0f} s", flush=True)
++
++def start(cfg, args):
++    global _started
++    if _started or os.name != "nt" or str((cfg.get("env") or {}).get("HY4_LOAD_HELPER")) != "1": return
++    _started = True; log, model = cfg.get("log"), args[args.index("--native") + 1]
++    threading.Thread(target=_keep_ram, daemon=True).start()
++    if log: threading.Thread(target=_ahead, args=(log, model, os.path.getsize(log) if os.path.exists(log) else 0), daemon=True).start()
++    print("[strata] load helper on (read-ahead, RAM hand-back)", flush=True)

@@ -1,0 +1,38 @@
+{
+  "id": "hy4.1-flash-iq2xxs",
+  "name": "Hy4.1 Flash IQ2_XXS (Tencent 220B MoE, 2.25-bit: both cards + PC RAM)",
+  "files": [],
+  "notes": "ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF IQ2_XXS (44.4 GB, D:\\Launcher\\models\\hy4.1-flash) with Tencent's half-size lookup table (AngelSlim IQ2_CH shard 2, 63.4 GB, on the SSD E:). Engine: official Strata v0.2.45 (strata-hy4 0.1.97), A4500 main, V100 holds 15 of 41 expert layers, the rest of the experts in PC RAM. The drafter is off: on these cards it made writing slower (21 against 34-37 tok/s). See results/hy41-flash-20261229.",
+  "configs": [],
+  "sets": {},
+  "strata_first": true,
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "hy41-iq2xxs-both-256k",
+      "kernel": "strata-hy4-0245",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/hy41-iq2xxs-both-0245-nodraft-256k.json",
+          ""
+        ]
+      ],
+      "summary": "BOTH CARDS + 13 GB RAM, 256K, FAST READING, PICTURES ON THE PROCESSOR | code 26 tok/s, reads 495 tok/s | not scored yet | loading 6-8 minutes",
+      "bench": "2026-12-29, one answer each: code 25.5 and 26.8 tok/s, text 26.0; a 23.7K-token prompt read at 495 tok/s, writing after it 24.7. Through the Launcher: code 25.9, two of two pictures read correctly at about 30 s each. Hard suite not run. A chat that fills 256K was not tested."
+    },
+    {
+      "name": "hy41-iq2xxs-both-fast-64k",
+      "kernel": "strata-hy4-0245",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/hy41-iq2xxs-both-0245-nodraft-fast-64k.json",
+          ""
+        ]
+      ],
+      "summary": "BOTH CARDS + 9 GB RAM, 64K, FASTEST WRITING, PICTURES ON THE PROCESSOR | code 34-37 tok/s, reads 128 tok/s (slow) | not scored yet | loading 6-8 minutes",
+      "bench": "2026-12-29, one answer each: code 34.3 and 36.6 tok/s, text 33.4; a 23.7K-token prompt read at only 128 tok/s, writing after it 32.6. Hard suite not run."
+    }
+  ]
+}

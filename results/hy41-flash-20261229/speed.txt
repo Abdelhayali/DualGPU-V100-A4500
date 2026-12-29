@@ -1,0 +1,64 @@
+both-64k first try: stopped by the 2.5 GB RAM guard while loading (file-backed pages counted as used)
+both-64k loaded in 700 s, free V100/A4500 [187, 5295] MiB, RAM 22.2 GB
+  check: '17*23 = 391; the capital of Australia is Canberra.'
+  code: 21.1 tok/s write, 600 tokens
+  code2: 21.5 tok/s write, 600 tokens
+  prose: 19.4 tok/s write, 500 tokens
+  long: 4664 tokens read at 395 tok/s, write 18.7 tok/s
+  long: 23634 tokens read at 343 tok/s, write 21.6 tok/s
+  lowest free: RAM 8.0 GB, V100 29 MiB, A4500 1458 MiB
+ev125 loaded in 699 s, free V100/A4500 [191, 3228] MiB, RAM 26.1 GB
+  check: '17*23 = 391, and the capital of Australia is Canberra.'
+  code: 18.1 tok/s write, 600 tokens
+  code2: 19.9 tok/s write, 600 tokens
+  prose: 16.7 tok/s write, 500 tokens
+  long: 23676 tokens read at 133 tok/s, write 20.8 tok/s
+  lowest free: RAM 7.9 GB, V100 32 MiB, A4500 1556 MiB
+HY4_FLASH_RESIDENT gpu_slots=6843 gpu_bytes=11363936256 ram_experts=6469 ram_bytes=10380515328 file_experts=0 exchange_bytes=4239360
+HY4_FLASH_DFLY_STATS rounds=251 accepted=335 offered=833 one_row=13 fallbacks=0 propose_ms=992.844 verify_ms=31956.435 kv_rounds=13/80/1/2/142/0/23/3 drafted=1838 gated=258 kv0_chosen=10 rope_delta=0
+ev125-cpu12 loaded in 691 s, free V100/A4500 [191, 3229] MiB, RAM 25.9 GB
+  check: '17*23 = 391, and the capital of Australia is Canberra.'
+  code: 17.0 tok/s write, 600 tokens
+  code2: 19.6 tok/s write, 600 tokens
+  prose: 19.2 tok/s write, 500 tokens
+  lowest free: RAM 8.0 GB, V100 70 MiB, A4500 2116 MiB
+HY4_FLASH_RESIDENT gpu_slots=6843 gpu_bytes=11363936256 ram_experts=6469 ram_bytes=10380515328 file_experts=0 exchange_bytes=4239360
+HY4_FLASH_DFLY_STATS rounds=222 accepted=347 offered=936 one_row=30 fallbacks=0 propose_ms=967.904 verify_ms=34096.907 kv_rounds=30/60/51/1/1/2/1/106 drafted=1757 gated=143 kv0_chosen=28 rope_delta=0
+ev125-nodraft loaded in 694 s, free V100/A4500 [193, 2787] MiB, RAM 28.0 GB
+  check: '17*23 = 391; the capital of Australia is Canberra.'
+  code: 34.3 tok/s write, 600 tokens
+  code2: 36.6 tok/s write, 600 tokens
+  prose: 33.4 tok/s write, 500 tokens
+  long: 23676 tokens read at 128 tok/s, write 32.6 tok/s
+  lowest free: RAM 8.0 GB, V100 34 MiB, A4500 1124 MiB
+HY4_FLASH_RESIDENT gpu_slots=7466 gpu_bytes=12360978432 ram_experts=5846 ram_bytes=9383473152 file_experts=0 exchange_bytes=4239360
+TUNE1 DONE
+  (read-ahead finished in 245 s)
+nd-auto loaded in 377 s, free V100/A4500 [189, 4849] MiB, RAM 23.8 GB
+  check: '17*23 = 391; the capital of Australia is Canberra.'
+  code: 30.5 tok/s write, 600 tokens
+  code2: 31.7 tok/s write, 600 tokens
+  prose: 30.4 tok/s write, 500 tokens
+  long: 4664 tokens read at 385 tok/s, write 29.8 tok/s
+  long: 23634 tokens read at 222 tok/s, write 29.5 tok/s
+  lowest free: RAM 8.0 GB, V100 31 MiB, A4500 1330 MiB
+HY4_FLASH_RESIDENT gpu_slots=6115 gpu_bytes=10198591488 ram_experts=7197 ram_bytes=11545860096 file_experts=0 exchange_bytes=4239360
+  (read-ahead finished in 237 s)
+nd-auto-cpu12 loaded in 371 s, free V100/A4500 [189, 4797] MiB, RAM 23.4 GB
+  check: '17*23 = 391; the capital of Australia is Canberra.'
+  code: 11.1 tok/s write, 600 tokens
+  code2: 13.0 tok/s write, 600 tokens
+  prose: 10.1 tok/s write, 500 tokens
+  long: 23676 tokens read at 245 tok/s, write 13.8 tok/s
+  lowest free: RAM 8.0 GB, V100 31 MiB, A4500 1253 MiB
+HY4_FLASH_RESIDENT gpu_slots=6115 gpu_bytes=10198591488 ram_experts=7197 ram_bytes=11545860096 file_experts=0 exchange_bytes=4239360
+  (read-ahead finished in 248 s)
+nd-auto-256k loaded in 373 s, free V100/A4500 [185, 6311] MiB, RAM 20.1 GB
+  check: '17*23 = 391; the capital of Australia is Canberra.'
+  code: 25.5 tok/s write, 600 tokens
+  code2: 26.8 tok/s write, 600 tokens
+  prose: 26.0 tok/s write, 500 tokens
+  long: 23676 tokens read at 495 tok/s, write 24.7 tok/s
+  lowest free: RAM 8.0 GB, V100 28 MiB, A4500 2060 MiB
+HY4_FLASH_RESIDENT gpu_slots=4935 gpu_bytes=8308463616 ram_experts=8377 ram_bytes=13435987968 file_experts=0 exchange_bytes=4239360
+TUNE2 DONE

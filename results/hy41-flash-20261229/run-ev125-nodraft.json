@@ -1,0 +1,38 @@
+{
+ "exe": "D:/DualGPU/kernel/dl-strata-0245/hy4/strata-hy4.exe",
+ "args": [
+  "--native",
+  "D:/Launcher/models/hy4.1-flash/Hy4.1-flash-GSQ-RCO-IQ2_XXS.gguf",
+  "--engram",
+  "E:/Launcher/models/hy4.1-flash/Hy4.1-flash-IQ2_CH-00002-of-00002.gguf",
+  "--pack",
+  "D:/Launcher/models/hy4.1-flash/pack",
+  "--context",
+  "65536",
+  "--kv",
+  "q8_0",
+  "--hy4-peer-device",
+  "1",
+  "--draft",
+  "off",
+  "--session-cache-dir",
+  "off",
+  "--expert-vram",
+  "13.5",
+  "--resident-experts"
+ ],
+ "cwd": "D:/DualGPU/kernel/dl-strata-0245/control",
+ "tokenizer": "D:/Launcher/models/hy4.1-flash/pack/tokenizer",
+ "model_name": "hy4.1-flash",
+ "arch": "hy4-flash",
+ "log": "D:/DualGPU/results/logs/hy41-ev125-nodraft.log",
+ "gpu": [
+  1,
+  0
+ ],
+ "gpu_order": "as_given",
+ "gpus_asked": true,
+ "env": {
+  "STRATA_HY4_FLASH_SESSION_DIR": "off"
+ }
+}
