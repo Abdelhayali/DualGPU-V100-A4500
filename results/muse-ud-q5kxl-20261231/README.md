@@ -40,3 +40,5 @@ All of the context lies on the cards. A filled 1M was not tested.
 **100 (72 of 72)**, no cut-offs, 112,790 tokens at 64.7 tok/s.
 
 Scripts: `ctxmax.py` (context, pictures, long prompt), `vq.py` / `speed4.sh` (speed), `strata-hard.sh` (suite). All context lines: `ctxmax.txt`.
+
+Launcher option `udq5kxl-both-exact-1m` (2026-12-31): loaded through the Launcher in 73-78 s, code 61.5 tok/s, test picture read right.

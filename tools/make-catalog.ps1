@@ -190,6 +190,10 @@ $cat = [ordered]@{
         name = 'Strata v0.2.41 Muse engine (strata-glimmer 0.1.93), our build for long chats: round length by itself, a repeated turn is not read again (CUDA 12.9, sm_70 + sm_86)'
         desc = 'Niko1221/Strata v0.2.41 engine/src/glimmer built by kernel\build-strata-0241.bat with kernel\patches\strata-0241-glimmer-vision-adapt-rewind.patch: the picture reader on a chosen card (GLIMMER_VISION_DEVICE), 7 proposals a round instead of 15 while a conversation is long and the text is hard to draft (GLIMMER_ADAPT_K=1), and reuse of the conversation when the next prompt is shorter than where the last answer ended (GLIMMER_REWIND); runs through the Strata 0.2.41 Control server (kernel\dl-strata-0241\control).'
         type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0241-auto' }
+      'strata-glimmer-0238-both-q5' = [ordered]@{
+        name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our two-card build with the fast 5-bit path for the V100 (CUDA 12.9, sm_70 + sm_86)'
+        desc = 'The same source as strata-glimmer-0238-both, rebuilt 2026-12-31 so Q5_K matrices also run on the V100''s FP16 tensor cores; runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'
+        type = 'strata-cfg'; exe = 'strata-glimmer.exe'; dir = 'strata-glimmer-0238-both-q5' }
       'strata-glimmer-0238-both' = [ordered]@{
         name = 'Strata v0.2.38 Muse engine (strata-glimmer 0.1.90), our two-card build with the V100 tensor-core kernels (CUDA 12.9, sm_70 + sm_86)'
         desc = 'Niko1221/Strata v0.2.38 engine/src/glimmer built by kernel\build-strata-0238-both.bat with kernel\patches\strata-0238-glimmer-volta-tc-margin-vision-adapt-rewind.patch: the layers on the V100 run on its FP16 tensor cores (weights and attention), the layers on the A4500 on the engine''s own paths, margin drafting (GLIMMER_MARGIN), loop breaker, GLIMMER_ADAPT_K and GLIMMER_REWIND; runs through the Strata 0.2.38 Control server (kernel\dl-strata-0238\control).'

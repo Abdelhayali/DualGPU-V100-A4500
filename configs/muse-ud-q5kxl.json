@@ -1,0 +1,25 @@
+{
+  "id": "muse-ud-q5kxl",
+  "name": "Muse UD-Q5_K_XL (Muse Glimmer 1.5 30B, Unsloth Dynamic 5-bit file: both cards, 1M context, hard suite 100, Kindex 99.3)",
+  "files": [],
+  "notes": "Unsloth's UD-Q5_K_XL file of Muse Glimmer 1.5 30B (unsloth/Muse-Glimmer-1.5-30B-GGUF, 21.8 GB, D:\\Launcher\\models\\muse-ud-q5kxl) with the DFlash-2 drafter. Engine: Strata v0.2.38 with our two-card code, rebuilt with the fast 5-bit path for the V100 (kernel\\strata-glimmer-0238-both-q5). Exact drafting, no margin. See results/muse-ud-q5kxl-20261231.",
+  "configs": [],
+  "sets": {},
+  "strata_first": true,
+  "only_strata": true,
+  "strata_presets": [
+    {
+      "name": "udq5kxl-both-exact-1m",
+      "kernel": "strata-glimmer-0238-both-q5",
+      "params": [
+        [
+          "--strata-config",
+          "configs/strata/muse15-udq5kxl-both-0238q5-exact-1m.json",
+          ""
+        ]
+      ],
+      "summary": "BOTH CARDS 1M (the model's full context), PICTURES ON THE A4500 | score 100 (hard suite, 72 of 72), coding 100 | 65 tok/s in the suite | code about 61 tok/s in a short test, 52 after a 51K prompt, 38 after a 193K prompt - no margin",
+      "bench": "Hard suite 2026-12-31: 72 of 72, thinking on, xhigh, temperature 0, no cut-offs, 64.7 tok/s over all 112,790 tokens. Short tests, one answer each: code about 61 tok/s; a 51K-token prompt read at 891 tok/s, writing after it 51.5 tok/s; a 193K-token prompt read at 636 tok/s, writing after it 38.2 tok/s. Pictures 4-11 s each. Lowest free memory seen: 2.7 GB on the V100, 3.6 GB on the A4500. A conversation that fills 1M has not been tested. Not faster than the Q8 option; the gain is the longer context (1M against 300K). Kindex (another site's quality test): 99.3 of 100, Q8 99.8."
+    }
+  ]
+}
