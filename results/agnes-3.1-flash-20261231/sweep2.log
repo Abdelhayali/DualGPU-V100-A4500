@@ -1,0 +1,39 @@
+1m-q8-nodraft: did not start
+0.42.764.551 E ggml_backend_cuda_buffer_type_alloc_buffer: allocating 7616.00 MiB on device 1: cudaMalloc failed: out of memory
+0.42.764.571 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate CUDA1 buffer of size 7985954816
+0.42.815.304 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for kv cache
+0.42.815.325 E cmn  common_init_: failed to create context with model 'D:/DualGPU/models/agnes-3.1-flash/Agnes-3.1-Flash-IQ4_XS.gguf'
+0.42.815.327 E cmn  common_init_: failed to create context with model 'D:/DualGPU/models/agnes-3.1-flash/Agnes-3.1-Flash-IQ4_XS.gguf'
+0.42.815.337 E srv    load_model: failed to create_context with model 'D:/DualGPU/models/agnes-3.1-flash/Agnes-3.1-Flash-IQ4_XS.gguf'
+0.42.815.382 I srv   operator (): operator (): cleaning up before exit...
+0.42.832.414 E srv  server_run_i: exiting due to model loading error
+21:42:03 512k-q8-nodraft: ready, 0, 15932 MiB, 311 MiB;1, 19785 MiB, 466 MiB; free RAM 24.5 GB
+512k-q8-nodraft code 1: 57.0 tok/s (400 tokens, first token after 1.5s)
+512k-q8-nodraft prose 1: 57.5 tok/s (400 tokens, first token after 0.4s)
+512k-q8-nodraft reason 1: 58.0 tok/s (400 tokens, first token after 0.4s)
+512k-q8-nodraft short 1: 54.6 tok/s (26 tokens, first token after 0.3s)
+512k-q8-nodraft chat of 33186 tokens: read 1984 tok/s, write 53.3 tok/s
+512k-q8-nodraft chat of 200601 tokens: read 1171 tok/s, write 42.1 tok/s
+512k-q8-nodraft DONE
+21:46:46 128k-q8-mtp1: ready, 0, 11876 MiB, 4367 MiB;1, 15565 MiB, 4686 MiB; free RAM 24.3 GB
+128k-q8-mtp1 code 1: 56.5 tok/s (400 tokens, first token after 1.7s)
+128k-q8-mtp1 prose 1: 52.8 tok/s (400 tokens, first token after 0.4s)
+128k-q8-mtp1 reason 1: 61.2 tok/s (400 tokens, first token after 0.4s)
+128k-q8-mtp1 short 1: 47.9 tok/s (26 tokens, first token after 0.4s)
+128k-q8-mtp1 chat of 32980 tokens: read 1564 tok/s, write 40.5 tok/s
+128k-q8-mtp1 DONE
+21:48:26 128k-q8-nodraft-v100more: ready, 0, 14346 MiB, 1897 MiB;1, 12320 MiB, 7931 MiB; free RAM 24.8 GB
+128k-q8-nodraft-v100more code 1: 61.6 tok/s (400 tokens, first token after 1.4s)
+128k-q8-nodraft-v100more prose 1: 61.8 tok/s (400 tokens, first token after 0.3s)
+128k-q8-nodraft-v100more reason 1: 62.2 tok/s (400 tokens, first token after 0.3s)
+128k-q8-nodraft-v100more short 1: 57.1 tok/s (26 tokens, first token after 0.3s)
+128k-q8-nodraft-v100more chat of 33058 tokens: read 1836 tok/s, write 56.7 tok/s
+128k-q8-nodraft-v100more DONE
+21:49:59 128k-q8-nodraft-a45more: ready, 0, 9882 MiB, 6361 MiB;1, 16783 MiB, 3468 MiB; free RAM 24.8 GB
+128k-q8-nodraft-a45more code 1: 61.7 tok/s (400 tokens, first token after 1.5s)
+128k-q8-nodraft-a45more prose 1: 62.2 tok/s (400 tokens, first token after 0.4s)
+128k-q8-nodraft-a45more reason 1: 62.3 tok/s (400 tokens, first token after 0.4s)
+128k-q8-nodraft-a45more short 1: 53.5 tok/s (26 tokens, first token after 0.4s)
+128k-q8-nodraft-a45more chat of 33228 tokens: read 2092 tok/s, write 57.5 tok/s
+128k-q8-nodraft-a45more DONE
+SWEEP2 DONE

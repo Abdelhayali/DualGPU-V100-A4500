@@ -1,0 +1,316 @@
+{
+ "label": "agnes31-wrong11",
+ "tasks": [
+  "intervals",
+  "bigmul",
+  "lru_ttl",
+  "rle",
+  "json_min",
+  "A bag has 3 red",
+  "A sequence starts 2, 6",
+  "Write a sentence that contains the words",
+  "Output the numbers from 1 to 20",
+  "h_chart_value",
+  "h_clock"
+ ],
+ "reps": 3,
+ "log": [
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 490,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1783,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    current_end = None\n\n    for start, end in sorted(iv, key=lambda interval: interval[1]):\n        if current_end is None or start >= current_end:\n            count += 1\n            current_end = end\n\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": true,
+   "err": "",
+   "tokens": 2889,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 9182,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.lstrip(\"0\") or \"0\"\n    b = b.lstrip(\"0\") or \"0\"\n\n    if a == \"0\" or b == \"0\":\n        return \"0\"\n\n    digits_a = [ord(d) - 48 for d in reversed(a)]\n    digits_b = [ord(d) - 48 for d in reversed(b)]\n    products = [0] * (len(a) + len(b))\n\n    for i, x in enumerate(digits_a):\n        for j, y in enumerate(digits_b):\n            products[i + j] += x * y\n\n    carry = 0\n    for i, value in enumerate(products):\n        carry, products[i] = divmod(value + carry, 10)\n\n    while carry:\n        products.append(carry % 10)\n        carry //= 10\n\n    return \"\".join(str(d) for d in reversed(products)).lstrip(\"0\") or \"0\"\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "lru_ttl",
+   "ok": false,
+   "err": "SyntaxError: invalid syntax",
+   "tokens": 1490,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 4834,
+   "reply": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache(capacity: int):\n    def __init__(self, capacity: int):\n        if capacity < 0:\n            raise ValueError(\"capacity must be non-negative\")\n        self.capacity = capacity\n        self._entries: OrderedDict = OrderedDict()\n\n    def _drop_expired(self, now: int) -> None:\n        for key in list(self._entries):\n            inserted_at, ttl, _ = self._entries[key]\n            if now >= inserted_at + ttl:\n                del self._entries[key]\n\n    def put(self, key, value, now: int, ttl: int):\n        if self.capacity == 0:\n            return\n\n        if key not in self._entries:\n            self._drop_expired(now)\n            while len(self._entries) >= self.capacity:\n                self._drop_expired(now)\n                if len(self._entries) < self.capacity:\n                    break\n                self._entries.popitem(last=False)\n        else:\n            self._entries.pop(key)\n\n        self._entries[key] = (now, ttl, value)\n\n    def get(self, key, now: int):\n        entry = self._entries.get(key)\n        if entry is None:\n            return None\n\n        inserted_at, ttl, value = entry\n        if now >= inserted_at + ttl:\n            del self._entries[key]\n            return None\n\n        self._entries.move_to_end(key)\n        return value\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "rle",
+   "ok": false,
+   "err": "ValueError: invalid literal for int() with base 10: 'b2'",
+   "tokens": 611,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 1563,
+   "reply": "```python\ndef encode(s: str) -> str:\n    encoded = []\n    start = 0\n\n    for end in range(1, len(s) + 1):\n        if end == len(s) or s[end] != s[start]:\n            count = end - start\n            if count > 1:\n                encoded.append(str(count))\n            encoded.append(s[start])\n            start = end\n\n    return \"\".join(encoded)\n\n\ndef decode(s: str) -> str:\n    decoded = []\n    i = 0\n\n    while i < len(s):\n        j = i + 1\n        while j < len(s) and s[j].isdigit():\n            j += 1\n\n        count = int(s[i:j])\n        decoded.append(s[j] * count)\n        i = j + 1\n\n    return \"\".join(decoded)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "json_min",
+   "ok": true,
+   "err": "",
+   "tokens": 3021,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 8891,
+   "reply": "```python\ndef parse(s: str):\n    text = s\n    pos = 0\n    whitespace = \" \\t\\n\\r\"\n\n    def fail(message=\"Invalid JSON\"):\n        raise ValueError(message)\n\n    def skip_whitespace():\n        nonlocal pos\n        while pos < len(text) and text[pos] in whitespace:\n            pos += 1\n\n    def parse_string():\n        nonlocal pos\n        pos += 1\n        parts = []\n\n        while True:\n            if pos >= len(text):\n                fail(\"Unterminated string\")\n\n            char = text[pos]\n            if char == '\"':\n                pos += 1\n                return \"\".join(parts)\n\n            if char == \"\\\\\":\n                pos += 1\n                if pos >= len(text) or text[pos] not in ('\"', \"\\\\\"):\n                    fail(\"Invalid string escape\")\n                parts.append(text[pos])\n                pos += 1\n                continue\n\n            parts.append(char)\n            pos += 1\n\n    def parse_value():\n        nonlocal pos\n        skip_whitespace()\n\n        if pos >= len(text):\n            fail(\"Unexpected end of input\")\n\n        char = text[pos]\n\n        if char == '\"':\n            return parse_string()\n\n        if char == \"{\":\n            pos += 1\n            skip_whitespace()\n            obj = {}\n\n            if pos < len(text) and text[pos] == \"}\":\n                pos += 1\n                return obj\n\n            while True:\n                skip_whitespace()\n                if pos >= len(text) or text[pos] != '\"':\n                    fail(\"Expected string key\")\n\n                key = parse_string()\n                skip_whitespace()\n\n                if pos >= len(text) or text[pos] != \":\":\n                    fail(\"Expected ':'\")\n                pos += 1\n\n                obj[key] = parse_value()\n                skip_whitespace()\n\n                if pos >= len(text):\n                    fail(\"Unterminated object\")\n\n                if text[pos] == \"}\":\n                    pos += 1\n                    return obj\n\n                if text[pos] != \",\":\n                    fail(\"Expected ',' or '}'\")\n                pos += 1\n\n        if char == \"[\":\n            pos += 1\n            skip_whitespace()\n            values = []\n\n            if pos < len(text) and text[pos] == \"]\":\n                pos += 1\n                return values\n\n            while True:\n                values.append(parse_value())\n                skip_whitespace()\n\n                if pos >= len(text):\n                    fail(\"Unterminated array\")\n\n                if text[pos] == \"]\":\n                    pos += 1\n                    return values\n\n                if text[pos] != \",\":\n                    fail(\"Expected ',' or ']'\")\n                pos += 1\n\n        if char == \"-\" or \"0\" <= char <= \"9\":\n            start = pos\n\n            if char == \"-\":\n                pos += 1\n\n            if pos >= len(text) or not \"0\" <= text[pos] <= \"9\":\n                fail(\"Invalid integer\")\n\n            if text[pos] == \"0\":\n                pos += 1\n            else:\n                while pos < len(text) and \"0\" <= text[pos] <= \"9\":\n                    pos += 1\n\n            return int(text[start:pos])\n\n        for literal, value in (\n            (\"true\", True),\n            (\"false\", False),\n            (\"null\", None),\n        ):\n            if text.startswith(literal, pos):\n                pos += len(literal)\n                return value\n\n        fail(\"Unexpected character\")\n\n    skip_whitespace()\n    result = parse_value()\n    skip_whitespace()\n\n    if pos != len(text):\n        fail(\"Unexpected trailing content\")\n\n    return result\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": true,
+   "err": "",
+   "tokens": 597,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 2071,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    count = 0\n    last_end = None\n\n    for start, end in sorted(iv, key=lambda interval: interval[1]):\n        if last_end is None or start >= last_end:\n            count += 1\n            last_end = end\n\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": true,
+   "err": "",
+   "tokens": 4942,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 14291,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.lstrip(\"0\") or \"0\"\n    b = b.lstrip(\"0\") or \"0\"\n\n    if a == \"0\" or b == \"0\":\n        return \"0\"\n\n    product = [0] * (len(a) + len(b))\n\n    for i, digit_a in enumerate(reversed(a)):\n        carry = 0\n        multiplier = ord(digit_a) - 48\n\n        for j, digit_b in enumerate(reversed(b)):\n            multiplicand = ord(digit_b) - 48\n            total = product[i + j] + multiplier * multiplicand + carry\n            product[i + j] = total % 10\n            carry = total // 10\n\n        product[i + len(b)] += carry\n\n    carry = 0\n    for i in range(len(product)):\n        total = product[i] + carry\n        product[i] = total % 10\n        carry = total // 10\n\n    if carry:\n        product.append(carry)\n\n    while len(product) > 1 and product[-1] == 0:\n        product.pop()\n\n    return \"\".join(chr(digit + 48) for digit in reversed(product))\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "lru_ttl",
+   "ok": false,
+   "err": "SyntaxError: invalid syntax",
+   "tokens": 1669,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 5709,
+   "reply": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache(capacity: int):\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self._entries = OrderedDict()\n\n    def put(self, key, value, now: int, ttl: int) -> None:\n        if self.capacity <= 0:\n            return\n\n        if key in self._entries:\n            self._entries.move_to_end(key)\n\n        self._entries[key] = (value, now + ttl)\n\n        if len(self._entries) > self.capacity:\n            self._remove_expired(now)\n            if len(self._entries) > self.capacity:\n                self._entries.popitem(last=False)\n\n    def get(self, key, now: int):\n        if key not in self._entries:\n            return None\n\n        value, expires_at = self._entries[key]\n        if now >= expires_at:\n            del self._entries[key]\n            return None\n\n        self._entries.move_to_end(key)\n        return value\n\n    def _remove_expired(self, now: int) -> None:\n        for key, (_, expires_at) in self._entries.items():\n            if now >= expires_at:\n                del self._entries[key]\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "rle",
+   "ok": true,
+   "err": "",
+   "tokens": 883,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 2467,
+   "reply": "```python\ndef encode(s: str) -> str:\n    if not s:\n        return \"\"\n\n    result = []\n    run_char = s[0]\n    count = 1\n\n    for char in s[1:]:\n        if char == run_char:\n            count += 1\n        else:\n            prefix = str(count) if count > 1 else \"\"\n            result.append(prefix + run_char)\n            run_char = char\n            count = 1\n\n    prefix = str(count) if count > 1 else \"\"\n    result.append(prefix + run_char)\n    return \"\".join(result)\n\n\ndef decode(s: str) -> str:\n    result = []\n    i = 0\n\n    while i < len(s):\n        count = 0\n        while i < len(s) and \"0\" <= s[i] <= \"9\":\n            count = count * 10 + int(s[i])\n            i += 1\n\n        if count == 0:\n            count = 1\n\n        result.append(s[i] * count)\n        i += 1\n\n    return \"\".join(result)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "json_min",
+   "ok": true,
+   "err": "",
+   "tokens": 2817,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 6946,
+   "reply": " self.pos != self.length:\n            self._error(\"Extra data\")\n        return value\n\n    def _error(self, message):\n        raise ValueError(f\"{message} at position {self.pos}\")\n\n    def _skip_whitespace(self):\n        while self.pos < self.length and self.s[self.pos] in \" \\t\\r\\n\":\n            self.pos += 1\n\n    def _peek(self):\n        if self.pos >= self.length:\n            self._error(\"Unexpected end of input\")\n        return self.s[self.pos]\n\n    def _expect(self, char):\n        if self._peek() != char:\n            self._error(f\"Expected {char!r}\")\n        self.pos += 1\n\n    def _parse_value(self):\n        self._skip_whitespace()\n        char = self._peek()\n\n        if char == \"{\":\n            return self._parse_object()\n        if char == \"[\":\n            return self._parse_array()\n        if char == '\"':\n            return self._parse_string()\n        if char == \"-\" or char.isdigit():\n            return self._parse_integer()\n        if self.s.startswith(\"true\", self.pos):\n            self.pos += 4\n            return True\n        if self.s.startswith(\"false\", self.pos):\n            self.pos += 5\n            return False\n        if self.s.startswith(\"null\", self.pos):\n            self.pos += 4\n            return None\n\n        self._error(\"Invalid value\")\n\n    def _parse_object(self):\n        self._expect(\"{\")\n        self._skip_whitespace()\n        result = {}\n\n        if self._peek() == \"}\":\n            self.pos += 1\n            return result\n\n        while True:\n            self._skip_whitespace()\n            if self._peek() != '\"':\n                self._error(\"Expected string key\")\n\n            key = self._parse_string()\n            self._skip_whitespace()\n            self._expect(\":\")\n            self._skip_whitespace()\n            value = self._parse_value()\n            result[key] = value\n\n            self._skip_whitespace()\n            if self._peek() == \",\":\n                self.pos += 1\n                continue\n            if self._peek() == \"}\":\n                self.pos += 1\n                return result\n            self._error(\"Expected ',' or '}'\")\n\n    def _parse_array(self):\n        self._expect(\"[\")\n        self._skip_whitespace()\n        result = []\n\n        if self._peek() == \"]\":\n            self.pos += 1\n            return result\n\n        while True:\n            self._skip_whitespace()\n            result.append(self._parse_value())\n            self._skip_whitespace()\n\n            if self._peek() == \",\":\n                self.pos += 1\n                continue\n            if self._peek() == \"]\":\n                self.pos += 1\n                return result\n            self._error(\"Expected ',' or ']'\")\n\n    def _parse_string(self):\n        self._expect('\"')\n        chars = []\n\n        while True:\n            if self.pos >= self.length:\n                self._error(\"Unterminated string\")\n\n            char = self.s[self.pos]\n            self.pos += 1\n\n            if char == '\"':\n                return \"\".join(chars)\n            if char == \"\\\\\":\n                if self.pos >= self.length:\n                    self._error(\"Unterminated escape sequence\")\n                escaped = self.s[self.pos]\n                self.pos += 1\n                if escaped not in ('\"', \"\\\\\"):\n                    self._error(\"Invalid escape sequence\")\n                chars.append(escaped)\n            elif ord(char) < 32:\n                self._error(\"Unescaped control character\")\n            else:\n                chars.append(char)\n\n    def _parse_integer(self):\n        start = self.pos\n\n        if self.s[self.pos] == \"-\":\n            self.pos += 1\n\n        if self.pos >= self.length or not self.s[self.pos].isdigit():\n            self._error(\"Invalid integer\")\n\n        if self.s[self.pos] == \"0\":\n            self.pos += 1\n        else:\n            while self.pos < self.length and \"0\" <= self.s[self.pos] <= \"9\":\n                self.pos += 1\n\n        return int(self.s[start:self.pos])\n\n\ndef parse(s: str):\n    return _Parser(s).parse()\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "intervals",
+   "ok": false,
+   "err": "AssertionError",
+   "tokens": 820,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 2909,
+   "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    intervals = sorted(iv, key=lambda interval: interval[1])\n    if not intervals:\n        return 0\n\n    count = 0\n    end = intervals[0][1]\n\n    for start, finish in intervals:\n        if start >= end:\n            count += 1\n            end = finish\n\n    return count\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "bigmul",
+   "ok": false,
+   "err": "AssertionError: ('6397006085149185685711433496433962092104120058852230820690646722809287787962030517987759044310228742676724517433937290102713699549394776929371",
+   "tokens": 3237,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 9568,
+   "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.lstrip(\"0\") or \"0\"\n    b = b.lstrip(\"0\") or \"0\"\n\n    if a == \"0\" or b == \"0\":\n        return \"0\"\n\n    n, m = len(a), len(b)\n    result = [0] * (n + m)\n\n    for i in range(n):\n        digit_a = ord(a[i]) - ord(\"0\")\n        carry = 0\n\n        for j in range(m):\n            digit_b = ord(b[j]) - ord(\"0\")\n            value = result[i + j] + digit_a * digit_b + carry\n            result[i + j] = value % 10\n            carry = value // 10\n\n        result[i + m] = carry\n\n    carry = 0\n    for i in range(len(result)):\n        value = result[i] + carry\n        result[i] = value % 10\n        carry = value // 10\n\n    while carry:\n        result.append(carry % 10)\n        carry //= 10\n\n    return \"\".join(str(digit) for digit in reversed(result)).lstrip(\"0\") or \"0\"\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "lru_ttl",
+   "ok": false,
+   "err": "SyntaxError: invalid syntax",
+   "tokens": 1149,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3837,
+   "reply": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache(capacity: int):\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self._entries = OrderedDict()\n\n    def put(self, key, value, now: int, ttl: int):\n        if self.capacity <= 0:\n            return\n\n        if key in self._entries:\n            del self._entries[key]\n        elif len(self._entries) >= self.capacity:\n            expired = [\n                entry_key\n                for entry_key, (_, expiry) in self._entries.items()\n                if now >= expiry\n            ]\n            for entry_key in expired:\n                del self._entries[entry_key]\n\n            if len(self._entries) >= self.capacity:\n                del self._entries[next(iter(self._entries))]\n\n        self._entries[key] = (value, now + ttl)\n\n    def get(self, key, now: int):\n        if key not in self._entries:\n            return None\n\n        value, expiry = self._entries[key]\n        if now >= expiry:\n            del self._entries[key]\n            return None\n\n        self._entries.move_to_end(key)\n        return value\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "rle",
+   "ok": true,
+   "err": "",
+   "tokens": 994,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 3004,
+   "reply": "```python\ndef encode(s: str) -> str:\n    encoded = []\n    run_start = 0\n\n    for i in range(1, len(s) + 1):\n        if i == len(s) or s[i] != s[run_start]:\n            count = i - run_start\n            prefix = str(count) if count > 1 else \"\"\n            encoded.append(prefix + s[run_start])\n            run_start = i\n\n    return \"\".join(encoded)\n\n\ndef decode(s: str) -> str:\n    decoded = []\n    i = 0\n\n    while i < len(s):\n        count_start = i\n        while i < len(s) and s[i].isdigit():\n            i += 1\n\n        count = int(s[count_start:i]) if i > count_start else 1\n        decoded.append(s[i] * count)\n        i += 1\n\n    return \"\".join(decoded)\n```"
+  },
+  {
+   "cat": "coding",
+   "task": "json_min",
+   "ok": true,
+   "err": "",
+   "tokens": 2753,
+   "finish": "stop",
+   "max_tokens": 102400,
+   "reasoning_chars": 6982,
+   "reply": "```python\ndef parse(s: str):\n    i = 0\n    n = len(s)\n\n    def fail(message):\n        raise ValueError(message)\n\n    def skip_whitespace():\n        nonlocal i\n        while i < n and s[i] in \" \\t\\r\\n\":\n            i += 1\n\n    def parse_string():\n        nonlocal i\n        i += 1  # Opening quote.\n        parts = []\n\n        while True:\n            if i >= n:\n                fail(\"Unterminated string\")\n\n            ch = s[i]\n            i += 1\n\n            if ch == '\"':\n                return \"\".join(parts)\n            if ch == \"\\\\\":\n                if i >= n:\n                    fail(\"Unterminated escape sequence\")\n                escaped = s[i]\n                i += 1\n                if escaped not in ('\"', \"\\\\\"):\n                    fail(\"Invalid escape sequence\")\n                parts.append(escaped)\n            elif ch < \" \":\n                fail(\"Invalid control character in string\")\n            else:\n                parts.append(ch)\n\n    def parse_integer():\n        nonlocal i\n        start = i\n\n        if s[i] == \"-\":\n            i += 1\n            if i >= n or not (\"0\" <= s[i] <= \"9\"):\n                fail(\"Invalid integer\")\n\n        if s[i] == \"0\":\n            i += 1\n        else:\n            while i < n and \"0\" <= s[i] <= \"9\":\n                i += 1\n\n        return int(s[start:i])\n\n    def parse_object():\n        nonlocal i\n        i += 1  # Opening brace.\n        result = {}\n        skip_whitespace()\n\n        if i < n and s[i] == \"}\":\n            i += 1\n            return result\n\n        while True:\n            if i >= n or s[i] != '\"':\n                fail(\"Expected object key\")\n\n            key = parse_string()\n            skip_whitespace()\n\n            if i >= n or s[i] != \":\":\n                fail(\"Expected colon\")\n            i += 1\n\n            result[key] = parse_value()\n            skip_whitespace()\n\n            if i >= n:\n                fail(\"Unterminated object\")\n            if s[i] == \"}\":\n                i += 1\n                return result\n            if s[i] != \",\":\n                fail(\"Expected comma or closing brace\")\n            i += 1\n            skip_whitespace()\n\n    def parse_array():\n        nonlocal i\n        i += 1  # Opening bracket.\n        result = []\n        skip_whitespace()\n\n        if i < n and s[i] == \"]\":\n            i += 1\n            return result\n\n        while True:\n            result.append(parse_value())\n            skip_whitespace()\n\n            if i >= n:\n                fail(\"Unterminated array\")\n            if s[i] == \"]\":\n                i += 1\n                return result\n            if s[i] != \",\":\n                fail(\"Expected comma or closing bracket\")\n            i += 1\n            skip_whitespace()\n\n    def parse_value():\n        nonlocal i\n        skip_whitespace()\n\n        if i >= n:\n            fail(\"Unexpected end of input\")\n\n        ch = s[i]\n\n        if ch == '\"':\n            return parse_string()\n        if ch == \"{\":\n            return parse_object()\n        if ch == \"[\":\n            return parse_array()\n        if ch == \"-\" or \"0\" <= ch <= \"9\":\n            return parse_integer()\n\n        for keyword, value in ((\"true\", True), (\"false\", False), (\"null\", None)):\n            if s.startswith(keyword, i):\n                end = i + len(keyword)\n                if end >= n or not (s[end].isalnum() or s[end] == \"_\"):\n                    i = end\n                    return value\n\n        fail(\"Invalid value\")\n\n    result = parse_value()\n    skip_whitespace()\n\n    if i != n:\n        fail(\"Extra data\")\n\n    return result\n```"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A bag has 3 red and 5 blue balls. Two are drawn without repl",
+   "ok": true,
+   "final": "3/28"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A sequence starts 2, 6, 12, 20, 30, ... What is the 10th ter",
+   "ok": true,
+   "final": "110"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A bag has 3 red and 5 blue balls. Two are drawn without repl",
+   "ok": false,
+   "final": "\\(\\frac{3}{28}\\)"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A sequence starts 2, 6, 12, 20, 30, ... What is the 10th ter",
+   "ok": true,
+   "final": "110"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A bag has 3 red and 5 blue balls. Two are drawn without repl",
+   "ok": false,
+   "final": "\\(\\boxed{\\frac{3}{28}}\\)"
+  },
+  {
+   "cat": "reasoning",
+   "task": "A sequence starts 2, 6, 12, 20, 30, ... What is the 10th ter",
+   "ok": true,
+   "final": "110"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a sentence that contains the words 'river', 'silver' a",
+   "ok": true,
+   "rules": {
+    "ordered_words": true,
+    "word_range": true,
+    "endswith": true
+   },
+   "reply": "Does the river look silver beneath the quiet midnight sky?"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Output the numbers from 1 to 20, separated by commas without",
+   "ok": false,
+   "rules": {
+    "exact": false
+   },
+   "reply": "1,X,2,X,4,5,X,Y,8,X,10,11,X,Y,13,14,X,16,17,X,Y"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a sentence that contains the words 'river', 'silver' a",
+   "ok": true,
+   "rules": {
+    "ordered_words": true,
+    "word_range": true,
+    "endswith": true
+   },
+   "reply": "Did the river carry silver moonlight through the quiet evening?"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Output the numbers from 1 to 20, separated by commas without",
+   "ok": true,
+   "rules": {
+    "exact": true
+   },
+   "reply": "1,2,X,4,5,X,Y,8,X,10,11,X,13,Y,X,16,17,X,19,20"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Write a sentence that contains the words 'river', 'silver' a",
+   "ok": false,
+   "rules": {
+    "ordered_words": false,
+    "word_range": true,
+    "endswith": true
+   },
+   "reply": "Did the quiet river seem silver beneath the evening moon?"
+  },
+  {
+   "cat": "ifeval",
+   "task": "Output the numbers from 1 to 20, separated by commas without",
+   "ok": true,
+   "rules": {
+    "exact": true
+   },
+   "reply": "1,2,X,4,5,X,Y,8,X,10,11,X,13,Y,X,16,17,X,19,20"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  },
+  {
+   "cat": "vision",
+   "task": "h_clock",
+   "ok": true,
+   "final": "4:50"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  },
+  {
+   "cat": "vision",
+   "task": "h_clock",
+   "ok": true,
+   "final": "4:50"
+  },
+  {
+   "cat": "vision",
+   "task": "h_chart_value",
+   "ok": true,
+   "final": "37"
+  },
+  {
+   "cat": "vision",
+   "task": "h_clock",
+   "ok": true,
+   "final": "4:50"
+  }
+ ]
+}

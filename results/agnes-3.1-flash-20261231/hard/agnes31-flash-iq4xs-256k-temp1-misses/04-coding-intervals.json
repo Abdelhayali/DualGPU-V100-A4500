@@ -1,0 +1,16 @@
+{
+ "record": {
+  "cat": "coding",
+  "task": "intervals",
+  "ok": false,
+  "err": "AssertionError",
+  "tokens": 468,
+  "finish": "stop",
+  "max_tokens": 102400,
+  "reasoning_chars": 1547,
+  "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    intervals = sorted((start, end) for start, end in iv if start < end)\n    count = 0\n    end = None\n\n    for start, interval_end in intervals:\n        if end is None or start >= end:\n            count += 1\n            end = interval_end\n\n    return count\n```"
+ },
+ "reasoning": "Kimi needs to respond with only a code block. Should think about requirements and edge cases. I'll write max_non_overlapping list tuple int,int max pairwise non-overlap half open. Standard greedy sort by end, count if start >= current_end. Initialize 0 and end maybe first. Empty list works. Intervals possibly invalid start>end? Not specified. Should handle. Usually max non-overlapping intervals sorted by end, skip. Could sort intervals key itemgetter(1), track end=-inf or None. Should have robust zero-length intervals. Half-open [s,e), empty if s>=e. If invalid no interval. Could ignore invalid. I'll provide only code no tests explanation. Could:\nfrom typing import Iterable? Signature exact list[tuple[int,int]] -> int. \ndef max_non_overlapping(iv: list[tuple[int,int]]) -> int:\n    intervals = sorted((start,end) for start,end in iv if start < end)\n    count=0\n    end=None\n    for start, interval_end in intervals:\n      if end is None or start >= interval_end:\n...\nBetter avoid None comparison. end = -1? Coordinates ints arbitrary incl negative. Use first sorted end or None.\nintervals = sorted(iv, key=lambda interval: interval[1])\ncount=0\nend: int | None = None\nfor start, interval_end in intervals:\n if start >= interval_end: continue\n if end is None or start >= end:\n   count +=1\n   end=interval_end\nreturn count\nZero-length skipped. If invalid start > end skipped. If all invalid returns 0. Sorting valid only. Fine. Could avoid typing Optional by end = 0? None best. Only code. Should be concise. No tests. I'll respond exactly.",
+ "content": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    intervals = sorted((start, end) for start, end in iv if start < end)\n    count = 0\n    end = None\n\n    for start, interval_end in intervals:\n        if end is None or start >= end:\n            count += 1\n            end = interval_end\n\n    return count\n```",
+ "tool_calls": null
+}

@@ -1,0 +1,56 @@
+-- coding: intervals, bigmul, lru_ttl, rle, json_min (run 1 of 3)
+  [1] coding    intervals                                RIGHT, 490 tokens, 59.0 tok/s  (1/1 right so far)
+  [2] coding    bigmul                                   RIGHT, 2889 tokens, 60.7 tok/s  (2/2 right so far)
+  [3] coding    lru_ttl                                  WRONG, 1490 tokens, 60.7 tok/s  (2/3 right so far)
+      why: {"err": "SyntaxError: invalid syntax", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 4834, "reply": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache(capacity: int):\n    def __init__(self, capacity: int):\n        if capacity < 0:\n            raise ValueError(\"capacity must be non-neg
+  [4] coding    rle                                      WRONG, 611 tokens, 61.4 tok/s  (2/4 right so far)
+      why: {"err": "ValueError: invalid literal for int() with base 10: 'b2'", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 1563, "reply": "```python\ndef encode(s: str) -> str:\n    encoded = []\n    start = 0\n\n    for end in range(1, len(s) + 1):\n        if end == len(s) or s[end] != s[start]:\n            cou
+  [5] coding    json_min                                 RIGHT, 3021 tokens, 60.5 tok/s  (3/5 right so far)
+-- coding: intervals, bigmul, lru_ttl, rle, json_min (run 2 of 3)
+  [6] coding    intervals                                RIGHT, 597 tokens, 60.7 tok/s  (4/6 right so far)
+  [7] coding    bigmul                                   RIGHT, 4942 tokens, 52.1 tok/s  (5/7 right so far)
+  [8] coding    lru_ttl                                  WRONG, 1669 tokens, 14.6 tok/s  (5/8 right so far)
+      why: {"err": "SyntaxError: invalid syntax", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 5709, "reply": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache(capacity: int):\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self._entries = OrderedDict()\n\n    de
+  [9] coding    rle                                      RIGHT, 883 tokens, 14.1 tok/s  (6/9 right so far)
+  [10] coding    json_min                                 RIGHT, 2817 tokens, 19.5 tok/s  (7/10 right so far)
+-- coding: intervals, bigmul, lru_ttl, rle, json_min (run 3 of 3)
+  [11] coding    intervals                                WRONG, 820 tokens, 17.4 tok/s  (7/11 right so far)
+      why: {"err": "AssertionError", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 2909, "reply": "```python\ndef max_non_overlapping(iv: list[tuple[int, int]]) -> int:\n    intervals = sorted(iv, key=lambda interval: interval[1])\n    if not intervals:\n        return 0\n\n    count = 0\n    end = intervals[0][1]\n
+  [12] coding    bigmul                                   WRONG, 3237 tokens, 20.9 tok/s  (7/12 right so far)
+      why: {"err": "AssertionError: ('6397006085149185685711433496433962092104120058852230820690646722809287787962030517987759044310228742676724517433937290102713699549394776929371", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 9568, "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.lstrip(\"0\")
+  [13] coding    lru_ttl                                  WRONG, 1149 tokens, 18.5 tok/s  (7/13 right so far)
+      why: {"err": "SyntaxError: invalid syntax", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 3837, "reply": "```python\nfrom collections import OrderedDict\n\n\nclass TTLCache(capacity: int):\n    def __init__(self, capacity: int):\n        self.capacity = capacity\n        self._entries = OrderedDict()\n\n    de
+  [14] coding    rle                                      RIGHT, 994 tokens, 19.9 tok/s  (8/14 right so far)
+  [15] coding    json_min                                 RIGHT, 2753 tokens, 21.7 tok/s  (9/15 right so far)
+-- reasoning: A bag has 3 red and 5 blue balls. Two ar, A sequence starts 2, 6, 12, 20, 30, ...  (run 1 of 3)
+  [16] reasoning A bag has 3 red and 5 blue balls. Two ar RIGHT, 20.3 tok/s  (10/16 right so far)
+  [17] reasoning A sequence starts 2, 6, 12, 20, 30, ...  RIGHT, 25.1 tok/s  (11/17 right so far)
+-- reasoning: A bag has 3 red and 5 blue balls. Two ar, A sequence starts 2, 6, 12, 20, 30, ...  (run 2 of 3)
+  [18] reasoning A bag has 3 red and 5 blue balls. Two ar WRONG, 23.9 tok/s  (11/18 right so far)
+      why: {"final": "\\(\\frac{3}{28}\\)"}
+  [19] reasoning A sequence starts 2, 6, 12, 20, 30, ...  RIGHT, 24.3 tok/s  (12/19 right so far)
+-- reasoning: A bag has 3 red and 5 blue balls. Two ar, A sequence starts 2, 6, 12, 20, 30, ...  (run 3 of 3)
+  [20] reasoning A bag has 3 red and 5 blue balls. Two ar WRONG, 29.3 tok/s  (12/20 right so far)
+      why: {"final": "\\(\\boxed{\\frac{3}{28}}\\)"}
+  [21] reasoning A sequence starts 2, 6, 12, 20, 30, ...  RIGHT, 27.4 tok/s  (13/21 right so far)
+-- ifeval: Write a sentence that contains the words, Output the numbers from 1 to 20, separat (run 1 of 3)
+  [22] ifeval    Write a sentence that contains the words RIGHT, 17.6 tok/s  (14/22 right so far)
+  [23] ifeval    Output the numbers from 1 to 20, separat WRONG, 24.3 tok/s  (14/23 right so far)
+      why: {"rules": {"exact": false}, "reply": "1,X,2,X,4,5,X,Y,8,X,10,11,X,Y,13,14,X,16,17,X,Y"}
+-- ifeval: Write a sentence that contains the words, Output the numbers from 1 to 20, separat (run 2 of 3)
+  [24] ifeval    Write a sentence that contains the words RIGHT, 17.5 tok/s  (15/24 right so far)
+  [25] ifeval    Output the numbers from 1 to 20, separat RIGHT, 18.8 tok/s  (16/25 right so far)
+-- ifeval: Write a sentence that contains the words, Output the numbers from 1 to 20, separat (run 3 of 3)
+  [26] ifeval    Write a sentence that contains the words WRONG, 20.6 tok/s  (16/26 right so far)
+      why: {"rules": {"ordered_words": false, "word_range": true, "endswith": true}, "reply": "Did the quiet river seem silver beneath the evening moon?"}
+  [27] ifeval    Output the numbers from 1 to 20, separat RIGHT, 31.3 tok/s  (17/27 right so far)
+-- vision: h_chart_value, h_clock (run 1 of 3)
+  [28] vision    h_chart_value                            RIGHT, 17.6 tok/s  (18/28 right so far)
+  [29] vision    h_clock                                  RIGHT, 18.2 tok/s  (19/29 right so far)
+-- vision: h_chart_value, h_clock (run 2 of 3)
+  [30] vision    h_chart_value                            RIGHT, 23.7 tok/s  (20/30 right so far)
+  [31] vision    h_clock                                  RIGHT, 20.2 tok/s  (21/31 right so far)
+-- vision: h_chart_value, h_clock (run 3 of 3)
+  [32] vision    h_chart_value                            RIGHT, 28.3 tok/s  (22/32 right so far)
+  [33] vision    h_clock                                  RIGHT, 22.1 tok/s  (23/33 right so far)
+  agnes31-wrong11: 23 of 33 right
