@@ -976,6 +976,22 @@
                                                               ""
                                                           ]
                                                       ]
+                                       },
+                                       {
+                                           "id":  "strata-lab-dflash2-v100only-cpupics-1m",
+                                           "name":  "strata-lab-dflash2-v100only-cpupics-1m: V100 ALONE, FASTER TEXT, PICTURES ON THE CPU - code 222 tok/s, prose 123, technical 166 (10-15% faster than ALL ON V100) - a picture answer takes 1-9 s instead of about 1 s - hard suite not run on this one - V100 16 GB, IQ3 (GSQ IQ3_XXS), Strata + DFlash2, 1M",
+                                           "kernel":  "strata-q4-0177",
+                                           "kernels":  [
+                                                           "strata-q4-0177"
+                                                       ],
+                                           "bench":  "Same engine, model and settings as ALL ON V100; the picture reader starts on the CPU with the first picture, so 8,736 instead of 7,527 experts stay on the card. Writing 222 code / 123 prose / 166 technical tok/s (ALL ON V100 the same day: 194 / 112 / 146), 168 in a 35K chat (148), reading 2,462 t/s. Picture questions 6 of 8 without thinking (ALL ON V100: 5 of 8). Hard suite not run on this one. results/qwen4-v100only-elastic-20261231",
+                                           "params":  [
+                                                          [
+                                                              "--strata-config",
+                                                              "configs/strata/qwen4-v100only-lab8860-dflash2-kvint8-cpupics-1m.json",
+                                                              ""
+                                                          ]
+                                                      ]
                                        }
                                    ],
                        "setup":  {

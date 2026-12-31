@@ -35,3 +35,5 @@ Tesla V100 16 GB alone, Windows, temperature 0, 500 tokens per text. Writing = a
 | Picture questions right | 8 of 8 | 8 of 8 |
 
 Configs: `configs/strata/test-qwen4-v100only-*-1m.json`, `configs/strata/test-muse15-v100only-*.json`. Not run: the accuracy suite.
+
+Launcher option: `strata-lab-dflash2-v100only-cpupics-1m` (config `configs/strata/qwen4-v100only-lab8860-dflash2-kvint8-cpupics-1m.json`). Loaded from the Launcher: code 223-225 tok/s, first picture 10.5 s, answer right.
