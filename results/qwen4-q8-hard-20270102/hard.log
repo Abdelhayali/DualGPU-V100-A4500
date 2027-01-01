@@ -1,0 +1,105 @@
+00:19:47 Muse idle; unloading. was: udiq3m-v100-alone-exact-448k
+00:20:01 free RAM 47.6 GB
+{"ok": true}
+00:33:04 Q8 ready, free RAM 14.4 GB; 0, 15851 MiB;1, 18765 MiB;
+q8 code 1: 33.3 tok/s (400 tokens, first token after 10.3s)
+q8 prose 1: 62.2 tok/s (400 tokens, first token after 1.6s)
+q8 reason 1: 90.3 tok/s (400 tokens, first token after 31.5s)
+q8 short 1: 92.4 tok/s (23 tokens, first token after 0.4s)
+q8 code 2: 100.0 tok/s (400 tokens, first token after 0.4s)
+q8 prose 2: 95.7 tok/s (400 tokens, first token after 0.4s)
+q8 reason 2: 153.8 tok/s (400 tokens, first token after 1.4s)
+q8 short 2: 106.7 tok/s (23 tokens, first token after 0.3s)
+q8 chat of 32771 tokens: read 623 tok/s, write 81.4 tok/s
+q8 chat of 200001 tokens: read 1978 tok/s, write 69.0 tok/s
+  [1] coding    calc                                     RIGHT, 3055 tokens, 142.9 tok/s  (1/1 right so far)
+  [2] coding    regex                                    RIGHT, 578 tokens, 141.6 tok/s  (2/2 right so far)
+  [3] coding    dijkstra_path                            RIGHT, 5389 tokens, 119.8 tok/s  (3/3 right so far)
+  [4] coding    intervals                                RIGHT, 648 tokens, 121.4 tok/s  (4/4 right so far)
+  [5] coding    bigmul                                   RIGHT, 734 tokens, 143.9 tok/s  (5/5 right so far)
+  [6] coding    lru_ttl                                  RIGHT, 1516 tokens, 135.1 tok/s  (6/6 right so far)
+  [7] coding    topo                                     RIGHT, 529 tokens, 137.9 tok/s  (7/7 right so far)
+  [8] coding    edit                                     RIGHT, 778 tokens, 156.3 tok/s  (8/8 right so far)
+  [9] coding    roman_parse                              RIGHT, 1186 tokens, 125.4 tok/s  (9/9 right so far)
+  [10] coding    days                                     RIGHT, 1087 tokens, 131.3 tok/s  (10/10 right so far)
+  [11] coding    sudoku                                   WRONG, 1450 tokens, 159.4 tok/s  (10/11 right so far)
+      why: {"err": "AssertionError", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 3212, "reply": "```python\ndef solve(grid: list[list[int]]) -> list[list[int]]:\n    g = [list(row) for row in grid]\n    rows = [0] * 9\n    cols = [0] * 9\n    boxes = [0] * 9\n    empties = []\n\n    for r in range(9):\n        for c in range(9):\n            v = g[r][c]\n            if v:\n                bit = 1 << v\n                b = (r // 3) * 3 + c // 3\n                rows[r] |= bit\n                cols[c] |= bit\n                boxes[b] |= bit\n            else:\n                empties.append((r, c))\n\n    def candidates(r, c):\n        return ~(rows[r] | cols[c] | boxes[(r // 3) * 3 + c // 3]) & 0x1FF\n\n    def backtrack():\n        if not empties:\n            return True\n        best_idx = -1\n        best_mask = 0\n        best_count = 10\n        for idx, (r, c) in enumerate(empt
+  [12] coding    trie                                     RIGHT, 965 tokens, 130.7 tok/s  (11/12 right so far)
+  [13] coding    knapsack                                 WRONG, 5293 tokens, 131.2 tok/s  (11/13 right so far)
+      why: {"err": "timeout", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 14587, "reply": "```python\nfrom array import array\nfrom bisect import bisect_right\n\n\ndef best_items(items: list[tuple[str, int, int]], cap: int) -> tuple[int, list[str]]:\n    \"\"\"0/1 knapsack over (name, weight, value); returns (max value, names sorted).\"\"\"\n    if cap < 0:\n        return (0, [])\n\n    free_names: list[str] = []\n    free_value = 0\n    pool: list[tuple[str, int, int]] = []\n\n    for name, w, v in items:\n        if w <= 0:                      # zero-weight: take iff it helps\n            if v > 0:\n                free_value += v\n                free_names.append(name)\n        elif w <= cap:                  # too heavy items can never be used\n            pool.append((name, w, v))\n\n    if not pool:\n        return (free_value, sorted(free_names))\n\n    total_w = sum(w for 
+  [14] coding    rle                                      RIGHT, 768 tokens, 146.4 tok/s  (12/14 right so far)
+  [15] coding    spiral_gen                               RIGHT, 719 tokens, 175.3 tok/s  (13/15 right so far)
+  [16] coding    json_min                                 WRONG, 2003 tokens, 173.7 tok/s  (13/16 right so far)
+      why: {"err": "ValueError: unexpected character '1' at position 7", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 4265, "reply": "```python\ndef parse(s: str):\n    \"\"\"Parse a JSON subset: objects, arrays, strings, integers, true/false/null.\"\"\"\n    i = 0\n    n = len(s)\n    WS = \" \\t\\n\\r\"\n    DIGITS = \"0123456789\"\n\n    def error(msg):\n        raise ValueError(\"%s at position %d\" % (msg, i))\n\n    def skip_ws():\n        nonlocal i\n        while i < n and s[i] in WS:\n            i += 1\n\n    def parse_string():\n        nonlocal i\n        i += 1  # opening quote\n        chars = []\n        while True:\n            if i >= n:\n                error(\"unterminated string\")\n            c = s[i]\n            if c == '\"':\n                i += 1\n                return \"\".join(chars)\n            if c == '\\\\':\n                i += 1\n                if
+  coding     81.2   (255s)
+  [17] reasoning A store raises a price by 20% and then l RIGHT, 134.5 tok/s  (14/17 right so far)
+  [18] reasoning Tom is twice as old as Ann. In 6 years T RIGHT, 160.9 tok/s  (15/18 right so far)
+  [19] reasoning A tank fills in 6 hours with pipe A and  RIGHT, 159.2 tok/s  (16/19 right so far)
+  [20] reasoning How many integers from 1 to 1000 are div RIGHT, 167.8 tok/s  (17/20 right so far)
+  [21] reasoning What is the remainder when 7^2026 is div RIGHT, 175.9 tok/s  (18/21 right so far)
+  [22] reasoning A clock shows 3:40. What is the smaller  RIGHT, 181.9 tok/s  (19/22 right so far)
+  [23] reasoning If 5 machines make 5 widgets in 5 minute RIGHT, 136.0 tok/s  (20/23 right so far)
+  [24] reasoning A bag has 3 red and 5 blue balls. Two ar RIGHT, 152.4 tok/s  (21/24 right so far)
+  [25] reasoning The sum of three consecutive odd integer RIGHT, 180.3 tok/s  (22/25 right so far)
+  [26] reasoning A car travels 120 km at 60 km/h and retu RIGHT, 171.7 tok/s  (23/26 right so far)
+  [27] reasoning What day of the week was 1 January 2000? RIGHT, 127.4 tok/s  (24/27 right so far)
+  [28] reasoning How many days are there from 15 March 20 RIGHT, 165.7 tok/s  (25/28 right so far)
+  [29] reasoning Five people A, B, C, D, E sit in a row.  RIGHT, 148.8 tok/s  (26/29 right so far)
+  [30] reasoning I am a three-digit number. My digits sum RIGHT, 159.2 tok/s  (27/30 right so far)
+  [31] reasoning A rectangle's length is 3 more than twic RIGHT, 179.2 tok/s  (28/31 right so far)
+  [32] reasoning Each year a population grows by 10%. Sta RIGHT, 169.4 tok/s  (29/32 right so far)
+  [33] reasoning In a race, Ana finished ahead of Ben, Ca RIGHT, 131.4 tok/s  (30/33 right so far)
+  [34] reasoning A sequence starts 2, 6, 12, 20, 30, ...  RIGHT, 153.9 tok/s  (31/34 right so far)
+  [35] reasoning How many ways can the letters of the wor RIGHT, 152.5 tok/s  (32/35 right so far)
+  [36] reasoning A shirt costs $40 after a 20% discount.  RIGHT, 128.4 tok/s  (33/36 right so far)
+  reasoning 100.0   (52s)
+  [37] ifeval    Write exactly 3 sentences about the ocea RIGHT, 114.5 tok/s  (34/37 right so far)
+  [38] ifeval    List 5 programming languages as a JSON o RIGHT, 129.1 tok/s  (35/38 right so far)
+  [39] ifeval    Write a haiku-like poem of exactly 3 lin RIGHT, 147.4 tok/s  (36/39 right so far)
+  [40] ifeval    Answer with exactly two paragraphs separ RIGHT, 96.8 tok/s  (37/40 right so far)
+  [41] ifeval    Give 4 tips for studying as a numbered l RIGHT, 142.3 tok/s  (38/41 right so far)
+  [42] ifeval    Write a title for an article about solar RIGHT, 118.4 tok/s  (39/42 right so far)
+  [43] ifeval    Describe a cat in exactly 25 words. Do n WRONG, 162.7 tok/s  (39/43 right so far)
+      why: {"rules": {"word_count": true, "no_char": false}, "reply": "Amber eyes narrow above twitching whiskers while a small velvet body flows silently across warm sunlit floorboards, tail curling like a question mark in dust."}
+  [44] ifeval    Reply with a valid Python list of exactl RIGHT, 123.9 tok/s  (40/44 right so far)
+  [45] ifeval    Write three bullet points ('- ') about r RIGHT, 164.7 tok/s  (41/45 right so far)
+  [46] ifeval    Spell the word 'strawberry' backwards in RIGHT, 123.4 tok/s  (42/46 right so far)
+  [47] ifeval    Write a sentence that contains the words WRONG, 155.6 tok/s  (42/47 right so far)
+      why: {"rules": {"ordered_words": true, "word_range": false, "endswith": false}, "reply": "Does the river turn silver and quiet when the last boat finally leaves?\n\n*(13 words; \"river\" → \"silver\" → \"quiet\" in order; ends with a question mark.)*"}
+  [48] ifeval    Output the numbers from 1 to 20, separat RIGHT, 150.5 tok/s  (43/48 right so far)
+  ifeval     83.3   (45s)
+  [49] search    Who won the 2026 Tour de Volta, and in w RIGHT, 110.2 tok/s  (44/49 right so far)
+  [50] search    Which company makes the Aurora X9 drone, RIGHT, 110.3 tok/s  (45/50 right so far)
+  [51] search    In which city is the band that released  RIGHT, 122.3 tok/s  (46/51 right so far)
+  [52] search    By how many people did Norvale's populat RIGHT, 137.4 tok/s  (47/52 right so far)
+  [53] search    What is the boiling point of Zentrolite? WRONG, 167.1 tok/s  (47/53 right so far)
+      why: {"refused": false, "searches": 6, "reply": ""}
+  [54] search    How many more seats does the Riverton Ow RIGHT, 103.3 tok/s  (48/54 right so far)
+  [55] search    Who is the directeur sportif of the team WRONG, 137.6 tok/s  (48/55 right so far)
+      why: {"refused": false, "searches": 6, "reply": ""}
+  [56] search    How many minutes can the Aurora X9 fly,  RIGHT, 144.9 tok/s  (49/56 right so far)
+  search     75.0   (63s)
+  [57] agent     The tests fail. Find and fix the bug(s)  RIGHT, 134.8 tok/s  (50/57 right so far)
+  [58] agent     Add a function `slugify(title)` to text. RIGHT, 140.6 tok/s  (51/58 right so far)
+  [59] agent     Read sales.csv and write report.txt cont RIGHT, 127.9 tok/s  (52/59 right so far)
+  [60] agent     The function in parser.py is used by app RIGHT, 126.6 tok/s  (53/60 right so far)
+  [61] agent     config.json has a bug: the 'timeout' mus RIGHT, 155.0 tok/s  (54/61 right so far)
+  [62] agent     Implement the missing function `merge_so RIGHT, 112.3 tok/s  (55/62 right so far)
+  agent     100.0   (63s)
+  [63] vision    h_table_sum                              RIGHT, 136.1 tok/s  (56/63 right so far)
+  [64] vision    h_table_lookup                           RIGHT, 162.7 tok/s  (57/64 right so far)
+  [65] vision    h_chart_value                            RIGHT, 127.9 tok/s  (58/65 right so far)
+  [66] vision    h_count_dots                             RIGHT, 178.8 tok/s  (59/66 right so far)
+  [67] vision    h_small_text                             RIGHT, 132.3 tok/s  (60/67 right so far)
+  [68] vision    h_spatial                                RIGHT, 141.4 tok/s  (61/68 right so far)
+  [69] vision    h_clock                                  RIGHT, 142.5 tok/s  (62/69 right so far)
+  [70] vision    h_receipt                                RIGHT, 157.8 tok/s  (63/70 right so far)
+  vision    100.0   (122s)
+  [71] longctx   What is the full six-digit vault code? D RIGHT, 112.7 tok/s  (64/71 right so far)
+  [72] longctx   In which year was Teo's daughter born? N RIGHT, 170.0 tok/s  (65/72 right so far)
+  longctx   100.0   (19s)
+  cut off 0 answers
+  overall 91.4  gen 135.3 tok/s  -> D:\DualGPU\results\qwen4-q8-hard-20270102\hard\qwen4-q8-both-1m.json
+00:47:30 HARD DONE
+{"ok": true}
+00:49:36 MUSE BACK: udiq3m-v100-alone-exact-448k ready

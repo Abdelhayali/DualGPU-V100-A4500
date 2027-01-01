@@ -1,0 +1,52 @@
+{
+ "exe": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\tundra.exe",
+ "cwd": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex",
+ "tokenizer": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\pack-frost3.5\\tokenizer",
+ "backend": "cuda",
+ "model_name": "qwen4-35b-a3b-frost3.5",
+ "host": "127.0.0.1",
+ "port": 8920,
+ "args": [
+  "--pack",
+  "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\pack-frost3.5",
+  "--native",
+  "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\Qwen4-35B-A3B-FROST3.5-00001-of-00002.gguf",
+  "--ple-gguf",
+  "E:/tundra-frost/Qwen4-35B-A3B-ngram-IQ4_NL.gguf",
+  "--ple-io",
+  "direct",
+  "--max-context",
+  "1048576",
+  "--kv",
+  "int8",
+  "--expert-cache",
+  "auto",
+  "--cvec-mode",
+  "project",
+  "--cvec-dir",
+  "per-layer",
+  "--expert-profile",
+  "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\expert-profile-40x256.bin",
+  "--prefill",
+  "auto",
+  "--vision",
+  "--kv-resident",
+  "32768",
+  "--vram-reserve-mib",
+  "512"
+ ],
+ "drafting": "dflash2",
+ "draft_model": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\dflash2-q4_0-sel4.pack",
+ "draft_tap": "block-input",
+ "arch": "qwen4exp_q4_lite",
+ "vision": {
+  "exe": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\tundra-vision.exe",
+  "model": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\Qwen4-35B-A3B-FROST3.5-00001-of-00002.gguf",
+  "mmproj": "D:\\DualGPU\\kernel\\dl-tundra-031\\ex\\models\\qwen4\\mmproj-F16.gguf",
+  "gpu": false
+ },
+ "gpu": [
+  1
+ ],
+ "log": "D:/DualGPU/results/tundra-frost35-20270102/1m-res32.engine.log"
+}

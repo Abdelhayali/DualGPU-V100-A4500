@@ -1,0 +1,9 @@
+00:53:31 ready, free RAM 32.1 GB
+  [1] coding    calc                                     RIGHT, 2108 tokens, 12.6 tok/s  (1/1 right so far)
+  [2] coding    regex                                    RIGHT, 747 tokens, 16.6 tok/s  (2/2 right so far)
+  [3] coding    dijkstra_path                            RIGHT, 5922 tokens, 36.5 tok/s  (3/3 right so far)
+  [4] coding    intervals                                RIGHT, 477 tokens, 32.7 tok/s  (4/4 right so far)
+  [5] coding    bigmul                                   WRONG, 757 tokens, 25.6 tok/s  (4/5 right so far)
+      why: {"err": "AssertionError: ('6397006085149185685711433496433962092104120058852230820690646722809287787962030517987759044310228742676724517433937290102713699549394776929371", "finish": "stop", "max_tokens": 102400, "reasoning_chars": 1660, "reply": "```python\ndef multiply(a: str, b: str) -> str:\n    a = a.strip()\n    b = b.strip()\n    if not a or not b:\n        return \"0\"\n\n    la, lb = len(a), len(b)\n    res = [0] * (la + lb)\n\n    for i in range(la - 1, -1, -1):\n        da = ord(a[i]) - 48\n        if da == 0:\n            continue\n        carry = 0\n        for j in range(lb - 1, -1, -1):\n            k = i + j + 1\n            total = res[k] + da * (ord(b[j]) - 48) + carry\n            res[k] = total % 10\n            carry = total // 10\n        k = i\n        while carry:\n            total = res[k] + carry\n            res[k] = total % 10\n            carry = total // 10\
+  [6] coding    lru_ttl                                  RIGHT, 1199 tokens, 24.3 tok/s  (5/6 right so far)
+  [7] coding    topo                                     RIGHT, 301 tokens, 22.6 tok/s  (6/7 right so far)
